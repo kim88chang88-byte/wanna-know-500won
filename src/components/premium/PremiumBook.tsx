@@ -318,10 +318,27 @@ function Evidence({ rows }: { rows: BookRow[] }) {
   );
 }
 
+/** 인생 에너지 그래프 아래에 접어 둔 "대운별 십이운성" 표 (펼치면 10년 구간별 십이운성 단계를 보여요) */
+function StageTableFold({ table }: { table?: BookTable }) {
+  if (!table || table.rows.length === 0) return null;
+  return (
+    <details data-testid="stage-table-fold" className="group mt-3 rounded-xl border border-[#e6c887]/30 bg-white/[0.04]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[14px] font-bold text-[#e6c887] [&::-webkit-details-marker]:hidden">
+        <span>{table.title}</span>
+        <span className="text-[12px] font-semibold text-[#e8dfca]/70 group-open:hidden">펼치기 ▾</span>
+        <span className="hidden text-[12px] font-semibold text-[#e8dfca]/70 group-open:inline">접기 ▴</span>
+      </summary>
+      <div className="px-3 pb-3">
+        <Table t={{ ...table, title: "" }} />
+      </div>
+    </details>
+  );
+}
+
 function Table({ t }: { t: BookTable }) {
   return (
     <div className="mt-6">
-      <h4 className={`text-[13px] font-bold tracking-[0.18em] ${GOLD} mb-2`}>{t.title}</h4>
+      {t.title && <h4 className={`text-[13px] font-bold tracking-[0.18em] ${GOLD} mb-2`}>{t.title}</h4>}
       <ul className={`divide-y divide-[#e6c887]/15 rounded-2xl border ${HAIR} bg-white/[0.03]`}>
         {t.rows.map((row, i) => (
           <li key={`${row.label}-${i}`} data-testid="book-row" className={`flex gap-3 px-4 py-2.5 text-[15px] leading-snug ${row.highlight ? "bg-[#e6c887]/10" : ""}`}>
@@ -994,7 +1011,10 @@ function Visual({ page, report, laterAtEnd = false }: { page: BookPage; report: 
         {cal && <WealthCalendar table={cal} />}
       </div>
     ) : (
-      <LifeChart chart={page.chart} />
+      <>
+        <LifeChart chart={page.chart} />
+        {page.key === "stage12" && <StageTableFold table={page.tables.find((t) => t.title === "대운별 십이운성")} />}
+      </>
     );
   }
   switch (page.key) {
@@ -1695,7 +1715,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
 
         {!blurred && page.key === "preface" && !sceneAfterFirst && visualBlock}
 
-        {page.tables.filter((t) => t.title !== "재물 달력" && !(page.key === "pillars" && t.title === "사주 원국") && !(page.key === "elements" && t.title === "오행 분포")).map((t) => (
+        {page.tables.filter((t) => t.title !== "재물 달력" && !(page.key === "pillars" && t.title === "사주 원국") && !(page.key === "elements" && t.title === "오행 분포") && !(page.key === "stage12" && t.title === "대운별 십이운성" && page.chart)).map((t) => (
           <div key={t.title} aria-hidden={blurred ? "true" : undefined} className={`rounded-[14px] border border-[#2c3260] bg-[#1a1f40] px-4 pb-4 ${blurred ? BLUR : ""}`}>
             <Table t={t} />
           </div>
