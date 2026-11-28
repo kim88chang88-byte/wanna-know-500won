@@ -1447,7 +1447,6 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   } else {
     for (let k = 0; k < cardSecs.length; k += perCard) groups.push(cardSecs.slice(k, k + perCard));
   }
-  const tp = titleParts(page.title);
   const mascot = mascotOf(report);
   const pic = avatarOf(mascot);
   const sceneBlock = sceneAfterFirst ? (
@@ -1671,12 +1670,6 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
               <span aria-hidden="true" className="hanji-tex" />
               <i aria-hidden="true" className="hanji-curl bl" />
               <i aria-hidden="true" className="hanji-curl br" />
-              {gi === 0 && (
-                <>
-                  <p className="text-center text-[13px] tracking-[0.3em] text-[#5b5670]">사 주 풀 이</p>
-                  <p className="mb-4 mt-1 text-center font-serifKr text-[20px] font-bold text-[#26233a]">{tp.main}</p>
-                </>
-              )}
               {gi === 0 && page.no === 1 && (
                 <div data-testid="book-preface" className="mb-5 border-b border-dotted border-[#9a93b0] px-0.5 pb-3.5">
                   <p className="mb-1.5 text-[12px] tracking-[0.14em] text-[#8a5f12]">도리의 머리말</p>
