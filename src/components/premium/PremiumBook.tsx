@@ -1325,7 +1325,7 @@ function ChapterCover({ page }: { page: BookPage }) {
       <div className="relative z-[1] text-center">
         <small className="block text-[15px] tracking-[0.3em] text-[#e6c887]">{t.small}</small>
         <b className="cover-title mt-2 block text-[30px] leading-tight text-[#fbf3de]">{t.main}</b>
-        {t.sub && <span className="mt-1.5 block text-[15px] text-[#e8dfca]">{t.sub}</span>}
+        {t.sub && <span className="mx-auto mt-3 block w-fit max-w-[94%] rounded-2xl bg-[#0b0e22]/65 px-3.5 py-1.5 text-[15px] font-semibold leading-snug text-[#fff7e0] [text-shadow:0_1px_5px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">{t.sub}</span>}
         <i className="mx-auto mt-2.5 block h-px w-24 bg-[#e6c887]/70" />
       </div>
     </section>
