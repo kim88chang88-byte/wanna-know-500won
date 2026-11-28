@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isExcludedFromStats } from "@/lib/admin/exclude";
 import { kstDay } from "@/lib/db/kst";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
   const denied = await enforceLimits(request, { name: "track", windowMs: 60000, ip: 60, user: 60 });
   if (denied) return denied;
+
+  // 관리자(나·재홍 등)의 행동은 이용자 통계에 섞이지 않게 기록하지 않아요.
+  if (isExcludedFromStats(request)) return new NextResponse(null, { status: 204 });
 
   const body = (await request.json().catch(() => null)) as { vid?: unknown; event?: unknown } | null;
   const vid = typeof body?.vid === "string" ? body.vid : "";

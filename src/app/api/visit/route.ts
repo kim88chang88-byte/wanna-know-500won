@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isExcludedFromStats } from "@/lib/admin/exclude";
 import { kstDay } from "@/lib/db/kst";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
   const denied = await enforceLimits(request, { name: "visit", windowMs: 60000, ip: 20, user: 20 });
   if (denied) return denied;
+
+  // 관리자 방문은 세지 않아요(숫자는 이 브라우저에서만 숨겨져요).
+  if (isExcludedFromStats(request)) return new NextResponse(null, { status: 204 });
 
   const body = (await request.json().catch(() => null)) as { vid?: unknown; utm?: unknown; friend?: unknown; ref?: unknown } | null;
   const vid = typeof body?.vid === "string" ? body.vid : "";
