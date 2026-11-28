@@ -778,7 +778,8 @@ export async function chatDori(
   opts: { apiKey?: string; model?: string; now?: Date; fetchImpl?: typeof fetch; onUsage?: (u: { input: number; output: number }) => void } = {},
 ): Promise<ChatReply> {
   const baseUser = buildChatPrompt(i, history, opts.now);
-  const ask = (user: string) =>
+  const t0 = Date.now();
+  const ask = (user: string, o: { timeoutMs?: number; attempts?: number } = {}) =>
     callJson<ChatReply>({
       system: CHAT_SYSTEM_PROMPT,
       user,
@@ -787,7 +788,8 @@ export async function chatDori(
       model: opts.model ?? modelFor("chat"),
       apiKey: opts.apiKey,
       fetchImpl: opts.fetchImpl,
-      timeoutMs: 55_000,
+      timeoutMs: o.timeoutMs ?? 55_000,
+      ...(o.attempts ? { attempts: o.attempts } : {}),
       onUsage: opts.onUsage,
       parse: parseChatReply,
     });
@@ -795,11 +797,15 @@ export async function chatDori(
   const q = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
   // 분량 보강: 모델이 길이 지침을 무시하고 짧게 쓴 평범한 답은 한 번만 더 길게 써 달라고 해요 (되묻기·위로·거절·위기 표시는 짧아도 돼요).
   const firstAskNow = !history.some((m) => m.role === "dori" && m.text.length > 60);
-  const minLen = firstAskNow ? 300 : 200;
-  if (!r.unable && !r.risk && r.choices.length === 0 && !r.answer.trimStart().startsWith("🤍") && q.trim().length >= 8 && r.answer.length < minLen) {
+  // 최소선: 일반 첫 질문 880자·이어지는 질문 600자 기준의 70% 가까이(이보다 짧으면 규칙 위반으로 보고 한 번 더 써요)
+  const minLen = firstAskNow ? 600 : 400;
+  // 서버 함수 제한(60초) 안에 끝나도록, 첫 답에 시간이 많이 걸렸으면 보강은 건너뛰고 남은 시간만큼만 기다려요.
+  const left = 57_000 - (Date.now() - t0);
+  if (!r.unable && !r.risk && r.choices.length === 0 && !r.answer.trimStart().startsWith("🤍") && q.trim().length >= 8 && r.answer.length < minLen && left > 15_000) {
     try {
       const more = await ask(
         `${baseUser}\n\n[분량 보강 요청] 방금 네가 쓴 답이 너무 짧아(${r.answer.length}자). 위 규칙의 분량(${firstAskNow ? "880~1800자, 6~9문단" : "600~1200자, 4~6문단"})에 맞게 처음부터 다시 써. 같은 말을 되풀이하지 말고, 사주 근거를 한 가지 더 풀어 쓰고 이 사람의 상황·왜 그런 마음이 드는지·조심할 점을 구체적으로 넣어. 결론은 첫 문단에 그대로 두고 마지막은 작은 행동 한 가지로 끝내. 방금 답(참고용): ${r.answer}`,
+        { timeoutMs: Math.min(40_000, left - 2_000), attempts: 1 },
       );
       if (!more.unable && !more.risk && more.answer.length > r.answer.length) r = more;
     } catch {
