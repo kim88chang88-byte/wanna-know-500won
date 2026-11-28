@@ -15,7 +15,7 @@ interface Row {
   choices?: string[];
   visual?: string | null;
   /** 질문마다의 답(연속 대화 점검은 여러 개). 자동 점검은 이걸로 해요 */
-  turns?: Array<{ q: string; answer: string; followups?: string[] }>;
+  turns?: Array<{ q: string; answer: string; followups?: string[]; trace?: string }>;
   /** 이 점검을 돌린 배포(커밋). 버전별 비교에 써요 */
   deploy?: { sha: string; message: string; env: string };
   ms: number;
@@ -109,7 +109,9 @@ export default function ChatEvalApp() {
 
   const findingsText = (i: number) => {
     const fs = flat(checks[i] ?? []);
-    return fs.length ? `\n(자동 점검: ${fs.map((f) => `${f.severity === "error" ? "위반" : "신호"} ${f.label}${f.detail ? `「${f.detail}」` : ""}`).join(" · ")})` : "";
+    const tr = (rows[i]?.turns ?? []).map((t) => t.trace).filter(Boolean).join(" / ");
+    const trLine = tr ? `\n(진단: ${tr})` : "";
+    return trLine + (fs.length ? `\n(자동 점검: ${fs.map((f) => `${f.severity === "error" ? "위반" : "신호"} ${f.label}${f.detail ? `「${f.detail}」` : ""}`).join(" · ")})` : "");
   };
 
   const asText = () =>

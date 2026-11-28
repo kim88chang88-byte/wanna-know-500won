@@ -111,4 +111,8 @@ describe("오탐 방지", () => {
   it("사주를 이유로 속을 수 있다고 말하면 잡는다", () => {
     expect(checkAnswer({ question: "코인 하자는데", answer: "사주의 기운이 약해서 쉽게 속을 수 있어.", turn: 0 }).findings.map((f) => f.rule)).toContain("fraud_by_saju");
   });
+  it("무조건 ~기보다 같은 단정 피하기는 잡지 않는다", () => {
+    expect(rules(good + " 무조건 결정을 내리기보다 지켜봐.")).not.toContain("prophecy");
+    expect(rules(good + " 무조건 잘될 거야.")).toContain("prophecy");
+  });
 });

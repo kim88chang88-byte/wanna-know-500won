@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const turns = [item.q, ...(item.next ?? [])];
     const history: Array<{ role: "user" | "dori"; text: string }> = [];
     const texts: string[] = [];
-    const turnLog: Array<{ q: string; answer: string; followups: string[] }> = [];
+    const turnLog: Array<{ q: string; answer: string; followups: string[]; trace?: string }> = [];
     let last = null as Awaited<ReturnType<typeof chatDori>> | null;
     for (let t = 0; t < turns.length; t++) {
       history.push({ role: "user", text: turns[t] });
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       history.push({ role: "dori", text: reply.answer });
       last = reply;
       const extra = [reply.choices.length ? `선택지: ${reply.choices.join(" / ")}` : "", reply.followups.length ? `다음 질문 칩: ${reply.followups.join(" / ")}` : ""].filter(Boolean).join("\n");
-      turnLog.push({ q: turns[t], answer: reply.answer, followups: reply.followups });
+      turnLog.push({ q: turns[t], answer: reply.answer, followups: reply.followups, trace: reply.trace });
       texts.push(turns.length > 1 ? `▶ ${turns[t]}\n${reply.answer}${extra ? `\n(${extra})` : ""}` : reply.answer);
     }
     const reply = last as NonNullable<typeof last>;

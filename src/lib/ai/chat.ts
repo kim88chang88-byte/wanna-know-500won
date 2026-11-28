@@ -121,6 +121,8 @@ export interface ChatReply {
   unable?: boolean;
   /** 도리가 "자해·자살 위험이 보인다"고 스스로 표시했는지 (true 면 서버가 정해 둔 안내로 바꾸고 질문은 돌려줘요) */
   risk?: boolean;
+  /** 분량 보강이 어떻게 됐는지(점검 화면용 진단) */
+  trace?: string;
 }
 
 const COUNT: Record<VisualKind, [number, number]> = { note: [2, 4], checklist: [2, 5], timeline: [3, 4], lucky: [1, 2], palette: [2, 3], spots: [1, 3], scent: [2, 3], songs: [2, 3], travel: [2, 3], course: [6, 9], food: [1, 3], hobby: [1, 3] };
@@ -274,6 +276,9 @@ export function fixTypos(t: string): string {
     .replace(/내 사주\s+타고난 사주/g, "타고난 사주")
     .replace(/(사주|사주 글자)을(?=[\s,.!?]|$)/g, "$1를")
     .replace(/([가-힣]+)\(([一-鿿]+)\)\(\1,\s?(나무|불|땅|쇠|물)\)/g, "$1($2) $3")
+    .replace(/달어오르/g, "달아오르")
+    .replace(/어디로 기는지/g, "어디로 가는지")
+    .replace(/트여\s?보/g, "터 보")
     .replace(/넣기 해 /g, "넣어 ")
     .replace(/어라운지/g, "어떤지")
     .replace(/바쁜일/g, "바쁜 일")
@@ -835,14 +840,26 @@ export async function chatDori(
   const minLen = counsel ? (firstAskNow ? 1000 : 700) : firstAskNow ? 600 : 400;
   // 서버 함수 제한(60초) 안에 끝나도록, 첫 답에 시간이 많이 걸렸으면 보강은 건너뛰고 남은 시간만큼만 기다려요.
   const left = 57_000 - (Date.now() - t0);
+  const firstMs = Date.now() - t0;
+  const firstLen = r.answer.length;
+  let trace = `첫 답 ${firstLen}자·${Math.round(firstMs / 1000)}초·${counsel ? "고민" : "일반"}·최소선 ${minLen}자`;
+  if (r.answer.length >= minLen) trace += "·보강 불필요";
+  else if (r.unable || r.risk || r.choices.length > 0) trace += "·보강 제외(거절/위기/선택지)";
+  else if (q.trim().length < 8) trace += "·보강 제외(짧은 질문)";
+  else if (!counsel && r.answer.trimStart().startsWith("🤍")) trace += "·보강 제외(🤍)";
+  else if (left <= 15_000) trace += `·보강 건너뜀(남은 시간 ${Math.round(left / 1000)}초)`;
   if (!r.unable && !r.risk && r.choices.length === 0 && (counsel || !r.answer.trimStart().startsWith("🤍")) && q.trim().length >= 8 && r.answer.length < minLen && left > 15_000) {
     try {
       const more = await ask(
         `${baseUser}\n\n[분량 보강 요청] 방금 네가 쓴 답이 너무 짧아(${r.answer.length}자). 위 규칙의 분량(${counsel ? (firstAskNow ? "1200~1600자, ①공감 ②사주로 본 지금 상황 ③고민에 적용 ④해답·솔루션 ⑤되묻기를 빈 줄로 나눈 4~6문단" : "900~1300자, 4~6문단") : firstAskNow ? "880~1800자, 6~9문단" : "600~1200자, 4~6문단"})에 맞게 처음부터 다시 써. 같은 말을 되풀이하지 말고, 사주 근거를 한 가지 더 풀어 쓰고 이 사람의 상황·왜 그런 마음이 드는지·조심할 점을 구체적으로 넣어. 결론은 첫 문단에 그대로 두고 마지막은 작은 행동 한 가지로 끝내. 방금 답(참고용): ${r.answer}`,
         { timeoutMs: Math.min(40_000, left - 2_000), attempts: 1 },
       );
-      if (!more.unable && !more.risk && more.answer.length > r.answer.length) r = more;
+      if (!more.unable && !more.risk && more.answer.length > r.answer.length) {
+        trace += `·보강 성공 ${more.answer.length}자`;
+        r = more;
+      } else trace += `·보강 했지만 안 늘어남(${more.answer.length}자)`;
     } catch {
+      trace += "·보강 실패(시간 초과 등)";
       /* 보강이 실패하면 처음 답을 그대로 써요 */
     }
   }
@@ -859,5 +876,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name), q, history), q, i.kind) };
+  return { ...r, trace, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name), q, history), q, i.kind) };
 }

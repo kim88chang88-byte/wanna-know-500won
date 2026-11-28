@@ -278,6 +278,7 @@ describe("11-29 말 오류·오행 통일 보정", () => {
     expect(fixTypos("넣기 해 봐")).toBe("넣어 봐");
     expect(fixTypos("어라운지 바쁜일")).toBe("어떤지 바쁜 일");
     expect(fixTypos("만들어 져서")).toBe("만들어져서");
+    expect(fixTypos("마음이 달어오르고 어디로 기는지")).toBe("마음이 달아오르고 어디로 가는지");
   });
   it("[[수]] 같은 한자 낱말 대괄호는 한글 이름으로", () => {
     expect(polishChatAnswer("[[수]] 기운이 강해.", [], "").includes("수 기운")).toBe(false);
