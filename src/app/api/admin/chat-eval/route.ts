@@ -10,6 +10,7 @@ import { unableReply } from "@/lib/ai/outOfScope";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { dbOrNull } from "@/lib/chatServer";
 import { guardOrigin, takeLimit } from "@/lib/guard";
+import { deployInfo } from "@/lib/version";
 import { resolveBirth } from "@/lib/saju/birthPlace";
 import { calculateSaju } from "@/lib/saju/calculate";
 
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
     const turns = [item.q, ...(item.next ?? [])];
     const history: Array<{ role: "user" | "dori"; text: string }> = [];
     const texts: string[] = [];
+    const turnLog: Array<{ q: string; answer: string; followups: string[] }> = [];
     let last = null as Awaited<ReturnType<typeof chatDori>> | null;
     for (let t = 0; t < turns.length; t++) {
       history.push({ role: "user", text: turns[t] });
@@ -70,11 +72,12 @@ export async function POST(request: Request) {
       history.push({ role: "dori", text: reply.answer });
       last = reply;
       const extra = [reply.choices.length ? `선택지: ${reply.choices.join(" / ")}` : "", reply.followups.length ? `다음 질문 칩: ${reply.followups.join(" / ")}` : ""].filter(Boolean).join("\n");
+      turnLog.push({ q: turns[t], answer: reply.answer, followups: reply.followups });
       texts.push(turns.length > 1 ? `▶ ${turns[t]}\n${reply.answer}${extra ? `\n(${extra})` : ""}` : reply.answer);
     }
     const reply = last as NonNullable<typeof last>;
     return NextResponse.json(
-      { q: item.q, expect: item.expect ?? null, route: reply.unable ? "ai-unable" : "ai", answer: texts.join("\n\n"), followups: reply.followups, choices: reply.choices, visual: reply.visual ? reply.visual.kind : null, ms: Date.now() - t0 },
+      { q: item.q, expect: item.expect ?? null, route: reply.unable ? "ai-unable" : "ai", answer: texts.join("\n\n"), followups: reply.followups, choices: reply.choices, visual: reply.visual ? reply.visual.kind : null, turns: turnLog, deploy: deployInfo(process.env), ms: Date.now() - t0 },
       { headers: NO_STORE },
     );
   } catch (err) {
