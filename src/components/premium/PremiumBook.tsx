@@ -23,6 +23,7 @@ import { fillLetterMbti, mbtiDecadeLine } from "@/lib/mbtiLine";
 import { MBTI_MARK } from "@/lib/premium/book/lifeFlow";
 import { formatWon } from "@/lib/premium/book/charts";
 import { callName } from "@/lib/ai/nameRepair";
+import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
 import DoriIcon from "@/components/landing/DoriIcon";
 import { BODY_GROUPS, STATE_SHORT, STATE_TEXT, bodyElName, bodyStates, bodyWhy, dailyRoutine, monthlyCondition, monthlySummary, yearFocus, type BodyEl, type BodyState } from "@/lib/premium/bodyMap";
@@ -157,6 +158,13 @@ function withChars(text: string, keyBase: number): React.ReactNode {
   if (last === 0) return text;
   out.push(text.slice(last));
   return out;
+}
+
+/** 신살 장 첫 말풍선: 이 사람 이야기라는 걸 알리도록 맨 앞에 "○○이의 신살에서는"을 붙여요 */
+function sinsalNote(note: string, name?: string | null): string {
+  const who = name ? possessive(name) : "네";
+  if (/신살에서는/.test(note.slice(0, 20))) return note;
+  return `${who} 신살에서는 ${note}`;
 }
 
 /** 십이운성 장 첫 말풍선 맨 앞: 십이운성이 뭔지 한 문장으로 */
@@ -1604,7 +1612,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
 
         {/* 도리 한 마리에 말풍선 하나: AI 한 줄이 있으면 그것을, 없으면 쪽 첫 문장을 보여. */}
         <div data-testid={page.key === "concernTop" ? "book-opening" : page.note ? "book-note" : "book-lead"}>
-          <BubbleRow text={page.key === "stage12" ? `${STAGE12_INTRO} ${page.note ? dropLight(page.note) : page.lead}` : page.key === "pillars" ? PILLARS_BUBBLE : page.key === "tengods" ? TENGODS_BUBBLE : nature5Opening ?? (page.key === "concernTop" ? openingBubble(report.viewerName) : page.key === "preface" ? prefaceBubble(report.viewerName) : page.note ? dropLight(page.note) : page.lead)} img={pic} />
+          <BubbleRow text={page.key === "stage12" ? `${STAGE12_INTRO} ${page.note ? dropLight(page.note) : page.lead}` : page.key === "pillars" ? PILLARS_BUBBLE : page.key === "tengods" ? TENGODS_BUBBLE : nature5Opening ?? (page.key === "concernTop" ? openingBubble(report.viewerName) : page.key === "preface" ? prefaceBubble(report.viewerName) : page.note ? (page.key === "sinsal" ? sinsalNote(dropLight(page.note), report.viewerName) : dropLight(page.note)) : page.lead)} img={pic} />
         </div>
 
         {opening && !nature5Opening && (
