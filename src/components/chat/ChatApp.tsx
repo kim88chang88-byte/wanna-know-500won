@@ -722,14 +722,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             ❄️ 질문 <b className="text-gray-800">{leftNow}번</b> 남았어
             <span className="ml-2 text-[#b08722]"><CoinIcon /> 조약돌 {coins}개</span>
           </span>
-          {leftNow >= 1 && leftNow <= 2 && (
-            <button type="button" onClick={() => setBuyOpen(true)} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 font-extrabold text-[#8a5b00] active:scale-95">
-              <CoinIcon /> 조약돌 하나로 5번 더 물어보기
-            </button>
-          )}
-        </div>
-        {leftNow > 0 && (
-          <div className="mx-1 mb-1 flex justify-end">
+          {leftNow > 0 && (
             <button type="button" onClick={() => setPopOpen(true)} aria-label="인기질문 보기" className="-my-1 py-1 active:scale-95">
               <span className="flex h-8 items-center gap-[5px] rounded-full border border-[#ef6a7d] bg-gradient-to-b from-[#e8485c] to-[#d12f45] px-[3px] text-[12.5px] font-bold text-white shadow-[0_2px_6px_rgba(209,47,69,0.3)]">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white">
@@ -742,30 +735,15 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 </span>
               </span>
             </button>
+          )}
+        </div>
+        {leftNow >= 1 && leftNow <= 2 && (
+          <div className="mx-1 mb-2 flex">
+            <button type="button" onClick={() => setBuyOpen(true)} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 font-extrabold text-[#8a5b00] active:scale-95">
+              <CoinIcon /> 조약돌 하나로 5번 더 물어보기
+            </button>
           </div>
         )}
-        <div className="mx-1 mb-2 flex gap-2" data-testid="chat-actions">
-          {ctx.kind !== "compat" && !about && (
-            <button
-              type="button"
-              data-testid="about-open"
-              onClick={() => setAboutOpen(true)}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-2 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/swap-person-btn.webp" alt="" width={24} height={24} className="h-6 w-6 shrink-0 select-none" draggable={false} />
-              다른 사람 사주로 보기
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => void copyAll()}
-            disabled={msgs.length === 0}
-            className={`flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-4 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95 disabled:opacity-40 ${ctx.kind !== "compat" && !about ? "flex-1" : ""}`}
-          >
-            📋 대화 내용 복사
-          </button>
-        </div>
         {about && !readOnly && (
           <div data-testid="about-banner" role="status" className="z-10 mx-1 mb-2 flex items-center gap-1.5 rounded-full border-2 border-brand-500 bg-white py-1 pl-2.5 pr-1.5 text-xs text-gray-800 shadow-[0_2px_8px_rgba(122,79,214,0.14)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -793,6 +771,28 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             </button>
           </div>
         )}
+        <div className="mx-1 mb-2 flex gap-2" data-testid="chat-actions">
+          {ctx.kind !== "compat" && !about && (
+            <button
+              type="button"
+              data-testid="about-open"
+              onClick={() => setAboutOpen(true)}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-2 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/swap-person-btn.webp" alt="" width={24} height={24} className="h-6 w-6 shrink-0 select-none" draggable={false} />
+              다른 사람 사주로 보기
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void copyAll()}
+            disabled={msgs.length === 0}
+            className={`flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-4 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95 disabled:opacity-40 ${ctx.kind !== "compat" && !about ? "flex-1" : ""}`}
+          >
+            📋 대화 내용 복사
+          </button>
+        </div>
         <div className="flex items-end gap-2">
           <textarea
             ref={field}
