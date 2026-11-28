@@ -192,6 +192,8 @@ export function cleanVisual(raw: unknown): ChatVisual | null {
 
 /** 후속 질문 칩: 길이·금지어·중복을 거르고 3개까지. 하나도 못 쓰면 빈 목록(화면은 기본 칩을 보여 줘요). */
 /** 도리가 사용자에게 묻는 말투의 칩("가장 걸리는 부분은 뭐야?", "~했던 적이 있어?")은 걸러요. 칩은 사용자가 도리에게 묻는 말이에요. */
+/** 구조로 거르는 "도리가 사용자 생활을 묻는 말": 사용자의 현재·과거 행동을 캐묻는 끝맺음(~하고 있어?, ~했어?, ~할 계획이야?)과 횟수·빈도 질문. */
+const DORI_ASKS_SHAPE = /(고\s?있(어|니|나요|는지)\??$|(했|갔|먹었|봤|썼|들었|만났|보냈|지냈|왔|쉬었|잤|마셨|탔|읽었)(어|니|나요|는지)\??$|(계획|생각|예정|편|목표)(이야|이니|인가요|이야\?)\??$|(몇\s?(번|시간|잔|개)|얼마나\s?(자주|많이|오래))\s?(정도\s?)?(가|하|해|먹|마시|보|자|쉬|운동|나가)\S*\s?(고\s?있)?(어|니|나요)?\??$|^(주로|보통)\s.*(어|니|해|가|먹어|써)\?$|\s주로\s.*(해|가|먹어|써|하니)\?$)/;
 const DORI_ASKS = /(마음이\s?쓰이는|다시\s?만나고\s?싶어|주로\s?해\?|어떤\s?생각을|요즘\s?일상|어떻게\s?지내|뭐였지|뭐였어|있었어|느껴졌던|걸리는\s?(부분|점)|네가|너는|너가|어땠어|해\s?봤어|힘들었던\s?점|고\s?싶(어|니|은지)\s?\??$|어떤\s?(요일|시간|날)에\s?(가|할|하|먹|볼)|언제\s?(가|할|해)고?\s?싶|다음에는\s?어떤)/;
 
 export function cleanFollowups(raw: unknown): string[] {
@@ -200,7 +202,7 @@ export function cleanFollowups(raw: unknown): string[] {
   for (const v of raw) {
     if (typeof v !== "string") continue;
     const t = v.trim().replace(/\s+/g, " ");
-    if (t.length < 4 || t.length > 40 || containsForbidden(t) || out.includes(t) || DORI_ASKS.test(t)) continue;
+    if (t.length < 4 || t.length > 40 || containsForbidden(t) || out.includes(t) || DORI_ASKS.test(t) || DORI_ASKS_SHAPE.test(t)) continue;
     out.push(t);
     if (out.length === 3) break;
   }
