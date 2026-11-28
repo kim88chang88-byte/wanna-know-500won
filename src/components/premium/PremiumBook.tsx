@@ -351,10 +351,10 @@ function Table({ t }: { t: BookTable }) {
 /** 나이(대운)별 기운 흐름 그래프. 점이 높을수록 그 시기에 그 기운이 힘을 받아요. (상대 지수) */
 function LifeChart({ chart }: { chart: BookChart }) {
   const W = 320;
-  const H = 176;
+  const H = 200;
   const padX = chart.axis ? 28 : 14;
   const top = 26;
-  const bottom = 34;
+  const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
   const x = (i: number) => padX + (i * (W - padX * 2)) / Math.max(1, n - 1);
   const asset = chart.mode === "asset";
@@ -412,10 +412,10 @@ function LifeChart({ chart }: { chart: BookChart }) {
             {p.tag && !p.locked && (
               <text x={x(i)} y={y(val(p)) + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{p.tag}</text>
             )}
-            <text x={x(i)} y={H - 16} textAnchor="middle" fontSize="9.5" fill="#e8dfca" fillOpacity="0.85">{p.age}</text>
+            <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize="9.5" fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
           </g>
         ))}
-        <text x={W - padX} y={H - 3} textAnchor="end" fontSize="9" fill="#e8dfca" fillOpacity="0.6">{asset ? "나이(세, 대운 시작 기준) · 세로: 가상 누적 자산" : "나이(세, 대운 시작 기준)"}</text>
+        <text x={W - padX} y={H - 3} textAnchor="end" fontSize="9" fill="#e8dfca" fillOpacity="0.6">{asset ? "점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "점 하나 = 그 10년(대운) 구간 전체"}</text>
       </svg>
       <ul className="mt-2 space-y-1">
         {chart.callouts.map((c) => (
