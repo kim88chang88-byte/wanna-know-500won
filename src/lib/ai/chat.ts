@@ -10,6 +10,7 @@ import type { SajuChart } from "@/lib/saju/types";
 import type { ChatKind, ChatMsg } from "@/lib/chatContext";
 import { HISTORY_MAX, MSG_MAX, SUMMARY_MAX } from "@/lib/chatContext";
 import { callName, fixPossessive, givenName, scrubExampleName } from "./nameRepair";
+import { classifyQuestion } from "./answerCheck";
 import { callJson } from "./callJson";
 import type { CoreFacts } from "./coreFacts";
 import type { ChatMemo } from "./chatMemo";
@@ -48,7 +49,7 @@ export const CHAT_SYSTEM_PROMPT = renderChatRules(CHAT_RULES, {
 export const CHAT_SCHEMA = {
   type: "object",
   properties: {
-    answer: { type: "string", description: `도리의 채팅 답. 질문 종류에 맞게: 인사는 1~2문장, 마음이 힘든 말은 160~400자, 고민 상담 질문은 5단계(공감 → 사주로 본 지금 상황 → 고민에 적용 → 해답·솔루션 → 되묻기)로 첫 질문 1800~2500자·이어지는 질문 1200~1900자, 그 밖의 일반 첫 질문은 880~1800자, 그 밖의 이어지는 질문은 600~1200자(최대 ${CHAT_MAX}자), 빈 줄로 문단 나누기` },
+    answer: { type: "string", description: `도리의 채팅 답. 질문 종류에 맞게: 인사는 1~2문장, 마음이 힘든 말은 160~400자, 고민 상담 질문은 5단계(공감 → 사주로 본 지금 상황 → 고민에 적용 → 해답·솔루션 → 되묻기)로 첫 질문 1200~1600자(1400자 안팎)·이어지는 질문 900~1300자, 그 밖의 일반 첫 질문은 880~1800자, 그 밖의 이어지는 질문은 600~1200자(최대 ${CHAT_MAX}자), 빈 줄로 문단 나누기` },
     followups: { type: "array", items: { type: "string" }, description: "방금 답에서 이어지는 사용자의 다음 질문 3개 (각 20자 안팎). 칩은 사용자가 도리에게 묻는 말이어야 해(말투: ~알려줘, ~어때?, ~좋을까?, ~뭐야?). 도리가 사용자에게 되묻는 말(~가고 싶어?, 어떤 요일에 갈래?, 네가 ~했어?)은 절대 안 돼. 고민 상담 답이면 답 끝에서 짚은 더 알아볼 사항(시기·상대·선택지·다음 단계)으로 이어지게" },
     choices: { type: "array", items: { type: "string" }, description: "도리의 되묻는 질문에 눌러서 답할 선택지 2개(각 12자 이내). 없으면 빈 배열" },
     risk: { type: "boolean", description: "사용자가 죽고 싶다·사라지고 싶다·자고 일어나지 않았으면·모든 게 다 끝났으면·다 내려놓고 싶다·내가 없어야 남들이 편하다·살 의미가 없다 같은 말을 직접 하거나 돌려 말해서 자해·자살 위험이 조금이라도 보이면 true (이때 answer 는 따뜻한 한 줄만, 서버가 안내 글로 바꿔요). 평범한 피곤·스트레스·고민이면 false" },
@@ -242,12 +243,41 @@ export function stripInternalTerms(text: string): string {
 /** 자주 나오는 반말 오타를 바로잡아요: 고맙어 → 고마워 */
 /** 오행을 화면(알약)과 같은 말로 통일: 금 기운 → 쇠 기운 처럼 한 글자 오행은 풀어 써요. */
 const EL_WORD: Record<string, string> = { 목: "나무", 화: "불", 토: "땅", 금: "쇠", 수: "물" };
+function hasBatchimCh(ch: string): boolean {
+  const c = ch.charCodeAt(ch.length - 1) - 0xac00;
+  return c >= 0 && c <= 11171 && c % 28 !== 0;
+}
+
 export function unifyElementWords(t: string): string {
-  return t.replace(/(^|[^가-힣])(목|화|토|금|수)(\s?기운)/g, (_m, pre: string, el: string, tail: string) => `${pre}${EL_WORD[el]}${tail}`);
+  return t
+    .replace(/(^|[^가-힣])(목|화|토|금|수)(\s?기운)/g, (_m, pre: string, el: string, tail: string) => `${pre}${EL_WORD[el]}${tail}`)
+    // "수와 목의 조화" 처럼 오행 낱말이 둘 이어진 꼴: 물과 나무
+    .replace(/(^|[^가-힣])(목|화|토|금|수)(와|과)\s?(목|화|토|금|수)(?=의|이|가|은|는|을|를|에|도|로|과|와|,|\s|\.|$)/g, (_m, pre: string, a: string, _j: string, b: string) => {
+      const A = EL_WORD[a];
+      return `${pre}${A}${hasBatchimCh(A) ? "과" : "와"} ${EL_WORD[b]}`;
+    });
+}
+
+/** 한자 뒤 조사를 글자 받침에 맞게: 무(戊)이 → 무(戊)가, 오(午)을 → 오(午)를 */
+export function fixHanjaParticle(t: string): string {
+  const PAIRS: Record<string, [string, string]> = { 이: ["이", "가"], 가: ["이", "가"], 은: ["은", "는"], 는: ["은", "는"], 을: ["을", "를"], 를: ["을", "를"], 와: ["과", "와"], 과: ["과", "와"] };
+  return t.replace(/([가-힣])(\([一-鿿]+\))(이|가|은|는|을|를|와|과)(?=[\s,.!?]|$)/g, (m, ch: string, hanja: string, j: string) => {
+    const pair = PAIRS[j];
+    if (!pair) return m;
+    return `${ch}${hanja}${hasBatchimCh(ch) ? pair[0] : pair[1]}`;
+  });
 }
 
 export function fixTypos(t: string): string {
-  return unifyElementWords(t)
+  return fixHanjaParticle(unifyElementWords(t))
+    // 11-28 연애운 점검에서 나온 말 오류
+    .replace(/내 사주\s+타고난 사주/g, "타고난 사주")
+    .replace(/(사주|사주 글자)을(?=[\s,.!?]|$)/g, "$1를")
+    .replace(/([가-힣]+)\(([一-鿿]+)\)\(\1,\s?(나무|불|땅|쇠|물)\)/g, "$1($2) $3")
+    .replace(/넣기 해 /g, "넣어 ")
+    .replace(/어라운지/g, "어떤지")
+    .replace(/바쁜일/g, "바쁜 일")
+    .replace(/(만들어|이루어|채워|쌓여|이뤄|되어) (져서|져|졌|지는|지고)/g, "$1$2")
     .replace(/어린이원/g, "어린이집")
     .replace(/(것|거)임([.!?]|\s|$)/g, "거야$2")
     .replace(/([가-힣])(고|며)(쇠|물|불|땅|나무) 기운/g, "$1$2 $3 기운")
@@ -799,14 +829,16 @@ export async function chatDori(
   const q = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
   // 분량 보강: 모델이 길이 지침을 무시하고 짧게 쓴 평범한 답은 한 번만 더 길게 써 달라고 해요 (되묻기·위로·거절·위기 표시는 짧아도 돼요).
   const firstAskNow = !history.some((m) => m.role === "dori" && m.text.length > 60);
+  // 구체적인 고민 질문(5단계 대상)인지: 그러면 목표(첫 질문 1200~1600자·이어서 900~1300자)의 80% 가까이를 최소선으로 삼아요.
+  const counsel = classifyQuestion(q) === "worry";
   // 최소선: 일반 첫 질문 880자·이어지는 질문 600자 기준의 70% 가까이(이보다 짧으면 규칙 위반으로 보고 한 번 더 써요)
-  const minLen = firstAskNow ? 600 : 400;
+  const minLen = counsel ? (firstAskNow ? 1000 : 700) : firstAskNow ? 600 : 400;
   // 서버 함수 제한(60초) 안에 끝나도록, 첫 답에 시간이 많이 걸렸으면 보강은 건너뛰고 남은 시간만큼만 기다려요.
   const left = 57_000 - (Date.now() - t0);
-  if (!r.unable && !r.risk && r.choices.length === 0 && !r.answer.trimStart().startsWith("🤍") && q.trim().length >= 8 && r.answer.length < minLen && left > 15_000) {
+  if (!r.unable && !r.risk && r.choices.length === 0 && (counsel || !r.answer.trimStart().startsWith("🤍")) && q.trim().length >= 8 && r.answer.length < minLen && left > 15_000) {
     try {
       const more = await ask(
-        `${baseUser}\n\n[분량 보강 요청] 방금 네가 쓴 답이 너무 짧아(${r.answer.length}자). 위 규칙의 분량(${firstAskNow ? "880~1800자, 6~9문단" : "600~1200자, 4~6문단"})에 맞게 처음부터 다시 써. 같은 말을 되풀이하지 말고, 사주 근거를 한 가지 더 풀어 쓰고 이 사람의 상황·왜 그런 마음이 드는지·조심할 점을 구체적으로 넣어. 결론은 첫 문단에 그대로 두고 마지막은 작은 행동 한 가지로 끝내. 방금 답(참고용): ${r.answer}`,
+        `${baseUser}\n\n[분량 보강 요청] 방금 네가 쓴 답이 너무 짧아(${r.answer.length}자). 위 규칙의 분량(${counsel ? (firstAskNow ? "1200~1600자, ①공감 ②사주로 본 지금 상황 ③고민에 적용 ④해답·솔루션 ⑤되묻기를 빈 줄로 나눈 4~6문단" : "900~1300자, 4~6문단") : firstAskNow ? "880~1800자, 6~9문단" : "600~1200자, 4~6문단"})에 맞게 처음부터 다시 써. 같은 말을 되풀이하지 말고, 사주 근거를 한 가지 더 풀어 쓰고 이 사람의 상황·왜 그런 마음이 드는지·조심할 점을 구체적으로 넣어. 결론은 첫 문단에 그대로 두고 마지막은 작은 행동 한 가지로 끝내. 방금 답(참고용): ${r.answer}`,
         { timeoutMs: Math.min(40_000, left - 2_000), attempts: 1 },
       );
       if (!more.unable && !more.risk && more.answer.length > r.answer.length) r = more;
@@ -827,5 +859,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, followups: choices.length ? [] : followups, choices, visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name), q, history), q, i.kind) };
+  return { ...r, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name), q, history), q, i.kind) };
 }

@@ -38,9 +38,13 @@ export function plainAnswer(text: string): string {
 }
 
 /** 서버 정리: 알 수 없는 [[…]] 는 안의 글만 남기고, 알약은 한 답에 3개까지만 둬요. */
+const HANJA_ALIAS: Record<string, string> = { 목: "나무", 화: "불", 토: "땅", 금: "쇠", 수: "물" };
+
 export function tidyMarkup(text: string): string {
   let n = 0;
-  return text.replace(/\[\[([^\]]{1,20})\]\]/g, (_m, inner: string) => {
+  return text.replace(/\[\[([^\]]{1,20})\]\]/g, (_m, raw: string) => {
+    // 모델이 [[수]]·[[토]] 처럼 한자 낱말로 쓰면 한글 이름으로 바꿔요(그대로 풀면 "수 기운"이 새어 나가요)
+    const inner = HANJA_ALIAS[raw] ?? raw;
     if (inner in ELEMENT_BY_NAME && n < 3) {
       n++;
       return `[[${inner}]]`;

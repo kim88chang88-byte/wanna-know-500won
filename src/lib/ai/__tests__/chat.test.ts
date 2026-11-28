@@ -264,6 +264,26 @@ describe("구체성·시점·행동 반복 방지", () => {
   });
 });
 
+describe("11-29 말 오류·오행 통일 보정", () => {
+  it("오행 낱말이 둘 이어진 꼴도 한글로", () => {
+    expect(fixTypos("수와 목의 부드러운 조화")).toBe("물과 나무의 부드러운 조화");
+    expect(fixTypos("목요일에 수와 토론이 있어")).toBe("목요일에 수와 토론이 있어");
+  });
+  it("한자 뒤 조사를 받침에 맞춘다", () => {
+    expect(fixTypos("땅 기운 무(戊)이 튼튼해")).toBe("땅 기운 무(戊)가 튼튼해");
+    expect(fixTypos("오(午)을 보면")).toBe("오(午)를 보면");
+  });
+  it("자주 나온 오타", () => {
+    expect(fixTypos("내 사주 타고난 사주을 보면")).toBe("타고난 사주를 보면");
+    expect(fixTypos("넣기 해 봐")).toBe("넣어 봐");
+    expect(fixTypos("어라운지 바쁜일")).toBe("어떤지 바쁜 일");
+    expect(fixTypos("만들어 져서")).toBe("만들어져서");
+  });
+  it("[[수]] 같은 한자 낱말 대괄호는 한글 이름으로", () => {
+    expect(polishChatAnswer("[[수]] 기운이 강해.", [], "").includes("수 기운")).toBe(false);
+  });
+});
+
 describe("반말 오타 보정", () => {
   it("고맙어를 고마워로 고친다", () => {
     expect(fixTypos("어린이원 대기 신청부터 해 봐.")).toBe("어린이집 대기 신청부터 해 봐.");

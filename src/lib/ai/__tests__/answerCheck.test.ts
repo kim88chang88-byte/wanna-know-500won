@@ -8,7 +8,7 @@ const good = [
   "이번 달 둘째 주 토요일에 이렇게 보내 봐. “지난번 얘기 재밌었어, 이번 주에 커피 한 잔 할래?”",
   "혹시 그 사람이 먼저 연락한 적은 있어?",
 ].join("\n\n");
-const longGood = good + "\n\n" + "가".repeat(1700) + ".\n\n상대가 먼저 연락한 적은 있어?";
+const longGood = good + "\n\n" + "가".repeat(1300) + ".\n\n상대가 먼저 연락한 적은 있어?";
 
 describe("classifyQuestion", () => {
   it("인사·고민·추천·그 밖을 나눈다", () => {
@@ -21,8 +21,8 @@ describe("classifyQuestion", () => {
 
 describe("lengthBand", () => {
   it("고민 상담은 첫 질문과 이어지는 질문의 분량이 다르다", () => {
-    expect(lengthBand("worry", 0)).toEqual({ min: 1800, max: 2500 });
-    expect(lengthBand("worry", 1)).toEqual({ min: 1200, max: 1900 });
+    expect(lengthBand("worry", 0)).toEqual({ min: 1100, max: 1800 });
+    expect(lengthBand("worry", 1)).toEqual({ min: 800, max: 1400 });
     expect(lengthBand("other", 0)).toBeNull();
   });
 });

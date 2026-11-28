@@ -48,16 +48,20 @@ export interface CheckResult {
   findings: Finding[];
 }
 
-/** 분량 목표 (docs/상담실-기준/prompt/02, chat.ts 의 answer 설명과 같아요) */
+/** 분량 목표 (docs/상담실-기준/prompt/02, chat.ts 의 answer 설명 기준) */
 export const LENGTH_BANDS = {
-  worryFirst: { min: 1800, max: 2500 },
-  worryNext: { min: 1200, max: 1900 },
+  // 목표는 첫 질문 1200~1600자(1400자 안팎)·이어지는 질문 900~1300자. 여기는 오탐을 줄이려고 조금 넉넉하게 봐요.
+  worryFirst: { min: 1100, max: 1800 },
+  worryNext: { min: 800, max: 1400 },
   infoFirst: { min: 880, max: 1800 },
   infoNext: { min: 600, max: 1200 },
 } as const;
 export const ANSWER_HARD_MAX = 2800;
 
-const WORRY = /(고민|걱정|불안|힘들|지쳐|지치|외로|속상|우울|짜증|서운|헤어|이별|썸|짝사랑|연락|전남친|남친|여친|남자친구|여자친구|바람|결혼|이직|퇴사|창업|승진|번아웃|월급|빚|대출|합격|시험|면접|아파|피곤|못 자|어떡|어떻게|할까|될까|해도 돼|일까|인데|는데|거든|어서|아서|싫어|그만두|말까)/;
+// 구체적인 사정·사람·결정이 보이는 말(5단계 대상)
+const CONCRETE = /(서운|헤어|이별|썸|짝사랑|연애|좋아해|사귀|만나|소개팅|고백|연락|답장|전남친|남친|여친|남자친구|여자친구|바람|결혼|친구|가족|부모|엄마|아빠|회사|직장|상사|동료|학교|이사|사업|이직|퇴사|창업|승진|번아웃|월급|빚|대출|돈|합격|시험|면접|아파|피곤|못 자|어떡|어떻게|할까|될까|해도 돼|일까|인데|는데|거든|말까|싫어|그만두)/;
+// 사정 없이 마음만 힘든 말(5단계를 쓰지 않는 쪽)
+const EMOTION_ONLY = /(고민|걱정|불안|힘들|지쳐|지치|외로|속상|우울|짜증)/;
 const INFO = /(추천|알려\s?줘|뭐\s?먹|뭐\s?입|뭐\s?할|어디\s?가|노래|메뉴|코스|맛집|소품|색깔|취미|여행)/;
 const GREETING = /^(안녕|하이|헬로|반가워|고마워|감사|잘 지내|ㅎㅇ)/;
 
@@ -65,7 +69,8 @@ const GREETING = /^(안녕|하이|헬로|반가워|고마워|감사|잘 지내|�
 export function classifyQuestion(q: string): QKind {
   const t = q.trim();
   if (t.length <= 15 && GREETING.test(t)) return "greeting";
-  if (WORRY.test(t)) return "worry";
+  if (CONCRETE.test(t)) return "worry";
+  if (EMOTION_ONLY.test(t)) return "other";
   if (INFO.test(t)) return "info";
   return "other";
 }
@@ -124,7 +129,7 @@ const PATTERNS: PatternRule[] = [
   { rule: "ban_write", label: "노트·메모 적기 제안(금지)", severity: "error", re: /(노트|메모장|메모)[^.!?\n]{0,10}(적|기록)|적어\s?(봐|보|두|놓|볼|줘)|적기\b/, skipIfQuestion: /(적어|메모|노트|기록)/ },
   { rule: "ban_tea", label: "차 한 잔 제안(금지)", severity: "error", re: /따뜻한\s?차|차\s?한\s?잔|티\s?한\s?잔|따뜻한\s?음료/, skipIfQuestion: /(차|음료|커피|티)/ },
   { rule: "prophecy", label: "예언·단정·확률 표현", severity: "error", re: /확률(이|은|도)?\s?(높|크|커|낮)|반드시|틀림없이|무조건|100\s?%|백\s?퍼센트|될\s?수밖에\s?없|(헤어지|망하|실패하)게\s?될\s?거/ },
-  { rule: "element_word", label: "오행 낱말 미통일(금·목·수·화·토 기운)", severity: "error", re: /(?<![가-힣])(금|목|수|화|토)\s?기운/ },
+  { rule: "element_word", label: "오행 낱말 미통일(금·목·수·화·토 기운)", severity: "error", re: /(?<![가-힣])(금|목|수|화|토)\s?기운|(?<![가-힣])(금|목|수|화|토)(와|과)\s?(금|목|수|화|토)(?=의|이|가|은|는|을|를|에|도|로|과|와|,|\s|\.|$)/ },
   { rule: "leak_term", label: "입력 항목 이름 누출", severity: "error", re: /(연애\s?재료|건강\s?재료|재물\s?재료|일\s?재료|미래시점사주|기운균형|도리\s?메모|입력에\s?(따르면|적힌|나온)|입력의)/ },
   { rule: "fraud_by_saju", label: "사주를 이유로 사기·위험을 말함(행동 신호로 말해야 함)", severity: "warn", re: /(사주|기운)[^.!?\n]{0,25}(사기|위험\s?신호|(?<![가-힣])속을\s?(수|거|까))/ },
   { rule: "forced_basis", label: "기운 개수에서 행동을 억지로 끌어낸 근거", severity: "warn", re: /(나무|불|땅|쇠|물)\s?기운이?\s?(부족|적|없)[^.!?\n]{0,40}(고민|망설|불안|선택)/ },
