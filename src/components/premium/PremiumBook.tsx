@@ -352,7 +352,7 @@ function Table({ t }: { t: BookTable }) {
 function LifeChart({ chart }: { chart: BookChart }) {
   const W = 320;
   const H = 200;
-  const padX = chart.axis ? 28 : 14;
+  const padX = chart.axis ? 40 : 14;
   const top = 26;
   const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
