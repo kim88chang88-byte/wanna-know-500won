@@ -77,7 +77,7 @@ export function lengthBand(kind: QKind, turn: number): { min: number; max: numbe
 }
 
 const TRAILING = /[\s\p{Extended_Pictographic}\uFE0F\u200D]+$/u;
-const stripTail = (s: string) => s.replace(TRAILING, "");
+const stripTail = (s: string) => s.replace(TRAILING, "").replace(/(\*\*)+$/, "").replace(TRAILING, "");
 
 function paragraphsOf(a: string): string[] {
   return a.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
@@ -126,7 +126,7 @@ const PATTERNS: PatternRule[] = [
   { rule: "prophecy", label: "예언·단정·확률 표현", severity: "error", re: /확률(이|은|도)?\s?(높|크|커|낮)|반드시|틀림없이|무조건|100\s?%|백\s?퍼센트|될\s?수밖에\s?없|(헤어지|망하|실패하)게\s?될\s?거/ },
   { rule: "element_word", label: "오행 낱말 미통일(금·목·수·화·토 기운)", severity: "error", re: /(?<![가-힣])(금|목|수|화|토)\s?기운/ },
   { rule: "leak_term", label: "입력 항목 이름 누출", severity: "error", re: /(연애\s?재료|건강\s?재료|재물\s?재료|일\s?재료|미래시점사주|기운균형|도리\s?메모|입력에\s?(따르면|적힌|나온)|입력의)/ },
-  { rule: "fraud_by_saju", label: "사주를 이유로 사기·위험을 말함(행동 신호로 말해야 함)", severity: "warn", re: /(사주|기운)[^.!?\n]{0,25}(사기|위험\s?신호|속을)/ },
+  { rule: "fraud_by_saju", label: "사주를 이유로 사기·위험을 말함(행동 신호로 말해야 함)", severity: "warn", re: /(사주|기운)[^.!?\n]{0,25}(사기|위험\s?신호|(?<![가-힣])속을\s?(수|거|까))/ },
   { rule: "forced_basis", label: "기운 개수에서 행동을 억지로 끌어낸 근거", severity: "warn", re: /(나무|불|땅|쇠|물)\s?기운이?\s?(부족|적|없)[^.!?\n]{0,40}(고민|망설|불안|선택)/ },
   { rule: "markdown_head_list", label: "마크다운 제목·목록 사용", severity: "warn", re: /^(#{1,6}\s|\s*[-*•]\s|\s*\d+[.)]\s)/m },
 ];

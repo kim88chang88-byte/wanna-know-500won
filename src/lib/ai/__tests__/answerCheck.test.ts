@@ -96,3 +96,19 @@ describe("summarize", () => {
     expect(summarize([]).avgLength).toBe(0);
   });
 });
+
+describe("오탐 방지", () => {
+  const q = "친구가 내 전남친이랑 사귀어. 어떻게 해야 해?";
+  it("마지막 문장이 강조(**)로 감싸져도 끝 문장 판정을 정상으로 한다", () => {
+    const a = "공감이야.\n\n근거야.\n\n적용이야.\n\n**이번 달 둘째 주에 한 줄로 전해 봐.**";
+    const rules = checkAnswer({ question: q, answer: a, turn: 0 }).findings.map((f) => f.rule);
+    expect(rules).not.toContain("no_terminal");
+  });
+  it("'머릿속을' 은 '속을' 사기 경고로 오인하지 않는다", () => {
+    const a = "기운과 내 자리가 서로 부딪치면서 머릿속을 바쁘게 만들어.";
+    expect(checkAnswer({ question: "몰라 그냥", answer: a, turn: 0 }).findings.map((f) => f.rule)).not.toContain("fraud_by_saju");
+  });
+  it("사주를 이유로 속을 수 있다고 말하면 잡는다", () => {
+    expect(checkAnswer({ question: "코인 하자는데", answer: "사주의 기운이 약해서 쉽게 속을 수 있어.", turn: 0 }).findings.map((f) => f.rule)).toContain("fraud_by_saju");
+  });
+});
