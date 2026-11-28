@@ -242,25 +242,23 @@ function WhoPicker({ face, me, people, onMe, onPerson, onNew }: { face: { fortun
   );
 }
 
-/** 기억해 둔 사람을 눌러서 고르는 줄. 궁합 상대에도, 다른 운세를 볼 때 "내 자리"에도 같이 써요. */
-function SavedPeoplePicker({ people, onPick, title }: { people: SavedPerson[]; onPick: (p: SavedPerson) => void; title: string }) {
+/** 궁합 상대 고르기: 기억해 둔 사람을 줄로 보여 주고, 없으면 "새로 입력"으로 넘어가요. */
+function PartnerList({ people, onPick, onNew }: { people: SavedPerson[]; onPick: (p: SavedPerson) => void; onNew: () => void }) {
+  const card = "relative mx-auto flex w-full items-center justify-center rounded-2xl border px-7 py-3 text-center transition-colors";
   return (
-    <div data-testid="saved-people" className="mb-3 rounded-xl bg-brand-50 border border-brand-100 px-3 py-2.5">
-      <p className="text-[11px] font-bold text-brand-700 mb-1.5">{title}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {people.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            data-testid="saved-person"
-            onClick={() => onPick(p)}
-            className="rounded-full bg-white border border-brand-200 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100"
-          >
-            {p.label}
-            {p.label !== autoLabel(p.birth) && <span className="ml-1 font-normal text-gray-500">{profileSummary(p.birth).split(" ")[0]}</span>}
-          </button>
-        ))}
-      </div>
+    <div data-testid="saved-people" className="mb-3 space-y-2">
+      {people.map((p) => (
+        <button key={p.id} type="button" data-testid="saved-person" onClick={() => onPick(p)} className={`${card} border-brand-100 bg-white hover:bg-brand-50`}>
+          <span>
+            <b className="block text-sm text-gray-800">{p.label}</b>
+            <span className="text-[11px] text-gray-500">{profileSummary(p.birth)}</span>
+          </span>
+          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400">›</span>
+        </button>
+      ))}
+      <button type="button" data-testid="partner-new" onClick={onNew} className={`${card} border-dashed border-brand-200 bg-white text-sm font-bold text-brand-600 hover:bg-brand-50`}>
+        <span>+ 목록에 없는 사람 새로 입력</span>
+      </button>
     </div>
   );
 }
@@ -539,6 +537,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const [savePerson, setSavePerson] = useState(false); // 기본은 꺼짐: 이용자가 직접 켜야 저장해요 (로그인한 회원만 보여요)
   const [personLabel, setPersonLabel] = useState("");
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
+  /** 궁합 상대: 기억해 둔 사람 목록에서 "새로 입력"을 눌렀는지 */
+  const [partnerNew, setPartnerNew] = useState(false);
   // 링크로 받아 온 상대 정보: 상대에게 "확인 뒤 24시간 안에 지워진다"고 약속했으니 내 "기억해 둔 사람"에는 저장하지 않아요
   const [fromInvite, setFromInvite] = useState(false);
   // 궁합이 아닌 풀이에서, 지금 적은 정보가 다른 사람 것일 때 기억해 두기 (선택 동의, 기본은 꺼짐)
@@ -609,6 +609,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   }
 
   // 운세를 볼 사람 고르기 (로그인 회원이 기억해 둔 사람이 있을 때만, 궁합이 아닌 풀이에서)
+  /** 궁합 상대 고르기: 로그인했고 기억해 둔 사람이 있으면 목록부터 보여 줘요(링크로 받은 사람이 있으면 건너뜀). */
+  const partnerList = compat && loggedIn && people.length > 0 && !partnerNew && !fromInvite;
   const whoOpen = loggedIn && !compat && people.length > 0 && !whoDone;
   function chooseMe() {
     setSubject(null);
@@ -1119,7 +1121,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           <div className="flex items-start gap-2.5 mb-4">
             <DoriSpeaker fortune={target.fortune} premium={target.premium} />
             <p className="flex-1 rounded-2xl rounded-tl-sm bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-sm text-gray-800">
-              {BUBBLE[step]}
+              {step === "pdate" && partnerList ? "이번엔 궁합을 볼 상대방이야! 누구랑 볼까? 💞" : BUBBLE[step]}
             </p>
           </div>
 
@@ -1180,14 +1182,19 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {step === "birth" && <CombinedBirthFields key={meKey} f={form} patch={update} />}
           {step === "mbti" && <MbtiPicker value={form.mbti} onChange={(v) => update({ mbti: v })} />}
           {(step === "date" || step === "time" || step === "gender") && <BirthStepFields kind={step} f={form} patch={update} />}
-          {step === "pdate" && people.length > 0 && <SavedPeoplePicker people={people} onPick={pickPerson} title="기억해 둔 사람 (눌러서 바로 불러와)" />}
+          {step === "pdate" && partnerList && <PartnerList people={people} onPick={pickPerson} onNew={() => setPartnerNew(true)} />}
+          {step === "pdate" && !partnerList && loggedIn && people.length > 0 && (
+            <button type="button" data-testid="partner-back-list" onClick={() => setPartnerNew(false)} className="mb-2 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+              ‹ 기억해 둔 사람 목록으로
+            </button>
+          )}
           {step === "pdate" && <InvitePanel loggedIn={loggedIn} onRequestLogin={onRequestLogin} onTaken={takeInvited} />}
           {step === "pdate" && !loggedIn && (
             <p data-testid="people-nudge" className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-center text-[11px] font-bold text-amber-900">
               ❄️ 로그인하면 상대방 정보를 기억해 두고, 다음에 눌러서 바로 고를 수 있어
             </p>
           )}
-          {(step === "pdate" || step === "ptime" || step === "pgender") && (
+          {(step === "pdate" || step === "ptime" || step === "pgender") && !(step === "pdate" && partnerList) && (
             <BirthStepFields kind={step === "pdate" ? "date" : step === "ptime" ? "time" : "gender"} f={partner} patch={updatePartner} />
           )}
 
@@ -1388,12 +1395,12 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 이전
               </button>
             )}
-            <button
+            {!(step === "pdate" && partnerList) && <button
               type="submit"
               className="flex-1 py-2.5 rounded-full bg-brand-600 text-white font-cute font-normal text-sm shadow-md hover:bg-brand-700 transition-colors"
             >
               {isLast ? "풀이 보기 ✧" : step === "concern" && form.concernTags.length === 0 && !form.concernText.trim() ? "건너뛰기" : step === "mbti" && !form.mbti ? "건너뛰기" : "다음"}
-            </button>
+            </button>}
           </div>
           <p className="mt-3 text-center text-[10px] text-gray-400">* 베타 기간이라 결제는 발생하지 않아.</p>
         </form>
