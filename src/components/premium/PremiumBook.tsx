@@ -159,6 +159,9 @@ function withChars(text: string, keyBase: number): React.ReactNode {
   return out;
 }
 
+/** 십이운성 장 첫 말풍선 맨 앞: 십이운성이 뭔지 한 문장으로 */
+const STAGE12_INTRO = "십이운성은 기운이 아기로 태어나 자라고, 절정을 지나 쉬었다가 다시 태어나는 한 사이클을 열두 단계로 나눈 거야.";
+
 const PILLAR_TERMS = ["연주", "월주", "일주", "시주"];
 /** 사주 용어(기둥 이름·십성 이름)를 찾는 식. 앞뒤 따옴표와 예전 풀이 괄호("(쉽게 말하면 …)"·"(돌)")는 같이 먹어서 새로 정리해요.
  * 한글 낱말 가운데이거나(일주일·상관없다), 조사·문장부호가 바로 뒤에 오지 않으면 다른 뜻으로 보고 건드리지 않아요. */
@@ -1581,7 +1584,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
 
         {/* 도리 한 마리에 말풍선 하나: AI 한 줄이 있으면 그것을, 없으면 쪽 첫 문장을 보여. */}
         <div data-testid={page.key === "concernTop" ? "book-opening" : page.note ? "book-note" : "book-lead"}>
-          <BubbleRow text={page.key === "pillars" ? PILLARS_BUBBLE : page.key === "tengods" ? TENGODS_BUBBLE : nature5Opening ?? (page.key === "concernTop" ? openingBubble(report.viewerName) : page.key === "preface" ? prefaceBubble(report.viewerName) : page.note ? dropLight(page.note) : page.lead)} img={pic} />
+          <BubbleRow text={page.key === "stage12" ? `${STAGE12_INTRO} ${page.note ? dropLight(page.note) : page.lead}` : page.key === "pillars" ? PILLARS_BUBBLE : page.key === "tengods" ? TENGODS_BUBBLE : nature5Opening ?? (page.key === "concernTop" ? openingBubble(report.viewerName) : page.key === "preface" ? prefaceBubble(report.viewerName) : page.note ? dropLight(page.note) : page.lead)} img={pic} />
         </div>
 
         {opening && !nature5Opening && (

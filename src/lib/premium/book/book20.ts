@@ -175,7 +175,7 @@ export function buildBook20(r: SajuResult, ctx: BookContext): BookPage[] {
       key: "stage12",
       title: "제4장 · 나의 운, 이렇게 흘러간다 - 십이운성 분석",
       subtitle: "CHAPTER 4",
-      lead: cur ? `지금은 ${cur.ganzhi} 대운, 십이운성으로는 ‘${(cur as unknown as Record<string, string>)["12unsung"] ?? ""}’ 단계에 있어.` : "인생의 시기마다 기운의 세기가 어떻게 달라지는지 봐.",
+      lead: cur ? `지금 걷고 있는 ${cur.startAge}~${cur.endAge}세의 ${cur.ganzhi} 대운은 십이운성으로 ‘${(cur as unknown as Record<string, string>)["12unsung"] ?? ""}’ 단계에 있어.` : "인생의 시기마다 기운의 세기가 어떻게 달라지는지 봐.",
       sections: [
         { heading: "십이운성이란?", body: "기운이 태어나 자라고, 절정을 지나 쉬었다가 다시 시작하는 열두 단계를 말해. 장생·목욕·관대·건록·제왕·쇠·병·사·묘·절·태·양의 순서로 흐르고, 어느 단계에 있든 좋고 나쁨이 아니라 ‘지금 어울리는 속도’를 알려 주는 신호야." },
         stageGlossary(),
