@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
-const TITLE = "도유사주";
-const DESCRIPTION = "궁금하면 500원! 도리의 오늘의 운세, 매일 첫 1회 무료";
+const TITLE = "도유사주 | 생년월일로 보는 오늘의 운세";
+const DESCRIPTION = "생일만 넣으면 오늘의 한마디가 무료! 수달 도사 도리가 풀어 주는 사주·궁합·신년운. 매일 첫 1회 무료";
 
 export const metadata: Metadata = {
   // 공유할 때 미리보기 주소를 만들 기준 주소 (배포 주소를 NEXT_PUBLIC_SITE_URL 로 넣어요)
