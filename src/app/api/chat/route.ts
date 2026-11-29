@@ -199,6 +199,14 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ answer, followups: reply.followups, choices: [], visual: null, outfit: null, memo, unable: true, refunded, left: refunded ? await quotaLeft(db, target) : (taken?.left ?? 0) });
     }
+    // 갈림길 되묻기(풀이 없이 되묻기만 한 짧은 답)는 질문 횟수에서 빼지 않아요. 선택지로 답한 다음 턴의 진짜 답에서 1번 써요.
+    if (reply.clarify === true) {
+      if (taken && taken.left >= 0) await refundQuestion(db, target, taken.via);
+      if (dayTaken) await refundLimit("chat-day", `u:${session.sub}`, DAY_CAP, DAY_MS);
+      taken = null;
+      dayTaken = false;
+      return NextResponse.json({ answer: reply.answer, followups: [], choices: reply.choices, clarify: true, visual: null, outfit: null, sticker: null, memo: null, left: await quotaLeft(db, target) });
+    }
     // 옷 질문이면 이용자 성별과 색에 맞는 착장 이미지를 붙여요 (미리 만든 이미지 중에서 고르기만 해서 AI 비용이 없어요)
     const paletteLabels = reply.visual?.kind === "palette" ? reply.visual.items.map((i) => i.label) : [];
     const outfit = !about && isOutfitQuestion(last) ? pickOutfit(birth.gender, last, paletteLabels) : null;

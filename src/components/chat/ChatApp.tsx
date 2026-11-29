@@ -98,6 +98,8 @@ interface Bubble extends ChatMsg {
   visual?: ChatVisual | null;
   /** 옷 질문에 붙는 착장 카드 */
   outfit?: OutfitPick | null;
+  /** 갈림길 되묻기 답(질문 횟수가 줄지 않았어요) */
+  clarify?: boolean;
   /** 답 끝에 붙는 도리 스티커 이름 */
   sticker?: string | null;
   /** 도리가 되물은 질문에 눌러서 답하는 선택지 */
@@ -424,7 +426,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ctx, ...(useAbout ? { about: useAbout } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
       });
-      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; choices?: unknown; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
+      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
       if (res.status === 402 && data?.code === "quota") {
         // 질문을 다 쓴 경우: 방금 보낸 말은 입력창으로 돌려놓고 "조약돌로 더하기" 카드를 보여 줘요
         setLeft(0);
@@ -444,7 +446,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       if (!res.ok || !data?.answer) throw new Error(data?.error ?? "도리가 잠깐 물놀이하러 갔어. 다시 보내 볼래?");
       if (typeof data.left === "number") setLeft(data.left);
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
-      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && !([...next].reverse().find((x) => x.role === "dori" && !x.log)?.sticker) && [...next].reverse().find((x) => x.role === "dori" && x.sticker)?.sticker !== data.sticker ? { sticker: data.sticker } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
+      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && !([...next].reverse().find((x) => x.role === "dori" && !x.log)?.sticker) && [...next].reverse().find((x) => x.role === "dori" && x.sticker)?.sticker !== data.sticker ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
     } catch (e) {
@@ -664,6 +666,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                     {c}
                   </button>
                 ))}
+              {m.clarify && <p className="basis-full text-[10.5px] text-slate-400" data-testid="clarify-free">골라 주면 도리가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
               </div>
             )}
             </Fragment>

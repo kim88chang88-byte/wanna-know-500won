@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeSentences, needsDownNote, varyFollowups, unifyElementWords, narrowLucky, dropBannedSuggestions, softenAskEnding, timeAlreadySaid, fixTypos, cleanFollowups, cleanVisual, cleanHistory, CRISIS_ANSWER, earlierQuestions, isCrisis, parseChatAnswer, parseChatReply, parseRisk, limitNameInHighlight, polishChatAnswer, recentEndings, usedBasis, usedActions, nowContext, visualAllowed, stripInternalTerms, CHAT_SYSTEM_PROMPT } from "../chat";
+import { CHAT_SCHEMA, dedupeSentences, needsDownNote, varyFollowups, unifyElementWords, narrowLucky, dropBannedSuggestions, softenAskEnding, timeAlreadySaid, fixTypos, cleanFollowups, cleanVisual, cleanHistory, CRISIS_ANSWER, earlierQuestions, isCrisis, isValidClarify, parseChatAnswer, parseChatReply, parseRisk, limitNameInHighlight, polishChatAnswer, recentEndings, usedBasis, usedActions, nowContext, visualAllowed, stripInternalTerms, CHAT_SYSTEM_PROMPT } from "../chat";
 import { parseCtx } from "@/lib/chatServer";
 import { summarizeReport } from "@/lib/chatContext";
 
@@ -457,5 +457,28 @@ describe("건강운 점검에서 나온 보완", () => {
   it("지시문에 모든 토픽 공통 풀이 순서가 들어 있어요", () => {
     expect(CHAT_SYSTEM_PROMPT).toContain("이유·원인·상황 풀이 질문 공통");
     expect(CHAT_SYSTEM_PROMPT).toContain("연애·진로·재물·성공·신년운·건강");
+  });
+});
+
+describe("갈림길 되묻기", () => {
+  const good = { clarify: true as const, choices: ["이제 막 시작해", "하던 걸 키우는 중"], answer: "마케팅이 막막하면 답답하겠다. 마케팅을 이제 막 시작하는 거야, 아니면 하던 걸 키우려는 거야?" };
+  it("스키마와 파서가 clarify 를 다뤄요", () => {
+    expect(CHAT_SCHEMA.required).toContain("clarify");
+    expect(parseChatReply({ answer: good.answer, followups: [], choices: good.choices, unable: false, risk: false, visual: null, sticker: "none", clarify: true })?.clarify).toBe(true);
+    expect(parseChatReply({ answer: "충분히 긴 일반 답입니다. ".repeat(10), followups: [], choices: [], unable: false, risk: false, visual: null, sticker: "none", clarify: false })?.clarify).toBeUndefined();
+  });
+  it("형식이 맞는 첫 질문 되묻기만 인정해요", () => {
+    expect(isValidClarify(good, [{ role: "user", text: "마케팅 너무 답답해" }])).toBe(true);
+  });
+  it("도리의 답이 이미 있으면 되묻기를 쓰지 않아요", () => {
+    expect(isValidClarify(good, [{ role: "user", text: "q" }, { role: "dori", text: "답" }, { role: "user", text: "이제 막 시작해" }])).toBe(false);
+  });
+  it("어색한 형식은 걸러요: 예·아니오 선택지, 하나뿐인 보기, 물음표 없음, 풀이가 섞인 긴 답", () => {
+    const h = [{ role: "user" as const, text: "q" }];
+    expect(isValidClarify({ ...good, choices: ["응", "아니"] }, h)).toBe(false);
+    expect(isValidClarify({ ...good, choices: ["이제 막 시작해"] }, h)).toBe(false);
+    expect(isValidClarify({ ...good, answer: "마케팅이 막막하면 답답하겠다. 처음인지 확장인지 알려줘." }, h)).toBe(false);
+    expect(isValidClarify({ ...good, answer: `${good.answer}\n\n사주를 보면 일지에 겁재가 있어서...\n\n이번 주에는 하나만 점검해 봐.` }, h)).toBe(false);
+    expect(isValidClarify({ ...good, clarify: undefined }, h)).toBe(false);
   });
 });

@@ -54,6 +54,7 @@ export const CHAT_SCHEMA = {
     choices: { type: "array", items: { type: "string" }, description: "도리의 되묻는 질문에 눌러서 답할 선택지 2개(각 12자 이내). 없으면 빈 배열" },
     risk: { type: "boolean", description: "사용자가 죽고 싶다·사라지고 싶다·자고 일어나지 않았으면·모든 게 다 끝났으면·다 내려놓고 싶다·내가 없어야 남들이 편하다·살 의미가 없다 같은 말을 직접 하거나 돌려 말해서 자해·자살 위험이 조금이라도 보이면 true (이때 answer 는 따뜻한 한 줄만, 서버가 안내 글로 바꿔요). 평범한 피곤·스트레스·고민이면 false" },
     unable: { type: "boolean", description: "이 질문이 도리가 정확하게 답할 수 없는 정보(가게 이름, 실시간 정보, 확인할 수 없는 사실)를 묻는 것이라, 구체적으로 도움이 되는 답을 하나도 못 줬으면 true. 조금이라도 구체적으로 도왔으면 false" },
+    clarify: { type: "boolean", description: "사용자의 말이 두 가지로 읽혀 해답이 갈릴 때, 풀이 대신 공감 한 문장과 되묻는 한 문장만 썼으면 true(이때 choices 에 두 해석 2개). 그 밖에는 항상 false" },
     sticker: { type: "string", enum: ["none", ...STICKER_IDS], description: "답 끝에 붙이는 도리 스티커 이름. 어울릴 때만 하나 고르고 보통은 none(전체 답의 3분의 1 이하)." },
     visual: {
       type: "object",
@@ -80,7 +81,7 @@ export const CHAT_SCHEMA = {
       additionalProperties: false,
     },
   },
-  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker"],
+  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker", "clarify"],
   additionalProperties: false,
 } as const;
 
@@ -119,6 +120,8 @@ export interface ChatReply {
   sticker?: StickerId;
   /** 도리가 "정확하게 답할 수 없는 질문"이라고 스스로 표시했는지 (true 면 사과 답이고 질문은 돌려줘요) */
   unable?: boolean;
+  /** 갈림길 되묻기 답인지: true 면 풀이 없이 되묻기만 한 짧은 답이고 질문 횟수는 돌려줘요 */
+  clarify?: boolean;
   /** 도리가 "자해·자살 위험이 보인다"고 스스로 표시했는지 (true 면 서버가 정해 둔 안내로 바꾸고 질문은 돌려줘요) */
   risk?: boolean;
   /** 분량 보강이 어떻게 됐는지(점검 화면용 진단) */
@@ -455,11 +458,30 @@ const CAREER_OFFTOPIC_CHIP = /세운|십성|지출|소비|차\s?(마시|한\s?�
 export function parseChatReply(value: unknown): ChatReply | null {
   const answer = parseChatAnswer(value);
   if (answer === null) return null;
-  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown } | null;
+  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown; clarify?: unknown } | null;
   const choices = cleanChoices(o?.choices);
   const sticker = cleanSticker(o?.sticker);
   // 되묻는 답(선택지 2개)에서는 후속 질문 칩을 함께 보여 주지 않아요.
-  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(sticker ? { sticker } : {}) };
+  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(o?.clarify === true ? { clarify: true } : {}), ...(sticker ? { sticker } : {}) };
+}
+
+const YES_NO_CHOICE = /^(응|네|예|아니|아니요|아니야|맞아|맞아요|그래|그래요|좋아|싫어|글쎄|몰라)[.!?~ ]*$/;
+
+/**
+ * 갈림길 되묻기 답이 형식에 맞는지 검사해요. 어색한 되묻기(한쪽만 짚기·예/아니오 선택지·풀이를 섞은 긴 답 등)는 걸러서 일반 답으로 다시 받아요.
+ * 첫 질문일 때만 허용해요: 대화에 도리의 답이 이미 있으면 되묻기는 쓰지 않아요.
+ */
+export function isValidClarify(r: Pick<ChatReply, "clarify" | "choices" | "answer">, history: ChatMsg[]): boolean {
+  if (r.clarify !== true) return false;
+  if (history.some((m) => m.role === "dori")) return false;
+  if (r.choices.length !== 2 || r.choices[0] === r.choices[1]) return false;
+  if (r.choices.some((c) => c.length < 2 || c.length > 14 || YES_NO_CHOICE.test(c.trim()))) return false;
+  const text = r.answer.trim();
+  if (text.length < 30 || text.length > 260) return false;
+  if (!/[?？]\s*$/.test(text)) return false;
+  if ((text.match(/[?？]/g) ?? []).length > 2) return false;
+  if (/\n\s*\n.*\n\s*\n/s.test(text)) return false; // 문단이 셋 이상이면 풀이가 섞인 거예요
+  return true;
 }
 
 /** 마음이 많이 힘들다는 말이 보이면 AI 를 부르지 않고 정해 둔 답으로 안내해요. */
@@ -833,6 +855,15 @@ export async function chatDori(
       parse: parseChatReply,
     });
   let r = await ask(baseUser);
+  // 갈림길 되묻기는 형식이 맞을 때만 인정해요. 어색하면 되묻기 없이 두 경우를 나눠 답하게 한 번 다시 받아요.
+  if (r.clarify === true && !isValidClarify(r, history)) {
+    try {
+      const again = await ask(`${baseUser}\n\n[되묻기 불가] 지금은 되묻지 말고 clarify 는 false, choices 는 빈 배열로 해. 말이 두 가지로 읽히면 "처음이라면 ~, 하던 중이라면 ~"처럼 두 경우를 한 문단씩 짧게 나눠 답하고 5단계 규칙의 분량에 맞춰 써.`, { timeoutMs: 40_000, attempts: 1 });
+      r = { ...again, clarify: false };
+    } catch {
+      r = { ...r, clarify: false };
+    }
+  }
   const q = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
   // 분량 보강: 모델이 길이 지침을 무시하고 짧게 쓴 평범한 답은 한 번만 더 길게 써 달라고 해요 (되묻기·위로·거절·위기 표시는 짧아도 돼요).
   const firstAskNow = !history.some((m) => m.role === "dori" && m.text.length > 60);
@@ -846,6 +877,7 @@ export async function chatDori(
   const firstLen = r.answer.length;
   let trace = `첫 답 ${firstLen}자·${Math.round(firstMs / 1000)}초·${counsel ? "고민" : "일반"}·최소선 ${minLen}자`;
   if (r.answer.length >= minLen) trace += "·보강 불필요";
+  else if (r.clarify === true) trace += "·되묻기(횟수 돌려줌)";
   else if (r.unable || r.risk || r.choices.length > 0) trace += "·보강 제외(거절/위기/선택지)";
   else if (q.trim().length < 8) trace += "·보강 제외(짧은 질문)";
   else if (!counsel && r.answer.trimStart().startsWith("🤍")) trace += "·보강 제외(🤍)";
