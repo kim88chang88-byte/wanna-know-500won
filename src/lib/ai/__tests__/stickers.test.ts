@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cleanSticker, fitSticker, stickerAfter, STICKER_IDS } from "../stickers";
+import { cleanSticker, fitSticker, stickerAfter, stickerAllowed, topicOf, STICKER_IDS } from "../stickers";
 import { CHAT_SCHEMA } from "../chat";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -37,5 +37,22 @@ describe("fitSticker", () => {
     expect(fitSticker("drained", "올해 재물운 알려줘")).toBeNull();
     expect(fitSticker("heart", "올해 재물운 알려줘")).toBe("heart");
     expect(fitSticker(null, "답답해")).toBeNull();
+  });
+});
+
+describe("stickerAllowed", () => {
+  it("앞 답에 스티커가 없으면 언제나 허용", () => {
+    expect(stickerAllowed(false, "연애 어때?", "그럼 어떡해?")).toBe(true);
+  });
+  it("같은 주제 이어 묻기는 건너뜀", () => {
+    expect(stickerAllowed(true, "남친이랑 헤어질까", "그럼 어떡해?")).toBe(false);
+    expect(stickerAllowed(true, "남친이랑 헤어질까", "결혼은 언제쯤 해?")).toBe(false);
+  });
+  it("주제가 완전히 바뀌면 허용", () => {
+    expect(stickerAllowed(true, "남친이랑 헤어질까", "이직 해도 될까?")).toBe(true);
+  });
+  it("주제를 못 알아보면 같은 주제로 봄", () => {
+    expect(topicOf("그럼 어떡해?")).toBeNull();
+    expect(stickerAllowed(true, "이직 고민이야", "올해 운은?")).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ import AboutSheet from "@/components/chat/AboutSheet";
 import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
-import { STICKER_IDS, stickerAfter } from "@/lib/ai/stickers";
+import { STICKER_IDS, stickerAfter, stickerAllowed } from "@/lib/ai/stickers";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -132,6 +132,16 @@ function ElementPill({ el }: { el: Element }) {
       {PILL_NAME[el]}
     </span>
   );
+}
+
+/** 바로 앞 도리 답에 스티커가 있었으면, 같은 주제가 이어질 땐 건너뛰고 주제가 바뀌었을 땐 붙여요 */
+function stickerOk(next: Bubble[]): boolean {
+  const real = next.filter((x) => !x.log);
+  const prevDori = [...real].reverse().find((x) => x.role === "dori");
+  const users = real.filter((x) => x.role === "user");
+  const cur = users[users.length - 1]?.text ?? "";
+  const prevQ = users.length > 1 ? users[users.length - 2].text : null;
+  return stickerAllowed(!!prevDori?.sticker, prevQ, cur);
 }
 
 function rich(text: string): ReactNode[] {
@@ -450,7 +460,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       if (!res.ok || !data?.answer) throw new Error(data?.error ?? "도리가 잠깐 물놀이하러 갔어. 다시 보내 볼래?");
       if (typeof data.left === "number") setLeft(data.left);
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
-      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && !([...next].reverse().find((x) => x.role === "dori" && !x.log)?.sticker) && [...next].reverse().find((x) => x.role === "dori" && x.sticker)?.sticker !== data.sticker ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
+      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
     } catch (e) {

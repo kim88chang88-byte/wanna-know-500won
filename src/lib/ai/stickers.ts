@@ -55,3 +55,31 @@ export function fitSticker(id: StickerId | null | undefined, userText: string): 
   if (ok) return id;
   return HURT_SAID.test(t) ? "pat" : null;
 }
+
+/** 이야기 주제 묶음(키워드). 한 질문에 여러 주제가 섞이면 가장 먼저 걸리는 것 하나만 봐요 */
+const TOPICS: Array<[string, RegExp]> = [
+  ["love", /연애|애인|남친|여친|남자친구|여자친구|썸|짝사랑|결혼|이별|헤어|재회|소개팅|고백|궁합|전남친|전여친/],
+  ["work", /직장|회사|이직|퇴사|취업|면접|상사|동료|승진|커리어|사업|창업|일이|업무|프로젝트|야근/],
+  ["money", /돈|재물|재테크|투자|주식|월급|연봉|빚|대출|부자|저축|코인|로또|부동산/],
+  ["health", /건강|아프|병원|다이어트|운동|수술|체력|수면|불면|컨디션/],
+  ["study", /시험|공부|합격|입시|수능|자격증|학교|대학|성적|유학/],
+  ["family", /부모|엄마|아빠|가족|형제|자매|자녀|아이|시댁|친정|친구|인간관계/],
+  ["move", /이사|여행|이민|집|해외/],
+];
+
+export function topicOf(text: string): string | null {
+  for (const [k, re] of TOPICS) if (re.test(text ?? "")) return k;
+  return null;
+}
+
+/**
+ * 스티커를 붙여도 되는지: 같은 이야기가 이어지는 중이면 바로 앞 답에 스티커가 있을 때 건너뛰고(연달아 붙으면 어색),
+ * 질문 주제가 완전히 바뀌었으면 앞 답에 스티커가 있었어도 새로 붙일 수 있어요.
+ * 주제를 알 수 없는 질문("그럼 어떡해?" 같은 이어 묻기)은 같은 주제로 봐요.
+ */
+export function stickerAllowed(prevAnswerHadSticker: boolean, prevQuestion: string | null, question: string): boolean {
+  if (!prevAnswerHadSticker) return true;
+  const now = topicOf(question);
+  const before = prevQuestion ? topicOf(prevQuestion) : null;
+  return now !== null && before !== null && now !== before;
+}
