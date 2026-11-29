@@ -18,6 +18,8 @@ import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
 import ElementTile from "@/components/ElementTile";
+import TermTip from "@/components/chat/TermTip";
+import { splitTerms } from "@/lib/termGloss";
 import type { Element } from "@/lib/saju/constants";
 
 const GREETING: Record<ChatKind, string> = {
@@ -159,7 +161,9 @@ function richBold(text: string, k: number): ReactNode[] {
     t.startsWith("**") && t.endsWith("**") && t.length > 4 ? (
       <Highlight key={`${k}-${i}`} text={t.slice(2, -2)} />
     ) : (
-      <span key={`${k}-${i}`}>{t}</span>
+      <span key={`${k}-${i}`}>
+        {splitTerms(t).map((p, j) => ("term" in p ? <TermTip key={j} term={p.term} /> : <Fragment key={j}>{p.text}</Fragment>))}
+      </span>
     ),
   );
 }
