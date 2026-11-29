@@ -134,14 +134,10 @@ function ElementPill({ el }: { el: Element }) {
   );
 }
 
-/** 바로 앞 도리 답에 스티커가 있었으면, 같은 주제가 이어질 땐 건너뛰고 주제가 바뀌었을 땐 붙여요 */
-function stickerOk(next: Bubble[]): boolean {
-  const real = next.filter((x) => !x.log);
-  const prevDori = [...real].reverse().find((x) => x.role === "dori");
-  const users = real.filter((x) => x.role === "user");
-  const cur = users[users.length - 1]?.text ?? "";
-  const prevQ = users.length > 1 ? users[users.length - 2].text : null;
-  return stickerAllowed(!!prevDori?.sticker, prevQ, cur);
+/** 바로 앞 도리 답에 스티커가 있었으면, 이어 묻기일 땐 건너뛰고 AI 가 "새 이야기"라고 표시했을 땐 붙여요 */
+function stickerOk(next: Bubble[], newTopic: boolean): boolean {
+  const prevDori = [...next.filter((x) => !x.log)].reverse().find((x) => x.role === "dori");
+  return stickerAllowed(!!prevDori?.sticker, newTopic);
 }
 
 function rich(text: string): ReactNode[] {
@@ -440,7 +436,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ctx, ...(useAbout ? { about: useAbout } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
       });
-      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
+      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; newTopic?: boolean; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
       if (res.status === 402 && data?.code === "quota") {
         // 질문을 다 쓴 경우: 방금 보낸 말은 입력창으로 돌려놓고 "조약돌로 더하기" 카드를 보여 줘요
         setLeft(0);
@@ -460,7 +456,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       if (!res.ok || !data?.answer) throw new Error(data?.error ?? "도리가 잠깐 물놀이하러 갔어. 다시 보내 볼래?");
       if (typeof data.left === "number") setLeft(data.left);
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
-      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
+      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
     } catch (e) {

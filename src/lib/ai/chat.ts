@@ -54,6 +54,7 @@ export const CHAT_SCHEMA = {
     choices: { type: "array", items: { type: "string" }, description: "도리의 되묻는 질문에 눌러서 답할 선택지 2개(각 12자 이내). 없으면 빈 배열" },
     risk: { type: "boolean", description: "사용자가 죽고 싶다·사라지고 싶다·자고 일어나지 않았으면·모든 게 다 끝났으면·다 내려놓고 싶다·내가 없어야 남들이 편하다·살 의미가 없다 같은 말을 직접 하거나 돌려 말해서 자해·자살 위험이 조금이라도 보이면 true (이때 answer 는 따뜻한 한 줄만, 서버가 안내 글로 바꿔요). 평범한 피곤·스트레스·고민이면 false" },
     unable: { type: "boolean", description: "이 질문이 도리가 정확하게 답할 수 없는 정보(가게 이름, 실시간 정보, 확인할 수 없는 사실)를 묻는 것이라, 구체적으로 도움이 되는 답을 하나도 못 줬으면 true. 조금이라도 구체적으로 도왔으면 false" },
+    newTopic: { type: "boolean", description: "이번 질문이 바로 앞 이야기를 이어 묻거나 파고드는 질문이면 false, 같은 큰 분야여도 다른 상황·대상·고민으로 넘어간 새 이야기이거나 대화의 첫 질문이면 true." },
     clarify: { type: "boolean", description: "사용자의 말이 두 가지로 읽혀 해답이 갈릴 때, 풀이 대신 공감 한 문장과 되묻는 한 문장만 썼으면 true(이때 choices 에 두 해석 2개). 그 밖에는 항상 false" },
     sticker: { type: "string", enum: ["none", ...STICKER_IDS], description: "답 끝에 붙이는 도리 스티커 이름. 어울릴 때만 하나 고르고 보통은 none(전체 답의 3분의 1 이하)." },
     visual: {
@@ -81,7 +82,7 @@ export const CHAT_SCHEMA = {
       additionalProperties: false,
     },
   },
-  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker", "clarify"],
+  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker", "clarify", "newTopic"],
   additionalProperties: false,
 } as const;
 
@@ -122,6 +123,8 @@ export interface ChatReply {
   unable?: boolean;
   /** 갈림길 되묻기 답인지: true 면 풀이 없이 되묻기만 한 짧은 답이고 질문 횟수는 돌려줘요 */
   clarify?: boolean;
+  /** 앞 이야기와 이어지지 않는 새 이야기인지(스티커 연속 규칙에 써요) */
+  newTopic?: boolean;
   /** 도리가 "자해·자살 위험이 보인다"고 스스로 표시했는지 (true 면 서버가 정해 둔 안내로 바꾸고 질문은 돌려줘요) */
   risk?: boolean;
   /** 분량 보강이 어떻게 됐는지(점검 화면용 진단) */
@@ -460,11 +463,11 @@ const CAREER_OFFTOPIC_CHIP = /세운|십성|지출|소비|차\s?(마시|한\s?�
 export function parseChatReply(value: unknown): ChatReply | null {
   const answer = parseChatAnswer(value);
   if (answer === null) return null;
-  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown; clarify?: unknown } | null;
+  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown; clarify?: unknown; newTopic?: unknown } | null;
   const choices = cleanChoices(o?.choices);
   const sticker = cleanSticker(o?.sticker);
   // 되묻는 답(선택지 2개)에서는 후속 질문 칩을 함께 보여 주지 않아요.
-  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(o?.clarify === true ? { clarify: true } : {}), ...(sticker ? { sticker } : {}) };
+  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(o?.clarify === true ? { clarify: true } : {}), ...(o?.newTopic === true ? { newTopic: true } : {}), ...(sticker ? { sticker } : {}) };
 }
 
 const YES_NO_CHOICE = /^(응|네|예|아니|아니요|아니야|맞아|맞아요|그래|그래요|좋아|싫어|글쎄|몰라)[.!?~ ]*$/;
