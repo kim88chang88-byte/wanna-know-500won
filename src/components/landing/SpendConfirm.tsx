@@ -116,6 +116,7 @@ export default function SpendConfirm({ plan, onCancel, onConfirm, onCharge }: { 
           </div>
         )}
         {plan.kind === "coin" && <SpendStage before={plan.before} after={plan.after} />}
+        {plan.kind === "coin" && !short && <p className="mt-2 text-[11px] leading-snug text-slate-400">재미로 보는 참고용 풀이야.</p>}
         <div className="mt-3.5 flex gap-2">
           <button type="button" onClick={onCancel} className="flex-1 rounded-full bg-brand-50 py-2.5 text-sm font-extrabold text-brand-600 active:scale-[0.98]">
             {short ? "닫기" : "취소"}
