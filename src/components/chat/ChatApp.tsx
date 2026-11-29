@@ -193,6 +193,8 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
   );
 }
 
+const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
+
 export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen }: { initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
   const [ctx] = useState<ChatCtx>(initialCtx);
@@ -219,6 +221,33 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [coins, setCoins] = useState(0);
   const [popOpen, setPopOpen] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
+  /** "앞으로 묻지 않기": 켜 두면 버튼을 누르는 즉시 조약돌 1개로 5번을 더해요(이 브라우저에만 기억해요) */
+  const [skipBuyAsk, setSkipBuyAsk] = useState(false);
+  const [rememberSkip, setRememberSkip] = useState(false);
+  useEffect(() => {
+    try {
+      setSkipBuyAsk(window.localStorage.getItem(SKIP_BUY_KEY) === "1");
+    } catch {
+      /* 저장소가 막혀 있으면 매번 물어봐요 */
+    }
+  }, []);
+  function setSkipPref(on: boolean) {
+    setSkipBuyAsk(on);
+    try {
+      if (on) window.localStorage.setItem(SKIP_BUY_KEY, "1");
+      else window.localStorage.removeItem(SKIP_BUY_KEY);
+    } catch {
+      /* 기억하지 못해도 이번 화면에서는 적용돼요 */
+    }
+  }
+  /** 더하기 버튼: 묻지 않기를 켰고 조약돌이 있으면 바로 쓰고, 아니면 확인 창을 열어요 */
+  function askBuy() {
+    if (skipBuyAsk && coins > 0) void buy();
+    else {
+      setRememberSkip(false);
+      setBuyOpen(true);
+    }
+  }
   const [buying, setBuying] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   // 사주 소개 말풍선: 처음 여는 방에서는 첫 인사 뒤에 하나씩 이어서 보여 주고, 다 본 뒤에는 방에 "봤다"고 남겨요.
@@ -658,7 +687,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               <br />
               조약돌 하나로 질문을 5번 더 할 수 있어.
             </p>
-            <button type="button" onClick={() => setBuyOpen(true)} className="mx-auto mt-3 block rounded-full bg-gradient-to-br from-brand-500 to-[#c24fe0] px-6 py-2.5 text-sm font-extrabold text-white shadow active:scale-[0.98]">
+            <button type="button" onClick={askBuy} className="mx-auto mt-3 block rounded-full bg-gradient-to-br from-brand-500 to-[#c24fe0] px-6 py-2.5 text-sm font-extrabold text-white shadow active:scale-[0.98]">
               <CoinIcon /> 조약돌 하나로 5번 더 물어보기
             </button>
             <button type="button" onClick={onBack} className="mt-2 text-xs font-bold text-brand-600">
@@ -721,11 +750,16 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <span>
             ❄️ 질문 <b className="text-gray-800">{leftNow}번</b> 남았어
             <span className="ml-2 text-[#b08722]"><CoinIcon /> 조약돌 {coins}개</span>
+            {skipBuyAsk && (
+              <button type="button" data-testid="skip-buy-off" onClick={() => setSkipPref(false)} className="ml-2 text-[10.5px] text-slate-400 underline underline-offset-2">
+                더하기 확인 다시 켜기
+              </button>
+            )}
           </span>
         </div>
         {leftNow >= 1 && leftNow <= 2 && (
           <div className="mx-1 mb-2 flex">
-            <button type="button" onClick={() => setBuyOpen(true)} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 font-extrabold text-[#8a5b00] active:scale-95">
+            <button type="button" onClick={askBuy} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 font-extrabold text-[#8a5b00] active:scale-95">
               <CoinIcon /> 조약돌 하나로 5번 더 물어보기
             </button>
           </div>
@@ -876,6 +910,12 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <div role="alertdialog" aria-modal="true" aria-label="조약돌로 질문 더하기" onClick={(e) => e.stopPropagation()} className="w-full max-w-[320px] rounded-2xl bg-white px-5 py-5 text-center shadow-xl">
             <p className="text-[15px] font-bold leading-relaxed text-gray-900">조약돌 하나로 질문 5개를 더 할까?</p>
             <p className="mt-1 text-xs text-slate-500">내 조약돌: {coins}개 {coins === 0 && "· 조약돌이 없어"}</p>
+            {coins > 0 && (
+              <label data-testid="skip-buy-ask" className="mt-3 flex cursor-pointer items-center justify-center gap-1.5 text-xs text-slate-500">
+                <input type="checkbox" checked={rememberSkip} onChange={(e) => setRememberSkip(e.target.checked)} className="h-3.5 w-3.5 accent-[#7a4fd6]" />
+                앞으로 묻지 않기 <span className="text-[10.5px] text-slate-400">(누르면 바로 조약돌 1개 써)</span>
+              </label>
+            )}
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setBuyOpen(false)} disabled={buying} className="flex-1 rounded-full border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-600">
                 아니, 괜찮아
@@ -885,7 +925,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                   조약돌 사러 갈래
                 </button>
               ) : (
-                <button type="button" onClick={() => void buy()} disabled={buying} className="flex-1 rounded-full bg-brand-500 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                <button type="button" onClick={() => { if (rememberSkip) setSkipPref(true); void buy(); }} disabled={buying} className="flex-1 rounded-full bg-brand-500 py-2.5 text-sm font-bold text-white disabled:opacity-50">
                   {buying ? "쓰는 중이야…" : "응, 더 해볼래"}
                 </button>
               )}
