@@ -108,3 +108,17 @@ export function fixWrongVocative(text: string, name: string | null | undefined, 
   const rest = text.slice(whole.length);
   return given ? `${lead}${callName(n)}, ${rest}` : `${lead}${rest}`;
 }
+
+/**
+ * "사주를 보면" 처럼 누구의 사주인지 빠진 말에 주인을 붙여요: "너의 사주를 보면" / (다른 사람 풀이) "재홍이의 사주를 보면".
+ * 이미 주인이 있는 말("네 사주를 보면", "내 사주", "재홍이의 사주를 보면", "이 사주를 보면")과, 사주를 일반적으로 설명하는 말("사주에서 쇠 기운은")은 건드리지 않아요.
+ * owner 가 없으면(궁합 등 두 사람의 사주가 섞인 답) 그대로 둬요.
+ */
+export function ownSaju(text: string, owner: string | null | undefined): string {
+  if (!owner) return text;
+  return text.replace(/(?<![가-힣])사주(를\s?보면|를\s?살펴보면|로\s?보면|상(?:으로는|으로|에서는)?(?![가-힣]))/g, (m: string, _tail: string, offset: number) => {
+    const before = text.slice(Math.max(0, offset - 12), offset);
+    if (/(?:네|내|너의|이|그|저|우리|두|[가-힣]{1,5}의|[가-힣]{1,5}이의)\s$/.test(before)) return m;
+    return `${owner} ${m}`;
+  });
+}

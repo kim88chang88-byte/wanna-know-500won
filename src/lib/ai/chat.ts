@@ -9,7 +9,7 @@ import { analyzeChart } from "@/lib/saju/analysis";
 import type { SajuChart } from "@/lib/saju/types";
 import type { ChatKind, ChatMsg } from "@/lib/chatContext";
 import { HISTORY_MAX, MSG_MAX, SUMMARY_MAX } from "@/lib/chatContext";
-import { callName, fixPossessive, fixWrongVocative, givenName, scrubExampleName } from "./nameRepair";
+import { callName, fixPossessive, fixWrongVocative, givenName, ownSaju, possessiveName, scrubExampleName } from "./nameRepair";
 import { classifyQuestion } from "./answerCheck";
 import { callJson } from "./callJson";
 import type { CoreFacts } from "./coreFacts";
@@ -418,7 +418,7 @@ export function varyFollowups(chips: string[], history: ChatMsg[], lastUser: str
   return out.length > 0 ? out : chips;
 }
 
-export function polishChatAnswer(answer: string, history: ChatMsg[], name?: string | null): string {
+export function polishChatAnswer(answer: string, history: ChatMsg[], name?: string | null, owner?: string | null): string {
   let a = answer.trim();
   const n = name?.trim();
   // AI 가 이름을 지어내 부르는 일("재홍"인데 "창민아,")을 막아요: 이름을 알면 바로잡고 모르면 호명만 지워요.
@@ -441,6 +441,8 @@ export function polishChatAnswer(answer: string, history: ChatMsg[], name?: stri
     const full = name.trim();
     a = a.split(full).join(givenName(full));
   }
+  // 누구의 사주인지 빠진 "사주를 보면"에 "너의"(다른 사람 풀이면 그 사람 이름)를 붙여요.
+  a = ownSaju(a, owner);
   a = dropBannedSuggestions(a, lastUser, LOVE_Q.test(`${lastUser} ${history.slice(-4).map((m) => m.text).join(" ")}`));
   a = softenAskEnding(a, history.filter((m) => m.role === "dori").map((m) => m.text));
   a = dedupeSentences(a);
@@ -910,5 +912,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, trace, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name), q, history), q, i.kind) };
+  return { ...r, trace, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.name)}` : "너의"), q, history), q, i.kind) };
 }

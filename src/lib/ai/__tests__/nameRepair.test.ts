@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixPossessive, fixWrongVocative, repairName, scrubDeep, scrubExampleName } from "../nameRepair";
+import { fixPossessive, fixWrongVocative, ownSaju, repairName, scrubDeep, scrubExampleName } from "../nameRepair";
 
 describe("이름 오타 바로잡기", () => {
   it("한 글자만 다른 이름을 되돌려요", () => {
@@ -63,5 +63,20 @@ describe("지어낸 호명 바로잡기", () => {
     expect(fixWrongVocative("창민아, 힘들었지.", "재홍", ["내 친구 창민이가 걱정돼"])).toBe("창민아, 힘들었지.");
     expect(fixWrongVocative("괜찮아, 천천히 해도 돼.", null)).toBe("괜찮아, 천천히 해도 돼.");
     expect(fixWrongVocative("이거야, 네 사주의 핵심.", "재홍")).toBe("이거야, 네 사주의 핵심.");
+  });
+});
+
+describe("사주 주인 붙이기", () => {
+  it("주인이 빠진 말에 너의를 붙여요", () => {
+    expect(ownSaju("사주를 보면 쇠 기운이 두 글자 있어.", "너의")).toBe("너의 사주를 보면 쇠 기운이 두 글자 있어.");
+    expect(ownSaju("마음이 급해. 사주로 보면 일지가 부딪혀.", "너의")).toBe("마음이 급해. 너의 사주로 보면 일지가 부딪혀.");
+    expect(ownSaju("사주상 물이 많아.", "너의")).toBe("너의 사주상 물이 많아.");
+  });
+  it("다른 사람 풀이는 그 사람 이름으로 붙여요", () => {
+    expect(ownSaju("사주를 보면 불이 강해.", "재홍이의")).toBe("재홍이의 사주를 보면 불이 강해.");
+  });
+  it("이미 주인이 있거나 일반 설명이거나 주인이 없으면 그대로 둬요", () => {
+    for (const t of ["네 사주를 보면 좋아.", "내 사주를 보면 좋아.", "너의 사주를 보면 좋아.", "재홍이의 사주를 보면 좋아.", "이 사주를 보면 좋아.", "사주에서 쇠 기운은 반듯함을 뜻해.", "그 사람 사주를 보면 좋아."]) expect(ownSaju(t, "너의")).toBe(t);
+    expect(ownSaju("사주를 보면 좋아.", null)).toBe("사주를 보면 좋아.");
   });
 });
