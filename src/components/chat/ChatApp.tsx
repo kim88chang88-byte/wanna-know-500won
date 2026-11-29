@@ -746,24 +746,22 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         data-no-click-fx=""
         className="z-20 border-t border-brand-100 bg-white/85 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur"
       >
-        <div className="mx-1 mb-1.5 text-[11px] text-[#8a7fa8]">
-          <span>
+        <div className="mx-1 mb-1.5 flex items-center justify-between gap-2 text-[11px] text-[#8a7fa8]">
+          <span className="min-w-0">
             ❄️ 질문 <b className="text-gray-800">{leftNow}번</b> 남았어
             <span className="ml-2 text-[#b08722]"><CoinIcon /> 조약돌 {coins}개</span>
             {skipBuyAsk && (
               <button type="button" data-testid="skip-buy-off" onClick={() => setSkipPref(false)} className="ml-2 text-[10.5px] text-slate-400 underline underline-offset-2">
-                더하기 확인 다시 켜기
+                확인 다시 켜기
               </button>
             )}
           </span>
-        </div>
-        {leftNow >= 1 && leftNow <= 2 && (
-          <div className="mx-1 mb-2 flex">
-            <button type="button" onClick={askBuy} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 font-extrabold text-[#8a5b00] active:scale-95">
-              <CoinIcon /> 조약돌 하나로 5번 더 물어보기
+          {leftNow >= 1 && leftNow <= 2 && (
+            <button type="button" data-testid="buy-more" aria-label="조약돌 하나로 질문 5번 더 하기" onClick={askBuy} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 text-[12px] font-extrabold text-[#8a5b00] active:scale-95">
+              <CoinIcon /> +5번 더
             </button>
-          </div>
-        )}
+          )}
+        </div>
         <div className="mx-1 mb-2 flex items-center justify-between gap-2">
           <button
             type="button"
