@@ -6,14 +6,14 @@ export const STICKERS = [
   { id: "heart", hint: "연애·설레는 이야기" },
   { id: "fighting", hint: "도전·일·시험을 응원할 때(재물 이야기 포함)" },
   { id: "bokchae", hint: "프리미엄 풀이를 안내하는 답" },
-  { id: "pat", hint: "위로·토닥여 줄 때(가장 자주 어울려요)" },
+  { id: "pat", hint: "위로·토닥여 줄 때: 속상·답답·막막·걱정·불안·힘들다는 말에는 이게 기본(가장 자주 어울려요)" },
   { id: "thanks", hint: "사용자가 고맙다고 했을 때" },
-  { id: "sleep", hint: "밤 시간 마무리·푹 자라고 할 때" },
+  { id: "sleep", hint: "사용자가 잠·밤 마무리 이야기를 했거나 푹 자라고 할 때만(고민 공감에는 쓰지 마)" },
   { id: "cry", hint: "이별·서운함·속상함에 같이 아파할 때" },
   { id: "shock", hint: "뜻밖의 일에 놀랄 때" },
   { id: "hmm", hint: "판단 기준을 같이 따져 볼 때" },
   { id: "study", hint: "시험·공부 질문" },
-  { id: "drained", hint: "번아웃·지쳐서 방전됐다는 말" },
+  { id: "drained", hint: "사용자가 직접 지쳤다·번아웃·방전·기운이 없다고 말했을 때만(답답함·속상함·막막함·걱정에는 쓰지 말고 pat)" },
   { id: "unfair", hint: "억울함·화나는 일(직장·관계)" },
   { id: "tea", hint: "정말 지쳤다고 한 사람에게 잠깐 쉬어 가자고 할 때" },
   { id: "money", hint: "돈 걱정·지출이 고민일 때" },
@@ -37,4 +37,21 @@ export function stickerAfter(id: string, bubbles: number): number {
   if (EARLY.includes(id)) return Math.min(0, last);
   if (MID.includes(id)) return Math.floor(last / 2);
   return last;
+}
+
+const TIRED_SAID = /지쳤|지쳐|지치|번아웃|방전|기운이?\s?없|녹초|탈진|피곤|피로|에너지가?\s?없|힘이?\s?없/;
+const SLEEP_SAID = /밤|잠|자려|자야|푹|졸리|불면|새벽/;
+const HURT_SAID = /속상|답답|힘들|막막|걱정|불안|우울|외롭|서운|스트레스|괴롭|슬프|포기|접어야|무서|두려|짜증|허탈|좌절/;
+
+/**
+ * AI 가 고른 스티커가 사용자의 말과 어긋나면 바로잡아요. (예: "답답하다"고 했는데 '방전…' 스티커)
+ * - drained(방전)는 사용자가 지쳤다고 직접 말했을 때만, sleep(자는 도리)은 잠·밤 이야기일 때만 써요.
+ * - 어긋나면 속상·답답·막막·걱정 같은 말이 있을 땐 토닥토닥(pat)으로, 아니면 스티커를 빼요.
+ */
+export function fitSticker(id: StickerId | null | undefined, userText: string): StickerId | null {
+  if (!id) return null;
+  const t = userText ?? "";
+  const ok = id === "drained" ? TIRED_SAID.test(t) : id === "sleep" ? SLEEP_SAID.test(t) : true;
+  if (ok) return id;
+  return HURT_SAID.test(t) ? "pat" : null;
 }

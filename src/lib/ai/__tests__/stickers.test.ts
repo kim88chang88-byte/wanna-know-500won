@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cleanSticker, stickerAfter, STICKER_IDS } from "../stickers";
+import { cleanSticker, fitSticker, stickerAfter, STICKER_IDS } from "../stickers";
 import { CHAT_SCHEMA } from "../chat";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -21,5 +21,21 @@ describe("도리 스티커", () => {
     expect(stickerAfter("money", 4)).toBe(1);
     expect(stickerAfter("nod", 4)).toBe(3);
     expect(stickerAfter("pat", 1)).toBe(0);
+  });
+});
+
+describe("fitSticker", () => {
+  it("답답하다는 말에 방전·자는 스티커가 나오면 토닥토닥으로 바꿔요", () => {
+    expect(fitSticker("drained", "마케팅 너무 답답한데, 사업 접어야할까")).toBe("pat");
+    expect(fitSticker("sleep", "속상하고 막막해")).toBe("pat");
+  });
+  it("지쳤다고 직접 말했을 때는 방전을 그대로 둬요", () => {
+    expect(fitSticker("drained", "요즘 너무 지쳐서 아무것도 못 하겠어")).toBe("drained");
+    expect(fitSticker("sleep", "밤마다 잠이 안 와")).toBe("sleep");
+  });
+  it("감정 말이 없으면 어긋난 스티커를 빼고, 다른 스티커는 건드리지 않아요", () => {
+    expect(fitSticker("drained", "올해 재물운 알려줘")).toBeNull();
+    expect(fitSticker("heart", "올해 재물운 알려줘")).toBe("heart");
+    expect(fitSticker(null, "답답해")).toBeNull();
   });
 });
