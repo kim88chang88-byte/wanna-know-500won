@@ -376,6 +376,9 @@ export function TrustSection() {
       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1.5">
         예약도 대기도 없이, 내 사주를 꼼꼼하게 풀어낸 풀이를 500원 조약돌 하나로 받아봐. 마음에 드는 결과는 보관함에 남겨두고 언제든 다시 볼 수 있어.
       </p>
+      <p data-testid="ai-notice" className="text-[11px] sm:text-xs text-slate-500 leading-relaxed mt-1.5">
+        사주 계산은 프로그램이 하고, 풀이 글은 AI 도리가 써. 재미로 보는 참고용이니, 중요한 결정은 꼭 직접 판단해 줘.
+      </p>
       <div className="grid grid-cols-3 mt-3 pt-3 border-t border-sky-100">
         {TRUST_POINTS.map((t, i) => (
           <div key={t.title} className={`min-w-0 px-1.5 text-center ${i === 0 ? "" : "border-l border-sky-100"}`}>
