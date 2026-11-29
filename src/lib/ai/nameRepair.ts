@@ -117,8 +117,9 @@ export function fixWrongVocative(text: string, name: string | null | undefined, 
 export function ownSaju(text: string, owner: string | null | undefined): string {
   if (!owner) return text;
   return text.replace(/(?<![가-힣])사주(를\s?보면|를\s?살펴보면|로\s?보면|상(?:으로는|으로|에서는)?(?![가-힣]))/g, (m: string, _tail: string, offset: number) => {
+    // 문장·절의 맨 앞(또는 "특히/그런데" 같은 이음말 뒤)일 때만 붙여요. "그 사람 사주를 보면"처럼 앞말이 주인일 수 있으면 건드리지 않아요.
     const before = text.slice(Math.max(0, offset - 12), offset);
-    if (/(?:네|내|너의|이|그|저|우리|두|[가-힣]{1,5}의|[가-힣]{1,5}이의)\s$/.test(before)) return m;
-    return `${owner} ${m}`;
+    if (/(?:^|[.!?。,，…\n]|[^\s\p{L}\p{N}]|(?:특히|그런데|그리고|하지만|먼저|다만|또|그래서|사실|아마|오히려|지금)\s)\s*$/u.test(before) && !/(?:네|내|너의|이|그|저|우리|두)\s$/.test(before)) return `${owner} ${m}`;
+    return m;
   });
 }
