@@ -9,7 +9,7 @@ import { analyzeChart } from "@/lib/saju/analysis";
 import type { SajuChart } from "@/lib/saju/types";
 import type { ChatKind, ChatMsg } from "@/lib/chatContext";
 import { HISTORY_MAX, MSG_MAX, SUMMARY_MAX } from "@/lib/chatContext";
-import { callName, fixPossessive, givenName, scrubExampleName } from "./nameRepair";
+import { callName, fixPossessive, fixWrongVocative, givenName, scrubExampleName } from "./nameRepair";
 import { classifyQuestion } from "./answerCheck";
 import { callJson } from "./callJson";
 import type { CoreFacts } from "./coreFacts";
@@ -418,6 +418,8 @@ export function varyFollowups(chips: string[], history: ChatMsg[], lastUser: str
 export function polishChatAnswer(answer: string, history: ChatMsg[], name?: string | null): string {
   let a = answer.trim();
   const n = name?.trim();
+  // AI 가 이름을 지어내 부르는 일("재홍"인데 "창민아,")을 막아요: 이름을 알면 바로잡고 모르면 호명만 지워요.
+  a = fixWrongVocative(a, n, history.filter((m) => m.role === "user").map((m) => m.text));
   const lastUser = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
   const prevDori = history.filter((m) => m.role === "dori").slice(-2);
   if (n && prevDori.length > 0) {

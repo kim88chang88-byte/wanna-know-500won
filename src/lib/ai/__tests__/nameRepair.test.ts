@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixPossessive, repairName, scrubDeep, scrubExampleName } from "../nameRepair";
+import { fixPossessive, fixWrongVocative, repairName, scrubDeep, scrubExampleName } from "../nameRepair";
 
 describe("이름 오타 바로잡기", () => {
   it("한 글자만 다른 이름을 되돌려요", () => {
@@ -47,5 +47,21 @@ describe("이름 뒤 소유격", () => {
     expect(fixPossessive("재홍이의 사주", "재홍")).toBe("재홍이의 사주");
     expect(fixPossessive("재홍의미는 없어", "재홍")).toBe("재홍의미는 없어");
     expect(fixPossessive("재홍의 사주", null)).toBe("재홍의 사주");
+  });
+});
+
+describe("지어낸 호명 바로잡기", () => {
+  it("이름을 알면 맞는 호명으로 바꿔요", () => {
+    expect(fixWrongVocative("😟\n창민아, 마케팅이 힘들었겠어.", "나재홍")).toBe("😟\n재홍아, 마케팅이 힘들었겠어.");
+    expect(fixWrongVocative("창민아, 힘들었지.", "재홍")).toBe("재홍아, 힘들었지.");
+  });
+  it("이름을 모르면 호명만 지워요", () => {
+    expect(fixWrongVocative("😟 창민아, 힘들었겠어.", null)).toBe("😟 힘들었겠어.");
+  });
+  it("맞는 이름·사용자가 쓴 이름·평범한 말은 건드리지 않아요", () => {
+    expect(fixWrongVocative("재홍아, 힘들었지.", "나재홍")).toBe("재홍아, 힘들었지.");
+    expect(fixWrongVocative("창민아, 힘들었지.", "재홍", ["내 친구 창민이가 걱정돼"])).toBe("창민아, 힘들었지.");
+    expect(fixWrongVocative("괜찮아, 천천히 해도 돼.", null)).toBe("괜찮아, 천천히 해도 돼.");
+    expect(fixWrongVocative("이거야, 네 사주의 핵심.", "재홍")).toBe("이거야, 네 사주의 핵심.");
   });
 });

@@ -85,3 +85,26 @@ export function scrubDeep<T>(value: T, ...allowed: Array<string | null | undefin
   }
   return value;
 }
+
+/** 이름처럼 보이지 않는 말(대명사·부사·형용사 어간 등): "이거야,", "괜찮아," 같은 문장 첫머리를 호명으로 오해하지 않게 */
+const NOT_A_NAME = /^(이거|그거|저거|여기|거기|저기|이게|그게|저게|아니|그래|괜찮|좋|맞|알|같|많|정말|진짜|사실|역시|물론|그럼|오늘|지금|이제|우리|너|나|내|네|누구|뭐|왜|어디|언제|그렇|이렇|저렇|어때|그랬|이랬|있|없|싫|고마|미안|잘|다행|당연|확실|분명)/;
+
+/**
+ * 답 맨 앞 호명("창민아,")이 그 사람의 이름이 아니면 바로잡아요.
+ * - 이름을 알면(name) 올바른 호명("재홍아")으로 바꾸고, 모르면 호명만 지워요.
+ * - 사용자가 직접 쓴 말(대화 기록)에 나온 이름이면 진짜일 수 있으니 건드리지 않아요.
+ * - "이거야,", "괜찮아," 같은 평범한 말은 건드리지 않아요.
+ * 첫머리의 이모지·기호는 그대로 둬요.
+ */
+export function fixWrongVocative(text: string, name: string | null | undefined, seen: Array<string | null | undefined> = []): string {
+  const m = /^((?:[^\s\p{L}\p{N}]+\s*)?)([가-힣]{2,3})([아야])([,，])\s*/u.exec(text);
+  if (!m) return text;
+  const [whole, lead, token] = m;
+  if (NOT_A_NAME.test(token)) return text;
+  const n = (name ?? "").trim();
+  const given = n ? givenName(n) : "";
+  if (given && (token === given || token === n || given.endsWith(token) || token.endsWith(given))) return text;
+  if (seen.some((s) => (s ?? "").includes(token))) return text;
+  const rest = text.slice(whole.length);
+  return given ? `${lead}${callName(n)}, ${rest}` : `${lead}${rest}`;
+}
