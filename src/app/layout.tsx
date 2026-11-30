@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
   title: TITLE,
   description: DESCRIPTION,
-  icons: { icon: "/images/logo.png", apple: "/images/logo.png" },
+  icons: { icon: "/images/logo.png", apple: "/images/apple-logo.png" },
   openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "ko_KR", images: [{ url: "/images/hero.jpg", alt: "궁금하면 500원! 수달 도사 도리의 오늘의 운세" }] },
 };
 
