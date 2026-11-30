@@ -669,6 +669,41 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
         .map((r) => ({ day: r.day as string, visitors: Number(r.visitors), fresh: Number(r.fresh) || 0 }));
     },
 
+    /** 관리자 상담실 지표 한 칸을 1 올려요(익명 합계). 표가 없으면 조용히 실패해요. */
+    async addChatStat(day: string, kind: "q" | "clarify" | "unable" | "risk"): Promise<void> {
+      await call("rpc/chat_stat_add", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_kind: kind }) });
+    },
+
+    /** 관리자 화면용: since(YYYY-MM-DD) 이후 상담실 지표 합계 */
+    async listChatStats(since: string): Promise<Array<{ day: string; kind: string; n: number }>> {
+      const rows = await fetchAll<{ day?: unknown; kind?: unknown; n?: unknown }>(`chat_stats?select=day,kind,n&day=gte.${encodeURIComponent(since)}&order=day.asc`, 5000);
+      return rows.flatMap((r) => (typeof r.day === "string" && typeof r.kind === "string" && Number.isFinite(Number(r.n)) ? [{ day: r.day, kind: r.kind, n: Number(r.n) }] : []));
+    },
+
+    /** 관리자 화면용: since(ISO) 이후 조약돌 변동(종류·개수·시각만 내보내요). exclude 에 든 회원(관리자)은 빼요 */
+    async listCoinLogSince(sinceIso: string, exclude: string[] = [], maxRows = 20000): Promise<Array<{ kind: string; delta: number; created_at: string }>> {
+      const rows = await fetchAll<{ user_id?: unknown; kind?: unknown; delta?: unknown; created_at?: unknown }>(`coin_log?select=user_id,kind,delta,created_at&delta=neq.0&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.asc`, maxRows);
+      const skip = new Set(exclude);
+      return rows.flatMap((r) => (typeof r.kind === "string" && typeof r.delta === "number" && typeof r.created_at === "string" && !(typeof r.user_id === "string" && skip.has(r.user_id)) ? [{ kind: r.kind, delta: r.delta, created_at: r.created_at }] : []));
+    },
+
+    /** 관리자 화면용: 재방문 계산 재료. 처음 온 날이 since 이후인 방문자와, since 이후의 방문 날짜 */
+    async listVisitorsSince(sinceDay: string, maxRows = 20000): Promise<{ firstDays: Array<{ vid: string; first_day: string }>; visits: Array<{ vid: string; day: string }> }> {
+      const q = encodeURIComponent(sinceDay);
+      const [firstDays, visits] = await Promise.all([
+        fetchAll<{ vid: string; first_day: string }>(`visitors?select=vid,first_day&first_day=gte.${q}&order=first_day.asc`, maxRows),
+        fetchAll<{ vid: string; day: string }>(`visit_days?select=vid,day&day=gte.${q}&order=day.asc`, maxRows),
+      ]);
+      return { firstDays, visits };
+    },
+
+    /** 관리자 화면용: since(ISO) 이후 상담실을 쓴 회원 수(회원 번호는 세기만 하고 내보내지 않아요) */
+    async countChatUsersSince(sinceIso: string, exclude: string[] = [], maxRows = 20000): Promise<number> {
+      const rows = await fetchAll<{ user_id: string }>(`chat_credits?select=user_id&updated_at=gte.${encodeURIComponent(sinceIso)}`, maxRows);
+      const skip = new Set(exclude);
+      return new Set(rows.map((r) => r.user_id).filter((u) => !skip.has(u))).size;
+    },
+
     /** 저장된 생년월일시를 읽어요. 없으면 null. */
     async getProfile(userId: string): Promise<SavedProfile | null> {
       const res = await call(`profiles?user_id=eq.${safeId(userId)}&select=*&limit=1`, { method: "GET", headers: headers() });

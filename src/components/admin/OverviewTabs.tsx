@@ -1,0 +1,271 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { Overview, Pair } from "@/lib/admin/overview";
+import AiUsageSection from "./AiUsageSection";
+import FunnelSection from "./FunnelSection";
+
+const CARD = "rounded-2xl bg-white border border-brand-100 p-4 sm:p-5 shadow-[0_4px_20px_rgba(128,87,224,0.06)]";
+const H2 = "font-serifKr font-bold text-base text-brand-700";
+const n0 = (n: number) => Math.round(n).toLocaleString("ko-KR");
+const won = (n: number) => `₩${n0(n)}`;
+const pct = (n: number, base: number) => (base > 0 ? `${Math.round((n / base) * 100)}%` : "-");
+/** 사람 수가 적으면 비율이 크게 흔들려서 흐리게 보여요 */
+const SMALL = 10;
+
+function Delta({ p, money = false, invert = false }: { p: Pair; money?: boolean; invert?: boolean }) {
+  const d = p.today - p.yesterday;
+  if (d === 0) return <span className="ml-1 text-[11px] text-gray-400">― 어제와 같아</span>;
+  const good = invert ? d < 0 : d > 0;
+  const txt = money ? won(Math.abs(d)) : n0(Math.abs(d));
+  return (
+    <span className={`ml-1 text-[11px] font-bold ${good ? "text-emerald-600" : "text-orange-600"}`}>
+      {d > 0 ? "▲" : "▼"} {txt}
+    </span>
+  );
+}
+
+function Kpi({ label, p, money = false, invert = false, testId }: { label: string; p: Pair; money?: boolean; invert?: boolean; testId: string }) {
+  return (
+    <div className="rounded-2xl border border-brand-100 bg-white px-3.5 py-3" data-testid={testId}>
+      <div className="text-[11px] font-bold text-gray-500">{label}</div>
+      <div className="mt-0.5 flex items-baseline">
+        <span className="font-serifKr text-2xl font-black tabular-nums text-brand-700">{money ? won(p.today) : n0(p.today)}</span>
+        <Delta p={p} money={money} invert={invert} />
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, sub, testId }: { label: string; value: ReactNode; sub?: ReactNode; testId?: string }) {
+  return (
+    <div className="rounded-2xl border border-brand-100 bg-white px-3.5 py-3" data-testid={testId}>
+      <div className="text-[11px] font-bold text-gray-500">{label}</div>
+      <div className="mt-0.5 font-serifKr text-2xl font-black tabular-nums text-brand-700">{value}</div>
+      {sub && <div className="text-[11px] text-gray-400">{sub}</div>}
+    </div>
+  );
+}
+
+function Spark({ rows, label }: { rows: Array<{ day: string; v: number }>; label: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.v));
+  return (
+    <div>
+      <div role="img" aria-label={label} className="flex h-14 items-end gap-[3px]">
+        {rows.map((r) => (
+          <div key={r.day} title={`${r.day}: ${n0(r.v)}`} className="min-w-[2px] flex-1 rounded-t-sm bg-brand-400" style={{ height: `${Math.max(3, (r.v / max) * 100)}%`, opacity: r.v === 0 ? 0.25 : 1 }} />
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[10px] text-gray-400">
+        <span>{rows[0]?.day.slice(5)}</span>
+        <span>{rows[rows.length - 1]?.day.slice(5)}</span>
+      </div>
+    </div>
+  );
+}
+
+function Rate({ label, n, base, bad = 0.1 }: { label: string; n: number; base: number; bad?: number }) {
+  const r = base > 0 ? n / base : 0;
+  return (
+    <tr className="border-t border-brand-100">
+      <td className="py-1.5 pr-2 text-gray-700">{label}</td>
+      <td className="py-1.5 pr-2 text-right tabular-nums">{n0(n)}건</td>
+      <td className="py-1.5 pr-2 text-right tabular-nums">{pct(n, base)}</td>
+      <td className={`py-1.5 text-right text-[11px] font-bold ${base < SMALL ? "text-gray-300" : r > bad ? "text-orange-600" : "text-emerald-600"}`}>{base < SMALL ? "표본 적음" : r > bad ? "살펴볼 것" : "정상"}</td>
+    </tr>
+  );
+}
+
+/** ① 요약 */
+export function SummaryTab({ o, days }: { o: Overview; days: number }) {
+  const visit = o.funnel[0]?.n ?? 0;
+  const worst = o.funnel.slice(1).reduce<{ i: number; drop: number } | null>((acc, s, idx) => {
+    const prev = o.funnel[idx]?.n ?? 0;
+    const drop = prev > 0 ? 1 - s.n / prev : 0;
+    return !acc || drop > acc.drop ? { i: idx + 1, drop } : acc;
+  }, null);
+  const r = o.retention;
+  return (
+    <div className="space-y-4" data-testid="tab-summary">
+      <section className={CARD} data-testid="today-glance">
+        <h2 className={H2}>오늘 한눈에 <span className="text-[11px] font-normal text-gray-400">(어제와 비교 · 관리자 제외 가능한 항목만)</span></h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <Kpi testId="k-newvisit" label="새 방문자" p={o.kpi.newVisitors} />
+          <Kpi testId="k-signup" label="신규 가입" p={o.kpi.signups} />
+          <Kpi testId="k-draw" label="뽑기 완료" p={o.kpi.draws} />
+          <Kpi testId="k-chat" label="상담 질문" p={o.kpi.chatQuestions} />
+          <Kpi testId="k-ai" label="AI 비용(추정)" p={o.kpi.aiKrw} money invert />
+          <Kpi testId="k-coin" label="조약돌 사용" p={o.kpi.coinUsed} />
+        </div>
+        <p className="mt-2 text-[11px] text-gray-400">누적: 회원 {n0(o.totals.users)} · 뽑기 {n0(o.totals.drawsAll)} · 후기 {n0(o.totals.reviews)} (기간과 상관없는 전체 숫자)</p>
+      </section>
+
+      <section className={CARD} data-testid="alerts">
+        <h2 className={H2}>이상 신호</h2>
+        <ul className="mt-2 divide-y divide-brand-100">
+          {o.alerts.map((a, i) => (
+            <li key={i} className="flex gap-2 py-2 text-[13px]">
+              <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.level === "bad" ? "bg-red-500" : a.level === "warn" ? "bg-amber-500" : "bg-emerald-500"}`} />
+              <span>
+                <b className="text-gray-800">{a.title}</b>
+                {a.note && <span className="block text-[11px] text-gray-500">{a.note}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={CARD} data-testid="core-funnel">
+        <h2 className={H2}>핵심 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 {days}일 · 사람 수 · 오른쪽 %는 바로 앞 단계 대비)</span></h2>
+        <ul className="mt-3 space-y-2">
+          {o.funnel.map((s, i) => {
+            const prev = i === 0 ? s.n : o.funnel[i - 1].n;
+            return (
+              <li key={s.key} className="flex items-center gap-2 text-xs">
+                <span className="w-20 shrink-0 text-gray-600">{s.label}</span>
+                <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-brand-50">
+                  <span className="absolute inset-y-0 left-0 rounded-full bg-brand-400/70" style={{ width: `${visit > 0 ? Math.min(100, (s.n / visit) * 100) : 0}%` }} />
+                </span>
+                <span className={`w-20 shrink-0 text-right tabular-nums text-gray-800 ${s.n < SMALL && i > 0 ? "opacity-50" : ""}`}>
+                  {n0(s.n)} {i > 0 && <span className="text-gray-400">({pct(s.n, prev)})</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {worst && worst.drop > 0.3 && (
+          <p className="mt-2 text-[12px] font-bold text-orange-700">
+            ▼ ‘{o.funnel[worst.i - 1].label}’ → ‘{o.funnel[worst.i].label}’에서 {Math.round(worst.drop * 100)}%가 빠져나가요 (가장 큰 구멍)
+          </p>
+        )}
+        <p className="mt-2 text-[11px] text-gray-400">사람 수가 {SMALL}명보다 적은 단계는 비율이 크게 흔들려서 흐리게 보여요.</p>
+      </section>
+
+      <section className={CARD} data-testid="retention">
+        <h2 className={H2}>다시 찾아오는 사람</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <Stat testId="ret-d1" label="다음 날 다시 온 비율" value={pct(r.d1.n, r.d1.base)} sub={`새 방문자 ${n0(r.d1.base)}명 중 ${n0(r.d1.n)}명`} />
+          <Stat testId="ret-d7" label="7일 안에 다시 온 비율" value={pct(r.d7.n, r.d7.base)} sub={`새 방문자 ${n0(r.d7.base)}명 중 ${n0(r.d7.n)}명`} />
+          <Stat testId="ret-all" label={`최근 ${days}일 2번 이상 온 사람`} value={pct(r.returning, r.periodVisitors)} sub={`${n0(r.periodVisitors)}명 중 ${n0(r.returning)}명`} />
+        </div>
+        <p className="mt-2 text-[11px] text-gray-400">같은 브라우저 기준이에요(기기를 바꾸면 다른 사람으로 세요). 처음 온 지 하루·7일이 안 지난 사람은 계산에서 빠져요.</p>
+      </section>
+
+      <section className={CARD} data-testid="sources">
+        <h2 className={H2}>어디서 왔나</h2>
+        {o.sources.length === 0 ? (
+          <p className="mt-2 text-xs text-gray-400">아직 기록이 없어.</p>
+        ) : (
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-xs tabular-nums">
+              <thead><tr className="text-left text-gray-400"><th className="py-1 pr-2 font-normal">경로</th><th className="py-1 pr-2 text-right font-normal">방문</th><th className="py-1 pr-2 text-right font-normal">뽑기 완료</th><th className="py-1 text-right font-normal">전환</th></tr></thead>
+              <tbody>
+                {o.sources.map((s) => (
+                  <tr key={s.src} className={`border-t border-brand-100 ${s.visit < SMALL ? "text-gray-400" : "text-gray-700"}`}>
+                    <td className="py-1 pr-2 break-all">{s.src}</td><td className="py-1 pr-2 text-right">{n0(s.visit)}</td><td className="py-1 pr-2 text-right">{n0(s.drawDone)}</td><td className="py-1 text-right">{pct(s.drawDone, s.visit)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {o.dailyVisitors.length > 0 && (
+          <div className="mt-3">
+            <Spark label="일별 방문자" rows={o.dailyVisitors.slice(-30).map((d) => ({ day: d.day, v: d.visitors }))} />
+            <p className="text-[11px] text-gray-500">일별 방문자</p>
+          </div>
+        )}
+      </section>
+
+      <details className={CARD} data-testid="funnel-more">
+        <summary className="cursor-pointer text-sm font-bold text-gray-600">전체 행동 퍼널과 홍보 링크 만들기 (펼치기)</summary>
+        <div className="mt-3"><FunnelSection days={days} /></div>
+      </details>
+    </div>
+  );
+}
+
+/** ② 상담실 */
+export function ChatTab({ o }: { o: Overview }) {
+  const c = o.chat;
+  const total = c.q + c.clarify + c.unable + c.risk;
+  return (
+    <div className="space-y-4" data-testid="tab-chat">
+      <section className={CARD}>
+        <h2 className={H2}>상담실 건강도 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 관리자 제외)</span></h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <Stat testId="chat-users" label="이용한 사람" value={n0(c.users)} />
+          <Stat testId="chat-perUser" label="사람당 질문" value={c.users > 0 && c.hasStats ? (total / c.users).toFixed(1) : "-"} sub="답한 질문 전체 ÷ 이용한 사람" />
+          <Stat testId="chat-coinbuy" label="조약돌로 질문 산 횟수" value={n0(c.coinBuys)} sub="무료 질문을 다 쓴 뒤" />
+          <Stat testId="chat-total" label="답한 질문" value={c.hasStats ? n0(total) : "-"} />
+        </div>
+      </section>
+      <section className={CARD} data-testid="chat-quality">
+        <h2 className={H2}>답변 품질 신호</h2>
+        {!c.hasStats ? (
+          <p className="mt-2 text-xs text-gray-500">아직 기록이 없어. supabase/schema.sql 을 다시 Run 한 뒤부터 쌓여요. (되묻기·정확히 답할 수 없음·위기 표현 감지 숫자)</p>
+        ) : (
+          <table className="mt-2 w-full text-xs">
+            <thead><tr className="text-left text-gray-400"><th className="py-1 font-normal">지표</th><th className="py-1 text-right font-normal">건수</th><th className="py-1 text-right font-normal">비율</th><th className="py-1 text-right font-normal">상태</th></tr></thead>
+            <tbody>
+              <Rate label="되묻기(갈림길)" n={c.clarify} base={total} bad={0.2} />
+              <Rate label="정확히 답할 수 없음" n={c.unable} base={total} bad={0.1} />
+              <Rate label="위기 표현 감지" n={c.risk} base={total} bad={0.02} />
+            </tbody>
+          </table>
+        )}
+        <p className="mt-2 text-[11px] text-gray-400">질문 내용은 저장하지 않고 숫자만 세요. 비율은 답한 질문 전체 대비예요.</p>
+      </section>
+    </div>
+  );
+}
+
+/** ③ 프리미엄·비용 */
+export function PremiumTab({ o }: { o: Overview }) {
+  const p = o.premium;
+  const a = o.ai;
+  return (
+    <div className="space-y-4" data-testid="tab-premium">
+      <section className={CARD} data-testid="premium-open">
+        <h2 className={H2}>프리미엄 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 조약돌 19개 사용 기준, 관리자 제외)</span></h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <Stat testId="prem-start" label="시작" value={n0(p.starts)} sub={`오늘 ${n0(p.todayStarts)}건`} />
+          <Stat testId="prem-done" label="완료(되돌림 제외)" value={n0(p.done)} sub={pct(p.done, p.starts)} />
+          <Stat testId="prem-refund" label="실패로 되돌림" value={n0(p.refunds)} sub={pct(p.refunds, p.starts)} />
+          <Stat testId="prem-demo" label="체험 구매로 지급" value={`${n0(p.demoBuyCoins)}개`} sub="조약돌" />
+        </div>
+        <p className="mt-2 text-[11px] text-gray-400">책 1권당 AI 비용은 아직 따로 세지 않아요. 아래 AI 비용의 전체 흐름으로 가늠해 주세요.</p>
+      </section>
+
+      <section className={CARD} data-testid="ai-budget">
+        <h2 className={H2}>AI 비용 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 14일 · 추정)</span></h2>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="font-serifKr text-2xl font-black tabular-nums text-brand-700">오늘 {won(a.todayKrw)}</span>
+          <span className="text-xs text-gray-500">14일 합계 {won(a.periodKrw)}</span>
+        </div>
+        {a.budgetKrw && (
+          <div className="mt-2">
+            <div className="h-2.5 overflow-hidden rounded-full bg-brand-50"><div className={`h-full rounded-full ${a.todayKrw >= a.budgetKrw ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, (a.todayKrw / a.budgetKrw) * 100)}%` }} /></div>
+            <p className="mt-1 text-[11px] text-gray-500">하루 알림 기준 {won(a.budgetKrw)} 대비 {pct(a.todayKrw, a.budgetKrw)}</p>
+          </div>
+        )}
+        {!a.budgetKrw && <p className="mt-1 text-[11px] text-gray-400">하루 알림 기준을 정하려면 Vercel 환경변수 ADMIN_AI_BUDGET_KRW(원 단위 숫자)를 넣으세요. 넣으면 이상 신호와 막대로 비교해 줘요.</p>}
+        <div className="mt-3"><Spark label="일별 AI 비용" rows={a.byDay.map((d) => ({ day: d.day, v: d.krw }))} /></div>
+        {a.unknownPrice && <p className="mt-1 text-[11px] text-amber-600">단가를 모르는 모델이 있어 그 비용은 빠졌어.</p>}
+      </section>
+
+      <section className={CARD} data-testid="coin-flow">
+        <h2 className={H2}>조약돌 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일, 관리자 제외)</span></h2>
+        <table className="mt-2 w-full text-xs">
+          <tbody>
+            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">지급(체험 구매·후기·초대 등)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsGranted)}개</td></tr>
+            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">사용(뽑기·질문·프리미엄)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsUsed)}개</td></tr>
+            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">사용 ÷ 지급</td><td className="py-1.5 text-right tabular-nums">{pct(p.coinsUsed, p.coinsGranted)}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <AiUsageSection />
+    </div>
+  );
+}

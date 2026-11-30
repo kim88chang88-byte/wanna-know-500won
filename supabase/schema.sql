@@ -879,3 +879,30 @@ create table if not exists public.premium_eval_runs (
 );
 create index if not exists premium_eval_runs_idx on public.premium_eval_runs (input_key, created_at desc);
 alter table public.premium_eval_runs enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 관리자 상담실 지표(익명 합계): 하루에 몇 번 어떤 일이 있었는지 숫자만 세요. 회원 번호·글은 저장하지 않아요.
+-- kind: q(답한 질문) / clarify(되묻기) / unable(정확히 답할 수 없음) / risk(위기 표현 감지)
+-- 이 파일 전체를 다시 Run 하면 추가돼요. (없어도 사이트는 그대로 동작하고, 상담실 지표만 비어 있어요)
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.chat_stats (
+  day date not null,                             -- 한국 시간(KST) 기준 날짜
+  kind text not null,
+  n int not null default 0,
+  primary key (day, kind)
+);
+alter table public.chat_stats enable row level security;
+
+create or replace function public.chat_stat_add(p_day date, p_kind text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.chat_stats as c (day, kind, n) values (p_day, p_kind, 1)
+  on conflict (day, kind) do update set n = c.n + 1;
+$$;
+
+revoke all on function public.chat_stat_add(date, text) from public, anon, authenticated;
+grant execute on function public.chat_stat_add(date, text) to service_role;
+

@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { adminIds, isAdmin } from "@/lib/admin/auth";
+import { buildOverview } from "@/lib/admin/overview";
+import { sinceDayFor } from "@/lib/admin/stats";
+import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { createDb, loadDbConfig } from "@/lib/db/supabase";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/** 관리자 전용: 요약·상담실·프리미엄/비용 탭에 쓰는 집계. 일부 표가 없어도 있는 만큼만 채워서 줘요. */
+export async function GET(request: Request) {
+  const session = verifySessionToken(readCookie(request.headers.get("cookie"), SESSION_COOKIE), process.env.AUTH_SECRET);
+  if (!session) return NextResponse.json({ error: "로그인이 필요해." }, { status: 401, headers: NO_STORE });
+  if (!isAdmin(session.sub, process.env)) return NextResponse.json({ error: "관리자 권한이 없어." }, { status: 403, headers: NO_STORE });
+  const cfg = loadDbConfig(process.env);
+  if (!cfg) return NextResponse.json({ error: "DB 가 연결되어 있지 않아." }, { status: 503, headers: NO_STORE });
+  const raw = Number(new URL(request.url).searchParams.get("days"));
+  const days = [7, 30, 90].includes(raw) ? raw : 30;
+  const now = new Date();
+  const since = sinceDayFor(days, now);
+  // 어제와 비교하려면 기간이 최소 이틀은 필요해서 7일 이상으로 읽어요. 조약돌은 관리자 계정을 빼요.
+  const wide = sinceDayFor(Math.max(days, 14), now);
+  const admins = adminIds(process.env);
+  const budget = Number(process.env.ADMIN_AI_BUDGET_KRW);
+  const db = createDb(cfg);
+  const soft = <T,>(p: Promise<T>, fallback: T): Promise<T> => p.catch(() => fallback);
+  try {
+    const [daily, signups, draws, totals, aiRows, coinRows, funnelRows, visitorRows, chatStats, chatUsers] = await Promise.all([
+      soft(db.visitDaily(wide), []),
+      db.listSignups(`${wide}T00:00:00+09:00`),
+      db.listDraws(wide),
+      db.tableCounts(),
+      soft(db.listAiCost(wide), []),
+      soft(db.listCoinLogSince(`${wide}T00:00:00+09:00`, admins), []),
+      soft(db.visitFunnel(since), []),
+      soft(db.listVisitorsSince(since), { firstDays: [], visits: [] }),
+      soft(db.listChatStats(wide), []),
+      soft(db.countChatUsersSince(`${since}T00:00:00+09:00`, admins), 0),
+    ]);
+    const overview = buildOverview({
+      days,
+      now,
+      daily,
+      signups,
+      draws,
+      totals,
+      aiRows,
+      coinRows,
+      funnelRows,
+      visitorRows,
+      chatStats,
+      chatUsers,
+      budgetKrw: Number.isFinite(budget) && budget > 0 ? budget : null,
+    });
+    return NextResponse.json({ overview }, { headers: NO_STORE });
+  } catch (err) {
+    console.error("admin overview failed:", err instanceof Error ? err.message : "unknown");
+    return NextResponse.json({ error: "요약을 불러오지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });
+  }
+}

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AdminStats } from "@/lib/admin/stats";
-import AiUsageSection from "./AiUsageSection";
-import FunnelSection from "./FunnelSection";
+import type { Overview } from "@/lib/admin/overview";
+import { ChatTab, PremiumTab, SummaryTab } from "./OverviewTabs";
 
 type State =
   | { kind: "loading" }
@@ -13,6 +13,13 @@ type State =
   | { kind: "ok"; stats: AdminStats };
 
 const PERIODS = [7, 30, 90] as const;
+const TABS = [
+  { id: "summary", label: "요약" },
+  { id: "chat", label: "상담실" },
+  { id: "premium", label: "프리미엄·비용" },
+  { id: "content", label: "콘텐츠" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 const CARD = "rounded-2xl bg-white border border-brand-100 p-4 sm:p-5 shadow-[0_4px_20px_rgba(128,87,224,0.06)]";
 const H2 = "font-serifKr font-bold text-base text-brand-700 mb-3";
 
@@ -58,19 +65,13 @@ function DayChart({ rows, testId, label }: { rows: Array<{ day: string; count: n
   );
 }
 
-function Kpi({ label, value, testId }: { label: string; value: number; testId: string }) {
-  return (
-    <div className={CARD} data-testid={testId}>
-      <div className="text-[11px] font-bold text-gray-500">{label}</div>
-      <div className="mt-1 font-serifKr text-2xl font-black text-brand-700 tabular-nums">{value.toLocaleString("ko-KR")}</div>
-    </div>
-  );
-}
-
 export default function AdminDashboard() {
   const [days, setDays] = useState<number>(30);
   const [state, setState] = useState<State>({ kind: "loading" });
   const [hideError, setHideError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabId>("summary");
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [overviewErr, setOverviewErr] = useState<string | null>(null);
 
   const load = useCallback(async (d: number) => {
     setState({ kind: "loading" });
@@ -104,6 +105,23 @@ export default function AdminDashboard() {
   useEffect(() => {
     void load(days);
   }, [days, load]);
+
+  useEffect(() => {
+    let alive = true;
+    setOverview(null);
+    setOverviewErr(null);
+    fetch(`/api/admin/overview?days=${days}`, { cache: "no-store" })
+      .then(async (res) => {
+        const j = (await res.json().catch(() => null)) as { overview?: Overview; error?: string } | null;
+        if (!alive) return;
+        if (res.ok && j?.overview) setOverview(j.overview);
+        else setOverviewErr(j?.error ?? "요약을 불러오지 못했어.");
+      })
+      .catch(() => alive && setOverviewErr("요약을 불러오지 못했어."));
+    return () => {
+      alive = false;
+    };
+  }, [days]);
 
   return (
     <main className="min-h-screen bg-[#FBF7FF] px-4 py-6 sm:py-10">
@@ -178,18 +196,30 @@ export default function AdminDashboard() {
               </a>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <Kpi label="전체 회원" value={state.stats.totals.users} testId="kpi-users" />
-              <Kpi label="생년월일시 기억한 회원" value={state.stats.totals.profiles} testId="kpi-profiles" />
-              <Kpi label="전체 뽑기" value={state.stats.totals.draws} testId="kpi-draws" />
-              <Kpi label="고민 통계 동의 건수(전체)" value={state.stats.totals.concernLogs} testId="kpi-concerns" />
-              <Kpi label="전체 후기" value={state.stats.totals.reviews} testId="kpi-reviews" />
+            <div role="tablist" aria-label="화면 구분" className="flex gap-1.5 overflow-x-auto pb-0.5">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  data-testid={`tab-${t.id}`}
+                  aria-selected={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold ${tab === t.id ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-white text-gray-700"}`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
-            <FunnelSection days={state.stats.days} />
+            {tab !== "content" && !overview && !overviewErr && <p role="status" className={`${CARD} text-center text-sm text-gray-500`}>불러오는 중…</p>}
+            {tab !== "content" && overviewErr && <p role="alert" data-testid="overview-error" className={`${CARD} text-sm text-red-600`}>{overviewErr}</p>}
+            {tab === "summary" && overview && <SummaryTab o={overview} days={state.stats.days} />}
+            {tab === "chat" && overview && <ChatTab o={overview} />}
+            {tab === "premium" && overview && <PremiumTab o={overview} />}
 
-            <AiUsageSection />
-
+            {tab === "content" && (
+            <>
             <section className={CARD} data-testid="reviews-section">
               <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                 <h2 className="font-serifKr font-bold text-base text-brand-700">사용후기 (최근 {state.stats.days}일)</h2>
@@ -334,6 +364,8 @@ export default function AdminDashboard() {
               )}
               <p className="mt-2 text-[10px] text-gray-400">이름·연락처 같은 개인정보가 적혀 있으면 이 글을 외부에 공유하지 마.</p>
             </section>
+            </>
+            )}
           </div>
         )}
       </div>
