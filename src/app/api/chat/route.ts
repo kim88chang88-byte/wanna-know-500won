@@ -179,7 +179,7 @@ export async function POST(request: Request) {
     );
     // 도리가 "자해·자살 위험이 보인다"고 표시한 답(말 고르기로 못 거른 돌려 말하기): AI 답 대신 정해 둔 안내만 보내고 질문은 돌려줘요
     const stat = (kind: "q" | "clarify" | "unable" | "risk") => {
-      if (!isAdmin(session.sub, process.env)) void db.addChatStat(kstDay(now), kind).catch(() => undefined);
+      if (db && !isAdmin(session.sub, process.env)) void db.addChatStat(kstDay(now), kind).catch(() => undefined);
     };
     if (reply.risk) {
       stat("risk");
