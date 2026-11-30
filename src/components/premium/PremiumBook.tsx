@@ -223,7 +223,7 @@ function RichBlocks({ text, plain }: { text: string; plain: boolean }) {
 function RichBody({ text, plain = false }: { text: string; plain?: boolean }) {
   // 십성 장처럼 [더 깊이] 표시가 있는 글은 접지 않고, 표시만 빼서 한 흐름으로 이어 보여 줘요.
   return (
-    <div className="mt-1.5 space-y-3 text-[15px] leading-[1.85] text-[#322f47] [word-break:keep-all]">
+    <div className="mt-1.5 space-y-3 text-[15px] leading-[1.85] text-[#322f47] [word-break:normal]">
       <RichBlocks text={flattenDeep(text)} plain={plain} />
     </div>
   );
