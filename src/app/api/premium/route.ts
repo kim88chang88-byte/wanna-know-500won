@@ -79,7 +79,8 @@ export async function POST(request: Request) {
     report.viewerName = chapterName(callNick);
     let chapterNote = "skip";
     const usage = { in: 0, out: 0, calls: 0 };
-    if (parsed.level === "full" && report.book.length > 0 && hasAiKey() && !aiGated) {
+    // 미리 보기(preview)는 AI 를 쓰지 않고 계산한 풀이만으로 바로 만들어요. (몇 초 안에 열리고 AI 비용도 안 들어요)
+    if (!preview && parsed.level === "full" && report.book.length > 0 && hasAiKey() && !aiGated) {
       const dbCfg = loadDbConfig(process.env);
       const db = dbCfg ? createDb(dbCfg) : null;
       const book0 = report.book;
@@ -147,7 +148,7 @@ export async function POST(request: Request) {
       report.concern = null;
     }
     // 프리미엄(개인) 리포트인데 AI 장 풀이를 하나도 못 받았거나 일부 실패했으면 안내 문구를 띄워요.
-    const aiDown = !aiGated && parsed.level === "full" && !parsed.partner && !lock && (chapterNote === "skip" || chapterNote.includes("fail"));
+    const aiDown = !preview && !aiGated && parsed.level === "full" && !parsed.partner && !lock && (chapterNote === "skip" || chapterNote.includes("fail"));
     if (second) {
       // 두 번째 요청은 새로 쓴 장의 본문만 돌려줘요.
       const replaced: Record<number, unknown> = {};

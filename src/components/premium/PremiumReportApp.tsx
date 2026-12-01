@@ -23,7 +23,7 @@ const STAGES = [
   { at: 80, text: "도리가 20쪽 풀이를 정리하고 있어" },
 ];
 
-/** 풀이를 만드는 동안의 진행 막대. 서버가 진행률을 주지 않아서, 처음엔 빠르게 뒤로 갈수록 천천히 차올라요. (1분 안팎 걸려요) */
+/** 풀이를 만드는 동안의 진행 막대. 서버가 진행률을 주지 않아서, 처음엔 빠르게 뒤로 갈수록 천천히 차올라요. (미리보기는 3초 안팎이에요) */
 function PremiumProgress() {
   const [pct, setPct] = useState(3);
   const [sec, setSec] = useState(0);
@@ -32,7 +32,7 @@ function PremiumProgress() {
     const id = setInterval(() => {
       const t = (Date.now() - start) / 1000;
       setSec(t);
-      setPct(Math.max(3, Math.min(94, 94 * (1 - Math.exp(-t / 35)))));
+      setPct(Math.max(3, Math.min(94, 94 * (1 - Math.exp(-t / 1.4)))));
     }, 300);
     return () => clearInterval(id);
   }, []);
@@ -133,7 +133,10 @@ export default function PremiumReportApp() {
     };
     setBusy(true);
     try {
+      // 미리보기는 서버가 AI 없이 바로 만들어요. 로딩 화면이 깜빡이듯 지나가지 않게 최소 3초는 보여 줘요.
+      const minWait = new Promise<void>((r) => setTimeout(r, 3000));
       const res = await fetch("/api/premium", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, level: "full", preview: true, topic: "프리미엄 사주 원국 리포트" }) });
+      await minWait;
       const json = (await res.json()) as { report?: PremiumReportView } & Partial<PremiumErrorBody>;
       if (!res.ok || !json.report) {
         setError(json.error ?? "리포트를 만들지 못했어. 잠시 뒤에 다시 시도해 줘.");
