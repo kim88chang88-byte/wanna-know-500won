@@ -97,6 +97,22 @@ export default function PremiumReportApp() {
     if (busy) progressRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [busy]);
 
+  // 리포트가 뜨면 맨 위부터 읽게 해요. (풀이를 만드는 동안 아래쪽 진행 막대로 내려가 있어서, 그대로 두면 리포트가 맨 아래 위치에서 시작해요)
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const shown = useRef(false);
+  const hasReport = report !== null;
+  useEffect(() => {
+    if (shown.current === hasReport) return;
+    shown.current = hasReport;
+    const el = hasReport ? wrapRef.current : formRef.current;
+    // 화면이 바뀐 직후 한 번, 이미지가 늦게 자리 잡은 뒤 한 번 더
+    const go = () => el?.scrollIntoView?.({ block: "start", behavior: "auto" });
+    go();
+    const t = setTimeout(go, 250);
+    return () => clearTimeout(t);
+  }, [hasReport]);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -143,7 +159,7 @@ export default function PremiumReportApp() {
 
   if (report) {
     return (
-      <div data-no-click-fx="" className="space-y-6">
+      <div ref={wrapRef} data-no-click-fx="" className="space-y-6 scroll-mt-4">
         {aiGated && <AiNotice dark gated={aiGated} />}
         <ManseReport report={report} previewBlur />
         <button type="button" onClick={() => setReport(null)} className="w-full rounded-full border border-[#e6c887]/40 py-3 text-sm font-bold text-[#e6c887]">
@@ -154,7 +170,7 @@ export default function PremiumReportApp() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="scroll-mt-4 space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
       {remembered && <p data-testid="remembered-note" className="rounded-2xl bg-[#e6c887]/10 border border-[#e6c887]/30 px-4 py-2.5 text-xs text-[#e8dfca]">기억해 둔 내 정보를 불러왔어. 바꾸고 싶으면 아래에서 고쳐 줘.</p>}
       <div>
         <label htmlFor="birth-date" className="block text-sm font-bold text-[#e6c887] mb-1.5">
