@@ -6,14 +6,14 @@ const page = (over: Partial<BookPage> = {}): BookPage => ({ no: 1, key: "k", tit
 
 describe("book volume", () => {
   it("공백을 빼고 한 줄 소개·소제목·본문을 세요", () => {
-    expect(pageChars(page())).toBe(2 + 2 + 3);
+    expect(pageChars(page())).toBe(2 + 2 + 4);
   });
   it("쉬운 설명도 세고, 표·그래프 수를 세요", () => {
     const p = page({ explainer: { title: "x", body: "가나다" }, tables: [{ title: "t", rows: [] }], chart: { title: "c", caption: "", points: [], callouts: [] } });
     const v = bookVolume([p, page({ no: 2 })]);
     expect(v.pages).toBe(2);
     expect(v.figures).toBe(2);
-    expect(v.chars).toBe(pageChars(p) + 7);
+    expect(v.chars).toBe(pageChars(p) + 8);
   });
   it("글자 수와 읽는 시간 표기", () => {
     expect(charsLabel(12400)).toBe("약 1.2만 자");
