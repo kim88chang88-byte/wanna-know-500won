@@ -374,6 +374,15 @@ function Table({ t }: { t: BookTable }) {
 }
 
 /** 나이(대운)별 기운 흐름 그래프. 점이 높을수록 그 시기에 그 기운이 힘을 받아요. (상대 지수) */
+/** 그래프 아래 시기 설명 앞에 붙는 아이콘(라벨 기준) */
+function calloutIcon(label: string): string {
+  if (label.includes("지금")) return "📍";
+  if (label.includes("80세")) return "🏁";
+  if (label.includes("쉬어")) return "🪶";
+  if (label.includes("그다음")) return "📈";
+  return "👑";
+}
+
 function LifeChart({ chart }: { chart: BookChart }) {
   const W = 320;
   const H = 200;
@@ -442,10 +451,15 @@ function LifeChart({ chart }: { chart: BookChart }) {
         ))}
         <text x={W - padX} y={H - 3} textAnchor="end" fontSize="9" fill="#e8dfca" fillOpacity="0.6">{asset ? "점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "점 하나 = 그 10년(대운) 구간 전체"}</text>
       </svg>
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-2 space-y-1.5">
         {chart.callouts.map((c) => (
-          <li key={c.label} className="text-[14.5px] leading-relaxed text-[#f5efe0]">
-            <span className={`font-bold ${GOLD}`}>{c.label}</span> · {c.text}
+          <li key={c.label} className="flex items-start gap-2 text-[14.5px] leading-relaxed text-[#f5efe0]">
+            <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-[14px] leading-none">
+              {calloutIcon(c.label)}
+            </span>
+            <span className="min-w-0">
+              <span className={`font-bold ${GOLD}`}>{c.label}</span> · {c.text}
+            </span>
           </li>
         ))}
       </ul>
