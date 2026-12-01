@@ -21,6 +21,13 @@ import { createDb, loadDbConfig } from "@/lib/db/supabase";
 
 export const maxDuration = 60;
 
+/** 샘플 사주서의 가상 인물 (실제 이용자가 아니에요) */
+const SAMPLE_NAME = "달빛";
+const SAMPLE_PERSON = { year: 1992, month: 9, day: 18, hour: 21, minute: 30, calendar: "solar", isLeapMonth: false, gender: "female" };
+/** 통째로 열어 보여 주는 장: 이용자 미리보기에서는 가려지는 재물·연애 장 */
+const SAMPLE_KEYS = ["topic:money", "topic:love"];
+const SAMPLE_TOTAL_KEYS = 20;
+
 /** 기둥 글자처럼 한자 그대로 그려야 하는 칸은 바꾸지 않아요. */
 const KEEP_HANJA: ReadonlySet<string> = new Set(["pillars", "dayPillar", "full"]);
 
@@ -33,6 +40,21 @@ export async function POST(request: Request) {
     raw = await request.json();
   } catch {
     return NextResponse.json({ code: "bad_request", error: "요청이 올바르지 않아. 다시 한 번 확인해 줘." }, { status: 400 });
+  }
+  // 샘플 사주서: 가상 인물(고정 입력) 한 명의 풀이 중 두 장을 통째로 열어서 줘요. 요청 내용은 쓰지 않고, 로그인·AI·비용이 없어요.
+  if (typeof raw === "object" && raw !== null && (raw as { sample?: unknown }).sample === true) {
+    try {
+      const fixed = validatePremiumInput({ ...SAMPLE_PERSON, level: "full", topic: "프리미엄 사주 원국 리포트" });
+      if (!fixed.ok) return NextResponse.json({ code: "bad_request", error: "샘플을 만들지 못했어." }, { status: 500 });
+      const full = buildPremiumReport(fixed.value, new Date(), "full", fixed.topic, false, fixed.concern, fixed.partner);
+      const picked = SAMPLE_KEYS.map((k) => full.book.find((p) => p.key === k)).filter((p): p is NonNullable<typeof p> => !!p);
+      full.book = picked.map((p, i) => ({ ...p, no: i + 1 }));
+      full.viewerName = SAMPLE_NAME;
+      return NextResponse.json(readingFirstDeep({ report: full, sampleOf: SAMPLE_TOTAL_KEYS }, KEEP_HANJA));
+    } catch (err) {
+      console.error("premium sample failed:", err instanceof Error ? err.message : "unknown");
+      return NextResponse.json({ code: "bad_request", error: "샘플을 만들지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 500 });
+    }
   }
   // 두 번째 요청: 나머지 장만 AI 로 다시 써서 받아 가요. (장을 두 번에 나눠야 AI 요청 한도에 안 걸려요)
   // chapterBatch: 2~4 이면 그 묶음의 장만 써서 받아 가요. (1은 첫 요청이라 따로 지정하지 않아요)

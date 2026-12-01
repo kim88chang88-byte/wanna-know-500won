@@ -8,6 +8,7 @@ import { flattenDeep } from "@/lib/premium/deepMark";
 import { readRealityPick, saveRealityPick } from "@/lib/realityPick";
 import { ConfirmChoice } from "@/components/ConfirmChoice";
 import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { bookVolume, charsLabel, minutesLabel, pageChars } from "@/lib/premium/book/volume";
 import ConcernCard from "./ConcernCard";
 import { josa } from "@/lib/premium/josa";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -1424,6 +1425,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const BLUR = "pointer-events-none select-none blur-[6px]";
   const go = (n: number) => setI(Math.min(pages.length - 1, Math.max(0, n)));
   const num = (n: number) => String(n).padStart(2, "0");
+  const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
   const won = report.compat ? "조약돌 2개" : "진주 3개 + 조약돌 1개";
@@ -1570,6 +1572,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                 >
                   <span className="w-6 shrink-0 tabular-nums text-[13px] text-[#e8dfca]/60">{num(p.no)}</span>
                   <span className="flex-1">{t.small ? `${t.small} · ${t.main}` : t.main}</span>
+                  <span className="shrink-0 text-[12px] tabular-nums text-[#e8dfca]/55">{charsLabel(pageChars(p)).replace("약 ", "")}</span>
                   {closed && <span aria-label="잠김" className="text-[13px]">🔒</span>}
                 </button>
               </li>
@@ -1601,6 +1604,20 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
             {previewBlur ? (
               <>
                 미리보기에서는 전체 {pages.length}쪽 중 <b className={GOLD}>앞 {PREVIEW_OPEN_PAGES - 1}쪽</b>만 볼 수 있어. {PREVIEW_OPEN_PAGES}쪽부터는 풀이가 가려져 있어.
+                <span data-testid="book-volume" className={`mt-2.5 grid grid-cols-4 gap-1 rounded-xl border ${HAIR} bg-white/[0.04] px-1 py-2 text-center`}>
+                  {[
+                    [`${volume.pages}쪽`, "전체 분량"],
+                    [charsLabel(volume.chars).replace("약 ", "") + "+", "읽는 글"],
+                    [minutesLabel(volume.chars).replace("약 ", "") + "+", "읽는 시간"],
+                    [`${volume.figures}개+`, "표·그림"],
+                  ].map(([v, l]) => (
+                    <span key={l} className="block">
+                      <b className={`block text-[15px] ${GOLD}`}>{v}</b>
+                      <span className="block text-[11.5px] text-[#e8dfca]/70">{l}</span>
+                    </span>
+                  ))}
+                </span>
+                <span className="mt-1.5 block text-[12px] text-[#e8dfca]/55">전체 책 기준이에요. 가려진 쪽도 실제 풀이만큼의 길이예요. AI가 덧붙이는 글은 빼고 센 값이라 실제로는 더 길어요.</span>
               </>
             ) : (
               <>
@@ -1765,7 +1782,8 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
 
         {blurred && (
           <div data-testid="preview-blur-note" className={`rounded-2xl border ${HAIR} bg-[#e6c887]/[0.06] px-4 py-4 text-center`}>
-            <p className={`text-[15px] font-bold ${GOLD}`}>🔒 핵심 풀이는 흐리게 가려져 있어</p>
+            <p className={`text-[15px] font-bold ${GOLD}`}>🔒 여기서부터는 프리미엄에서 열려요</p>
+            <p data-testid="blur-page-volume" className="mt-1 text-[13px] text-[#e8dfca]/70">이 쪽 {charsLabel(pageChars(page))} · 읽는 데 {minutesLabel(pageChars(page))}</p>
             <p className="mt-1 text-[14px] leading-relaxed text-[#e8dfca]/80">미리 보기에서는 1~4쪽만 전부 볼 수 있어. 내 사주의 진짜 이야기는 프리미엄 사주서에서 확인해 봐.</p>
           </div>
         )}

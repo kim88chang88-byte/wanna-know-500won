@@ -57,6 +57,9 @@ export default function PremiumReportApp() {
   const [isLunar, setIsLunar] = useState(false);
   const [isLeap, setIsLeap] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState<PremiumReportView | null>(null);
+  const [sampleBusy, setSampleBusy] = useState(false);
+  const [sampleErr, setSampleErr] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<PremiumReportView | null>(null);
   const [remembered, setRemembered] = useState(false);
@@ -106,6 +109,23 @@ export default function PremiumReportApp() {
     const t = setTimeout(go, 250);
     return () => clearTimeout(t);
   }, [hasReport]);
+
+  /** 가상 인물 샘플 사주서(두 장 통째로)를 서버에서 받아 와요. 실제 이용자 결과가 아니에요. */
+  async function openSample() {
+    if (sample) return setSample(null);
+    setSampleBusy(true);
+    setSampleErr(false);
+    try {
+      const res = await fetch("/api/premium", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sample: true }) });
+      const json = (await res.json()) as { report?: PremiumReportView };
+      if (!res.ok || !json.report) setSampleErr(true);
+      else setSample(json.report);
+    } catch {
+      setSampleErr(true);
+    } finally {
+      setSampleBusy(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -159,6 +179,20 @@ export default function PremiumReportApp() {
       <div ref={wrapRef} data-no-click-fx="" className="space-y-6 scroll-mt-4">
         {aiGated && <AiNotice dark gated={aiGated} />}
         <ManseReport report={report} previewBlur />
+        <section data-testid="sample-book" className="rounded-2xl border border-dashed border-[#e6c887]/60 bg-[#e6c887]/[0.06] p-4">
+          <p className="text-[15px] font-bold text-[#f0d9a0]">📖 샘플 사주서 보기 <span className="ml-1 rounded-full border border-[#e6c887]/70 px-2 py-0.5 text-[11px] font-bold">가상 인물 · 실제 이용자 아님</span></p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-[#e8dfca]/80">프리미엄이 어느 정도 깊이인지 한눈에 볼 수 있게, 가상 인물 ‘달빛’의 재물운·연애운 두 장을 통째로 열어 뒀어. 내 결과가 아니라 예시야.</p>
+          <button type="button" onClick={openSample} disabled={sampleBusy} className="mt-3 w-full rounded-full border border-[#e6c887]/60 py-2.5 text-[14px] font-bold text-[#f0d9a0] disabled:opacity-60 active:scale-95 transition-transform">
+            {sampleBusy ? "샘플을 불러오는 중…" : sample ? "샘플 닫기" : "샘플 사주서 읽어 보기"}
+          </button>
+          {sampleErr && <p role="alert" className="mt-2 text-center text-[13px] text-rose-200">샘플을 불러오지 못했어. 잠시 뒤에 다시 눌러 줘.</p>}
+        </section>
+        {sample && (
+          <div data-testid="sample-book-body" className="space-y-3">
+            <p className="rounded-xl bg-[#e6c887]/10 px-3 py-2 text-center text-[13px] font-bold text-[#f0d9a0]">샘플 사주서 · 가상 인물 ‘달빛’ · 전체 20쪽 중 2개 장 공개</p>
+            <ManseReport report={sample} />
+          </div>
+        )}
         <button type="button" onClick={() => setReport(null)} className="w-full rounded-full border border-[#e6c887]/40 py-3 text-sm font-bold text-[#e6c887]">
           다시 입력하기
         </button>
