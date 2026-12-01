@@ -223,14 +223,16 @@ export function buildEnergyChart(r: SajuResult): BookChart | null {
   const points: BookChartPoint[] = list.map((d, i) => {
     const st = stageOfDaeun(d);
     const level = st ? STAGE_LEVEL[st] : 50;
-    let v = 0.8 * level + 6;
-    if (yong.includes(stemEl(d.ganzhi[0]))) v += 8;
-    if (yong.includes(branchEl(d.ganzhi[1]))) v += 6;
+    // 십이운성 단계(대운마다 계산으로 정해져요)의 높낮이 순서는 그대로 두고, 그림에서는 바닥이 너무 깊어 보이지 않게 낮은 쪽을 끌어올려요.
+    // (절 12 → 44, 제왕 100 → 88: 절정은 높게, 쉬는 때도 다시 오를 힘이 보이게)
+    let v = 38 + 0.5 * level;
+    if (yong.includes(stemEl(d.ganzhi[0]))) v += 6;
+    if (yong.includes(branchEl(d.ganzhi[1]))) v += 5;
     return {
       age: d.startAge,
       endAge: d.endAge,
       ganzhi: d.ganzhi,
-      value: Math.round(Math.min(95, Math.max(8, v))),
+      value: Math.round(Math.min(95, Math.max(30, v))),
       tag: circ(i),
       ...(cur !== null && d.startAge === cur.startAge ? { current: true } : {}),
     };
@@ -243,14 +245,20 @@ export function buildEnergyChart(r: SajuResult): BookChart | null {
   const range = (p: BookChartPoint) => `${p.tag} ${p.age}~${p.endAge}세 (${ganzhiLabel(p.ganzhi)} 대운)`;
   const callouts = [{ label: "기운이 가장 높이 오르는 시기", text: range(points[first.i]) }];
   if (second) callouts.push({ label: "그다음으로 힘이 실리는 시기", text: range(points[second.i]) });
-  // 쉬어 가는 시기도 따로 보여 줘요. (좋고 나쁨이 아니라 속도를 낮추고 쌓는 때)
+  // 쉬어 가는 시기: 가장 낮은 때(다음 도약을 위해 쌓는 때)
   const lowest = [...points].sort((a, b) => a.value - b.value)[0];
-  if (lowest && lowest.value <= 45 && lowest !== points[first.i]) callouts.push({ label: "쉬어 가며 쌓기 좋은 시기", text: range(lowest) });
+  if (lowest && lowest.value <= 62 && lowest !== points[first.i]) callouts.push({ label: "쉬어 가며 다음 도약을 위한 실력·체력을 쌓는 시기", text: range(lowest) });
+  // 50세 이후에도 다시 힘이 실리는 시기: 50대부터 앞 대운보다 올라서는 때 중 가장 높은 곳 (계산된 값이 실제로 오를 때만 보여요)
+  const late = points
+    .map((p, i) => ({ p, i }))
+    .filter((q) => q.p.age >= 50 && q.i > 0 && q.p.value > points[q.i - 1].value && !q.p.peak)
+    .sort((a, b) => b.p.value - a.p.value)[0];
+  if (late) callouts.push({ label: "나이 들어서도 다시 힘이 실리는 시기", text: range(late.p) });
   const curP = points.find((p) => p.current);
   if (curP) callouts.push({ label: "지금 시기", text: `${range(curP)} · 지수 ${curP.value}` });
   return {
     title: "인생 에너지 그래프",
-    caption: "10년 단위 대운마다 십이운성의 세기와 용신 기운이 들어오는지를 합쳐 본 상대 지수야. 높은 때는 힘이 차오르는 시기, 낮은 때는 속도를 낮추고 쌓는 시기이고, 좋고 나쁨이나 일이 일어날 확률이 아니야. 점 아래 번호는 아래 10년 카드의 번호와 같아. 왼쪽 글자는 십이운성의 이름이야. 왕=절정, 쇠=힘을 덜어 안정시키는 때, 절=바닥에서 새로 시작할 준비를 하는 때야.",
+    caption: "10년 단위 대운마다 십이운성의 세기와 용신 기운이 들어오는지를 합쳐 본 상대 지수야. 높은 때는 힘이 차오르는 시기, 낮은 때는 속도를 낮추고 다음 오름을 준비하는 시기야. 점 아래 번호는 아래 10년 카드의 번호와 같아. 왼쪽 글자는 십이운성의 이름이야. 왕=절정, 쇠=힘을 덜어 안정시키는 때, 절=바닥에서 새로 시작할 준비를 하는 때야.",
     points,
     callouts,
     axis: { high: "왕(절정)", mid: "쇠", low: "절(바닥)" },

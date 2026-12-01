@@ -380,13 +380,32 @@ function Table({ t }: { t: BookTable }) {
 }
 
 /** 나이(대운)별 기운 흐름 그래프. 점이 높을수록 그 시기에 그 기운이 힘을 받아요. (상대 지수) */
-/** 그래프 아래 시기 설명 앞에 붙는 아이콘(라벨 기준) */
-function calloutIcon(label: string): string {
-  if (label.includes("지금")) return "📍";
-  if (label.includes("80세")) return "🏁";
-  if (label.includes("쉬어")) return "🪶";
-  if (label.includes("그다음")) return "📈";
-  return "👑";
+/** 그래프 아래 시기 설명 앞에 붙는 아이콘(라벨 기준). 진한 별 ★은 가장 높은 시기, 선 별 ☆은 그다음. */
+function calloutIcon(label: string): { ch: string; cls: string } {
+  if (label.includes("지금")) return { ch: "📍", cls: "" };
+  if (label.includes("80세")) return { ch: "🏁", cls: "" };
+  if (label.includes("쉬어")) return { ch: "🔋", cls: "" };
+  if (label.includes("다시 힘")) return { ch: "🌱", cls: "" };
+  if (label.includes("그다음")) return { ch: "☆", cls: "text-[20px] text-[#ffe29a] [text-shadow:0_0_8px_#ffe29a99]" };
+  return { ch: "★", cls: "text-[20px] text-[#ffd45e] [text-shadow:0_0_10px_#ffd45e,0_0_18px_#f0c24d99]" };
+}
+
+/** 점들을 부드러운 곡선으로 잇는 경로 (Catmull-Rom → 베지어). 점 사이 구간은 위아래로 넘치지 않게 눌러 줘요. */
+function smoothPath(pts: Array<[number, number]>): string {
+  if (pts.length < 3) return pts.map(([px, py], k) => `${k === 0 ? "M" : "L"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let k = 0; k < pts.length - 1; k++) {
+    const p0 = pts[Math.max(0, k - 1)];
+    const p1 = pts[k];
+    const p2 = pts[k + 1];
+    const p3 = pts[Math.min(pts.length - 1, k + 2)];
+    const lo = Math.min(p1[1], p2[1]);
+    const hi = Math.max(p1[1], p2[1]);
+    const c1y = Math.min(hi, Math.max(lo, p1[1] + (p2[1] - p0[1]) / 6));
+    const c2y = Math.min(hi, Math.max(lo, p2[1] - (p3[1] - p1[1]) / 6));
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${c1y.toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
 }
 
 function LifeChart({ chart }: { chart: BookChart }) {
@@ -403,7 +422,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
   const y = (v: number) => top + (1 - v / maxV) * (H - top - bottom);
   const open = chart.points.map((p, i) => ({ p, i })).filter((q) => !q.p.locked);
   const lastOpen = open.length ? open[open.length - 1].i : -1;
-  const line = open.map((q, k) => `${k === 0 ? "M" : "L"}${x(q.i).toFixed(1)} ${y(val(q.p)).toFixed(1)}`).join(" ");
+  const line = smoothPath(open.map((q) => [x(q.i), y(val(q.p))] as [number, number]));
   const last = open[open.length - 1];
   const area = open.length > 1 ? `${line} L${x(last.i).toFixed(1)} ${(H - bottom).toFixed(1)} L${x(open[0].i).toFixed(1)} ${(H - bottom).toFixed(1)} Z` : "";
   return (
@@ -411,6 +430,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>{chart.title}</p>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chart.title} className="mt-2 w-full">
         <defs>
+          <filter id="lifeGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
           <linearGradient id="lifeArea" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#e6c887" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#e6c887" stopOpacity="0" />
@@ -420,14 +440,23 @@ function LifeChart({ chart }: { chart: BookChart }) {
           <line key={g} x1={padX} x2={W - padX} y1={y((g / 100) * maxV)} y2={y((g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
         ))}
         {chart.axis && (
-          <g fontSize="9" fill="#e8dfca" fillOpacity="0.6">
-            <text x="2" y={y(0.9 * maxV) + 3}>{chart.axis.high}</text>
-            <text x="2" y={y(0.5 * maxV) + 3}>{chart.axis.mid}</text>
-            <text x="2" y={y(0.12 * maxV) + 3}>{chart.axis.low}</text>
+          <g fontSize="9" fontWeight="700">
+            {([[0.9, chart.axis.high], [0.5, chart.axis.mid], [0.12, chart.axis.low]] as const).map(([lv, label]) => (
+              <g key={label}>
+                <rect x="1" y={y(lv * maxV) - 8} width="36" height="16" rx="5" fill="#ffffff" fillOpacity="0.08" stroke="#e6c887" strokeOpacity="0.6" />
+                <text x="19" y={y(lv * maxV) + 3} textAnchor="middle" fill="#f0d9a0">{label}</text>
+              </g>
+            ))}
           </g>
         )}
+        {/* 점에서 아래 가로축까지 이어지는 점선: 어느 10년 칸의 점인지 바로 보이게 */}
+        {open.map((q) => (
+          <line key={`g${q.i}`} x1={x(q.i)} x2={x(q.i)} y1={y(val(q.p)) + 7} y2={H - bottom} stroke="#f6e29a" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="3 3" />
+        ))}
+        <line x1={padX} x2={W - padX} y1={H - bottom} y2={H - bottom} stroke="#e6c887" strokeOpacity="0.5" />
         {area && <path d={area} fill="url(#lifeArea)" />}
-        {line && <path d={line} fill="none" stroke="#e6c887" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
+        {line && <path d={line} fill="none" stroke="#f0c24d" strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" filter="url(#lifeGlow)" />}
+        {line && <path d={line} fill="none" stroke="#f6c443" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />}
         {chart.points.map((p, i) => (
           <g key={i}>
             {p.locked ? (
@@ -442,7 +471,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
                   <text x={x(i)} y={y(val(p)) - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff">지금</text>
                 )}
                 {p.peak && !p.current && (
-                  <text x={x(i)} y={y(val(p)) - 9} textAnchor="middle" fontSize="10" fontWeight="700" fill="#f6dfa8">{p.peak === 1 ? "★" : "☆"}</text>
+                  <text x={x(i)} y={y(val(p)) - 10} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? "#ffd45e" : "#ffe29a"} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px #ffd45e)" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
                 )}
                 {asset && (p.current || p.peak === 1 || i === lastOpen) && (
                   <text x={Math.min(Math.max(x(i), 26), W - 26)} y={y(val(p)) + (p.current || p.peak ? 17 : -9)} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{formatWon(p.amount ?? 0)}</text>
@@ -460,8 +489,8 @@ function LifeChart({ chart }: { chart: BookChart }) {
       <ul className="mt-2 space-y-1.5">
         {chart.callouts.map((c) => (
           <li key={c.label} className="flex items-start gap-2 text-[14.5px] leading-relaxed text-[#f5efe0]">
-            <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-[14px] leading-none">
-              {calloutIcon(c.label)}
+            <span aria-hidden className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[15px] leading-none ${calloutIcon(c.label).cls}`}>
+              {calloutIcon(c.label).ch}
             </span>
             <span className="min-w-0">
               <span className={`font-bold ${GOLD}`}>{c.label}</span> · {c.text}
