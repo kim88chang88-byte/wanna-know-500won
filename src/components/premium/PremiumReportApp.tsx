@@ -7,7 +7,6 @@ import BirthTimeSelect from "@/components/BirthTimeSelect";
 import { formatDateInput } from "@/lib/intake";
 import ManseReport from "./ManseReport";
 import AiNotice from "./AiNotice";
-import PremiumLoadingScene from "./PremiumLoadingScene";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
 import { conclusionOf, fetchPartnerImage, fetchRestChapters, mergeChapters } from "@/lib/premium/mergeChapters";
 
@@ -16,14 +15,12 @@ const seg = (active: boolean) =>
   `flex-1 rounded-full py-2.5 text-sm font-bold border transition-colors ${active ? "bg-[#e6c887] text-[#1b1824] border-[#e6c887]" : "bg-transparent text-[#e6c887] border-[#e6c887]/40"}`;
 
 const STAGES = [
-  { at: 0, text: "사주 여덟 글자를 세우고 있어" },
-  { at: 20, text: "오행의 균형을 살펴보고 있어" },
-  { at: 40, text: "신강·신약과 용신을 가늠하고 있어" },
-  { at: 60, text: "올해와 대운의 흐름을 보고 있어" },
-  { at: 80, text: "도리가 20쪽 풀이를 정리하고 있어" },
+  { at: 0, text: "내 사주 여덟 글자를 세우는 중" },
+  { at: 35, text: "오행의 균형을 살펴보는 중" },
+  { at: 75, text: "거의 다 됐어" },
 ];
 
-/** 풀이를 만드는 동안의 진행 막대. 서버가 진행률을 주지 않아서, 처음엔 빠르게 뒤로 갈수록 천천히 차올라요. (미리보기는 3초 안팎이에요) */
+/** 미리보기를 만드는 동안(3초 안팎)의 진행 막대. 그림·챕터 목록 없이 막대와 문구 한 줄만 보여요. */
 function PremiumProgress() {
   const [pct, setPct] = useState(3);
   const [sec, setSec] = useState(0);
@@ -33,21 +30,18 @@ function PremiumProgress() {
       const t = (Date.now() - start) / 1000;
       setSec(t);
       setPct(Math.max(3, Math.min(94, 94 * (1 - Math.exp(-t / 1.4)))));
-    }, 300);
+    }, 100);
     return () => clearInterval(id);
   }, []);
   const stage = [...STAGES].reverse().find((x) => pct >= x.at) ?? STAGES[0];
   return (
     <div data-testid="premium-progress" className="mt-4">
-      <PremiumLoadingScene pct={pct} done={false} />
-      <div className="h-3" />
-      <div role="progressbar" aria-label="풀이 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2.5 rounded-full bg-white/10 overflow-hidden">
-        <div className="h-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
+      <div role="progressbar" aria-label="미리보기 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div className="h-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] transition-[width] duration-100 ease-out" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-2 text-center text-xs text-[#e8dfca]/80">
         {stage.text} · {Math.round(pct)}%
       </p>
-      <p className="mt-1 text-center text-[11px] text-[#e8dfca]/50">미리보기를 만드는 중이야. 잠깐만 기다려 줘 ❄️</p>
       <span className="sr-only">{Math.floor(sec)}초 경과</span>
     </div>
   );
@@ -242,7 +236,7 @@ export default function PremiumReportApp() {
       )}
 
       <button type="submit" disabled={busy} className="w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3.5 font-serifKr font-bold text-[#1b1824] shadow-md disabled:opacity-60 active:scale-95 transition-transform">
-        {busy ? "물길을 읽는 중… ❄️" : "내 사주 리포트 보기"}
+        {busy ? "미리보기를 만드는 중…" : "내 사주 리포트 보기"}
       </button>
       {busy && <div ref={progressRef}><PremiumProgress /></div>}
     </form>
