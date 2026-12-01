@@ -270,6 +270,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const scroller = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const nearBottom = useRef(true);
+  /** 질문을 보낸 직후 잠깐은(키보드·입력창 높이가 바뀌는 동안) 무조건 맨 아래에 붙어 있어요 */
+  const pinUntil = useRef(0);
   const inflight = useRef(false);
   // 질문 횟수를 다 써서 막힌 질문: 조약돌로 충전하면 그 질문을 자동으로 이어서 보내요
   const blockedQ = useRef<string | null>(null);
@@ -375,9 +377,20 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   // 새 내용이 생기면: 아래를 보고 있을 때만 따라가고, 위를 읽는 중이면 "새 답변" 버튼만 보여 줘요
   useLayoutEffect(() => {
     if (!ready) return;
-    if (nearBottom.current) toBottom(false);
+    if (nearBottom.current || Date.now() < pinUntil.current) toBottom(false);
     else setJump(true);
-  }, [msgs, busy, typing?.shown, ready, toBottom]);
+  }, [msgs, busy, typing?.shown, ready, toBottom, vh]);
+
+  // 키보드가 열리고 닫히거나 아래 칩이 사라져 대화창 높이가 바뀌어도, 아래를 보고 있었다면 아래에 붙어 있어요
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (nearBottom.current || Date.now() < pinUntil.current) toBottom(false);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [toBottom, ready]);
 
   // 말풍선이 하나씩 올라오는 효과 (shown = 지금까지 보이는 말풍선 수)
   useEffect(() => {
@@ -429,7 +442,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     const next: Bubble[] = [...kept, { role: "user", text, at: Date.now() }];
     setMsgs(next);
     nearBottom.current = true;
+    pinUntil.current = Date.now() + 1500;
     setBusy(true);
+    // 화면이 다시 그려진 뒤에도 한 번 더(키보드가 접히는 동안 높이가 바뀌는 걸 따라가요)
+    for (const ms of [60, 300, 800]) setTimeout(() => toBottom(false), ms);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
