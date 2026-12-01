@@ -197,6 +197,11 @@ function withStones(text: string) {
   return out;
 }
 
+/** 말풍선용: 사주 용어를 작은따옴표로만 감싸요(십성 돌 그림은 본문에서만 붙여요) */
+function quoteTerms(text: string): string {
+  return text.replace(TERM_RE, (_m, term: string) => `‘${term}’`);
+}
+
 /** 실천 목록·한 줄 마무리·읽는 방법은 강조 밑줄 없이 담백하게 보여요. (AI 가 별표로 감싼 곳도 밑줄 없이 글자만 보여요) */
 const PLAIN_HEADINGS = ["이렇게 해보자", "한 줄 마무리", "이 책을 읽는 방법", "이 리포트는 이렇게 읽어 줘", "이 리포트를 읽는 방법"];
 
@@ -1323,7 +1328,7 @@ function BubbleRow({ text, img, right = false }: { text: string; img: string; ri
             : "after:-left-[9px] after:rotate-45 after:border-b-2 after:border-l-2 after:border-[#20203a]"
         }`}
       >
-        {text}
+        {quoteTerms(text)}
       </p>
     </div>
   );
