@@ -366,7 +366,6 @@ export function buildBook(r: SajuResult, ctx: BookContext): BookPage[] {
   for (const sit of TOPIC_SITUATIONS[topicKey]) topicSections.push({ heading: `상황별 가이드 · ${sit.title}`, body: sit.body });
   topicSections.push({ heading: "실천 처방", body: deep.prescription });
   topicSections.push({ heading: "줄이면 좋은 습관", body: deep.avoid });
-  topicSections.push({ heading: "한 줄 마무리", body: deep.closing });
   add("topic", `${insight.label} 심층 분석`, `${insight.label.toUpperCase()} DEEP DIVE · 07`, insight.headline, topicSections);
 
   // ── 8. 대운 흐름

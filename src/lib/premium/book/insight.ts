@@ -3,7 +3,6 @@ import { BRANCHES, STEMS, type Element } from "@/lib/saju/constants";
 import { josa } from "../josa";
 import { groupOf, type Group } from "../topic";
 import type { BookSection } from "../types";
-import { realityCheck } from "./reality";
 
 /*
  * 전문가 풀이처럼 읽히게 하는 '규칙 기반' 해석 모음. (외부 호출 없이 표와 규칙만 써요)
@@ -548,7 +547,7 @@ export function loveSections(i: LoveInput): { core: BookSection[]; timing: BookS
   } else {
     star = `원국에 ${starName}이 여러 개(${visible.slice(0, 3).join("·")}) 있어. 끌리는 유형이 여러 갈래라 마음의 기준을 한 번 정리해 두면 선택이 편해져.`;
   }
-  core.push({ heading: `연애의 별 · ${pg}`, body: star, reality: realityCheck("love") });
+  core.push({ heading: `연애의 별 · ${pg}`, body: star });
 
   const palaceGroup = groupOf(i.dayBranchGod);
   if (palaceGroup) {
@@ -640,8 +639,8 @@ export function careerSections(i: CareerInput, topic: "money" | "success"): { co
   } else {
     star = `원국에 ${starName}이 여러 개(${visible.slice(0, 3).join("·")}) 있어. ${topic === "money" ? "돈과 성과를 다루는 감각이 좋지만 신경 쓸 곳이 많아 우선순위 정리가 필요해" : "책임과 기대가 겹쳐 오기 쉬워서 우선순위를 줄이는 것이 중요해"}.`;
   }
-  // 재물 장은 "지금 내 현실과 견줘 보기" 질문을 뜨지 않아요(불필요하다는 판단). 직업 장에는 그대로 둬요.
-  core.push({ heading: `${label}의 별 · ${pg}`, body: `${elLead}${star}`, ...(topic === "money" ? {} : { reality: realityCheck("career") }) });
+  // 재물·직업 장도 연애처럼 "지금 내 현실과 견줘 보기" 질문은 두지 않아요(불필요하다는 판단).
+  core.push({ heading: `${label}의 별 · ${pg}`, body: `${elLead}${star}` });
 
   const mg = groupOf(i.monthBranchGod);
   if (mg) {

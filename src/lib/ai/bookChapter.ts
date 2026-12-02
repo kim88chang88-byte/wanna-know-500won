@@ -441,7 +441,7 @@ Object.assign(CHAPTER_SPECS, {
 function specN(h: string[], roles: string[], note = ""): ChapterSpec {
   const tail = note ? `${SHORT_TAIL} ${note}` : SHORT_TAIL;
   const parts: Part[] = [];
-  for (let i = 0; i < h.length; i += 2) parts.push({ headings: [h[i], h[i + 1]], tail });
+  for (let i = 0; i < h.length; i += 2) parts.push({ headings: [h[i], h[i + 1]].filter((x): x is string => !!x), tail });
   parts.push({ headings: ["이렇게 해보자", "한 줄 마무리"], tail: ACTION_TAIL });
   return {
     parts,
@@ -469,7 +469,7 @@ Object.assign(CHAPTER_SPECS, {
     ],
   ),
   "topic:love": specN(
-    ["나의 연애 성향", "끌리는 사람과 인연의 모습", "나와 잘 맞는 사람, 부딪히기 쉬운 사람", "결혼을 하면 어떤 모습일까?", "엇갈리기 쉬운 순간과 푸는 대화법", "만남부터 사귀기까지 단계별 행동 가이드", "오래 가는 관계를 만드는 습관", "올해와 앞으로의 인연 흐름"],
+    ["나의 연애 성향", "끌리는 사람과 인연의 모습", "나와 잘 맞는 사람, 부딪히기 쉬운 사람", "결혼을 하면 어떤 모습일까?", "엇갈리기 쉬운 순간과 푸는 대화법", "만남부터 사귀기까지 단계별 행동 가이드", "올해와 앞으로의 인연 흐름"],
     [
       "일간과 일지(배우자 자리)로 본 사랑하는 방식과 표현 스타일. '혹시 이런 적 있나요?' 식의 연애 습관 장면 두세 개로 시작. 인연의 모습은 다음 소제목에 남겨 둬.",
       "배우자 별과 끌리는 사람의 결(분위기·성격·말투·만나는 계기·만나기 쉬운 장소나 상황 예시). 성향 설명을 반복하지 마.",
@@ -477,7 +477,6 @@ Object.assign(CHAPTER_SPECS, {
       "일지(배우자궁)와 근거 사실로 본 결혼 생활의 분위기·역할 분담·집에서의 모습·돈과 가사 이야기가 나올 때의 패턴. 이혼 등 무거운 이야기는 쓰지 말고 '이렇게 하면 오래 편안해요'로.",
       "오해와 거리가 생기기 쉬운 패턴 두 가지와, 그때 쓸 수 있는 실제 말 한마디(이렇게 말해 보세요: '…')를 각각. 다투고 난 다음 날 먼저 건넬 말도 하나. 앞 내용을 반복하지 마.",
       "연애를 시작하기 전(만남 넓히기)·썸(연락 빈도, 만남 간격)·고백 전후·사귀고 첫 100일에 이 사람이 취하면 좋은 행동을 단계별로. 각 단계에 구체적인 행동 한두 개와 조심할 점 하나. 지금 연인이 있는 경우에도 쓸 수 있게 '관계의 단계'로 표현해.",
-      "관계를 오래 편안하게 이어 가는 습관(주간·월간 루틴, 기념일, 갈등 규칙)을 이 사람 성향에 맞춰 구체적으로. 앞 내용을 반복하지 마.",
       "세운·대운과 근거 사실에 나온 인연의 시기만. 만나기 좋은 분위기·계절 감각, 분기별로 준비하면 좋은 것. 없는 사실은 지어내지 마.",
     ],
   ),
@@ -586,11 +585,11 @@ const POOL = 40;
 /*
  * 쪽마다 실천 목록과 한 줄 마무리가 붙으면 흐름이 끊기고 비슷한 말이 되풀이돼요.
  * '이렇게 해보자'(실천 목록)는 분야 장(재물·연애·직업·건강)과 고민 답 장에만,
- * '한 줄 마무리'는 분야 장과 마지막 쪽(슬로건·편지)에만 쓰고, 나머지 장은 AI 가 아예 쓰지 않게 소제목에서 빼요.
+ * '한 줄 마무리'는 마지막 쪽(슬로건·편지)에만 쓰고, 나머지 장은 AI 가 아예 쓰지 않게 소제목에서 빼요.
  */
 const TOPIC_KEYS = ["topic:money", "topic:love", "topic:career", "topic:health"];
 const KEEP_ACTION = new Set([...TOPIC_KEYS, "concern"]);
-const KEEP_CLOSING = new Set([...TOPIC_KEYS, "lucky"]);
+const KEEP_CLOSING = new Set(["lucky"]); // 분야 장은 결론 격인 '한 줄 마무리'를 따로 쓰지 않아요(글이 길어져서)
 for (const key of Object.keys(CHAPTER_SPECS)) {
   const drop = new Set<string>();
   if (!KEEP_ACTION.has(key)) drop.add("이렇게 해보자");
