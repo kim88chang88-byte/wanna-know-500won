@@ -128,7 +128,7 @@ export interface BookChart {
 /** 재물운 장의 돈 팔자 유형과 돈그릇 */
 export interface WealthProfile {
   name: string;
-  /** 4축 4글자 (예: SRLP) */
+  /** 4축 4글자 (예: BAGE) */
   code: string;
   tagline: string;
   axes: Array<{ a: { letter: string; label: string }; b: { letter: string; label: string }; pick: "a" | "b" }>;

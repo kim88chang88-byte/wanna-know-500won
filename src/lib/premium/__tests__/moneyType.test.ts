@@ -17,9 +17,10 @@ describe("재물운 돈 팔자 유형·돈그릇", () => {
       const p = r.book.find((x) => x.key === "topic:money")!;
       expect(p.wealth).toBeDefined();
       const w = p.wealth!;
-      expect(w.code).toMatch(/^[SA][RI][LG][PF]$/);
+      expect(w.code).toMatch(/^[BT][AO][GC][EH]$/);
       expect(w.axes.length).toBe(4);
       expect(w.name.length).toBeGreaterThan(4);
+      expect(w.tagline).toMatch(/세/);
       expect(w.bowl.size).toBeGreaterThanOrEqual(8);
       expect(w.bowl.size).toBeLessThanOrEqual(95);
       expect(w.bowl.fill).toBeGreaterThanOrEqual(8);

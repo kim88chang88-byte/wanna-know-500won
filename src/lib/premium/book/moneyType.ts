@@ -1,5 +1,4 @@
 import type { SajuResult } from "ssaju";
-import { STEMS } from "@/lib/saju/constants";
 import { groupOf } from "../topic";
 import type { BookChart, BookSection, BookTable, ElementView, WealthProfile } from "../types";
 import { ELEMENT_HABIT } from "./dict";
@@ -7,7 +6,7 @@ import { hiddenGods, hiddenSummary, type PosKey } from "./insight";
 
 /*
  * 재물운 장의 "돈 팔자 유형"과 "돈그릇". 모두 코드로만 계산해요(AI 호출 없음, 같은 입력이면 같은 결과).
- * - 유형: 안정·공격 / 실물·감각 / 분석·직감 / 계획·즉흥 네 축에서 한쪽씩 골라 4글자 코드와 이름을 붙여요.
+ * - 유형: 들어오는 길 / 버는 힘 / 감당하는 힘 / 때, 네 축에서 한쪽씩 골라 4글자 코드와 이름을 붙여요.
  * - 돈그릇: 평생 재물 기운(대운별 지수의 평균)은 그릇의 크기, 지금 대운의 지수는 물이 찬 높이예요.
  * 재미로 읽는 성향 풀이이고, 특정 상품이나 종목을 권하거나 결과를 장담하지 않아요.
  */
@@ -15,40 +14,41 @@ import { hiddenGods, hiddenSummary, type PosKey } from "./insight";
 const STABLE = ["정재", "정관", "정인", "식신", "비견"];
 const WILD = ["편재", "편관", "편인", "상관", "겁재"];
 
+/*
+ * 돈 팔자 네 축 (사주의 전통 개념을 두 갈래로 나눈 것이라, 갈림선은 도유사주가 정한 기준이에요)
+ *  들어오는 길: 정재 ≥ 편재 → B 개울(꾸준히) / 아니면 T 소나기(몰아서). 재성이 없으면 정 계열 vs 편 계열 십성 수로 봐요.
+ *  버는 힘: 식상 ≥ 관성 → A 재능(식상생재) / 아니면 O 조직(관성·인성으로 버는 쪽)
+ *  감당하는 힘: 신약이 아니면 G 큰 판 / 신약이면 C 알뜰
+ *  때: 재물 그래프의 가장 높은 시기가 30세 이전에 시작하면 E 일찍 / 아니면 H 늦은 수확
+ */
 const AXES = [
-  { a: { letter: "S", label: "안정" }, b: { letter: "A", label: "공격" } },
-  { a: { letter: "R", label: "실물" }, b: { letter: "I", label: "감각" } },
-  { a: { letter: "L", label: "분석" }, b: { letter: "G", label: "직감" } },
-  { a: { letter: "P", label: "계획" }, b: { letter: "F", label: "즉흥" } },
+  { a: { letter: "B", label: "꾸준히" }, b: { letter: "T", label: "몰아서" } },
+  { a: { letter: "A", label: "재능" }, b: { letter: "O", label: "조직" } },
+  { a: { letter: "G", label: "큰 판" }, b: { letter: "C", label: "알뜰" } },
+  { a: { letter: "E", label: "일찍" }, b: { letter: "H", label: "늦은 수확" } },
 ] as const;
 
-const NOUN: Record<string, string> = { SR: "곳간지기", SI: "알짜 살림꾼", AR: "개척하는 거상", AI: "감각 장사꾼" };
-const MOD: Record<string, string> = { LP: "꼼꼼한", LF: "유연한", GP: "내다보는", GF: "재빠른" };
-const TAGLINE: Record<string, string> = {
-  SR: "새는 곳을 막고 차곡차곡 쌓아 가는 타입이야.",
-  SI: "필요한 곳에 알맞게 쓰며 삶을 알차게 채우는 타입이야.",
-  AR: "판을 크게 짜서 눈에 보이는 자산을 키워 가는 타입이야.",
-  AI: "흐름을 읽고 감각으로 기회를 잡아 가는 타입이야.",
-};
+const NOUN: Record<string, string> = { BA: "솜씨 샘물 장인", BO: "든든한 샘터 주인", TA: "한 방 재주꾼", TO: "큰 물 승부사" };
+const MOD: Record<string, string> = { GE: "일찍 판 키우는", GH: "후반에 크게 피는", CE: "빨리 자리 잡는", CH: "갈수록 단단해지는" };
 const AXIS_TEXT: Record<string, string> = {
-  S: "지키는 힘이 커서 잃지 않는 선택이 마음 편한 쪽이야.",
-  A: "도전하는 힘이 커서 판을 키우는 선택에 마음이 끌리는 쪽이야.",
-  R: "눈에 보이고 손에 잡히는 것에서 안심하는 쪽이야.",
-  I: "흐름과 경험, 감각에 쓰는 돈이 돌아오기 쉬운 쪽이야.",
-  L: "숫자와 근거를 확인하고 정할 때 힘이 나는 쪽이야.",
-  G: "직감이 빨라서 순간 판단이 강점인 쪽이야.",
-  P: "미리 계획을 세워 움직일 때 마음이 안정되는 쪽이야.",
-  F: "그때그때 유연하게 움직일 때 기회가 보이는 쪽이야.",
+  B: "돈이 개울처럼 꾸준히 흘러드는 쪽이야. 정재처럼 정해진 수입에서 힘이 나.",
+  T: "돈이 소나기처럼 몰려드는 쪽이야. 편재처럼 한 번에 크게 들어오는 기회에 강해.",
+  A: "재능과 아이디어가 돈이 되는 쪽이야. 잘하는 것을 갈고닦을수록 수입으로 이어져(식상생재).",
+  O: "조직과 자격, 신뢰가 돈이 되는 쪽이야. 자리를 잡고 인정받을수록 수입이 안정돼.",
+  G: "내 힘이 재물 기운을 감당할 만큼 든든해서, 판을 크게 벌려도 버티는 쪽이야.",
+  C: "재물 기운에 비해 내 힘이 가벼운 편이라, 알뜰하게 키울수록 탈이 없는 쪽이야.",
+  E: "재물 기운이 비교적 이른 시기에 올라오는 쪽이야. 일찍 기회가 보이는 타입이야.",
+  H: "재물 기운이 뒤로 갈수록 크게 올라오는 쪽이야. 늦게 피는 만큼 오래 가는 타입이야.",
 };
 const STYLE_TIP: Record<string, string> = {
-  S: "잃어도 괜찮은 금액을 정해 두고, 나머지는 자동 저축이나 나눠 담는 방식으로 지켜 봐.",
-  A: "도전은 ‘잃어도 생활이 흔들리지 않는 한도’를 먼저 정해 두고 그 안에서만 해 봐.",
-  R: "눈에 보이는 통장 잔고와 기록으로 상황을 확인하는 습관이 잘 맞아.",
-  I: "배움, 경험, 사람에게 쓰는 돈이 돌아오기 쉬우니 어디에 쓸지 한 줄로 적어 두고 써 봐.",
-  L: "결정하기 전에 숫자 두세 개를 비교해 보는 한 단계를 꼭 거쳐 봐.",
-  G: "직감이 올 때는 큰 결정을 하루 묵혔다가 숫자로 한 번 더 확인해 봐.",
-  P: "월 단위 계획표를 만들어 두면 흐름이 훨씬 편해져.",
-  F: "정해 둔 규칙이 없으면 기분 따라 새기 쉬우니, 자동으로 굴러가는 규칙 한 가지만 만들어 봐.",
+  B: "꾸준히 들어오는 수입이니, 들어오는 날 바로 나눠 담는 자동 규칙을 만들면 힘이 커져.",
+  T: "몰려올 때를 대비해, 평소에 ‘큰돈이 들어오면 이렇게 나눈다’는 순서를 미리 정해 둬.",
+  A: "잘하는 것 하나를 기록과 결과물로 남겨 두면 그게 곧 돈이 되는 길이 돼.",
+  O: "자격, 경력, 평판을 하나씩 쌓아 두는 게 가장 믿을 만한 투자야.",
+  G: "판을 키울 땐 ‘잃어도 생활이 흔들리지 않는 한도’를 먼저 정한 뒤 그 안에서 키워 봐.",
+  C: "크게 벌이기보다 작게 여러 번 시험해 보고, 잘 되는 것만 키워 가는 방식이 잘 맞아.",
+  E: "이른 기회가 올 때 서두르기 쉬우니, 좋은 일이 보여도 하루 묵히고 숫자로 한 번 더 확인해 봐.",
+  H: "지금 당장 빛이 안 나도 괜찮아. 때가 올 때까지 실력과 사람을 쌓아 두면 그때 크게 쓰여.",
 };
 
 const TIERS: Array<{ min: number; tier: string; note: string }> = [
@@ -73,26 +73,46 @@ function surfaceGods(r: SajuResult, hourUnknown: boolean): string[] {
   return out.filter(Boolean);
 }
 
+/** 재물 그래프에서 "가장 힘을 받는 때"와 지금 위치를 한 줄로 */
+export function peakLine(chart: BookChart | null): string {
+  const pts = chart?.points.filter((p) => !p.locked) ?? [];
+  const peak = pts.find((p) => p.peak === 1);
+  if (!peak) return "";
+  const cur = pts.find((p) => p.current);
+  const span = (p: { age: number; endAge: number }) => `${p.age}~${p.endAge}세`;
+  const head = `재물 기운이 가장 힘을 받는 때는 ${span(peak)}야.`;
+  if (!cur) return head;
+  if (cur === peak) return `${head} 지금이 바로 그 시기야.`;
+  if (peak.age > cur.age) return `${head} 지금은 그 물이 차오르는 중이야.`;
+  const next = pts.filter((p) => p.age > cur.age).sort((x, y) => y.value - x.value)[0];
+  return next ? `${head} 다음으로 힘이 실리는 때는 ${span(next)}야.` : head;
+}
+
 export function buildWealthProfile(r: SajuResult, ctx: { elements: ElementView[]; gradeLabel: string; hourUnknown: boolean }, chart: BookChart | null): WealthProfile {
   const gods = surfaceGods(r, ctx.hourUnknown);
   const g = (name: string) => gods.filter((x) => groupOf(x) === name).length;
-  const el = (n: string) => ctx.elements.find((e) => e.name === n)?.count ?? 0;
-  const scoreA = g("비겁") + g("식상") - (g("인성") + g("관성")) + (ctx.gradeLabel === "신강" ? 1 : ctx.gradeLabel === "신약" ? -1 : 0);
+  const jeong = gods.filter((x) => x === "정재").length;
+  const pyeon = gods.filter((x) => x === "편재").length;
   const stable = gods.filter((x) => STABLE.includes(x)).length;
   const wild = gods.filter((x) => WILD.includes(x)).length;
-  const dayYin = STEMS.find((s) => s.hanja === r.dayStem)?.yinYang === "yin";
-  const picks: Array<"a" | "b"> = [scoreA >= 1 ? "b" : "a", el("토") + el("금") >= el("화") + el("수") ? "a" : "b", stable >= wild ? "a" : "b", dayYin ? "a" : "b"];
+  const peakAge = chart?.points.find((p) => p.peak === 1)?.age;
+  const picks: Array<"a" | "b"> = [
+    jeong + pyeon > 0 ? (jeong >= pyeon ? "a" : "b") : stable >= wild ? "a" : "b",
+    g("식상") >= g("관성") ? "a" : "b",
+    ctx.gradeLabel === "신약" ? "b" : "a",
+    peakAge === undefined || peakAge <= 30 ? "a" : "b",
+  ];
   const code = AXES.map((ax, i) => ax[picks[i]].letter).join("");
-  const base = `${code[0]}${code[1]}`;
+  const noun = `${code[0]}${code[1]}`;
   const mod = `${code[2]}${code[3]}`;
   const pts = (chart?.points ?? []).filter((p) => p.endAge >= 20 && !p.locked);
   const size = pts.length ? Math.round(pts.reduce((a, p) => a + p.value, 0) / pts.length) : 50;
   const fill = chart?.points.find((p) => p.current)?.value ?? size;
   const { tier, note } = tierOf(size);
   return {
-    name: `${MOD[mod]} ${NOUN[base]}`,
+    name: `${MOD[mod]} ${NOUN[noun]}`,
     code,
-    tagline: TAGLINE[base],
+    tagline: peakLine(chart) || "재물 기운이 힘을 받는 때를 그래프에서 확인해 봐.",
     axes: AXES.map((ax, i) => ({ a: ax.a, b: ax.b, pick: picks[i] })),
     bowl: { tier, size, fill, note },
   };
