@@ -150,7 +150,9 @@ const BRANCH_HANJA = "子丑寅卯辰巳午未申酉戌亥";
 /** "금 기운"·"수 오행"처럼 오행 이름이 나오는 곳: 이름 바로 옆에 그 오행의 작은 돌을 넣어요 */
 const EL_HANJA: Record<string, string> = { 목: "木", 화: "火", 토: "土", 금: "金", 수: "水" };
 const EL_KIND_INLINE: Record<string, string> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
-const EL_WORD_RE = /(?<![가-힣])(목|화|토|금|수)(?=\s?기운|\s?오행)/g;
+const EL_PLAIN: Record<string, string> = { 나무: "목", 불: "화", 흙: "토", 쇠: "금", 물: "수" };
+// ① "금 기운"·"금의 기운"·"수 오행" ② 풀어 쓴 "나무·불·흙·쇠·물 기운" ③ "금이 강해서"처럼 강약 말이 이어지는 때 ④ 금·토는 조사가 바로 붙을 때
+const EL_WORD_RE = /(?<![가-힣])(목|화|토|금|수|나무|불|흙|쇠|물)(?=\s?(?:의\s?)?(?:기운|오행)|(?:이|가|은|는)\s?(?:강|많|약|부족|넘|세|센|과다|왕)|(?:이|은|는|의|을|를|과|와|도)(?![가-힣]))/g;
 function InlineElement({ name }: { name: string }) {
   return (
     <span aria-hidden="true" className="relative mx-0.5 inline-flex h-[22px] w-[22px] -translate-y-[1px] items-center justify-center overflow-hidden rounded-md align-middle shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
@@ -164,8 +166,13 @@ function withElements(text: string, keyBase: number): React.ReactNode {
   let last = 0;
   for (const m of text.matchAll(EL_WORD_RE)) {
     const at = m.index ?? 0;
+    const after = text.slice(at + m[1].length);
+    const plainParticle = /^(?:이|은|는|의|을|를|과|와|도)(?![가-힣])/.test(after) && !/^\s?(?:의\s?)?(?:기운|오행)/.test(after);
+    const strong = /^(?:이|가|은|는)\s?(?:강|많|약|부족|넘|세|센|과다|왕)/.test(after);
+    if (plainParticle && !strong && m[1] !== "금" && m[1] !== "토") continue; // 수는·화는·목이 같은 낱말은 건드리지 않아요
+    const el = EL_PLAIN[m[1]] ?? m[1];
     out.push(text.slice(last, at));
-    out.push(<span key={`e${keyBase + at}`}>{m[1]}<InlineElement name={m[1]} /></span>);
+    out.push(<span key={`e${keyBase + at}`}>{m[1]}<InlineElement name={el} /></span>);
     last = at + m[0].length;
   }
   if (last === 0) return text;
