@@ -4,8 +4,7 @@ import { extractMemory, mergeMemory, parseMemory } from "@/lib/ai/chatMemory";
 import { isCrisis } from "@/lib/ai/chat";
 import { hasAiKey } from "@/lib/ai/llm";
 import { roomIdFor, roomLook } from "@/lib/chatRooms";
-import type { ChatCtx } from "@/lib/chatContext";
-import { canChat, dbOrNull, parseCtx, sessionOf } from "@/lib/chatServer";
+import { canChat, dbOrNull, parseCtx, sessionOf, toChatCtx } from "@/lib/chatServer";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 
 export const runtime = "nodejs";
@@ -81,7 +80,7 @@ export async function POST(request: Request) {
     if ((await takeAiBudget(process.env, db)) !== "ok") return NextResponse.json({ ok: true, skipped: "budget" }, { headers: NO_STORE });
     const fresh = await extractMemory(msgs, cur);
     if (fresh.length === 0) return NextResponse.json({ ok: true, added: 0 }, { headers: NO_STORE });
-    const room: ChatCtx = { kind: ctx.kind, summary: ctx.summary, ...(ctx.birth ? { birth: ctx.birth } : {}), ...(ctx.partnerBirth ? { partnerBirth: ctx.partnerBirth } : {}), ...(ctx.partnerName ? { partnerName: ctx.partnerName } : {}), ...(ctx.name ? { name: ctx.name } : {}), ...(ctx.topic ? { topic: ctx.topic } : {}), ...(ctx.premium ? { premium: true } : {}) };
+    const room = toChatCtx(ctx);
     const look = roomLook(room);
     const next = mergeMemory(cur, fresh, look.chip === "오늘" ? "오늘의 한마디" : look.chip === "궁합" ? "궁합" : look.title.slice(0, 20), roomIdFor(room));
     await db.ensureUser(s.sub, s.nick);

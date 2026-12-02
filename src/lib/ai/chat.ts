@@ -772,6 +772,14 @@ export function recentEndings(history: ChatMsg[]): string {
     .join(" / ");
 }
 
+/** 다른 방에서 한 큰 일(지난일메모)을 이번 답에 어떻게 쓸지: 마음·몸 상태를 말하는 질문이면 앞쪽에서 조심스러운 질문 한 문장으로 이어요. */
+export function memoryUseNote(question: string): string {
+  const state = /(힘들|지치|지쳐|피곤|우울|불안|무기력|피폐|스트레스|잠(이|을)?\s?(안|못)|아프|몸이|컨디션|건강|마음이|멘탈|정신)/.test(question);
+  return state
+    ? "[지난일 메모 쓰기] 위 지난일메모 중 이 질문과 이어질 만한 일이 있다. 공감 한 줄 바로 뒤에, '혹시 ~ 일이 마음에 남아 있었던 건 아닐까?' 같은 질문 문장 한 개로 조심스럽게 물어. 단정('~때문이다', '~가능성이 커', '~영향을 주고 있어')은 쓰지 마. 그 질문은 따로 한 문단으로 두고, 이 대화에서 이미 같은 일을 물었다면 다시 묻지 마. 메모에 없는 일은 지어내지 마."
+    : "[지난일 메모 쓰기] 지난일메모는 이 질문과 분명히 이어질 때만 쓰고, 이어지지 않으면 말하지 마.";
+}
+
 export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date = new Date()): string {
   const askedNow = [...history].reverse().find((m) => m.role === "user")?.text ?? "";
   const rec = recommendFacts(askedNow, history, i.chart, i.daily, now);
@@ -811,7 +819,7 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
   let regs = regionsIn(lastQ);
   if (regs.length === 0 && /코스|일정|짜\s?줘/.test(lastQ)) regs = regionsIn(history.slice(-4).map((m) => m.text).join(" ")).slice(0, 2);
   const travelBlock = regs.length ? `여행 코스 재료(이 안의 명소·활동만 써):\n${regs.slice(0, 3).map(travelFacts).join("\n")}\n\n` : "";
-  return `계산된 사주 정보:\n${JSON.stringify(facts, null, 2)}\n\n방금 본 풀이(요약):\n${i.summary.slice(0, SUMMARY_MAX) || "(없음)"}\n\n${earlier ? `앞서 물어본 것(오래된 대화 요약): ${earlier}\n\n` : ""}${endings ? `직전 도리 답의 끝맺음(같은 표현·문형으로 끝내지 마): ${endings}\n\n` : ""}${`지금 시점(한국 시간): ${nowContext(now)}. 직업·학교 여부는 사용자가 말하기 전까지 모름.${timeAlreadySaid(history) ? " 이미 시점을 말함: 요일·시간대·계절을 이번 답에서 다시 말하지 마." : ""}\n\n`}${travelBlock}${acts.length ? `이미 권한 행동(같은 종류를 또 권하지 마): ${acts.join(", ")}\n\n` : ""}${ideas.length ? `이번 답의 작은 행동 후보${lack ? `(앞의 두 가지는 내 사주에 가장 적은 ${LACK_LABEL[lack]} 기운을 채우는 행동이야)` : ""}(이 질문과 바로 이어지는 하나만 골라 구체적으로 써. 어울리는 게 없으면 후보를 쓰지 말고 질문에 맞는 행동을 직접 만들어. ${lack ? `${LACK_LABEL[lack]} 기운 행동을 고르면 왜 그 행동인지 한 문장으로 사주 근거와 이어 줘. ` : ""}나열 금지): ${ideas.join(" / ")}\n\n` : ""}${used.length ? `이미 말한 사주 근거(더 맞으면 다시 써도 되지만 앞 문장을 반복하지 말고 이번 질문에 맞게 새로 해석해): ${used.join(", ")}\n\n` : ""}대화 기록(마지막 줄이 새 질문):\n${log}\n\n마지막 사용자 질문에 answer 와 followups 로 답해 줘.`;
+  return `계산된 사주 정보:\n${JSON.stringify(facts, null, 2)}\n\n방금 본 풀이(요약):\n${i.summary.slice(0, SUMMARY_MAX) || "(없음)"}\n\n${earlier ? `앞서 물어본 것(오래된 대화 요약): ${earlier}\n\n` : ""}${endings ? `직전 도리 답의 끝맺음(같은 표현·문형으로 끝내지 마): ${endings}\n\n` : ""}${`지금 시점(한국 시간): ${nowContext(now)}. 직업·학교 여부는 사용자가 말하기 전까지 모름.${timeAlreadySaid(history) ? " 이미 시점을 말함: 요일·시간대·계절을 이번 답에서 다시 말하지 마." : ""}\n\n`}${travelBlock}${acts.length ? `이미 권한 행동(같은 종류를 또 권하지 마): ${acts.join(", ")}\n\n` : ""}${ideas.length ? `이번 답의 작은 행동 후보${lack ? `(앞의 두 가지는 내 사주에 가장 적은 ${LACK_LABEL[lack]} 기운을 채우는 행동이야)` : ""}(이 질문과 바로 이어지는 하나만 골라 구체적으로 써. 어울리는 게 없으면 후보를 쓰지 말고 질문에 맞는 행동을 직접 만들어. ${lack ? `${LACK_LABEL[lack]} 기운 행동을 고르면 왜 그 행동인지 한 문장으로 사주 근거와 이어 줘. ` : ""}나열 금지): ${ideas.join(" / ")}\n\n` : ""}${used.length ? `이미 말한 사주 근거(더 맞으면 다시 써도 되지만 앞 문장을 반복하지 말고 이번 질문에 맞게 새로 해석해): ${used.join(", ")}\n\n` : ""}${i.memory && !i.about ? `${memoryUseNote(askedNow)}\n\n` : ""}대화 기록(마지막 줄이 새 질문):\n${log}\n\n마지막 사용자 질문에 answer 와 followups 로 답해 줘.`;
 }
 
 const REST_SENTENCE = /(창문|산책|알림을?\s?(잠시\s?)?(끄|꺼)|세수|숨을\s?(길게|깊게)|머리를\s?식)/;

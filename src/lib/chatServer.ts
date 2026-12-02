@@ -1,6 +1,6 @@
 import { isAdmin } from "@/lib/admin/auth";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
-import type { ChatKind } from "@/lib/chatContext";
+import type { ChatCtx, ChatKind } from "@/lib/chatContext";
 import { freeFor, memQuota, roomKey, scopeFor } from "@/lib/chatQuota";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { resolveBirth } from "@/lib/saju/birthPlace";
@@ -135,4 +135,18 @@ export async function refundQuestion(db: Db | null, t: QuotaTarget, via: "db" | 
     /* 돌려주지 못해도 답을 막지는 않아요. 다만 기록은 남겨요(횟수가 안 돌아온 일을 찾으려고) */
     console.error("chatRefund failed:", e instanceof Error ? e.message : "unknown");
   }
+}
+
+/** 서버가 정리한 ctx 를 방 번호·방 이름을 만드는 ChatCtx 모양으로 바꿔요. */
+export function toChatCtx(c: ParsedCtx): ChatCtx {
+  return {
+    kind: c.kind,
+    summary: c.summary,
+    ...(c.birth ? { birth: c.birth } : {}),
+    ...(c.partnerBirth ? { partnerBirth: c.partnerBirth } : {}),
+    ...(c.partnerName ? { partnerName: c.partnerName } : {}),
+    ...(c.name ? { name: c.name } : {}),
+    ...(c.topic ? { topic: c.topic } : {}),
+    ...(c.premium ? { premium: true } : {}),
+  };
 }

@@ -12,7 +12,8 @@ import { buildDailyFacts, kstToday } from "@/lib/ai/dailyFacts";
 import { ReadingUnavailableError } from "@/lib/ai/interpret";
 import { hasAiKey } from "@/lib/ai/llm";
 import { DAY_CAP } from "@/lib/chatQuota";
-import { canChat, chatServerCap, dbOrNull, parseCtx, quotaLeft, refundQuestion, sessionOf, takeQuestion, targetOf } from "@/lib/chatServer";
+import { roomIdFor } from "@/lib/chatRooms";
+import { toChatCtx, canChat, chatServerCap, dbOrNull, parseCtx, quotaLeft, refundQuestion, sessionOf, takeQuestion, targetOf } from "@/lib/chatServer";
 import { isAdmin } from "@/lib/admin/auth";
 import { kstDay } from "@/lib/db/kst";
 import { enforceLimits, guardOrigin, refundLimit, takeLimit } from "@/lib/guard";
@@ -162,7 +163,9 @@ export async function POST(request: Request) {
     let memory: Record<string, unknown> | null = null;
     if (db && !about && !ctx.other) {
       try {
-        memory = memoryFacts(parseMemory(await db.getChatMemory(session.sub)));
+        // 지금 이 방에서 나온 메모는 빼요(방금 한 말을 되풀이하지 않게요)
+        const here = roomIdFor(toChatCtx(ctx));
+        memory = memoryFacts(parseMemory(await db.getChatMemory(session.sub)).filter((m) => m.room !== here));
       } catch {
         memory = null;
       }

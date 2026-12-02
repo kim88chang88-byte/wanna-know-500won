@@ -28,3 +28,15 @@ describe("chatMemory", () => {
     expect(parseMemItems({ items: [1] })).toBeNull();
   });
 });
+
+import { memoryUseNote } from "../chat";
+describe("memoryUseNote", () => {
+  it("몸·마음 상태를 말하면 조심스러운 질문으로 잇게 하고, 단정은 막아요", () => {
+    const n = memoryUseNote("요즘 너무 정신적으로 힘든데 원인이 뭘까?");
+    expect(n).toContain("혹시");
+    expect(n).toContain("단정");
+  });
+  it("이어지지 않는 질문에는 말하지 않게 해요", () => {
+    expect(memoryUseNote("올해 재물운 알려줘")).toContain("이어질 때만");
+  });
+});
