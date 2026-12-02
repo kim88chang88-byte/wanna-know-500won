@@ -1789,7 +1789,6 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
               </div>
             )}
             <PartnerRows rows={report.partnerImage.profile} />
-            <p className="mt-3 text-[13px] text-[#e8dfca]/50">사주로 가볍게 그려 본 재미용 상상이야.</p>
           </figure>
         )}
 
