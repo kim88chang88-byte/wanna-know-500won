@@ -4,6 +4,7 @@ import { extractMemory, mergeMemory, parseMemory } from "@/lib/ai/chatMemory";
 import { isCrisis } from "@/lib/ai/chat";
 import { hasAiKey } from "@/lib/ai/llm";
 import { roomIdFor, roomLook } from "@/lib/chatRooms";
+import type { ChatCtx } from "@/lib/chatContext";
 import { canChat, dbOrNull, parseCtx, sessionOf } from "@/lib/chatServer";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 
@@ -32,15 +33,15 @@ export async function DELETE(request: Request) {
   if (!s) return NextResponse.json({ error: "로그인이 필요해." }, { status: 401, headers: NO_STORE });
   const db = dbOrNull();
   if (!db) return NextResponse.json({ error: "지금은 쓸 수 없어." }, { status: 503, headers: NO_STORE });
-  let body: { id?: unknown; room?: unknown; all?: unknown } | null = null;
+  let body: { id?: unknown; room?: unknown; all?: unknown } = {};
   try {
-    body = (await request.json()) as typeof body;
+    body = ((await request.json()) as typeof body | null) ?? {};
   } catch {
     /* 본문 없음 */
   }
   try {
     const cur = parseMemory(await db.getChatMemory(s.sub));
-    const next = body?.all === true ? [] : cur.filter((m) => !(typeof body?.id === "string" && m.id === body.id) && !(typeof body?.room === "string" && body.room !== "" && m.room === body.room));
+    const next = body.all === true ? [] : cur.filter((m) => !(typeof body.id === "string" && m.id === body.id) && !(typeof body.room === "string" && body.room !== "" && m.room === body.room));
     await db.saveChatMemory(s.sub, next);
     return NextResponse.json({ items: next }, { headers: NO_STORE });
   } catch (err) {
@@ -80,8 +81,9 @@ export async function POST(request: Request) {
     if ((await takeAiBudget(process.env, db)) !== "ok") return NextResponse.json({ ok: true, skipped: "budget" }, { headers: NO_STORE });
     const fresh = await extractMemory(msgs, cur);
     if (fresh.length === 0) return NextResponse.json({ ok: true, added: 0 }, { headers: NO_STORE });
-    const look = roomLook(ctx);
-    const next = mergeMemory(cur, fresh, look.chip === "오늘" ? "오늘의 한마디" : look.chip === "궁합" ? "궁합" : look.title.slice(0, 20), roomIdFor(ctx));
+    const room: ChatCtx = { kind: ctx.kind, summary: ctx.summary, ...(ctx.birth ? { birth: ctx.birth } : {}), ...(ctx.partnerBirth ? { partnerBirth: ctx.partnerBirth } : {}), ...(ctx.partnerName ? { partnerName: ctx.partnerName } : {}), ...(ctx.name ? { name: ctx.name } : {}), ...(ctx.topic ? { topic: ctx.topic } : {}), ...(ctx.premium ? { premium: true } : {}) };
+    const look = roomLook(room);
+    const next = mergeMemory(cur, fresh, look.chip === "오늘" ? "오늘의 한마디" : look.chip === "궁합" ? "궁합" : look.title.slice(0, 20), roomIdFor(room));
     await db.ensureUser(s.sub, s.nick);
     await db.saveChatMemory(s.sub, next);
     return NextResponse.json({ ok: true, added: fresh.length }, { headers: NO_STORE });
