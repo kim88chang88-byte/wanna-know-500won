@@ -146,6 +146,32 @@ function InlineChar({ ch, branch }: { ch: string; branch: boolean }) {
   );
 }
 const BRANCH_HANJA = "子丑寅卯辰巳午未申酉戌亥";
+
+/** "금 기운"·"수 오행"처럼 오행 이름이 나오는 곳: 이름 바로 옆에 그 오행의 작은 돌을 넣어요 */
+const EL_HANJA: Record<string, string> = { 목: "木", 화: "火", 토: "土", 금: "金", 수: "水" };
+const EL_KIND_INLINE: Record<string, string> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
+const EL_WORD_RE = /(?<![가-힣])(목|화|토|금|수)(?=\s?기운|\s?오행)/g;
+function InlineElement({ name }: { name: string }) {
+  return (
+    <span aria-hidden="true" className="relative mx-0.5 inline-flex h-[22px] w-[22px] -translate-y-[1px] items-center justify-center overflow-hidden rounded-md align-middle shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+      <span className="absolute inset-0 bg-cover [filter:saturate(1.3)_contrast(1.05)]" style={{ backgroundImage: `url(/images/el-${EL_KIND_INLINE[name]}.webp)`, backgroundPosition: "50% 55%" }} />
+      <span className="relative font-serifKr text-[13px] font-black leading-none text-[#fff3cf] [paint-order:stroke_fill] [-webkit-text-stroke:2.5px_rgba(10,8,20,0.85)]">{EL_HANJA[name]}</span>
+    </span>
+  );
+}
+function withElements(text: string, keyBase: number): React.ReactNode {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(EL_WORD_RE)) {
+    const at = m.index ?? 0;
+    out.push(text.slice(last, at));
+    out.push(<span key={`e${keyBase + at}`}>{m[1]}<InlineElement name={m[1]} /></span>);
+    last = at + m[0].length;
+  }
+  if (last === 0) return text;
+  out.push(text.slice(last));
+  return out;
+}
 const CHAR_RE = /([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])\s*,\s*([가-힣]{2})(?=\s*\))/g;
 /** 글 조각에서 "壬, 임수)" 같은 곳을 찾아 작은 글자 아이콘을 넣어요 */
 function withChars(text: string, keyBase: number): React.ReactNode {
@@ -153,12 +179,12 @@ function withChars(text: string, keyBase: number): React.ReactNode {
   let last = 0;
   for (const m of text.matchAll(CHAR_RE)) {
     const at = m.index ?? 0;
-    out.push(text.slice(last, at));
+    out.push(withElements(text.slice(last, at), keyBase + last));
     out.push(<span key={`c${keyBase + at}`}>{m[1]}, {m[2]}<InlineChar ch={m[1]} branch={BRANCH_HANJA.includes(m[1])} /></span>);
     last = at + m[0].length;
   }
-  if (last === 0) return text;
-  out.push(text.slice(last));
+  if (last === 0) return withElements(text, keyBase);
+  out.push(withElements(text.slice(last), keyBase + last));
   return out;
 }
 
@@ -1399,7 +1425,7 @@ function BubbleRow({ text, img, right = false }: { text: string; img: string; ri
             : "after:-left-[9px] after:rotate-45 after:border-b-2 after:border-l-2 after:border-[#20203a]"
         }`}
       >
-        {quoteTerms(text)}
+        {withElements(quoteTerms(text), 0)}
       </p>
     </div>
   );
@@ -1742,7 +1768,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={report.partnerImage.src} alt={report.partnerImage.alt} className="w-full rounded-[10px]" />
-                <figcaption className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">{report.partnerImage.notice}</figcaption>
+                <figcaption className="mt-2 text-right text-[11px] leading-relaxed text-[#e8dfca]/50">({report.partnerImage.notice})</figcaption>
               </>
             )}
             {report.partnerImage.card && (
