@@ -7,7 +7,8 @@ import { modelFor } from "./llm";
  * 이용자는 '도리가 기억하는 것' 화면에서 보고 하나씩 또는 전부 지울 수 있어요.
  */
 
-export const MEMORY_KEEP_DAYS = 90;
+import { MEMORY_KEEP_DAYS } from "@/lib/chatMemoryConfig";
+export { MEMORY_KEEP_DAYS };
 export const MEMORY_MAX_ITEMS = 12;
 export const MEMORY_TEXT_MAX = 70;
 

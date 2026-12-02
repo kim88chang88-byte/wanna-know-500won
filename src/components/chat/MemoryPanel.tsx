@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MEMORY_KEEP_DAYS, type MemItem } from "@/lib/ai/chatMemory";
+import { MEMORY_KEEP_DAYS } from "@/lib/chatMemoryConfig";
+import type { MemItem } from "@/lib/ai/chatMemory";
 
 /** 상담실 목록 위: 도리가 다른 방에서 기억해 둔 큰 일. 이용자가 보고 하나씩·전부 지울 수 있어요. */
 export default function MemoryPanel() {
