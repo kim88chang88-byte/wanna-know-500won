@@ -42,7 +42,7 @@ const TEXT: Record<ChartKind, { title: string; caption: string; peak1: string; p
   },
   love: {
     title: "나이별 인연 기운 흐름",
-    caption: "10년 단위 대운마다 인연(만남·결혼)의 기운이 얼마나 짙어지는지 보여 주는 상대 지수야. 그 시기에 꼭 만난다는 뜻이 아니라, 인연 이야기가 가까워지기 쉬운 때를 가늠하는 참고용 그림이야.",
+    caption: "10년 단위 대운마다 인연(만남·결혼)의 기운이 얼마나 짙어지는지 보여 주는 상대 지수야. 인연 이야기가 가까워지기 쉬운 때를 가늠하는 참고용 그래프야.",
     peak1: "인연의 기운이 가장 짙은 시기",
     peak2: "그다음으로 인연이 짙은 시기",
     now: "지금 시기",
@@ -124,7 +124,7 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
     const at80 = points.find((p) => p.endAge >= ASSET_TO) ?? lastP;
     callouts.push({ label: "80세 무렵", text: `약 ${formatWon(at80.amount ?? 0)}` });
   }
-  return { mode: hasAsset ? "asset" : "index", title: hasAsset ? "나이별 재물 흐름과 예상 자산" : t.title, caption: hasAsset ? ASSET_CAPTION : t.caption, points, callouts };
+  return { mode: hasAsset ? "asset" : "index", ...(kind === "love" ? { tone: "love" as const } : {}), title: hasAsset ? "나이별 재물 흐름과 예상 자산" : t.title, caption: hasAsset ? ASSET_CAPTION : t.caption, points, callouts };
 }
 
 /** 잠금 상태: 현재 대운 이후 칸과 풀이 문구는 가려요. */

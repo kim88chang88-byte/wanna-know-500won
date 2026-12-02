@@ -1,3 +1,4 @@
+import { possessive } from "@/lib/callName";
 import type { Element5 } from "@/lib/ai/image";
 
 export interface PartnerProfileRow {
@@ -117,7 +118,7 @@ export function partnerProfile(partner: "male" | "female", element: Element5, se
   ];
 }
 
-/** 제목: "<닉네임> 님의 미래 운명의 짝". 닉네임이 없으면 "당신" */
+/** 제목: "재홍이의 미래 운명의 짝". 본문과 같은 부름 이름(성 뗀 이름 + 이/의)을 쓰고, 없으면 "당신의" */
 export function partnerTitle(name: string | null | undefined): string {
-  return `${name || "당신"} 님의 미래 운명의 짝`;
+  return `${possessive(name) || "당신의"} 미래 운명의 짝`;
 }

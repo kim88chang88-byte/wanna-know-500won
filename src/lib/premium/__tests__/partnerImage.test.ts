@@ -7,9 +7,9 @@ const mock = (body: unknown, ok = true) => vi.stubGlobal("fetch", vi.fn(async ()
 
 describe("fetchPartnerImage", () => {
   it("이미지가 오면 화면에 쓸 값만 돌려줘요", async () => {
-    mock({ image: { src: "data:image/png;base64,AAA", notice: "AI가 만든 가상의 인물, 참고용 상상도", alt: "인연", usd: 0.07 }, title: "철수 님의 미래 운명의 짝", profile: [{ label: "직업", tags: ["심리·상담"] }] });
+    mock({ image: { src: "data:image/png;base64,AAA", notice: "AI가 만든 가상의 인물, 참고용 상상도", alt: "인연", usd: 0.07 }, title: "철수의 미래 운명의 짝", profile: [{ label: "직업", tags: ["심리·상담"] }] });
     const r = await fetchPartnerImage({});
-    expect(r).toEqual({ src: "data:image/png;base64,AAA", notice: "AI가 만든 가상의 인물, 참고용 상상도", alt: "철수 님의 미래 운명의 짝", title: "철수 님의 미래 운명의 짝", profile: [{ label: "직업", tags: ["심리·상담"] }] });
+    expect(r).toEqual({ src: "data:image/png;base64,AAA", notice: "AI가 만든 가상의 인물, 참고용 상상도", alt: "철수의 미래 운명의 짝", title: "철수의 미래 운명의 짝", profile: [{ label: "직업", tags: ["심리·상담"] }] });
   });
   it("미성년자·실패(image: null)면 null", async () => {
     mock({ image: null, reason: "minor" });

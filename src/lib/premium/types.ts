@@ -118,6 +118,8 @@ export interface BookChartPoint {
 export interface BookChart {
   /** "asset" 이면 세로축이 가상 누적 자산(만원), 아니면 0~100 지수 */
   mode?: "index" | "asset";
+  /** "love" 이면 연애운 그래프답게 분홍 계열로 그려요 */
+  tone?: "love";
   title: string;
   caption: string;
   points: BookChartPoint[];
@@ -226,7 +228,7 @@ export interface PartnerImageView {
   src: string | null;
   notice: string;
   alt: string;
-  /** "<닉네임> 님의 미래 운명의 짝" */
+  /** "재홍이의 미래 운명의 짝" */
   title: string;
   /** 직업·외모·성격·특징 */
   profile: Array<{ label: string; tags: string[] }>;

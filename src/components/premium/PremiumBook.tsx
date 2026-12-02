@@ -410,6 +410,10 @@ function smoothPath(pts: Array<[number, number]>): string {
 }
 
 function LifeChart({ chart }: { chart: BookChart }) {
+  const love = chart.tone === "love";
+  const P = love
+    ? { a: "#f2a7c3", guide: "#f9c9dc", glow: "#ee6fa0", line: "#f58bb8", peakDot: "#ffd9e8", star: "#ff8fbb", star2: "#ffc2d9", ink: "#3d0f26" }
+    : { a: "#e6c887", guide: "#f6e29a", glow: "#f0c24d", line: "#f6c443", peakDot: "#f6dfa8", star: "#ffd45e", star2: "#ffe29a", ink: "#2a1d05" };
   const W = 320;
   const H = 216;
   const padX = chart.axis ? 40 : 14;
@@ -434,8 +438,8 @@ function LifeChart({ chart }: { chart: BookChart }) {
         <defs>
           <filter id="lifeGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
           <linearGradient id="lifeArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#e6c887" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#e6c887" stopOpacity="0" />
+            <stop offset="0%" stopColor={P.a} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={P.a} stopOpacity="0" />
           </linearGradient>
         </defs>
         {[25, 50, 75].map((g) => (
@@ -445,7 +449,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
           <g fontSize="9" fontWeight="700">
             {([[0.9, chart.axis.high], [0.5, chart.axis.mid], [0.12, chart.axis.low]] as const).map(([lv, label]) => (
               <g key={label}>
-                <rect x="1" y={y(lv * maxV) - 8} width="36" height="16" rx="5" fill="#ffffff" fillOpacity="0.08" stroke="#e6c887" strokeOpacity="0.6" />
+                <rect x="1" y={y(lv * maxV) - 8} width="36" height="16" rx="5" fill="#ffffff" fillOpacity="0.08" stroke={P.a} strokeOpacity="0.6" />
                 <text x="19" y={y(lv * maxV) + 3} textAnchor="middle" fill="#f0d9a0">{label}</text>
               </g>
             ))}
@@ -453,12 +457,12 @@ function LifeChart({ chart }: { chart: BookChart }) {
         )}
         {/* 점에서 아래 가로축까지 이어지는 점선: 어느 10년 칸의 점인지 바로 보이게 */}
         {open.map((q) => (
-          <line key={`g${q.i}`} x1={x(q.i)} x2={x(q.i)} y1={y(val(q.p)) + 7} y2={H - bottom} stroke="#f6e29a" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="3 3" />
+          <line key={`g${q.i}`} x1={x(q.i)} x2={x(q.i)} y1={y(val(q.p)) + 7} y2={H - bottom} stroke={P.guide} strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="3 3" />
         ))}
-        <line x1={padX} x2={W - padR} y1={H - bottom} y2={H - bottom} stroke="#e6c887" strokeOpacity="0.5" />
+        <line x1={padX} x2={W - padR} y1={H - bottom} y2={H - bottom} stroke={P.a} strokeOpacity="0.5" />
         {area && <path d={area} fill="url(#lifeArea)" />}
-        {line && <path d={line} fill="none" stroke="#f0c24d" strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" filter="url(#lifeGlow)" />}
-        {line && <path d={line} fill="none" stroke="#f6c443" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />}
+        {line && <path d={line} fill="none" stroke={P.glow} strokeOpacity="0.35" strokeWidth="6" strokeLinecap="round" filter="url(#lifeGlow)" />}
+        {line && <path d={line} fill="none" stroke={P.line} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />}
         {chart.points.map((p, i) => (
           <g key={i}>
             {p.locked ? (
@@ -468,20 +472,20 @@ function LifeChart({ chart }: { chart: BookChart }) {
               </>
             ) : (
               <>
-                <circle cx={x(i)} cy={y(val(p))} r={p.current ? 5.5 : p.peak ? 5 : 3.2} fill={p.peak === 1 ? "#f6dfa8" : p.current ? "#ffffff" : "#e6c887"} stroke={p.current ? "#e6c887" : "none"} strokeWidth="2" />
+                <circle cx={x(i)} cy={y(val(p))} r={p.current ? 5.5 : p.peak ? 5 : 3.2} fill={p.peak === 1 ? P.peakDot : p.current ? "#ffffff" : P.a} stroke={p.current ? P.a : "none"} strokeWidth="2" />
                 {p.current && (
                   <>
-                    <line x1={x(i)} x2={x(i)} y1={top - 4} y2={H - bottom} stroke="#e6c887" strokeOpacity="0.5" />
-                    <circle cx={x(i)} cy={y(val(p))} r="11" fill="#f0c24d" fillOpacity="0.25" />
-                    <rect x={x(i) - 22} y={y(val(p)) - 32} width="44" height="17" rx="8.5" fill="#f6c443" />
-                    <text x={x(i)} y={y(val(p)) - 20} textAnchor="middle" fontSize="10" fontWeight="800" fill="#2a1d05">● 지금</text>
+                    <line x1={x(i)} x2={x(i)} y1={top - 4} y2={H - bottom} stroke={P.a} strokeOpacity="0.5" />
+                    <circle cx={x(i)} cy={y(val(p))} r="11" fill={P.glow} fillOpacity="0.25" />
+                    <rect x={x(i) - 22} y={y(val(p)) - 32} width="44" height="17" rx="8.5" fill={P.line} />
+                    <text x={x(i)} y={y(val(p)) - 20} textAnchor="middle" fontSize="10" fontWeight="800" fill={P.ink}>● 지금</text>
                   </>
                 )}
                 {p.peak && !p.current && (
-                  <circle cx={x(i)} cy={y(val(p)) - 17} r="10" fill="#f0c24d" fillOpacity={p.peak === 1 ? 0.3 : 0.15} stroke="#f0c24d" strokeOpacity="0.8" />
+                  <circle cx={x(i)} cy={y(val(p)) - 17} r="10" fill={P.glow} fillOpacity={p.peak === 1 ? 0.3 : 0.15} stroke={P.glow} strokeOpacity="0.8" />
                 )}
                 {p.peak && !p.current && (
-                  <text x={x(i)} y={y(val(p)) - 13} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? "#ffd45e" : "#ffe29a"} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px #ffd45e)" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
+                  <text x={x(i)} y={y(val(p)) - 13} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? P.star : P.star2} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px " + P.star + ")" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
                 )}
                 {asset && (p.current || p.peak === 1 || i === lastOpen) && (
                   <text x={Math.min(Math.max(x(i), 26), W - 26)} y={y(val(p)) + (p.current || p.peak ? 17 : -9)} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{formatWon(p.amount ?? 0)}</text>
@@ -491,11 +495,11 @@ function LifeChart({ chart }: { chart: BookChart }) {
             {p.tag && !p.locked && (
               <text x={x(i)} y={y(val(p)) + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{p.tag}</text>
             )}
-            <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize="9.5" fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
+            <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize={love ? 8 : 9.5} fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
           </g>
         ))}
         <rect x={W / 2 - 120} y={H - 17} width="240" height="15" rx="7.5" fill="#ffffff" fillOpacity="0.07" />
-        <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>
+        {!love && <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>}
       </svg>
       <ul className="mt-2 space-y-1.5">
         {chart.callouts.map((c) => (

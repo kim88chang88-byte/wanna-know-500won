@@ -65,7 +65,9 @@ export async function POST(request: Request) {
   const seed = (parsed.value.year * 400 + parsed.value.month * 31 + parsed.value.day) % 6;
   const variant = variantFor({ year: parsed.value.year, month: parsed.value.month, day: parsed.value.day, hour: parsed.value.hour });
   const profile = partnerProfile(partner, el, profileSeed(parsed.value));
-  const title = partnerTitle(chapterName(session?.nick));
+  // 본문과 같은 이름으로 불러요: 다른 사람의 풀이면 그 사람 이름(callAs), 아니면 내 닉네임
+  const callAsRaw = typeof raw === "object" && raw !== null ? (raw as { callAs?: unknown }).callAs : undefined;
+  const title = partnerTitle(chapterName(typeof callAsRaw === "string" ? callAsRaw : session?.nick));
   const dayFull = builtReport.pillars.find((p) => p.key === "day")?.full ?? "";
   const card = partnerCard({ element: el, seed: profileSeed(parsed.value), dayStem: dayFull[0] ?? "", pillars: builtReport.pillars.map((p) => ({ key: p.key, full: p.full })), profile, now: new Date() });
   const noImage = (reason: string) => NextResponse.json({ image: null, profile, title, card, reason });

@@ -35,8 +35,8 @@ describe("partnerProfile", () => {
   it("한 줄 안에서 같은 태그가 겹치지 않아요", () => {
     for (let s = 0; s < 200; s++) for (const r of partnerProfile("male", "fire", s * 7919)) expect(new Set(r.tags).size).toBe(r.tags.length);
   });
-  it("제목에 닉네임이 들어가고 없으면 '당신'이에요", () => {
-    expect(partnerTitle("철수")).toBe("철수 님의 미래 운명의 짝");
-    expect(partnerTitle(null)).toBe("당신 님의 미래 운명의 짝");
+  it("제목에 닉네임(성 뗀 이름)이 들어가고 없으면 '당신'이에요", () => {
+    expect(partnerTitle("철수")).toBe("철수의 미래 운명의 짝");
+    expect(partnerTitle(null)).toBe("당신의 미래 운명의 짝");
   });
 });
