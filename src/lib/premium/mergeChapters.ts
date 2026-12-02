@@ -14,14 +14,15 @@ export function mergeChapters(report: PremiumReportView, replaced: Record<string
   return { ...report, book: report.book.map((p) => (replaced[String(p.no)] ? { ...p, sections: [...keep(p), ...replaced[String(p.no)]] } : p)) };
 }
 
-/** 나머지 장 묶음(2~4번)을 쪽 순서대로 이어서 받아요. 묶음이 올 때마다 onPart 로 알려 줘서 화면에 바로 끼워 넣을 수 있어요. 실패한 묶음은 건너뛰고(이미 보이는 리포트는 그대로), aiNotice 만 켜요. */
+/** 나머지 장 묶음(2~4번)을 쪽 순서대로 이어서 받아요. 묶음이 올 때마다 onPart 로 알려 줘서 화면에 바로 끼워 넣을 수 있어요. 실패한 묶음은 건너뛰고, 그 묶음의 장은 비정상 풀이(abnormal)로 알려요. */
 export async function fetchRestChapters(
   body: unknown,
   signal?: AbortSignal,
-  onPart?: (replaced: Record<string, BookSection[]>) => void,
+  onPart?: (replaced: Record<string, BookSection[]>, abnormal: number[], note?: string) => void,
   batches: number[] = [2, 3, 4],
-): Promise<{ replaced: Record<string, BookSection[]> | null; aiNotice: boolean }> {
+): Promise<{ replaced: Record<string, BookSection[]> | null; aiNotice: boolean; abnormal: number[] }> {
   const all: Record<string, BookSection[]> = {};
+  const abnormalAll: number[] = [];
   let aiNotice = false;
   for (const chapterBatch of batches) {
     if (signal?.aborted) break;
@@ -36,21 +37,51 @@ export async function fetchRestChapters(
         aiNotice = true;
         continue;
       }
-      const data = (await res.json().catch(() => null)) as { replaced?: Record<string, BookSection[]>; aiNotice?: boolean } | null;
+      const data = (await res.json().catch(() => null)) as { replaced?: Record<string, BookSection[]>; aiNotice?: boolean; abnormalPages?: number[]; abnormalNote?: string } | null;
       if (!data) {
         aiNotice = true;
         continue;
       }
       if (data.aiNotice === true) aiNotice = true;
-      if (data.replaced && Object.keys(data.replaced).length > 0) {
-        Object.assign(all, data.replaced);
-        onPart?.(data.replaced);
-      }
+      const ab = Array.isArray(data.abnormalPages) ? data.abnormalPages.filter((n) => Number.isInteger(n)) : [];
+      abnormalAll.push(...ab);
+      if (data.replaced && Object.keys(data.replaced).length > 0) Object.assign(all, data.replaced);
+      if ((data.replaced && Object.keys(data.replaced).length > 0) || ab.length > 0) onPart?.(data.replaced ?? {}, ab, data.abnormalNote);
     } catch {
       aiNotice = true;
     }
   }
-  return { replaced: Object.keys(all).length > 0 ? all : null, aiNotice };
+  return { replaced: Object.keys(all).length > 0 ? all : null, aiNotice, abnormal: abnormalAll };
+}
+
+/** "이 장 다시 받기"(무료): 지정한 장만 다시 받아요. 성공한 장은 replaced 로, 아직 비정상인 쪽은 abnormal 로 돌아와요. 요청 자체가 실패하면 null */
+export async function retryChapters(
+  body: unknown,
+  keys: string[],
+  signal?: AbortSignal,
+): Promise<{ replaced: Record<string, BookSection[]>; abnormal: number[]; note?: string; error?: string } | null> {
+  try {
+    const res = await fetch("/api/premium", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...(body as object), retryKeys: keys }),
+      signal,
+    });
+    const data = (await res.json().catch(() => null)) as { replaced?: Record<string, BookSection[]>; abnormalPages?: number[]; abnormalNote?: string; error?: string } | null;
+    if (!res.ok) return { replaced: {}, abnormal: [], error: data?.error ?? "다시 받지 못했어. 잠시 뒤에 다시 눌러 줘." };
+    if (!data) return null;
+    return { replaced: data.replaced ?? {}, abnormal: Array.isArray(data.abnormalPages) ? data.abnormalPages : [], note: data.abnormalNote };
+  } catch {
+    return null;
+  }
+}
+
+/** 비정상 풀이 쪽 번호를 합치거나(add) 고쳐진 쪽을 빼요(fixed). */
+export function withAbnormal(report: PremiumReportView, add: number[] = [], fixed: number[] = [], note?: string): PremiumReportView {
+  const set = new Set([...(report.abnormalPages ?? []), ...add]);
+  fixed.forEach((n) => set.delete(n));
+  const pages = [...set].sort((x, y) => x - y);
+  return { ...report, abnormalPages: pages, ...(note ? { abnormalNote: note } : {}) };
 }
 
 /** 연애·결혼운 쪽에 붙일 "운명의 짝" 이미지와 프로필을 받아요. 만 20세 미만·잠금이면 null, 이미지만 실패하면 프로필만 와요. (풀이는 그대로 나가요) */

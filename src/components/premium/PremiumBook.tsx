@@ -1512,11 +1512,27 @@ export function NextProductBanner({ report }: { report: PremiumReportView }) {
 }
 
 /** flush: 이미 미드나잇 톤의 틀 안에 들어갈 때 바깥 테두리·배경을 빼고 내용만 보여요. */
-export default function PremiumBook({ report, flush = false, finale, previewBlur = false }: { report: PremiumReportView; flush?: boolean; /** 프리미엄 "미리 보기" 화면에서만 true: 5쪽부터 핵심 풀이를 흐리게 가려 */ previewBlur?: boolean; /** 마지막 쪽 끝에 붙는 마무리(한 줄 결론 등) */ finale?: ReactNode }) {
+export default function PremiumBook({ report, flush = false, finale, previewBlur = false, onRetry }: { report: PremiumReportView; /** 비정상 풀이 장을 다시 받는 함수(무료). 없으면 버튼을 숨겨요. */ onRetry?: (pageNos: number[]) => Promise<{ ok: boolean; msg?: string }>; flush?: boolean; /** 프리미엄 "미리 보기" 화면에서만 true: 5쪽부터 핵심 풀이를 흐리게 가려 */ previewBlur?: boolean; /** 마지막 쪽 끝에 붙는 마무리(한 줄 결론 등) */ finale?: ReactNode }) {
   const pages = report.book;
   const [i, setI] = useState(0);
   const [unlockMsg, setUnlockMsg] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [retryMsg, setRetryMsg] = useState<string | null>(null);
+  const abnormalNos = report.abnormalPages ?? [];
+  const doRetry = async () => {
+    if (!onRetry || retrying) return;
+    setRetrying(true);
+    setRetryMsg(null);
+    try {
+      const r = await onRetry(abnormalNos);
+      if (!r.ok) setRetryMsg(r.msg ?? "아직 다시 받지 못했어. 잠시 뒤에 다시 눌러 줘.");
+    } catch {
+      setRetryMsg("아직 다시 받지 못했어. 잠시 뒤에 다시 눌러 줘.");
+    } finally {
+      setRetrying(false);
+    }
+  };
   const top = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -1747,6 +1763,24 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         <h3 id="book-title" className="sr-only">
           {page.title}
         </h3>
+        {i === 0 && abnormalNos.length > 0 && (
+          <div role="status" data-testid="abnormal-banner" className="grid gap-1 rounded-2xl border border-[#e8590c]/50 bg-[#e8590c]/15 px-4 py-3 text-[13px] leading-relaxed text-[#ffd9b8]">
+            <b className="text-[13.5px]">⚠ 비정상 풀이</b>
+            <span>일부 장이 AI 풀이를 받지 못해 간단하게 나왔어. 스티커가 붙은 장이야. 다시 받아도 돈이나 횟수는 쓰이지 않아.</span>
+            {onRetry && (
+              <button type="button" disabled={retrying} onClick={() => void doRetry()} className="mt-1 justify-self-start rounded-full border border-[#ffd9b8]/70 px-3.5 py-1 text-[12.5px] font-bold active:scale-95 disabled:opacity-60">
+                {retrying ? "다시 받는 중…" : "이 장 다시 받기"}
+              </button>
+            )}
+            {retryMsg && <span data-testid="abnormal-retry-msg">{retryMsg}</span>}
+            {report.abnormalNote && <span data-testid="abnormal-note" className="mt-1 border-t border-dashed border-[#ffd9b8]/40 pt-1 font-mono text-[11px] opacity-80">관리자에게만: {report.abnormalNote}</span>}
+          </div>
+        )}
+        {abnormalNos.includes(page.no) && (
+          <div className="-mb-2 flex justify-end pr-2">
+            <span data-testid="abnormal-sticker" className="-rotate-3 whitespace-nowrap rounded-[7px] bg-[#e8590c] px-2.5 py-[3px] text-[11px] font-extrabold tracking-wide text-white shadow">⚠ 간단 풀이</span>
+          </div>
+        )}
         <ChapterCover page={page} />
 
         {/* 도리 한 마리에 말풍선 하나: AI 한 줄이 있으면 그것을, 없으면 쪽 첫 문장을 보여. */}

@@ -4,8 +4,8 @@ import SafeImage from "./SafeImage";
 import { doriFace } from "@/lib/doriFace";
 import { possessive } from "@/lib/callName";
 import BirthTimeSelect from "@/components/BirthTimeSelect";
-import { conclusionOf, fetchPartnerImage, fetchRestChapters, mergeChapters } from "@/lib/premium/mergeChapters";
-import AiNotice from "@/components/premium/AiNotice";
+import { conclusionOf, fetchPartnerImage, fetchRestChapters, mergeChapters, retryChapters, withAbnormal } from "@/lib/premium/mergeChapters";
+import AiNotice, { AbnormalBanner } from "@/components/premium/AiNotice";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   COMPAT_STEPS,
@@ -142,7 +142,7 @@ function ChoiceButton({
 type ReadingStatus = "ok" | "unavailable" | "failed";
 
 /** 프리미엄 리포트를 받아요. 실패해도 예외 대신 사용자에게 보여 줄 문장을 돌려줘요. */
-async function fetchPremiumReport(input: BirthInput, level: "basic" | "full", topic: string, concern: Concern | null, partner: BirthInput | null, signal: AbortSignal, partnerName: string | null = null, callAs: string | null = null): Promise<{ report: PremiumReportView | null; error: string | null; rest?: unknown; aiNotice?: boolean; aiGated?: boolean }> {
+async function fetchPremiumReport(input: BirthInput, level: "basic" | "full", topic: string, concern: Concern | null, partner: BirthInput | null, signal: AbortSignal, partnerName: string | null = null, callAs: string | null = null): Promise<{ report: PremiumReportView | null; error: string | null; rest?: unknown; body?: unknown; abnormal?: number[]; abnormalNote?: string; aiNotice?: boolean; aiGated?: boolean }> {
   try {
     const reqBody = { ...input, level, topic, concern, ...(partner ? { partner, ...(partnerName ? { partnerName } : {}) } : {}), ...(callAs !== null ? { callAs } : {}) };
     const res = await fetch("/api/premium", {
@@ -151,8 +151,8 @@ async function fetchPremiumReport(input: BirthInput, level: "basic" | "full", to
       body: JSON.stringify(reqBody),
       signal,
     });
-    const data = (await res.json().catch(() => null)) as { report?: PremiumReportView; error?: string; pendingChapters?: string[]; aiNotice?: boolean; aiGated?: boolean } | null;
-    if (res.ok && data?.report) return { report: data.report, error: null, aiNotice: data.aiNotice === true, aiGated: data.aiGated === true, rest: data.pendingChapters?.length ? reqBody : undefined };
+    const data = (await res.json().catch(() => null)) as { report?: PremiumReportView; error?: string; pendingChapters?: string[]; aiNotice?: boolean; aiGated?: boolean; abnormalPages?: number[]; abnormalNote?: string } | null;
+    if (res.ok && data?.report) return { report: data.report, error: null, aiNotice: data.aiNotice === true, aiGated: data.aiGated === true, rest: data.pendingChapters?.length ? reqBody : undefined, body: reqBody, abnormal: Array.isArray(data.abnormalPages) ? data.abnormalPages : [], abnormalNote: data.abnormalNote };
     return { report: null, error: data?.error ?? "사주 리포트를 불러오지 못했어. 잠시 뒤에 다시 시도해 줘." };
   } catch {
     if (signal.aborted) return { report: null, error: null };
@@ -573,6 +573,10 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const [aiNotice, setAiNotice] = useState(false);
   const [aiGated, setAiGated] = useState(false);
   const [premiumReport, setPremiumReport] = useState<PremiumReportView | null>(null);
+  /** "이 장 다시 받기"에 쓰는 요청 본문(생년월일 등). 풀이를 받을 때마다 갱신해요 */
+  const [retryBody, setRetryBody] = useState<unknown>(null);
+  /** 일반 풀이가 비정상으로 나왔는지(AI 풀이 실패·한도 초과 등). 처음부터 AI를 쓰지 않는 풀이는 해당 없음 */
+  const [readingAbnormal, setReadingAbnormal] = useState(false);
   /** 나머지 장·운명의 짝 그림을 아직 받는 중이면 true (보관함 자동 저장은 다 받은 뒤에 해요) */
   const [restPending, setRestPending] = useState(false);
   const [premiumError, setPremiumError] = useState<string | null>(null);
@@ -681,6 +685,19 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     setError(null);
   }
 
+  /** 프리미엄 책의 "이 장 다시 받기"(무료): 비정상으로 나온 장만 다시 써서 끼워 넣어요 */
+  async function retryPremium(nos: number[]): Promise<{ ok: boolean; msg?: string }> {
+    const rep = premiumReport;
+    if (!rep || !retryBody) return { ok: false, msg: "다시 받을 수 없어. 처음부터 다시 풀이를 열어 줘." };
+    const keys = rep.book.filter((p) => nos.includes(p.no)).map((p) => p.key);
+    const r = await retryChapters({ ...(retryBody as object), conclusion: conclusionOf(rep) }, keys);
+    if (!r) return { ok: false, msg: "다시 받지 못했어. 잠시 뒤에 다시 눌러 줘." };
+    if (r.error) return { ok: false, msg: r.error };
+    const fixed = nos.filter((n) => !r.abnormal.includes(n));
+    setPremiumReport((prev) => (prev ? withAbnormal(mergeChapters(prev, r.replaced), r.abnormal, fixed, r.note) : prev));
+    return fixed.length === nos.length ? { ok: true } : { ok: false, msg: "아직 다 채워지지 않았어. 조금 있다가 다시 눌러 줘." };
+  }
+
   async function submit() {
     const input = buildBirthInput(form);
     if (!input) return;
@@ -721,6 +738,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
         reading?: PublicReading | null;
         readingStatus?: ReadingStatus;
         counts?: { today: number; month: number } | null;
+        abnormal?: boolean;
         profileSaved?: boolean;
         birthAdjustNote?: string | null;
         boundaryNote?: string | null;
@@ -731,12 +749,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       const status: ReadingStatus = data.readingStatus ?? "failed";
       const p = await premiumPromise;
       if (ctrl.signal.aborted) return;
-      setPremiumReport(p.report && cleanMbti(form.mbti) && target.premium === true && !compat ? { ...p.report, mbti: cleanMbti(form.mbti) } : p.report);
+      setRetryBody(p.body ?? null);
+      setPremiumReport((() => { const base = p.report && cleanMbti(form.mbti) && target.premium === true && !compat ? { ...p.report, mbti: cleanMbti(form.mbti) } : p.report; return base && target.premium === true && !compat ? withAbnormal(base, p.abnormal ?? [], [], p.abnormalNote) : base; })());
       setPremiumError(p.error);
       // 나머지 장은 이어서 받아 와서 끼워 넣어요.
       setRestPending(!!p.rest);
       const imgDone: Promise<unknown> = p.rest ? fetchPartnerImage(p.rest, ctrl.signal).then((img) => { if (img && !ctrl.signal.aborted) setPremiumReport((prev) => (prev ? { ...prev, partnerImage: img } : prev)); }) : Promise.resolve();
-      const restDone: Promise<unknown> = p.rest ? fetchRestChapters({ ...(p.rest as object), conclusion: conclusionOf(p.report) }, ctrl.signal, (part) => { if (ctrl.signal.aborted) return; setPremiumReport((prev) => (prev ? mergeChapters(prev, part) : prev)); }).then((rep) => { if (ctrl.signal.aborted) return; if (rep.aiNotice) setAiNotice(true); }) : Promise.resolve();
+      const restDone: Promise<unknown> = p.rest ? fetchRestChapters({ ...(p.rest as object), conclusion: conclusionOf(p.report) }, ctrl.signal, (part, ab, note) => { if (ctrl.signal.aborted) return; setPremiumReport((prev) => (prev ? withAbnormal(mergeChapters(prev, part), ab, [], note) : prev)); }).then((rep) => { if (ctrl.signal.aborted) return; if (rep.aiNotice) setAiNotice(true); }) : Promise.resolve();
       void Promise.allSettled([imgDone, restDone]).then(() => { if (!ctrl.signal.aborted) setRestPending(false); });
       setChart(data.chart);
       setAskInput(input);
@@ -746,6 +765,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       setReadingStatus(status);
       // 프리미엄은 장 풀이를 못 받았을 때, 500원은 접어 둔 긴 풀이(folds)를 못 받았을 때 안내를 띄워요.
       setAiNotice(target.premium ? p.aiNotice === true : !data.reading?.folds);
+      setReadingAbnormal(!compat && data.abnormal === true);
       setAiGated(target.premium === true && p.aiGated === true);
       if (data.profileSaved) onProfileSaved?.(input);
       // 응답이 일찍 와도 막대가 순식간에 100% 로 뛰지 않게, 프리미엄은 최소 PREMIUM_MIN_MS(집필 장면), 그 밖의 풀이는 GENERAL_MIN_MS(총 8초쯤) 동안은 로딩을 보여줘요. (결과로 넘어가는 시점도 함께 미뤄요)
@@ -937,6 +957,9 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               )}
 
               {aiGated && <AiNotice dark={luxe} gated={aiGated} />}
+              {readingAbnormal && !bookMode && (
+                <AbnormalBanner dark={luxe} onRetry={() => { void submit(); }} />
+              )}
 
               {!bookMode && <div className="mt-3"><SajuGuide dark={luxe} /></div>}
 
@@ -965,7 +988,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   {reading && !luxe && <ReadingCard reading={reading} luxe={luxe} />}
 
                   <div data-testid="premium-result" className="mt-6">
-                    <ManseReport report={premiumReport} hideHeadline flush={luxe} finale={bookMode ? <><ResultHero report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} luxe /><ResultShareCard report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} reading={reading} /></> : undefined} />
+                    <ManseReport report={premiumReport} onRetry={retryBody ? retryPremium : undefined} hideHeadline flush={luxe} finale={bookMode ? <><ResultHero report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} luxe /><ResultShareCard report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} reading={reading} /></> : undefined} />
                   </div>
 
                 </>

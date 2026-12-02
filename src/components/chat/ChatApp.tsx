@@ -665,9 +665,13 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               onSkip={live ? () => setTyping(null) : undefined}
               actions={
                 m.error ? (
+                  <>
+                  <span data-testid="abnormal-sticker" className="-rotate-2 whitespace-nowrap rounded-[7px] bg-[#e8590c] px-2.5 py-[3px] text-[11px] font-extrabold text-white shadow">⚠ 비정상 답변</span>
+                  <span className="text-[11px] text-[#8a7fa8]">질문은 쓰지 않았어요.</span>
                   <button type="button" onClick={retry} className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 active:scale-95">
                     ↻ 다시 보내기
                   </button>
+                  </>
                 ) : live ? null : (
                   <>
                     <button type="button" onClick={() => void copy(plainAnswer(m.text), i)} className="rounded-full border border-brand-100 bg-white/70 px-2.5 py-1 text-[11px] text-[#8a7fa8] active:scale-95">

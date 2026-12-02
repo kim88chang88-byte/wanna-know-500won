@@ -751,5 +751,7 @@ export const CHAPTER_BATCHES: string[][] = [
   ["gui", "geukguk", "daeun", "years", "years:2"],
 ];
 export const CHAPTER_BATCH_1 = CHAPTER_BATCHES[0];
+/** 이 장은 AI 가 다시 쓰는 장인지 */
+export const hasChapterSpec = (key: string): boolean => Boolean(CHAPTER_SPECS[key]);
 /** 두 번째 이후 묶음 전체 */
 export const CHAPTER_BATCH_2 = CHAPTER_BATCHES.slice(1).flat();

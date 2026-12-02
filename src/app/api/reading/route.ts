@@ -202,6 +202,9 @@ export async function POST(request: Request) {
   let reading: PublicReading | null = null;
   let readingStatus: ReadingStatus = "ok";
   let detailInfo: string | null = null;
+  // 비정상 풀이: AI 키가 있는데 AI 풀이를 못 받은 경우(호출 실패·한도 초과·긴 글 실패). 궁합과 프리미엄 본문은 따로 표시해요.
+  let abnormal = false;
+  const isCompat = typeof rawTopic === "string" && rawTopic.includes("궁합");
   try {
     // 둘의 궁합은 /api/premium 에서 AI 가 한 번에 써요. 여기서는 AI 를 따로 부르지 않아요. (뽑기 횟수는 그대로 세요)
     if (typeof rawTopic === "string" && rawTopic.includes("궁합")) throw new ReadingUnavailableError();
@@ -210,6 +213,7 @@ export async function POST(request: Request) {
       const gate = await takeAiBudget(process.env, db);
       if (gate !== "ok") {
         if (gate === "cap") console.warn("AI daily cap reached");
+        abnormal = !isCompat;
         throw new ReadingUnavailableError();
       }
     }
@@ -234,6 +238,7 @@ export async function POST(request: Request) {
     const cookieHeader = request.headers.get("cookie");
     const entitled = hasEntitlement(readCookie(cookieHeader, ENTITLEMENT_COOKIE), process.env.AUTH_SECRET, session?.sub ?? null);
     reading = toPublicReading(full, "free", !isPremiumLocked(process.env) || entitled);
+    if (detailGate === "ok" && !detail && !skipDetail) abnormal = true;
     detailInfo = detail?.warn ? `partial:${detail.warn}` : detailStatus;
     if (detail) reading = { ...reading, ...(detail.story ? { story: detail.story } : {}), folds: detail.folds, heads: detail.heads };
   } catch (err) {
@@ -241,6 +246,7 @@ export async function POST(request: Request) {
       readingStatus = "unavailable";
     } else {
       readingStatus = "failed";
+      abnormal = !isCompat && hasAiKey();
       console.error("interpretSaju failed:", err instanceof Error ? err.message : "unknown");
     }
   }
@@ -249,7 +255,8 @@ export async function POST(request: Request) {
   //  - AI 한마디가 정상으로 나갔을 때
   //  - AI 키가 없어서 한마디를 아예 안 쓰는 상태(unavailable)일 때: 이때는 사주 리포트가 서비스 본체라서 그대로 센다
   // AI 호출이 일시적으로 실패한 요청(failed)은 세지 않아요.
-  const countable = readingStatus === "unavailable" || (readingStatus === "ok" && reading !== null);
+  // 비정상 풀이는 세지 않아요(다시 받기는 무료).
+  const countable = !abnormal && (readingStatus === "unavailable" || (readingStatus === "ok" && reading !== null));
   if (userId && db && !countable) {
     // 풀이가 나가지 못했어요: 먼저 차감한 조약돌·무료 뽑기 자리를 되돌려요.
     await releaseReservation(db, userId, reservation);
@@ -280,7 +287,7 @@ export async function POST(request: Request) {
     if (spend) await spend;
   }
 
-  const res = NextResponse.json({ chart, reading, readingStatus, detailInfo, counts, profileSaved, birthAdjust, birthAdjustNote: birthAdjust ? adjustNote(birthAdjust) : null, boundaryNote: boundaryNote(input as BirthInput) });
+  const res = NextResponse.json({ chart, reading, readingStatus, abnormal, detailInfo, counts, profileSaved, birthAdjust, birthAdjustNote: birthAdjust ? adjustNote(birthAdjust) : null, boundaryNote: boundaryNote(input as BirthInput) });
   // 조약돌을 내고 연 프리미엄·궁합이면, 이 회원에게만 2시간 동안 /api/premium 의 AI 장 풀이를 열어 주는 이용권을 내려요.
   const secret = process.env.AUTH_SECRET;
   if (userId && coinsOnly && countable && reservation.kind !== "none" && isSecretValid(secret)) {

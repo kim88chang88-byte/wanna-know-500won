@@ -8,10 +8,12 @@ import { checkUserAiCap } from "@/lib/userAiCap";
 import { isPremiumLocked } from "@/lib/premium/config";
 import { readingFirstDeep } from "@/lib/hanjaReading";
 import { buildPremiumReport, validatePremiumInput } from "@/lib/premium/report";
-import { enforceLimits, guardOrigin } from "@/lib/guard";
+import { enforceLimits, guardOrigin, takeLimit } from "@/lib/guard";
 import { addBookNotes } from "@/lib/ai/bookNotes";
 import { addCompatAi } from "@/lib/ai/compatStory";
-import { CHAPTER_BATCH_2, CHAPTER_BATCHES, chapterName, rewriteChapters } from "@/lib/ai/bookChapter";
+import { CHAPTER_BATCH_2, CHAPTER_BATCHES, chapterName, hasChapterSpec, rewriteChapters } from "@/lib/ai/bookChapter";
+import { abnormalPageNos } from "@/lib/premium/abnormal";
+import type { BookSection } from "@/lib/premium/types";
 import { isAiDisabled, takeAiBudget } from "@/lib/ai/budget";
 import { isAdmin } from "@/lib/admin/auth";
 import { enableAdminAiCache } from "@/lib/ai/aiTools";
@@ -60,8 +62,11 @@ export async function POST(request: Request) {
   // chapterBatch: 2~4 이면 그 묶음의 장만 써서 받아 가요. (1은 첫 요청이라 따로 지정하지 않아요)
   const batchRaw = typeof raw === "object" && raw !== null ? (raw as { chapterBatch?: unknown }).chapterBatch : undefined;
   const batchNo = typeof batchRaw === "number" && Number.isInteger(batchRaw) && batchRaw >= 2 && batchRaw <= CHAPTER_BATCHES.length ? batchRaw : 1;
-  const second = batchNo >= 2;
-  const batchKeys = CHAPTER_BATCHES[batchNo - 1];
+  // "이 장 다시 받기": 지정한 장만 다시 써서 받아 가요(두 번째 요청과 같은 흐름, 조약돌은 쓰이지 않아요)
+  const retryRaw = typeof raw === "object" && raw !== null ? (raw as { retryKeys?: unknown }).retryKeys : undefined;
+  const retryKeys = Array.isArray(retryRaw) ? [...new Set(retryRaw.filter((k): k is string => typeof k === "string" && k.length < 30 && hasChapterSpec(k)))].slice(0, 6) : [];
+  const second = batchNo >= 2 || retryKeys.length > 0;
+  const batchKeys = retryKeys.length > 0 ? retryKeys : CHAPTER_BATCHES[batchNo - 1];
   // 미리 보기 요청: 앞 몇 쪽만 풀이하고 나머지는 서버에서 비워서 내려보내요. (이 값은 내용을 줄이기만 하므로 요청자가 정해도 안전해요)
   const conclusionRaw = typeof raw === "object" && raw !== null ? (raw as { conclusion?: unknown }).conclusion : undefined;
   const conclusion = typeof conclusionRaw === "string" && conclusionRaw.trim() ? conclusionRaw.trim().slice(0, 1400) : null;
@@ -86,6 +91,11 @@ export async function POST(request: Request) {
     // 관리자 요청이면 테스트 캐시를 켜요. (같은 입력으로 다시 열어도 AI 비용이 또 들지 않아요)
     const adminCall = isAdmin(session?.sub, process.env);
     if (adminCall) enableAdminAiCache();
+    // 다시 받기는 무료지만 AI 비용이 드니, 한 사람이 하루에 누를 수 있는 횟수에 위쪽 한도를 둬요(관리자 제외).
+    if (retryKeys.length > 0 && !adminCall) {
+      const rl = await takeLimit("premium-retry", `u:${session?.sub ?? "anon"}`, 12, 24 * 60 * 60 * 1000);
+      if (!rl.ok) return NextResponse.json({ code: "retry_cap", error: "오늘은 다시 받기를 많이 했어. 내일 다시 눌러 줘 ❄️" }, { status: 429 });
+    }
     // 관리자는 서버 전체 하루 AI 한도(AI_DAILY_CAP)에 막히지 않아요. 비상 차단(AI_DISABLED)만 그대로 지켜요.
     const aiBudget = (db: Parameters<typeof takeAiBudget>[1]) => (adminCall ? Promise.resolve(isAiDisabled(process.env) ? ("disabled" as const) : ("ok" as const)) : takeAiBudget(process.env, db));
     // PREMIUM_AI_GATE=true 이면 AI 장 풀이(비용이 드는 부분)는 이용권이 있거나 관리자(ADMIN_USER_IDS)인 요청에만 줘요. 꺼 두면 지금처럼 모두에게 줘요.
@@ -103,6 +113,7 @@ export async function POST(request: Request) {
     const callNick = typeof callAsRaw === "string" ? callAsRaw : session?.nick;
     report.viewerName = chapterName(callNick);
     let chapterNote = "skip";
+    let chapterReplaced: Record<number, BookSection[]> = {};
     const usage = { in: 0, out: 0, calls: 0 };
     // 미리 보기(preview)는 AI 를 쓰지 않고 계산한 풀이만으로 바로 만들어요. (몇 초 안에 열리고 AI 비용도 안 들어요)
     if (!preview && parsed.level === "full" && report.book.length > 0 && hasAiKey() && !aiGated) {
@@ -144,6 +155,7 @@ export async function POST(request: Request) {
         chapterNote = chapter.note;
         if (chapter.note.includes("fail")) console.error("book chapters:", chapter.note.slice(0, 300));
         const rep = chapter.replaced;
+        chapterReplaced = rep;
         if (Object.keys(rep).length > 0) report.book = report.book.map((p) => (rep[p.no] ? { ...p, sections: rep[p.no] } : p));
       }
     }
@@ -174,6 +186,10 @@ export async function POST(request: Request) {
     }
     // 프리미엄(개인) 리포트인데 AI 장 풀이를 하나도 못 받았거나 일부 실패했으면 안내 문구를 띄워요.
     const aiDown = !preview && !aiGated && parsed.level === "full" && !parsed.partner && !lock && (chapterNote === "skip" || chapterNote.includes("fail"));
+    // 비정상 풀이 표시: AI 가 써야 하는 장인데 기본 글이 그대로 나갔거나 너무 짧으면 쪽 번호를 알려요.
+    const aiExpected = !preview && !aiGated && parsed.level === "full" && !parsed.partner && !lock;
+    const abnormalPages = aiExpected ? abnormalPageNos(report.book, chapterNote === "skip" && batchNo === 1 && retryKeys.length === 0 && hasAiKey() ? CHAPTER_BATCHES.flat() : batchKeys, chapterReplaced, hasChapterSpec) : [];
+    const abnormalNote = adminCall && aiExpected && (abnormalPages.length > 0 || chapterNote.includes("fail")) ? chapterNote.slice(0, 600) : undefined;
     if (second) {
       // 두 번째 요청은 새로 쓴 장의 본문만 돌려줘요.
       const replaced: Record<number, unknown> = {};
@@ -181,10 +197,10 @@ export async function POST(request: Request) {
       report.book.forEach((p, i) => {
         if (batchKeys.includes(p.key) && JSON.stringify(p.sections) !== JSON.stringify(base[i]?.sections)) replaced[p.no] = p.sections;
       });
-      return NextResponse.json(readingFirstDeep({ replaced, chapterNote, chapterUsage: usage, aiNotice: aiDown }, KEEP_HANJA));
+      return NextResponse.json(readingFirstDeep({ replaced, chapterNote, chapterUsage: usage, aiNotice: aiDown, abnormalPages, abnormalNote }, KEEP_HANJA));
     }
     const pendingChapters = !preview && chapterNote !== "skip" && !parsed.partner && parsed.level === "full" && !lock ? CHAPTER_BATCH_2 : [];
-    return NextResponse.json(readingFirstDeep({ report, chapterNote, chapterUsage: usage, pendingChapters, aiNotice: aiDown, aiGated: aiGated && parsed.level === "full" && !parsed.partner }, KEEP_HANJA));
+    return NextResponse.json(readingFirstDeep({ report, chapterNote, chapterUsage: usage, pendingChapters, aiNotice: aiDown, abnormalPages, abnormalNote, aiGated: aiGated && parsed.level === "full" && !parsed.partner }, KEEP_HANJA));
   } catch (err) {
     // 없는 날짜(예: 윤달이 없는 해의 윤달)처럼 계산할 수 없는 입력이에요.
     console.error("premium report failed:", err instanceof Error ? err.message : "unknown");
