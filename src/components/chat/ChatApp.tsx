@@ -381,6 +381,18 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     else setJump(true);
   }, [msgs, busy, typing?.shown, ready, toBottom, vh]);
 
+  // 도리 소개 말풍선이 하나씩 올라올 때도 같은 규칙: 아래를 보고 있으면 따라 내려가요(그림이 늦게 뜨는 경우까지 다시 맞춰요).
+  // 사용자가 위로 올려 읽는 중이면 따라가지 않아요.
+  useLayoutEffect(() => {
+    if (!ready || introShown === 0) return;
+    const follow = () => {
+      if (nearBottom.current || Date.now() < pinUntil.current) toBottom(false);
+    };
+    follow();
+    const ids = [120, 400].map((ms) => window.setTimeout(follow, ms));
+    return () => ids.forEach(clearTimeout);
+  }, [introShown, ready, toBottom]);
+
   // 키보드가 열리고 닫히거나 아래 칩이 사라져 대화창 높이가 바뀌어도, 아래를 보고 있었다면 아래에 붙어 있어요
   useEffect(() => {
     const el = scroller.current;
