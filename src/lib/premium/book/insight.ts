@@ -627,7 +627,8 @@ export function careerSections(i: CareerInput, topic: "money" | "success"): { co
   } else {
     star = `원국에 ${starName}이 여러 개(${visible.slice(0, 3).join("·")}) 있어. ${topic === "money" ? "돈과 성과를 다루는 감각이 좋지만 신경 쓸 곳이 많아 우선순위 정리가 필요해" : "책임과 기대가 겹쳐 오기 쉬워서 우선순위를 줄이는 것이 중요해"}.`;
   }
-  core.push({ heading: `${label}의 별 · ${pg}`, body: star, reality: realityCheck(topic === "money" ? "money" : "career") });
+  // 재물 장은 "지금 내 현실과 견줘 보기" 질문을 뜨지 않아요(불필요하다는 판단). 직업 장에는 그대로 둬요.
+  core.push({ heading: `${label}의 별 · ${pg}`, body: star, ...(topic === "money" ? {} : { reality: realityCheck("career") }) });
 
   const mg = groupOf(i.monthBranchGod);
   if (mg) {
