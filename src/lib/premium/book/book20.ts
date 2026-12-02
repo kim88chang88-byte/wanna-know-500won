@@ -116,7 +116,7 @@ export function buildBook20(r: SajuResult, ctx: BookContext): BookPage[] {
       const tailHeads = ["상황별 가이드", "실천 처방", "줄이면 좋은 습관", "한 줄 마무리"];
       const body = withCal.sections.filter((s) => !tailHeads.some((h) => s.heading.startsWith(h)));
       const tail = withCal.sections.filter((s) => tailHeads.some((h) => s.heading.startsWith(h)));
-      withCal = { ...withCal, wealth: w, sections: [...moneyIntroSections(r, w, ctx.hourUnknown, chart), ...body, ...moneyTailSections(w, cal, yEl), ...tail] };
+      withCal = { ...withCal, wealth: w, sections: [...moneyIntroSections(r, w, ctx.hourUnknown, chart, ctx.elements), ...body, ...moneyTailSections(w, cal, yEl), ...tail] };
     }
     return chart ? { ...withCal, chart } : withCal;
   };

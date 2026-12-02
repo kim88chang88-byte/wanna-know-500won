@@ -2,7 +2,7 @@ import type { SajuResult } from "ssaju";
 import { groupOf } from "../topic";
 import type { BookChart, BookSection, BookTable, ElementView, WealthProfile } from "../types";
 import { ELEMENT_HABIT } from "./dict";
-import { hiddenGods, hiddenSummary, type PosKey } from "./insight";
+import { hiddenGods, hiddenSummary, wealthElementOf, type PosKey } from "./insight";
 
 /*
  * 재물운 장의 "돈 팔자 유형"과 "돈그릇". 모두 코드로만 계산해요(AI 호출 없음, 같은 입력이면 같은 결과).
@@ -124,7 +124,7 @@ function monthOf(label: string): number {
 const season = (m: number) => (m >= 2 && m <= 4 ? "봄" : m >= 5 && m <= 7 ? "여름" : m >= 8 && m <= 10 ? "가을" : "겨울");
 
 /** 재물운 장 앞뒤에 붙는 풀이 글 */
-export function moneyIntroSections(r: SajuResult, w: WealthProfile, hourUnknown: boolean, chart: BookChart | null): BookSection[] {
+export function moneyIntroSections(r: SajuResult, w: WealthProfile, hourUnknown: boolean, chart: BookChart | null, elements: ElementView[] = []): BookSection[] {
   const axisLines = w.axes.map((ax) => `- **${ax[ax.pick].label}** · ${AXIS_TEXT[ax[ax.pick].letter]}`).join("\n");
   const natal: Partial<Record<PosKey, string>> = { year: r.pillars.year, month: r.pillars.month, day: r.pillars.day };
   if (!hourUnknown) natal.hour = r.pillars.hour;
@@ -140,10 +140,27 @@ export function moneyIntroSections(r: SajuResult, w: WealthProfile, hourUnknown:
   }
   const curP = chart?.points.find((p) => p.current);
   const nowLine = curP ? `지금 대운은 물이 ${w.bowl.fill >= w.bowl.size ? "그릇 크기만큼 넉넉히" : "아직 차오르는 중으로"} 차 있는 때야(지수 ${curP.value}). 높고 낮음은 좋고 나쁨이 아니라 지금 어울리는 속도를 알려 줘.` : "";
-  return [
+  const out: BookSection[] = [
     { heading: `나의 돈 팔자 · ${w.name} (${w.code})`, body: `${w.tagline}\n\n${axisLines}` },
     { heading: `돈그릇 크기 · ${w.bowl.tier}`, body: `${w.bowl.note} ${where} ${nowLine}`.replace(/\s+/g, " ").trim() },
   ];
+  const we = wealthElementOf(r.dayStem);
+  if (we) {
+    const n = elements.find((e) => e.name === we.wealth)?.count;
+    const have =
+      n === undefined
+        ? ""
+        : n === 0
+          ? ` 내 여덟 글자에는 ${we.wealth} 기운이 한 글자도 안 보여. 모자란 게 아니라, 이 기운이 들어오는 운에서 크게 채워지는 비어 있는 자리야.`
+          : n <= 2
+            ? ` 내 여덟 글자에는 ${we.wealth} 기운이 ${n}글자 있어. 많지 않아도 또렷하게 쓰이는 정도야.`
+            : ` 내 여덟 글자에는 ${we.wealth} 기운이 ${n}글자나 있어. 재물 기운이 곁에 넉넉한 편이야.`;
+    out.push({
+      heading: `내 재물 오행 · ${we.wealth}(${we.wealthNature})`,
+      body: `나는 ${we.me}(${we.meNature}) 기운으로 태어났고, 오행에서 ${we.meNature}이 다스리는 기운은 ${we.wealth}(${we.wealthNature})이야. 그래서 ${we.wealth} 기운이 내 재물 기운이고, 사주에서는 이걸 재성(정재·편재)이라고 불러.${have} 아래에서 말하는 재성 이야기는 모두 이 ${we.wealth} 기운에 대한 거야.`,
+    });
+  }
+  return out;
 }
 
 export function moneyTailSections(w: WealthProfile, cal: BookTable | null, yongsinEl: string | null): BookSection[] {

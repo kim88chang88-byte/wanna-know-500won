@@ -25,7 +25,8 @@ describe("재물운 돈 팔자 유형·돈그릇", () => {
       expect(w.bowl.size).toBeLessThanOrEqual(95);
       expect(w.bowl.fill).toBeGreaterThanOrEqual(8);
       const heads = p.sections.map((s) => s.heading).join("|");
-      for (const h of ["나의 돈 팔자", "돈그릇 크기", "재물 시기 한눈에", "투자 스타일", "지갑 열기 전 세 가지 질문"]) expect(heads).toContain(h);
+      for (const h of ["나의 돈 팔자", "돈그릇 크기", "내 재물 오행", "재물 시기 한눈에", "투자 스타일", "지갑 열기 전 세 가지 질문"]) expect(heads).toContain(h);
+      expect(p.sections.find((x) => x.heading.startsWith("재물의 별"))?.body).toMatch(/오행으로 보면/);
       const all = JSON.stringify(p.sections);
       for (const wd of FORBIDDEN) expect(all.includes(wd)).toBe(false);
       expect(all.includes("undefined")).toBe(false);
@@ -39,6 +40,7 @@ describe("재물운 돈 팔자 유형·돈그릇", () => {
     const by = (h: string) => p.sections.find((s) => s.heading.startsWith(h))!;
     expect(by("나의 돈 팔자").locked).toBeFalsy();
     expect(by("돈그릇 크기").locked).toBeFalsy();
+    expect(by("내 재물 오행").locked).toBeFalsy();
     expect(by("재물 시기 한눈에").locked).toBe(true);
     expect(by("투자 스타일").locked).toBe(true);
     expect(by("지갑 열기 전").locked).toBe(true);

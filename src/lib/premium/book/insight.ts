@@ -252,6 +252,16 @@ function stemEl(stem: string): Element | null {
   return STEMS.find((s) => s.hanja === stem)?.element ?? null;
 }
 
+const EL_NATURE: Record<Element, string> = { wood: "나무", fire: "불", earth: "흙", metal: "쇠", water: "물" };
+
+/** 일간 오행과, 일간이 다스리는(=재물을 뜻하는) 오행의 한글 이름과 자연물 이름. 일간을 모르면 null. */
+export function wealthElementOf(dayStem: string): { me: string; meNature: string; wealth: string; wealthNature: string } | null {
+  const me = stemEl(dayStem);
+  if (!me) return null;
+  const w = CONTROLS[me];
+  return { me: EL_KO[me], meNature: EL_NATURE[me], wealth: EL_KO[w], wealthNature: EL_NATURE[w] };
+}
+
 /** 일간 오행 기준으로 다른 오행이 어떤 그룹인지 */
 export function groupOfElement(dayStem: string, elementKo: string): Group | null {
   const me = stemEl(dayStem);
@@ -616,6 +626,9 @@ export function careerSections(i: CareerInput, topic: "money" | "success"): { co
   const hid = hiddenGods(i.dayStem, i.pillars).filter((h) => h.group === pg);
   const core: BookSection[] = [];
 
+  const wEl = topic === "money" ? wealthElementOf(i.dayStem) : null;
+  // 재물 장은 십성 이름 앞에 오행 한 줄을 붙여, 재성이라는 말을 몰라도 읽히게 해요.
+  const elLead = wEl ? `오행으로 보면 나는 ${wEl.me}(${wEl.meNature}) 기운이고, ${wEl.meNature}이 다스리는 ${wEl.wealth}(${wEl.wealthNature}) 기운이 내 재물 기운이야. 이 기운을 사주에서는 재성이라고 불러. ` : "";
   let star: string;
   if (visible.length === 0 && hid.length === 0) {
     star = `원국에 ${starName}이 거의 보이지 않아. 약점이라기보다, 운에서 이 기운이 들어올 때 존재감이 크게 느껴지는 구조야. 그때는 ${topic === "money" ? "돈과 성과를 현실로 만들려는 마음이 커져" : "책임과 평가가 한꺼번에 느껴질 수 있어"}.`;
@@ -628,7 +641,7 @@ export function careerSections(i: CareerInput, topic: "money" | "success"): { co
     star = `원국에 ${starName}이 여러 개(${visible.slice(0, 3).join("·")}) 있어. ${topic === "money" ? "돈과 성과를 다루는 감각이 좋지만 신경 쓸 곳이 많아 우선순위 정리가 필요해" : "책임과 기대가 겹쳐 오기 쉬워서 우선순위를 줄이는 것이 중요해"}.`;
   }
   // 재물 장은 "지금 내 현실과 견줘 보기" 질문을 뜨지 않아요(불필요하다는 판단). 직업 장에는 그대로 둬요.
-  core.push({ heading: `${label}의 별 · ${pg}`, body: star, ...(topic === "money" ? {} : { reality: realityCheck("career") }) });
+  core.push({ heading: `${label}의 별 · ${pg}`, body: `${elLead}${star}`, ...(topic === "money" ? {} : { reality: realityCheck("career") }) });
 
   const mg = groupOf(i.monthBranchGod);
   if (mg) {
