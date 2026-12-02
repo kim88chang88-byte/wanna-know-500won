@@ -944,16 +944,22 @@ function WealthCalendar({ table }: { table: BookTable }) {
 }
 
 /** 돈 팔자 유형 카드 + 돈그릇 그림. 그릇 크기는 평생 재물 기운, 물높이는 지금 대운이에요. */
+/** 그릇 종류별 그림과, 그림 속 입구(물이 보이는 타원)의 위치. 그림은 600×520 칸에 맞춰 두었어요. */
+const BOWL_ART: Record<string, { img: string; cx: number; cy: number; rx: number; ry: number }> = {
+  "큰 무쇠솥": { img: "iron", cx: 300, cy: 128, rx: 179, ry: 43 },
+  "든든한 뚝배기": { img: "ttuk", cx: 300, cy: 172, rx: 156, ry: 39 },
+  "알찬 도자기 그릇": { img: "celadon", cx: 300, cy: 238, rx: 154, ry: 34 },
+  "작지만 단단한 옹기": { img: "onggi", cx: 300, cy: 218, rx: 130, ry: 34 },
+};
+
 function WealthCard({ w }: { w: NonNullable<BookPage["wealth"]> }) {
-  const size = w.bowl.size;
-  const fill = w.bowl.fill;
-  const rimW = (110 + size * 1.4) / 2;
-  const bodyH = 70 + size * 0.7;
-  const cx = 160;
-  const top = 60;
-  const bottom = top + bodyH;
-  const level = top + bodyH * (1 - (fill / 100) * 0.85) - 6;
-  const body = `M${cx - rimW} ${top} Q${cx - rimW} ${bottom + 10} ${cx} ${bottom + 10} Q${cx + rimW} ${bottom + 10} ${cx + rimW} ${top} Z`;
+  const art = BOWL_ART[w.bowl.tier] ?? BOWL_ART["든든한 뚝배기"];
+  const t = Math.min(1, Math.max(0.08, w.bowl.fill / 100));
+  // 물높이: 높을수록 입구 가까이에서 넓게, 낮을수록 깊이 내려가서 작게 보여요
+  const k = 0.7 + 0.28 * t;
+  const wx = art.rx * 0.97 * k;
+  const wy = art.ry * 0.92 * k;
+  const wcy = art.cy + art.ry * 0.62 * (1 - t);
   return (
     <div data-testid="wealth-card" className={`mb-6 rounded-2xl border ${HAIR} bg-white/[0.04] px-4 py-5 text-center`}>
       <p className={`text-[12px] tracking-[0.18em] ${GOLD}`}>나의 돈 팔자</p>
@@ -969,25 +975,25 @@ function WealthCard({ w }: { w: NonNullable<BookPage["wealth"]> }) {
           </div>
         ))}
       </div>
-      <svg viewBox={`0 0 320 ${bottom + 60}`} role="img" aria-label={`돈그릇 그림, ${w.bowl.tier}`} className="mx-auto mt-4 w-full max-w-[320px]">
+      <svg viewBox="0 0 600 520" role="img" aria-label={`돈그릇 그림, ${w.bowl.tier}, 지금 물높이 ${w.bowl.fill}`} className="mx-auto mt-4 w-full max-w-[360px] rounded-2xl">
         <defs>
-          <clipPath id="wbClip"><path d={body} /></clipPath>
-          <linearGradient id="wbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4166" /><stop offset="1" stopColor="#232852" /></linearGradient>
-          <linearGradient id="wbWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6dfa8" /><stop offset="1" stopColor="#e6c887" /></linearGradient>
+          <clipPath id="wbMouth"><ellipse cx={art.cx} cy={art.cy} rx={art.rx * 0.97} ry={art.ry * 0.9} /></clipPath>
+          <radialGradient id="wbWater" cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fff1c4" /><stop offset="0.55" stopColor="#f0c24d" /><stop offset="1" stopColor="#b9812a" /></radialGradient>
+          <filter id="wbGlow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9" /></filter>
         </defs>
-        <ellipse cx={cx} cy={bottom + 22} rx={rimW * 0.8} ry="8" fill="#000" opacity=".25" />
-        <path d={body} fill="url(#wbBody)" stroke="#e6c887" strokeOpacity=".6" strokeWidth="2" />
-        <g clipPath="url(#wbClip)">
-          <rect x={cx - rimW} y={level} width={rimW * 2} height={bottom - level + 14} fill="url(#wbWater)" opacity=".9" />
-          <path d={`M${cx - rimW} ${level} q${rimW / 4} -7 ${rimW / 2} 0 t${rimW / 2} 0 t${rimW / 2} 0 t${rimW / 2} 0`} fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <circle key={i} cx={cx - rimW * 0.6 + i * rimW * 0.3} cy={level + 18 + (i % 2) * 14} r={6 + (i % 3)} fill="#fff4cf" opacity=".55" />
+        <rect width="600" height="520" fill="#101529" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <image href={`/images/bowls/${art.img}.webp`} width="600" height="520" />
+        <g clipPath="url(#wbMouth)">
+          <ellipse cx={art.cx} cy={wcy} rx={wx} ry={wy} fill="#f0c24d" opacity=".55" filter="url(#wbGlow)" />
+          <ellipse cx={art.cx} cy={wcy} rx={wx} ry={wy} fill="url(#wbWater)" opacity=".95" />
+          <ellipse cx={art.cx - wx * 0.12} cy={wcy - wy * 0.1} rx={wx * 0.55} ry={wy * 0.4} fill="none" stroke="#fff7dc" strokeOpacity=".55" strokeWidth="2.5" />
+          {[[-0.45, 0.1, 5], [0.3, -0.2, 4], [0.5, 0.25, 3.5], [-0.1, 0.35, 3]].map(([dx, dy, r], i) => (
+            <circle key={i} cx={art.cx + wx * dx} cy={wcy + wy * dy} r={r} fill="#fffbe8" opacity=".7" />
           ))}
         </g>
-        <ellipse cx={cx} cy={top} rx={rimW} ry="12" fill="#14172f" stroke="#e6c887" strokeWidth="2.2" />
-        <ellipse cx={cx} cy={top} rx={rimW - 6} ry="8" fill="none" stroke="#e6c887" strokeOpacity=".35" />
-        <path d={`M${cx - 24} ${top - 12} q-8 -16 0 -26 M${cx} ${top - 14} q-8 -18 0 -30 M${cx + 24} ${top - 12} q-8 -16 0 -26`} fill="none" stroke="#f6dfa8" strokeOpacity=".4" strokeWidth="2.5" strokeLinecap="round" />
-        <text x={cx} y={bottom + 46} textAnchor="middle" fontSize="11" fill="#e8dfca" fillOpacity=".7">그릇 크기 {size} · 지금 물높이 {fill}</text>
+        <path d={`M${art.cx - 40} ${art.cy - art.ry - 6} q-14 -30 0 -52 M${art.cx} ${art.cy - art.ry - 10} q-14 -34 0 -60 M${art.cx + 40} ${art.cy - art.ry - 6} q-14 -30 0 -52`} fill="none" stroke="#f6dfa8" strokeOpacity={0.15 + 0.35 * t} strokeWidth="5" strokeLinecap="round" />
+        <text x="300" y="500" textAnchor="middle" fontSize="22" fill="#e8dfca" fillOpacity=".75">그릇 크기 {w.bowl.size} · 지금 물높이 {w.bowl.fill}</text>
       </svg>
       <p className="mt-1 text-[17px] font-bold text-[#f6dfa8]">{w.bowl.tier}</p>
       <p className="mt-0.5 text-[13px] text-[#e8dfca]/70">평생 재물 기운으로 본 그릇이야. 크다고 부자가 된다는 뜻이 아니라 재물 기운의 높낮이를 보는 참고용 그림이야.</p>
