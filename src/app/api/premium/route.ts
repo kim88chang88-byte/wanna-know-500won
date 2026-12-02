@@ -12,7 +12,7 @@ import { enforceLimits, guardOrigin } from "@/lib/guard";
 import { addBookNotes } from "@/lib/ai/bookNotes";
 import { addCompatAi } from "@/lib/ai/compatStory";
 import { CHAPTER_BATCH_2, CHAPTER_BATCHES, chapterName, rewriteChapters } from "@/lib/ai/bookChapter";
-import { takeAiBudget } from "@/lib/ai/budget";
+import { isAiDisabled, takeAiBudget } from "@/lib/ai/budget";
 import { isAdmin } from "@/lib/admin/auth";
 import { enableAdminAiCache } from "@/lib/ai/aiTools";
 import { previewBlank } from "@/lib/premium/book/lock";
@@ -84,7 +84,10 @@ export async function POST(request: Request) {
     const entitled = hasEntitlement(readCookie(cookieHeader, ENTITLEMENT_COOKIE), process.env.AUTH_SECRET, session?.sub ?? null);
     const lock = isPremiumLocked(process.env) && !entitled;
     // 관리자 요청이면 테스트 캐시를 켜요. (같은 입력으로 다시 열어도 AI 비용이 또 들지 않아요)
-    if (isAdmin(session?.sub, process.env)) enableAdminAiCache();
+    const adminCall = isAdmin(session?.sub, process.env);
+    if (adminCall) enableAdminAiCache();
+    // 관리자는 서버 전체 하루 AI 한도(AI_DAILY_CAP)에 막히지 않아요. 비상 차단(AI_DISABLED)만 그대로 지켜요.
+    const aiBudget = (db: Parameters<typeof takeAiBudget>[1]) => (adminCall ? Promise.resolve(isAiDisabled(process.env) ? ("disabled" as const) : ("ok" as const)) : takeAiBudget(process.env, db));
     // PREMIUM_AI_GATE=true 이면 AI 장 풀이(비용이 드는 부분)는 이용권이 있거나 관리자(ADMIN_USER_IDS)인 요청에만 줘요. 꺼 두면 지금처럼 모두에게 줘요.
     const aiGated = process.env.PREMIUM_AI_GATE?.trim().toLowerCase() === "true" && !entitled && !isAdmin(session?.sub, process.env);
     // 책 한 권(첫 요청)당 한 번만 세요. 한 사람이 하루에 여러 권을 만들어 서버 전체 상한을 혼자 쓰지 못하게 해요.
@@ -112,7 +115,7 @@ export async function POST(request: Request) {
       const notesJob = (async () => {
         if (second) return book0;
         try {
-          const gate = await takeAiBudget(process.env, db);
+          const gate = await aiBudget(db);
           if (gate === "ok") {
             if (!preview) return await addBookNotes(book0, { kind: parsed.partner ? "compat" : "personal", concern: parsed.concern, name: chapterName(callNick), letter: letterFacts });
             const head = book0.filter((p) => p.no < PREVIEW_OPEN_PAGES);
@@ -127,7 +130,7 @@ export async function POST(request: Request) {
       const chapterJob = (async () => {
         if (parsed.partner) return null;
         try {
-          const gate = await takeAiBudget(process.env, db);
+          const gate = await aiBudget(db);
           if (gate !== "ok") return null;
           return await rewriteChapters(book0, { keys: batchKeys.filter((k) => !preview || openKeys.has(k)), name: chapterName(callNick), concern: parsed.concern, conclusion, onUsage: (u) => { usage.in += u.input; usage.out += u.output; usage.calls++; } });
         } catch (err) {
@@ -148,7 +151,7 @@ export async function POST(request: Request) {
     if (parsed.partner && parsed.level !== "full" && report.compat && hasAiKey() && !aiGated && !second) {
       try {
         const dbCfg2 = loadDbConfig(process.env);
-        const gate2 = await takeAiBudget(process.env, dbCfg2 ? createDb(dbCfg2) : null);
+        const gate2 = await aiBudget(dbCfg2 ? createDb(dbCfg2) : null);
         if (gate2 === "ok") {
           const pn = typeof raw === "object" && raw !== null ? (raw as { partnerName?: unknown }).partnerName : undefined;
           // eslint-disable-next-line no-control-regex
