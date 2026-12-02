@@ -487,6 +487,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
+      // 이용자가 직접 한 큰 일을 짧은 메모로 남겨요(다른 방에서도 배경으로 써요). 다른 사람 이야기·위기 대화는 서버가 거르고, 실패해도 대화에는 영향이 없어요.
+      if (!useAbout && !ctx.other && data.safe !== true) {
+        void fetch("/api/chat/memory", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ctx, messages: all.filter((m) => !m.log && !m.error).slice(-6).map(({ role, text: t }) => ({ role, text: t })) }) }).catch(() => undefined);
+      }
     } catch (e) {
       setMsgs([...next, { role: "dori", text: e instanceof Error ? e.message : "답을 받지 못했어.", at: Date.now(), error: true }]);
     } finally {

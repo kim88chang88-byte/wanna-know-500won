@@ -612,6 +612,8 @@ export interface ChatFactsInput {
   partnerChart?: SajuChart | null;
   /** 화면에 카드로 먼저 보이는 "도리 메모" (첫 질문에만) */
   memo?: ChatMemo | null;
+  /** 다른 상담방에서 이용자가 직접 한 큰 일을 줄인 메모(chatMemory.memoryFacts) */
+  memory?: Record<string, unknown> | null;
 }
 
 function chartFacts(chart: SajuChart) {
@@ -789,6 +791,7 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
     ...(rec ? { 추천재료: rec } : {}),
     ...(i.kind === "compat" && i.partnerChart ? { 상대: chartFacts(i.partnerChart) } : {}),
     ...(i.daily ? { 오늘의흐름: i.daily } : {}),
+    ...(i.memory && !i.about ? { 지난일메모: i.memory } : {}),
     ...(i.memo ? { 도리메모: { 제목: i.memo.title, 항목: Object.fromEntries(i.memo.rows), [i.memo.scoreLabel]: `${i.memo.score} (${i.memo.tone})`, 한줄결론: i.memo.line } } : {}),
   };
   const log = history

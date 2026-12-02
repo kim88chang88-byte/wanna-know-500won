@@ -861,6 +861,18 @@ create index if not exists chat_rooms_updated_idx on public.chat_rooms (updated_
 alter table public.chat_rooms enable row level security;
 
 -- ─────────────────────────────────────────────────────────────────────────────
+-- 상담실 "도리가 기억하는 것": 여러 대화방이 배경을 나누도록, 이용자가 직접 한 큰 일을 짧은 메모로 남겨요.
+-- (사용자당 1행, 메모 12개까지. 회원 탈퇴 때 함께 삭제돼요. 이용자는 화면에서 하나씩·전부 지울 수 있어요)
+-- 이 파일 전체를 다시 Run 하면 추가돼요. (코드를 배포하기 '전에' Run 하세요. 없으면 이 기능만 조용히 꺼져 있어요)
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.chat_memory (
+  user_id text primary key references public.users(id) on delete cascade,
+  items jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.chat_memory enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
 -- 관리자 프리미엄 점검 기록: /admin/premium-eval 에서 만든 책의 점수표와 전체 글을 저장해서,
 -- 같은 입력으로 다시 돌렸을 때 이전 결과와 비교해요. (관리자만 읽고 써요. 서버 키로만 접근)
 -- 이 파일 전체를 다시 Run 하면 추가돼요. (코드를 배포하기 '전에' Run 하세요. 없으면 점검은 되지만 저장·비교만 꺼져 있어요)

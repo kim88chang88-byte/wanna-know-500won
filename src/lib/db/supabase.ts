@@ -842,6 +842,25 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       await call(`chat_rooms?user_id=eq.${uid}${filter}`, { method: "DELETE", headers: headers({ Prefer: "return=minimal" }) });
     },
 
+    /** 상담실 "도리가 기억하는 것" 메모 (사용자당 한 행). 표가 없으면 빈 목록으로 돌려요. */
+    async getChatMemory(userId: string): Promise<unknown> {
+      const res = await call(`chat_memory?user_id=eq.${safeId(userId)}&select=items&limit=1`, { method: "GET", headers: headers() });
+      const rows = (await res.json()) as Array<{ items: unknown }>;
+      return rows[0]?.items ?? [];
+    },
+    async saveChatMemory(userId: string, items: unknown[]): Promise<void> {
+      const uid = safeId(userId);
+      if (items.length === 0) {
+        await call(`chat_memory?user_id=eq.${uid}`, { method: "DELETE", headers: headers({ Prefer: "return=minimal" }) });
+        return;
+      }
+      await call("chat_memory?on_conflict=user_id", {
+        method: "POST",
+        headers: headers({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify([{ user_id: uid, items, updated_at: new Date().toISOString() }]),
+      });
+    },
+
     /** 회원 탈퇴: 회원 정보와 뽑기 기록을 모두 지워요. (draws·profiles·concern_logs 의 본인 행은 users 삭제 때 함께 삭제돼요) */
     async deleteUser(userId: string): Promise<void> {
       await call(`users?id=eq.${safeId(userId)}`, {

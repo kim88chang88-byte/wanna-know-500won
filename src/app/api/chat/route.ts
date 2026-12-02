@@ -20,6 +20,7 @@ import { resolveBirth } from "@/lib/saju/birthPlace";
 import { calculateSaju } from "@/lib/saju/calculate";
 import { SajuInputError } from "@/lib/saju/errors";
 import { fitSticker } from "@/lib/ai/stickers";
+import { memoryFacts, parseMemory } from "@/lib/ai/chatMemory";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -157,6 +158,15 @@ export async function POST(request: Request) {
       else if (ctx.kind === "compat" && partnerChart) memo = buildCompatMemo(chart, partnerChart, { me: ctx.name, partner: ctx.partnerName });
       else if (ctx.kind === "reading") memo = buildReadingMemo(chart, core, factsNowFor(ctx.topic, now));
     }
+    // 다른 방에서 이용자가 직접 한 큰 일(메모)을 배경으로 넘겨요. 다른 사람 이야기에는 붙이지 않고, 못 읽어도 대화는 그대로 가요.
+    let memory: Record<string, unknown> | null = null;
+    if (db && !about && !ctx.other) {
+      try {
+        memory = memoryFacts(parseMemory(await db.getChatMemory(session.sub)));
+      } catch {
+        memory = null;
+      }
+    }
     const future = ctx.topic === "study" ? null : futureFacts(birth, lastQuestion, now);
     const reply = await chatDori(
       {
@@ -173,6 +183,7 @@ export async function POST(request: Request) {
         daily,
         partnerChart,
         memo,
+        memory,
       },
       withoutCrisisTurns(history),
       { now },
