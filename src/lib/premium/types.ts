@@ -134,6 +134,8 @@ export interface WealthProfile {
   axes: Array<{ a: { letter: string; label: string }; b: { letter: string; label: string }; pick: "a" | "b" }>;
   /** 그릇 크기(평생 재물 기운)와 물높이(지금 대운), 둘 다 0~100 상대 지수 */
   bowl: { tier: string; size: number; fill: number; note: string };
+  /** 일간 오행과 재물 오행(한글 한 글자: 목·화·토·금·수). "내 재물 오행" 그림에 써요 */
+  element?: { me: string; wealth: string };
 }
 
 /** 프리미엄 리포트의 한 페이지 */

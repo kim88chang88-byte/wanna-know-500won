@@ -952,6 +952,27 @@ const BOWL_ART: Record<string, { img: string; cx: number; cy: number; rx: number
   "작지만 단단한 옹기": { img: "onggi", cx: 300, cy: 218, rx: 130, ry: 34 },
 };
 
+const EL_KIND: Record<string, string> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
+const EL_NAME: Record<string, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
+
+/** "내 재물 오행" 위의 그림: 나(일간 오행) → 재물 기운 오행 */
+function WealthElementPair({ el }: { el: { me: string; wealth: string } }) {
+  const item = (k: string, cap: string) => (
+    <div className="text-center">
+      <span aria-hidden="true" className="mx-auto block h-14 w-14 rounded-full bg-cover shadow-[0_0_0_2px_#d9b46a]" style={{ backgroundImage: `url(/images/el-${EL_KIND[k]}.webp)`, backgroundPosition: "50% 55%" }} />
+      <span className="mt-1 block text-[12px] text-[#6a6280]">{cap} · {k}({EL_NAME[k]})</span>
+    </div>
+  );
+  if (!EL_KIND[el.me] || !EL_KIND[el.wealth]) return null;
+  return (
+    <div data-testid="wealth-element-pair" className="mt-2.5 flex items-center justify-center gap-3">
+      {item(el.me, "나")}
+      <span aria-hidden="true" className="text-[20px] text-[#8a5f12]">→</span>
+      {item(el.wealth, "재물 기운")}
+    </div>
+  );
+}
+
 function WealthCard({ w }: { w: NonNullable<BookPage["wealth"]> }) {
   const art = BOWL_ART[w.bowl.tier] ?? BOWL_ART["든든한 뚝배기"];
   const t = Math.min(1, Math.max(0.08, w.bowl.fill / 100));
@@ -1769,6 +1790,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                         {s.heading}
                       </h4>
                     )}
+                    {!s.locked && page.wealth?.element && s.heading.startsWith("내 재물 오행") && <WealthElementPair el={page.wealth.element} />}
                     {s.locked ? (
                       <div className="relative mt-2">
                         <p aria-hidden="true" className="select-none text-[15px] leading-[1.85] text-[#322f47] blur-[6px]">

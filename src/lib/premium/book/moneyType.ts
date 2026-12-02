@@ -115,6 +115,7 @@ export function buildWealthProfile(r: SajuResult, ctx: { elements: ElementView[]
     tagline: peakLine(chart) || "재물 기운이 힘을 받는 때를 그래프에서 확인해 봐.",
     axes: AXES.map((ax, i) => ({ a: ax.a, b: ax.b, pick: picks[i] })),
     bowl: { tier, size, fill, note },
+    ...(wealthElementOf(r.dayStem) ? { element: { me: wealthElementOf(r.dayStem)!.me, wealth: wealthElementOf(r.dayStem)!.wealth } } : {}),
   };
 }
 
