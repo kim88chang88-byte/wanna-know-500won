@@ -204,7 +204,7 @@ export async function POST(request: Request) {
   let detailInfo: string | null = null;
   // 비정상 풀이: AI 키가 있는데 AI 풀이를 못 받은 경우(호출 실패·한도 초과·긴 글 실패). 궁합과 프리미엄 본문은 따로 표시해요.
   let abnormal = false;
-  const isCompat = typeof rawTopic === "string" && rawTopic.includes("궁합");
+  const compatTopic = typeof rawTopic === "string" && rawTopic.includes("궁합");
   try {
     // 둘의 궁합은 /api/premium 에서 AI 가 한 번에 써요. 여기서는 AI 를 따로 부르지 않아요. (뽑기 횟수는 그대로 세요)
     if (typeof rawTopic === "string" && rawTopic.includes("궁합")) throw new ReadingUnavailableError();
@@ -213,7 +213,7 @@ export async function POST(request: Request) {
       const gate = await takeAiBudget(process.env, db);
       if (gate !== "ok") {
         if (gate === "cap") console.warn("AI daily cap reached");
-        abnormal = !isCompat;
+        abnormal = !compatTopic;
         throw new ReadingUnavailableError();
       }
     }
@@ -246,7 +246,7 @@ export async function POST(request: Request) {
       readingStatus = "unavailable";
     } else {
       readingStatus = "failed";
-      abnormal = !isCompat && hasAiKey();
+      abnormal = !compatTopic && hasAiKey();
       console.error("interpretSaju failed:", err instanceof Error ? err.message : "unknown");
     }
   }
