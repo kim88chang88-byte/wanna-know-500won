@@ -8,6 +8,7 @@ import { flattenDeep } from "@/lib/premium/deepMark";
 import { readRealityPick, saveRealityPick } from "@/lib/realityPick";
 import { ConfirmChoice } from "@/components/ConfirmChoice";
 import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { tidyBold } from "@/lib/premium/boldTidy";
 import { bookVolume, charsLabel, minutesLabel, pageChars } from "@/lib/premium/book/volume";
 import ConcernCard from "./ConcernCard";
 import { josa } from "@/lib/premium/josa";
@@ -206,7 +207,7 @@ function quoteTerms(text: string): string {
 const PLAIN_HEADINGS = ["이렇게 해보자", "한 줄 마무리", "이 책을 읽는 방법", "이 리포트는 이렇게 읽어 줘", "이 리포트를 읽는 방법"];
 
 function RichBlocks({ text, plain }: { text: string; plain: boolean }) {
-  const blocks = (plain ? text.replace(/\*\*/g, "") : text).split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const blocks = (plain ? text.replace(/\*\*/g, "") : tidyBold(text)).split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
     <>
       {blocks.map((b, i) => {
