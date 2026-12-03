@@ -1,5 +1,6 @@
 "use client";
 
+import { MemorySheet } from "@/components/chat/MemoryPanel";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
@@ -219,6 +220,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   // 다른 사람의 풀이에서 넘어왔으면 처음부터 그 사람 사주로 상담해요(위 알림 칸에서 내 얘기로 되돌릴 수 있어요)
   const [about, setAbout] = useState<{ name: string; birth: BirthInput } | null>(() => (initialCtx.other && initialCtx.birth ? { name: initialCtx.name?.trim() || "그 사람", birth: initialCtx.birth } : null));
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [memOpen, setMemOpen] = useState(false);
   // 질문 속 주인공이 다른 사람이라 시트를 띄운 경우, 고른 뒤 다시 보낼 질문이에요
   const [pendingAsk, setPendingAsk] = useState<{ text: string; who: string } | null>(null);
   const [ctxOpen, setCtxOpen] = useState(false);
@@ -604,7 +607,28 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <p className="font-bold leading-tight text-gray-900">도유 상담실</p>
           <p className="text-[11px] text-[#8a7fa8]">초승달 아래 고민 상담 중</p>
         </div>
+        <div className="relative">
+          <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-gray-600 hover:bg-gray-100">
+            ⋯
+          </button>
+          {menuOpen && (
+            <div role="menu" className="absolute right-0 top-10 z-30 min-w-[180px] rounded-xl border border-brand-100 bg-white p-1 text-[13px] shadow-lg">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setMemOpen(true);
+                }}
+                className="w-full rounded-lg px-3 py-2 text-left font-bold text-brand-600 hover:bg-brand-50"
+              >
+                🧠 도리가 기억하는 것
+              </button>
+            </div>
+          )}
+        </div>
       </header>
+      {memOpen && <MemorySheet onClose={() => setMemOpen(false)} />}
 
       {/* 도리가 기억하고 있는 풀이 */}
       <div className="z-10 mx-3.5 mt-2.5 overflow-hidden rounded-2xl border border-brand-200 bg-white/70 text-xs text-brand-700">

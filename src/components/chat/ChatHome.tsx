@@ -12,7 +12,7 @@ import type { BirthInput } from "@/lib/saju/types";
 import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } from "@/lib/chatRoomsSync";
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomAnimal, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
-import MemoryPanel from "@/components/chat/MemoryPanel";
+import MemoryFooter from "@/components/chat/MemoryPanel";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
 function whenLabel(at: number, now = new Date()): string {
@@ -214,8 +214,6 @@ export default function ChatHome() {
         💬 질문은 <b className="text-brand-600">방마다 따로</b> 세. 풀이 방은 이번 달 5번, 궁합 방은 10번, 오늘의 한마디는 하루 3번이 무료야.
       </p>
 
-      {cloud && <MemoryPanel />}
-
       {ready && rooms.length === 0 ? (
         <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-[#8a7fa8]">
           <SafeImage src="/images/dori-icon.webp" alt="" className="h-[72px] w-[72px] rounded-full border-2 border-brand-200 bg-white object-contain" fallback="🦦" fallbackClass="text-4xl" />
@@ -299,6 +297,7 @@ export default function ChatHome() {
           )}
         </div>
       )}
+      {cloud && <MemoryFooter />}
       <BottomTabs page="chat" />
     </div>
   );
