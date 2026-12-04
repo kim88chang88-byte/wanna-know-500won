@@ -12,7 +12,8 @@ import type { CoreFacts } from "./coreFacts";
 export interface ChatMemo {
   /** 카드 제목 (예: "오늘의 흐름") */
   title: string;
-  rows: Array<[string, string]>;
+  /** [이름, 값, (선택) 한 줄 쉬운 풀이] */
+  rows: Array<[string, string] | [string, string, string]>;
   scoreLabel: string;
   score: number;
   tone: string;
@@ -33,6 +34,31 @@ const GOD_LINE: Record<TenGod, string> = {
   편인: "혼자 생각을 정리하기 좋은",
   정인: "쉬거나 배우며 든든해지는",
 };
+/** "나와의 관계" 줄 아래에 붙는 쉬운 풀이 (단정하지 않고 가볍게) */
+const GOD_HINT: Record<TenGod, string> = {
+  비견: "나와 닮은 기운이라 마음이 편하고 경쟁은 약해",
+  겁재: "나와 닮았지만 승부욕이 붙어서 지출은 천천히",
+  식신: "표현하고 즐기는 기운이라 기분이 풀리기 쉬워",
+  상관: "말과 재치가 튀는 기운이라 말은 부드럽게",
+  편재: "움직이며 얻는 기운이라 활동할수록 재미가 생겨",
+  정재: "꾸준히 챙기는 기운이라 차분히 해 두면 잘 맞아",
+  편관: "책임과 압박이 따르는 기운이라 하나씩 끝내면 좋아",
+  정관: "규칙과 약속의 기운이라 믿음이 쌓이기 쉬워",
+  편인: "혼자 생각하는 기운이라 마음을 정리하기 좋아",
+  정인: "도움과 배움의 기운이라 든든하게 쉬어 가기 좋아",
+};
+/** "내 글자와 만나면" 줄 아래 쉬운 풀이: 합은 어울림, 충은 자극, 해는 서운함이 쌓이기 쉬움 */
+export function meetHint(meets: string): string {
+  const he = meets.includes("합");
+  const chung = meets.includes("충");
+  const hae = meets.includes("해");
+  if (he && chung) return "어울림과 자극이 같이 있어서 기분에 기복이 있을 수 있어";
+  if (chung) return "부딪히는 자극이 있어서 일정과 말에 여유를 두면 좋아";
+  if (he) return "서로 끌어당기는 어울림이 있어서 사람 운이 부드러워";
+  if (hae) return "작은 서운함이 쌓이기 쉬워서 한마디 더 챙겨 봐";
+  return "부딪히거나 엮이는 일 없이 잔잔한 날이야";
+}
+
 const REL_WORD = { 합: "어울림", 충: "자극", 해: "서운함이 쌓이기 쉬움" } as const;
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const clamp = (n: number) => Math.max(20, Math.min(95, n));
@@ -73,8 +99,8 @@ export function buildChatMemo(daily: DailyFacts, today: CivilDate): ChatMemo {
     rows: [
       ["보는 날", `${today.year}-${p2(today.month)}-${p2(today.day)} (${dow})`],
       ["오늘 일진", daily.오늘일진],
-      ["나와의 관계", `${god} · ${TEN_GOD_MOOD[god].split(". ")[0]}`],
-      ["내 글자와 만나면", meets.length ? meets.slice(0, 2).join(", ") : "눈에 띄는 합충은 없어"],
+      ["나와의 관계", `${god} · ${TEN_GOD_MOOD[god].split(". ")[0]}`, GOD_HINT[god]],
+      ["내 글자와 만나면", meets.length ? meets.slice(0, 2).join(", ") : "눈에 띄는 합충은 없어", meetHint(meets.slice(0, 2).join(", "))],
     ],
     scoreLabel: "오늘의 흐름 지수",
     score,
@@ -99,9 +125,9 @@ export function buildReadingMemo(chart: SajuChart, core: CoreFacts | null, at: D
   const sy = core?.올해세운;
   const god = (sy?.천간십성 ?? "") as TenGod;
   const meet = (core?.세운과원국 ?? []).slice(0, 2).map((m) => shorten(m, 30));
-  const rows: Array<[string, string]> = [["보는 해", `${k.getUTCFullYear()}년${sy?.간지 ? ` ${sy.간지}` : ""}`]];
-  if (god && TEN_GOD_MOOD[god]) rows.push(["나와의 관계", `${god} · ${TEN_GOD_MOOD[god].split(". ")[0]}`]);
-  rows.push(["내 글자와 만나면", meet.length ? meet.join(", ") : "눈에 띄는 합충은 없어"]);
+  const rows: ChatMemo["rows"] = [["보는 해", `${k.getUTCFullYear()}년${sy?.간지 ? ` ${sy.간지}` : ""}`]];
+  if (god && TEN_GOD_MOOD[god]) rows.push(["나와의 관계", `${god} · ${TEN_GOD_MOOD[god].split(". ")[0]}`, GOD_HINT[god].replace("기운이라", "기운의 해라")]);
+  rows.push(["내 글자와 만나면", meet.length ? meet.join(", ") : "눈에 띄는 합충은 없어", meetHint(meet.join(", ")).replace("잔잔한 날이야", "잔잔한 해야")]);
   rows.push(["힘이 붙는 달", good.join(" · ")], ["천천히 가는 달", slow.join(" · ")]);
   return {
     title: `${k.getUTCFullYear()}년의 흐름`,

@@ -1037,10 +1037,13 @@ function MemoCard({ memo }: { memo: ChatMemo }) {
     <div data-testid="chat-memo" className="relative mb-1.5 w-full rounded-[10px] bg-[#fffdf3] px-3.5 pb-3 pt-3.5 shadow-[0_4px_14px_rgba(120,90,10,0.15)]">
       <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-[62px] -translate-x-1/2 -rotate-2 rounded-sm bg-[rgba(250,214,100,0.75)]" />
       <p className="mb-2 text-[11.5px] font-extrabold tracking-[0.02em] text-[#a2761a]">📌 도리 메모 · {memo.title}</p>
-      {memo.rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-2.5 border-b border-dashed border-[#eadfb8] py-[3px] text-[12.5px]">
-          <span className="shrink-0 text-[#8a7a52]">{k}</span>
-          <em className="text-right font-extrabold not-italic text-[#2b2350]">{v}</em>
+      {memo.rows.map(([k, v, hint]) => (
+        <div key={k} className="border-b border-dashed border-[#eadfb8] py-[3px] text-[12.5px]">
+          <div className="flex justify-between gap-2.5">
+            <span className="shrink-0 text-[#8a7a52]">{k}</span>
+            <em className="text-right font-extrabold not-italic text-[#2b2350]">{v}</em>
+          </div>
+          {hint && <p data-testid="memo-hint" className="mt-px text-right text-[10.5px] leading-snug text-[#a2956b]">{hint}</p>}
         </div>
       ))}
       <div className="flex justify-between gap-2.5 py-[3px] text-[12.5px]">

@@ -105,3 +105,19 @@ describe("월운 계산 메모", () => {
     expect(buildMonthMemo(chart, core, at, "내년까지 어떻게 될까").rows).toHaveLength(6);
   });
 });
+
+import { meetHint } from "@/lib/ai/chatMemo";
+describe("도리 메모 쉬운 풀이", () => {
+  it("나와의 관계·내 글자와 만나면 줄에만 한 줄 풀이가 붙어요", () => {
+    const daily = { 오늘일진: "癸丑(계축)", 일간과의관계: { 십성: "비견", 분위기: "" }, 지지관계: [] } as never;
+    const m = buildChatMemo(daily, { year: 2026, month: 12, day: 5 });
+    const hints = m.rows.filter((r) => r.length === 3).map((r) => r[0]);
+    expect(hints).toEqual(["나와의 관계", "내 글자와 만나면"]);
+    expect(m.rows.find((r) => r[0] === "나와의 관계")?.[2]).toContain("마음이 편하고");
+  });
+  it("합충 풀이는 단정하지 않고 상황에 맞아요", () => {
+    expect(meetHint("")).toContain("잔잔");
+    expect(meetHint("일지 午와 충(자극)")).toContain("여유");
+    expect(meetHint("일지 午와 합(어울림)")).toContain("어울림");
+  });
+});
