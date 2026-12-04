@@ -31,6 +31,7 @@ import type { IntakeTarget } from "./IntakeModal";
 // 입력·결과 창은 코드가 커서, 처음 화면에는 싣지 않고 따로 받아요. (아래에서 화면이 한가할 때 미리 받아 둬서 열 때 기다리지 않아요)
 const IntakeModal = dynamic(() => import("./IntakeModal"), { ssr: false });
 import { LoginModal } from "./Modals";
+import NicknamePrompt from "./NicknamePrompt";
 import { useAuth } from "./useAuth";
 import SnowBackground from "./SnowBackground";
 import {
@@ -554,6 +555,7 @@ export default function Landing() {
         </div>
       )}
 
+      <NicknamePrompt loggedIn={Boolean(user)} nickname={user?.nickname ?? null} justLoggedIn={justLoggedIn} />
       {loginOpen && <LoginModal onClose={closeLogin} reason={loginReason} user={user} result={loginResult} onLogout={logout} onWithdraw={withdraw} profile={profile} onDeleteProfile={deleteProfile} onProfileChange={setProfile} />}
       {intake && (
         <IntakeModal

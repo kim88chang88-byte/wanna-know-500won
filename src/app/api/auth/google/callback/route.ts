@@ -36,16 +36,20 @@ export async function GET(request: Request) {
   try {
     const profile = await fetchGoogleProfile(config.google, code);
     // DB 가 연결되어 있으면 회원을 저장·갱신해요. 실패해도 로그인은 계속돼요.
+    let nick = profile.nickname;
     const dbConfig = loadDbConfig(process.env);
     if (dbConfig) {
       try {
-        await createDb(dbConfig).upsertUser(profile.id, profile.nickname);
+        const db = createDb(dbConfig);
+        await db.upsertUser(profile.id, profile.nickname);
+        // 로그인 서비스가 닉네임을 주지 않았으면(예: 카카오 동의 안 함) 이용자가 직접 정해 둔 닉네임을 써요
+        if (!profile.nickname) nick = (await db.getNickname(profile.id)) ?? undefined;
       } catch (err) {
         console.error("upsertUser failed:", err instanceof Error ? err.message : "unknown");
       }
     }
     const exp = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SEC;
-    const token = createSessionToken({ sub: profile.id, nick: profile.nickname, exp }, config.secret);
+    const token = createSessionToken({ sub: profile.id, nick, exp }, config.secret);
     const res = NextResponse.redirect(new URL("/?login=success", base));
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
