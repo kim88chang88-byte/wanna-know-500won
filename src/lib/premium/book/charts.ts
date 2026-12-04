@@ -1,5 +1,8 @@
 import type { SajuResult } from "ssaju";
+import { tenGodOf } from "@/lib/ai/dailyFacts";
+import { BRANCHES, STEMS } from "@/lib/saju/constants";
 import { groupOf, type Group } from "../topic";
+import { mainStemOf } from "./insight";
 import type { BookChart, BookChartPoint } from "../types";
 
 /*
@@ -86,6 +89,73 @@ function applyAssets(points: BookChartPoint[]): void {
   });
 }
 
+/** 연애운 그래프에서 1년 간격으로 자세히 보는 나이 범위 */
+export const LOVE_FINE_FROM = 10;
+export const LOVE_FINE_TO = 40;
+const LOVE_COARSE: Array<[number, number]> = [[1, LOVE_FINE_FROM - 1], [LOVE_FINE_TO + 1, 60], [61, 80], [81, 100]];
+const LOVE_CAPTION = "10~40세는 점 하나가 1년이고, 그 밖의 나이는 10~20년 흐름만 보여 줘. 그해에 인연 이야기가 가까워지기 쉬운 정도를 가늠하는 참고용 그래프라서, 그해에 만남이나 결혼이 꼭 생긴다는 뜻은 아니야.";
+
+/** 해(서기)의 세운 간지 (한글). 입춘 경계는 따지지 않고 해 단위로 봐요. */
+export function yearGanzhi(year: number): { hanja: string; hangul: string; stem: string; branch: string } {
+  const si = (((year - 4) % 10) + 10) % 10;
+  const bi = (((year - 4) % 12) + 12) % 12;
+  return { hanja: STEMS[si].hanja + BRANCHES[bi].hanja, hangul: STEMS[si].hangul + BRANCHES[bi].hangul, stem: STEMS[si].hanja, branch: BRANCHES[bi].hanja };
+}
+
+/**
+ * 연애운 그래프: 10~40세는 1년 간격(세운 반영), 나머지 나이는 대운 흐름을 묶어서 큰 그림만 보여 줘요.
+ * 1년 점수 = 그 시기 대운 점수 65% + 그해 세운이 인연의 별과 만나는 정도 35%.
+ */
+function buildLoveFocus(r: SajuResult, w: Weights, base: number, daeun: BookChartPoint[]): BookChart | null {
+  const by = r.input.year;
+  if (!by || !r.dayStem) return null;
+  const ageNow = r.currentYear - by + 1;
+  const coverOf = (age: number) => daeun.find((d) => age >= d.age && age <= d.endAge) ?? (age < daeun[0].age ? daeun[0] : daeun[daeun.length - 1]);
+  const points: BookChartPoint[] = [];
+  const coarse = (from: number, to: number): BookChartPoint | null => {
+    let sum = 0;
+    let years = 0;
+    let top: { d: BookChartPoint; n: number } | null = null;
+    for (const d of daeun) {
+      const n = Math.min(to, d.endAge) - Math.max(from, d.age) + 1;
+      if (n <= 0) continue;
+      sum += d.value * n;
+      years += n;
+      if (!top || n > top.n) top = { d, n };
+    }
+    if (!top || years <= 0) return null;
+    return { age: from, endAge: to, ganzhi: top.d.ganzhi, value: Math.round(sum / years), ...(ageNow >= from && ageNow <= to ? { current: true } : {}) };
+  };
+  const head = coarse(LOVE_COARSE[0][0], LOVE_COARSE[0][1]);
+  if (head) points.push(head);
+  for (let age = LOVE_FINE_FROM; age <= LOVE_FINE_TO; age++) {
+    const yg = yearGanzhi(by + age - 1);
+    const ys = score(base, w, tenGodOf(r.dayStem, yg.stem), tenGodOf(r.dayStem, mainStemOf(yg.branch)));
+    const dv = coverOf(age).value;
+    points.push({ age, endAge: age, ganzhi: yg.hangul, value: Math.round(clamp(dv * 0.65 + ys * 0.35, 8, 95)), fine: true, ...(age === ageNow ? { current: true } : {}) });
+  }
+  for (const [a, b] of LOVE_COARSE.slice(1)) {
+    const c = coarse(a, b);
+    if (c) points.push(c);
+  }
+  // 10~40세 안에서 가장 짙은 두 해(값이 같으면 앞쪽). 두 번째는 3년 넘게 떨어진 해만.
+  const fine = points.map((p, i) => ({ p, i })).filter((q) => q.p.fine);
+  const ranked = [...fine].sort((a, b) => b.p.value - a.p.value || a.i - b.i);
+  const first = ranked[0];
+  const second = ranked.find((q) => q.p.value >= first.p.value - 25 && Math.abs(q.p.age - first.p.age) >= 3);
+  points[first.i].peak = 1;
+  if (second) points[second.i].peak = 2;
+  const t = TEXT.love;
+  const yr = (p: BookChartPoint) => `${p.age}세 (${p.ganzhi} 세운)`;
+  const callouts = [{ label: "10~40세 중 인연의 기운이 가장 짙은 해", text: yr(first.p) }];
+  if (second) callouts.push({ label: "그다음으로 인연이 짙은 해", text: yr(second.p) });
+  const curP = points.find((p) => p.current);
+  if (curP) callouts.push({ label: t.now, text: curP.fine ? `${curP.age}세 · 지수 ${curP.value}` : `${curP.age}~${curP.endAge}세 · 지수 ${curP.value}` });
+  const life = [...daeun].sort((a, b) => b.value - a.value || a.age - b.age)[0];
+  callouts.push({ label: "평생으로 보면 가장 짙은 시기", text: `${life.age}~${life.endAge}세 (${life.ganzhi} 대운)` });
+  return { mode: "index", tone: "love", title: t.title, caption: LOVE_CAPTION, points, callouts };
+}
+
 export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null {
   const list = r.daeun.list;
   if (!list || list.length < 3) return null;
@@ -102,6 +172,10 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
     value: score(base, w, d.stemTenGod, d.branchTenGod),
     ...(cur !== null && d.startAge === cur.startAge ? { current: true } : {}),
   }));
+  if (kind === "love") {
+    const focused = buildLoveFocus(r, w, base, points);
+    if (focused) return focused;
+  }
   // 가장 높은 두 시기(값이 같으면 앞쪽)
   const ranked = points.map((p, i) => ({ p, i })).sort((a, b) => b.p.value - a.p.value || a.i - b.i);
   const first = ranked[0];
@@ -132,7 +206,7 @@ export function lockChart(chart: BookChart): BookChart {
   const ci = chart.points.findIndex((p) => p.current);
   return {
     ...chart,
-    points: chart.points.map((p, i) => (ci >= 0 && i > ci ? { age: p.age, endAge: p.endAge, ganzhi: "●●", value: 0, amount: 0, locked: true } : p)),
+    points: chart.points.map((p, i) => (ci >= 0 && i > ci ? { age: p.age, endAge: p.endAge, ganzhi: "●●", value: 0, amount: 0, locked: true, ...(p.fine ? { fine: true } : {}) } : p)),
     callouts: chart.callouts.filter((c) => c.label === TEXT.money.now || c.label === TEXT.love.now || c.label === TEXT.career.now),
   };
 }

@@ -10,7 +10,18 @@ const KEYS = ["topic:money", "topic:love", "topic:career"];
 
 describe("나이별 기운 흐름 그래프", () => {
   for (const gender of ["female", "male"] as const) {
-    it(`${gender}: 재물·연애·직업 장에 그래프가 있고 값이 정상이다`, () => {
+    it("연애운 그래프: 10~40세는 1년 간격 31점이고 나머지는 큰 흐름이다", () => {
+    const r = buildPremiumReport({ ...base, gender: "male" }, NOW, "full", "연애운", false);
+    const chart = r.book.find((p) => p.key === "topic:love")!.chart!;
+    const fine = chart.points.filter((p) => p.fine);
+    expect(fine.map((p) => p.age)).toEqual(Array.from({ length: 31 }, (_, i) => 10 + i));
+    expect(chart.points.filter((p) => !p.fine).every((p) => p.endAge > p.age)).toBe(true);
+    expect(chart.points.find((p) => p.current)?.age).toBe(37); // 1990년생, 2026년 → 37세
+    expect(chart.callouts.some((c) => c.label.includes("평생"))).toBe(true);
+    expect(chart.caption).toMatch(/꼭 생긴다는 뜻은 아니야/);
+  });
+
+  it(`${gender}: 재물·연애·직업 장에 그래프가 있고 값이 정상이다`, () => {
       const r = buildPremiumReport({ ...base, gender }, NOW, "full", "연애운", false);
       for (const k of KEYS) {
         const chart = r.book.find((p) => p.key === k)?.chart;
@@ -20,11 +31,12 @@ describe("나이별 기운 흐름 그래프", () => {
         for (const p of pts) {
           expect(p.value).toBeGreaterThanOrEqual(8);
           expect(p.value).toBeLessThanOrEqual(95);
-          expect(p.endAge).toBeGreaterThan(p.age);
+          expect(p.fine ? p.endAge === p.age : p.endAge > p.age).toBe(true);
         }
         expect(pts.filter((p) => p.current).length).toBeLessThanOrEqual(1);
         expect(pts.filter((p) => p.peak === 1).length).toBe(1);
-        expect(pts.find((p) => p.peak === 1)!.value).toBe(Math.max(...pts.map((p) => p.value)));
+        const pool = k === "topic:love" ? pts.filter((p) => p.fine) : pts;
+        expect(pts.find((p) => p.peak === 1)!.value).toBe(Math.max(...pool.map((p) => p.value)));
         expect(chart!.callouts[0].text).toMatch(/세/);
       }
     });

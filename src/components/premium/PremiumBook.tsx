@@ -418,6 +418,7 @@ function Table({ t }: { t: BookTable }) {
 function calloutIcon(label: string): { ch: string; cls: string } {
   if (label.includes("지금")) return { ch: "📍", cls: "" };
   if (label.includes("80세")) return { ch: "🏁", cls: "" };
+  if (label.includes("평생")) return { ch: "📈", cls: "" };
   if (label.includes("쉬어")) return { ch: "🔋", cls: "" };
   if (label.includes("다시 힘")) return { ch: "🌱", cls: "" };
   if (label.includes("그다음")) return { ch: "☆", cls: "text-[20px] text-[#ffe29a] [text-shadow:0_0_8px_#ffe29a99]" };
@@ -454,7 +455,14 @@ function LifeChart({ chart }: { chart: BookChart }) {
   const top = 44;
   const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
-  const x = (i: number) => padX + (i * (W - padX - padR)) / Math.max(1, n - 1);
+  // 1년 간격 점(fine)끼리는 촘촘하게, 큰 흐름 점과의 사이는 넓게 잡아요.
+  const gaps = chart.points.slice(1).map((p, i) => (p.fine && chart.points[i].fine ? 1 : chart.points.some((q) => q.fine) ? 5 : 1));
+  const totalGap = Math.max(1, gaps.reduce((a, b) => a + b, 0));
+  const xs = chart.points.reduce<number[]>((acc, _p, i) => { acc.push(i === 0 ? padX : acc[i - 1] + (gaps[i - 1] / totalGap) * (W - padX - padR)); return acc; }, []);
+  const fineIdx = chart.points.map((p, i) => (p.fine ? i : -1)).filter((i) => i >= 0);
+  const hasFine = fineIdx.length > 0;
+  const x = (i: number) => xs[i] ?? padX;
+  const lockedFirst = chart.points.findIndex((p) => p.locked && p.fine);
   const asset = chart.mode === "asset";
   const val = (p: BookChart["points"][number]) => (asset ? (p.amount ?? 0) : p.value);
   const maxV = asset ? Math.max(1, ...chart.points.map((p) => p.amount ?? 0)) : 100;
@@ -475,6 +483,12 @@ function LifeChart({ chart }: { chart: BookChart }) {
             <stop offset="100%" stopColor={P.a} stopOpacity="0" />
           </linearGradient>
         </defs>
+        {hasFine && (
+          <g>
+            <rect x={x(fineIdx[0]) - 3} y={top - 6} width={x(fineIdx[fineIdx.length - 1]) - x(fineIdx[0]) + 6} height={H - bottom - top + 6} rx="6" fill={P.line} fillOpacity="0.07" />
+            <text x={(x(fineIdx[0]) + x(fineIdx[fineIdx.length - 1])) / 2} y={top - 12} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={P.guide}>10~40세 · 1년 간격</text>
+          </g>
+        )}
         {[25, 50, 75].map((g) => (
           <line key={g} x1={padX} x2={W - padR} y1={y((g / 100) * maxV)} y2={y((g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
         ))}
@@ -489,7 +503,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
           </g>
         )}
         {/* 점에서 아래 가로축까지 이어지는 점선: 어느 10년 칸의 점인지 바로 보이게 */}
-        {open.map((q) => (
+        {open.filter((q) => !q.p.fine || q.p.age % 5 === 0 || q.p.current || q.p.peak).map((q) => (
           <line key={`g${q.i}`} x1={x(q.i)} x2={x(q.i)} y1={y(val(q.p)) + 7} y2={H - bottom} stroke={P.guide} strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="3 3" />
         ))}
         <line x1={padX} x2={W - padR} y1={H - bottom} y2={H - bottom} stroke={P.a} strokeOpacity="0.5" />
@@ -498,14 +512,14 @@ function LifeChart({ chart }: { chart: BookChart }) {
         {line && <path d={line} fill="none" stroke={P.line} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />}
         {chart.points.map((p, i) => (
           <g key={i}>
-            {p.locked ? (
+            {p.locked && p.fine && i !== lockedFirst ? null : p.locked ? (
               <>
                 <circle cx={x(i)} cy={y(40)} r="4" fill="none" stroke="#ffffff" strokeOpacity="0.35" strokeDasharray="2 2" />
                 <text x={x(i)} y={y(40) - 8} textAnchor="middle" fontSize="9" fill="#ffffff" fillOpacity="0.5">🔒</text>
               </>
             ) : (
               <>
-                <circle cx={x(i)} cy={y(val(p))} r={p.current ? 5.5 : p.peak ? 5 : 3.2} fill={p.peak === 1 ? P.peakDot : p.current ? "#ffffff" : P.a} stroke={p.current ? P.a : "none"} strokeWidth="2" />
+                <circle cx={x(i)} cy={y(val(p))} r={p.current ? 5.5 : p.peak ? 5 : p.fine ? 2.2 : 3.2} fill={p.peak === 1 ? P.peakDot : p.current ? "#ffffff" : P.a} stroke={p.current ? P.a : "none"} strokeWidth="2" />
                 {p.current && (
                   <>
                     <line x1={x(i)} x2={x(i)} y1={top - 4} y2={H - bottom} stroke={P.a} strokeOpacity="0.5" />
@@ -528,7 +542,9 @@ function LifeChart({ chart }: { chart: BookChart }) {
             {p.tag && !p.locked && (
               <text x={x(i)} y={y(val(p)) + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{p.tag}</text>
             )}
-            <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize={love ? 8 : 9.5} fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
+            {(!p.fine || p.age % 5 === 0 || p.current) && !(p.locked && p.fine && i !== lockedFirst) && (
+              <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize={love ? 8 : 9.5} fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
+            )}
           </g>
         ))}
         <rect x={W / 2 - 120} y={H - 17} width="240" height="15" rx="7.5" fill="#ffffff" fillOpacity="0.07" />
