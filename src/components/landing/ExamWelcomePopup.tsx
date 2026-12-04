@@ -41,7 +41,7 @@ export default function ExamWelcomePopup() {
       <div className="relative w-full max-w-[360px] animate-[betaPop_.4s_cubic-bezier(.2,1.3,.4,1)] overflow-hidden rounded-[22px] bg-[#0f0b25] shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/exam-welcome.webp" alt="2027 수능 끝! 수험생 여러분, 정말 수고 많았어요. 결과보다 빛나는 너의 모든 시간들을 응원해" width={842} height={856} className="block h-auto w-full" draggable={false} />
+          <img src="/images/exam-welcome.webp" alt="2026년도 고생 많았어! 2027년도 도리와 함께 힘내보자" width={992} height={1346} className="mx-auto block h-auto max-h-[60dvh] w-auto max-w-full" draggable={false} />
           <button type="button" onClick={close} aria-label="닫기" className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/85 text-[15px] text-[#4a3a6a] active:scale-95">
             ✕
           </button>
