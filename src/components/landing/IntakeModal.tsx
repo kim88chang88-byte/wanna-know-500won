@@ -112,9 +112,9 @@ const BUBBLE: Record<AnyStepId, string> = {
 };
 
 const INPUT =
-  "w-full rounded-xl border border-brand-200 bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-300";
-const CHOICE_ON = "bg-brand-600 text-white border-brand-600";
-const CHOICE_OFF = "bg-white text-gray-700 border-brand-200 hover:bg-brand-50";
+  "w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2.5 text-sm text-hanok-ink focus:outline-none focus:ring-2 focus:ring-hanok-amber/50";
+const CHOICE_ON = "bg-hanok-ink text-hanok-cream border-hanok-ink";
+const CHOICE_OFF = "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand";
 
 function ChoiceButton({
   selected,
@@ -163,7 +163,7 @@ async function fetchPremiumReport(input: BirthInput, level: "basic" | "full", to
 function PillarCell({ pillar }: { pillar: Pillar | null }) {
   if (!pillar) {
     return (
-      <td className="p-2 border border-brand-100 text-gray-300 text-2xl">
+      <td className="p-2 border border-hanok-line/70 text-gray-300 text-2xl">
         <div>?</div>
         <div>?</div>
       </td>
@@ -172,14 +172,14 @@ function PillarCell({ pillar }: { pillar: Pillar | null }) {
   const stem = STEMS.find((s) => s.hanja === pillar.stem);
   const branch = BRANCHES.find((b) => b.hanja === pillar.branch);
   return (
-    <td className="p-2 border border-brand-100">
-      <div className="text-2xl font-cute text-gray-900 leading-tight">
+    <td className="p-2 border border-hanok-line/70">
+      <div className="text-2xl font-cute text-hanok-ink leading-tight">
         {pillar.stem}
-        <small className="block text-[11px] text-gray-500 font-sans">{stem?.hangul}</small>
+        <small className="block text-[11px] text-hanok-muted font-sans">{stem?.hangul}</small>
       </div>
-      <div className="text-2xl font-cute text-gray-900 leading-tight mt-1">
+      <div className="text-2xl font-cute text-hanok-ink leading-tight mt-1">
         {pillar.branch}
-        <small className="block text-[11px] text-gray-500 font-sans">{branch?.hangul}</small>
+        <small className="block text-[11px] text-hanok-muted font-sans">{branch?.hangul}</small>
       </div>
     </td>
   );
@@ -197,14 +197,14 @@ function Pill({ selected, onClick, children, testId }: { selected: boolean; onCl
 
 function DoriSpeaker({ fortune, premium }: { fortune: string; premium?: boolean }) {
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-200 bg-white shadow-sm">
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-hanok-line bg-hanok-cream shadow-sm">
       <SafeImage src={doriFace(fortune, premium)} alt="" className="h-full w-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
     </span>
   );
 }
 
 function FieldTitle({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800">{children}</p>;
+  return <p className="rounded-xl bg-hanok-sand px-4 py-3 text-sm font-bold text-hanok-ink">{children}</p>;
 }
 
 /** 처음 쓰는 분(비회원·저장된 정보가 없는 회원)용: 생년월일·성별·태어난 시간을 한 화면에서 직접 적어요. */
@@ -215,27 +215,27 @@ function WhoPicker({ face, me, people, onMe, onPerson, onNew }: { face: { fortun
     <div data-testid="who-picker" className="space-y-2">
       <div className="flex items-start gap-2.5 mb-3">
         <DoriSpeaker fortune={face.fortune} premium={face.premium} />
-        <p className="flex-1 rounded-2xl rounded-tl-sm bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-sm text-gray-800">누구의 운세를 볼까?</p>
+        <p className="flex-1 rounded-2xl rounded-tl-sm bg-hanok-sand border border-hanok-line/70 px-3.5 py-2.5 text-sm text-hanok-ink">누구의 운세를 볼까?</p>
       </div>
       {me && (
-        <button type="button" data-testid="who-me" onClick={onMe} className={`${card} border-brand-400 bg-brand-50 hover:bg-brand-100`}>
+        <button type="button" data-testid="who-me" onClick={onMe} className={`${card} border-hanok-amber bg-hanok-sand hover:bg-hanok-line/50`}>
           <span>
-            <b className="block text-sm text-brand-700">나{me.name ? ` (${me.name})` : ""}</b>
-            <span className="text-[11px] text-gray-500">{me.summary}</span>
+            <b className="block text-sm text-hanok-brown">나{me.name ? ` (${me.name})` : ""}</b>
+            <span className="text-[11px] text-hanok-muted">{me.summary}</span>
           </span>
-          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-500">›</span>
+          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-hanok-brown">›</span>
         </button>
       )}
       {people.map((p) => (
-        <button key={p.id} type="button" data-testid="who-person" onClick={() => onPerson(p)} className={`${card} border-brand-100 bg-white hover:bg-brand-50`}>
+        <button key={p.id} type="button" data-testid="who-person" onClick={() => onPerson(p)} className={`${card} border-hanok-line/70 bg-hanok-cream hover:bg-hanok-sand`}>
           <span>
-            <b className="block text-sm text-gray-800">{p.label}</b>
-            <span className="text-[11px] text-gray-500">{profileSummary(p.birth)}</span>
+            <b className="block text-sm text-hanok-ink">{p.label}</b>
+            <span className="text-[11px] text-hanok-muted">{profileSummary(p.birth)}</span>
           </span>
-          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400">›</span>
+          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-hanok-muted">›</span>
         </button>
       ))}
-      <button type="button" data-testid="who-new" onClick={onNew} className={`${card} border-dashed border-brand-200 bg-white text-sm font-bold text-brand-600 hover:bg-brand-50`}>
+      <button type="button" data-testid="who-new" onClick={onNew} className={`${card} border-dashed border-hanok-line bg-hanok-cream text-sm font-bold text-hanok-brown hover:bg-hanok-sand`}>
         <span>+ 다른 사람을 새로 입력</span>
       </button>
     </div>
@@ -248,15 +248,15 @@ function PartnerList({ people, onPick, onNew }: { people: SavedPerson[]; onPick:
   return (
     <div data-testid="saved-people" className="mb-3 space-y-2">
       {people.map((p) => (
-        <button key={p.id} type="button" data-testid="saved-person" onClick={() => onPick(p)} className={`${card} border-brand-100 bg-white hover:bg-brand-50`}>
+        <button key={p.id} type="button" data-testid="saved-person" onClick={() => onPick(p)} className={`${card} border-hanok-line/70 bg-hanok-cream hover:bg-hanok-sand`}>
           <span>
-            <b className="block text-sm text-gray-800">{p.label}</b>
-            <span className="text-[11px] text-gray-500">{profileSummary(p.birth)}</span>
+            <b className="block text-sm text-hanok-ink">{p.label}</b>
+            <span className="text-[11px] text-hanok-muted">{profileSummary(p.birth)}</span>
           </span>
-          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400">›</span>
+          <span aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-hanok-muted">›</span>
         </button>
       ))}
-      <button type="button" data-testid="partner-new" onClick={onNew} className={`${card} border-dashed border-brand-200 bg-white text-sm font-bold text-brand-600 hover:bg-brand-50`}>
+      <button type="button" data-testid="partner-new" onClick={onNew} className={`${card} border-dashed border-hanok-line bg-hanok-cream text-sm font-bold text-hanok-brown hover:bg-hanok-sand`}>
         <span>+ 목록에 없는 사람 새로 입력</span>
       </button>
     </div>
@@ -267,10 +267,10 @@ function PartnerList({ people, onPick, onNew }: { people: SavedPerson[]; onPick:
 /** 이름 칸 바로 아래: 이름(실명 가능)과 정보를 저장해도 되는 사람이라는 확인을 받아요. */
 function PersonOkCheck({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-start gap-2 text-xs text-gray-700 leading-relaxed">
+    <label className="flex items-start gap-2 text-xs text-hanok-text leading-relaxed">
       <input type="checkbox" name="personOk" data-testid="person-ok" className="mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        실명이나 별명을 적어도 괜찮고, 이 정보를 저장해도 되는 사람이야. <span className="text-[11px] text-gray-500">(체크해야 저장돼)</span>
+        실명이나 별명을 적어도 괜찮고, 이 정보를 저장해도 되는 사람이야. <span className="text-[11px] text-hanok-muted">(체크해야 저장돼)</span>
       </span>
     </label>
   );
@@ -315,9 +315,9 @@ export function CombinedBirthFields({ f, patch }: { f: IntakeForm; patch: (p: Pa
           onChange={(e) => onDate(e.target.value)}
           className={INPUT}
         />
-        <p className="text-[11px] text-gray-500">숫자만 적어도 돼. (예: 20000101)</p>
+        <p className="text-[11px] text-hanok-muted">숫자만 적어도 돼. (예: 20000101)</p>
         {f.calendar === "lunar" && (
-          <label className="flex items-center gap-2 text-xs text-gray-600">
+          <label className="flex items-center gap-2 text-xs text-hanok-text">
             <input type="checkbox" checked={f.isLeapMonth} onChange={(e) => patch({ isLeapMonth: e.target.checked })} />
             윤달이야
           </label>
@@ -336,7 +336,7 @@ export function CombinedBirthFields({ f, patch }: { f: IntakeForm; patch: (p: Pa
         </div>
       </div>
 
-      <hr className="border-gray-200" />
+      <hr className="border-hanok-line" />
 
       <div className="space-y-3">
         <FieldTitle>태어난 시간</FieldTitle>
@@ -367,7 +367,7 @@ function BirthStepFields({ kind, f, patch }: { kind: "date" | "time" | "gender";
         </div>
 
         {f.calendar === "solar" ? (
-          <label className="block text-xs font-semibold text-gray-600">
+          <label className="block text-xs font-semibold text-hanok-text">
             생년월일
             <input
               type="text"
@@ -384,7 +384,7 @@ function BirthStepFields({ kind, f, patch }: { kind: "date" | "time" | "gender";
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2">
-              <label className="block text-xs font-semibold text-gray-600">
+              <label className="block text-xs font-semibold text-hanok-text">
                 음력 연
                 <input
                   inputMode="numeric"
@@ -395,7 +395,7 @@ function BirthStepFields({ kind, f, patch }: { kind: "date" | "time" | "gender";
                   className={`${INPUT} mt-1`}
                 />
               </label>
-              <label className="block text-xs font-semibold text-gray-600">
+              <label className="block text-xs font-semibold text-hanok-text">
                 월
                 <input
                   inputMode="numeric"
@@ -406,7 +406,7 @@ function BirthStepFields({ kind, f, patch }: { kind: "date" | "time" | "gender";
                   className={`${INPUT} mt-1`}
                 />
               </label>
-              <label className="block text-xs font-semibold text-gray-600">
+              <label className="block text-xs font-semibold text-hanok-text">
                 일
                 <input
                   inputMode="numeric"
@@ -418,7 +418,7 @@ function BirthStepFields({ kind, f, patch }: { kind: "date" | "time" | "gender";
                 />
               </label>
             </div>
-            <label className="flex items-center gap-2 text-xs text-gray-600">
+            <label className="flex items-center gap-2 text-xs text-hanok-text">
               <input
                 type="checkbox"
                 checked={f.isLeapMonth}
@@ -472,15 +472,15 @@ function MbtiPicker({ value, onChange }: { value: string; onChange: (v: string) 
   const shown = letters.map((l) => l || "_").join(" ");
   return (
     <div data-testid="mbti-picker" className="mt-1">
-      <div className="mb-2 text-center font-cute text-2xl tracking-[0.3em] text-brand-700" aria-live="polite" data-testid="mbti-shown">
+      <div className="mb-2 text-center font-cute text-2xl tracking-[0.3em] text-hanok-brown" aria-live="polite" data-testid="mbti-shown">
         {shown}
       </div>
       <div className="grid grid-cols-4 gap-2" role="group" aria-label="MBTI 고르기">
         {MBTI_PAIRS.map(([x, y, label], row) => (
           <div key={x} className="flex flex-col items-stretch gap-1.5">
-            <span className="text-center text-[10.5px] leading-tight text-gray-500">{label}</span>
+            <span className="text-center text-[10.5px] leading-tight text-hanok-muted">{label}</span>
             {/* 위아래 둘 중 하나를 고르는 세로 토글: 연한 트랙 위에서 고른 글자가 흰 알약으로 올라와요 */}
-            <div className="flex flex-col gap-1 rounded-[18px] bg-brand-50 p-1">
+            <div className="flex flex-col gap-1 rounded-[18px] bg-hanok-sand p-1">
               {[x, y].map((ch) => (
                 <button
                   key={ch}
@@ -488,7 +488,7 @@ function MbtiPicker({ value, onChange }: { value: string; onChange: (v: string) 
                   data-testid={`mbti-letter-${ch}`}
                   aria-pressed={letters[row] === ch}
                   onClick={() => pick(row, ch)}
-                  className={`h-11 rounded-[14px] text-lg font-bold transition-all ${letters[row] === ch ? "bg-white text-brand-600 shadow-[0_1px_4px_rgba(60,30,120,0.25)]" : "text-gray-400"}`}
+                  className={`h-11 rounded-[14px] text-lg font-bold transition-all ${letters[row] === ch ? "bg-hanok-cream text-hanok-brown shadow-[0_1px_4px_rgba(60,30,120,0.25)]" : "text-hanok-muted"}`}
                 >
                   {ch}
                 </button>
@@ -497,9 +497,9 @@ function MbtiPicker({ value, onChange }: { value: string; onChange: (v: string) 
           </div>
         ))}
       </div>
-      <p className="mt-3 text-center text-[11px] text-gray-500">네 칸을 모두 고르면 저장돼. 하나라도 모르겠으면 건너뛰어도 돼.</p>
-      <p className="mt-2 rounded-xl bg-brand-50 px-3 py-2 text-[11px] leading-relaxed text-gray-600">
-        <b className="text-gray-800">MBTI는 사주를 읽을 때 곁에 놓고 참고로 볼 뿐이야.</b> 네 글자로 사람 속을 다 알 수는 없어서, 사주가 들려주는 이야기와 나란히 놓고 비교하며 살펴볼게.
+      <p className="mt-3 text-center text-[11px] text-hanok-muted">네 칸을 모두 고르면 저장돼. 하나라도 모르겠으면 건너뛰어도 돼.</p>
+      <p className="mt-2 rounded-xl bg-hanok-sand px-3 py-2 text-[11px] leading-relaxed text-hanok-text">
+        <b className="text-hanok-ink">MBTI는 사주를 읽을 때 곁에 놓고 참고로 볼 뿐이야.</b> 네 글자로 사람 속을 다 알 수는 없어서, 사주가 들려주는 이야기와 나란히 놓고 비교하며 살펴볼게.
       </p>
     </div>
   );
@@ -508,9 +508,9 @@ function MbtiPicker({ value, onChange }: { value: string; onChange: (v: string) 
 /** 선택 항목 한 줄: 왼쪽에 쉬운 말 설명, 오른쪽에 짧은 답(응/좋아)과 체크칸 */
 function OptRow({ name, checked, onChange, pill, children }: { name: string; checked: boolean; onChange: (v: boolean) => void; pill: string; children: ReactNode }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-xs leading-relaxed text-gray-700">
+    <label className="flex items-center justify-between gap-3 text-xs leading-relaxed text-hanok-text">
       <span>{children}</span>
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[13px] font-bold text-brand-700">
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-sand px-3 py-1.5 text-[13px] font-bold text-hanok-brown">
         <input type="checkbox" name={name} className="h-5 w-5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         {pill}
       </span>
@@ -867,28 +867,28 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     <div
       data-testid="result-title"
       data-no-click-fx=""
-      className={`relative mb-4 overflow-hidden rounded-2xl px-4 py-4 text-center ${nyTitle ? "pb-14 pt-5" : ""} ${luxe ? "border border-[#e6c887]/50 bg-gradient-to-b from-[#e6c887]/15 to-transparent" : "border-2 border-brand-300 bg-gradient-to-br from-brand-50 via-white to-amber-50 shadow-[0_6px_20px_rgba(128,87,224,0.12)]"}`}
+      className={`relative mb-4 overflow-hidden rounded-2xl px-4 py-4 text-center ${nyTitle ? "pb-14 pt-5" : ""} ${luxe ? "border border-[#e6c887]/50 bg-gradient-to-b from-[#e6c887]/15 to-transparent" : "border-2 border-hanok-line bg-gradient-to-br from-hanok-sand via-hanok-cream to-amber-50 shadow-[0_6px_20px_rgba(128,87,224,0.12)]"}`}
     >
       {nyTitle && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img data-testid="result-title-bg" src="/images/ny-title.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/25 to-white/0" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-hanok-cream/75 via-hanok-cream/25 to-hanok-cream/0" />
         </>
       )}
-      <h3 id="intake-title" className={`relative font-cute text-[25px] sm:text-[28px] font-normal leading-tight break-keep ${luxe ? "text-[#fbf3de]" : "text-brand-700"}`}>
+      <h3 id="intake-title" className={`relative font-cute text-[25px] sm:text-[28px] font-normal leading-tight break-keep ${luxe ? "text-[#fbf3de]" : "text-hanok-brown"}`}>
         {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
       </h3>
       {askInput && (
         <p
           data-testid="result-title-birth"
-          className={`relative mx-auto mt-2.5 inline-block rounded-full px-3.5 py-1 text-[14px] font-bold tracking-tight ${luxe ? "border border-[#e6c887]/50 text-[#f6dfa8]" : "bg-white text-brand-700 ring-1 ring-brand-200"}`}
+          className={`relative mx-auto mt-2.5 inline-block rounded-full px-3.5 py-1 text-[14px] font-bold tracking-tight ${luxe ? "border border-[#e6c887]/50 text-[#f6dfa8]" : "bg-hanok-cream text-hanok-brown ring-1 ring-brand-200"}`}
         >
           {compat && resultPartner ? `나 ${birthSummary(askInput)}` : birthSummary(askInput)}
         </p>
       )}
       {compat && resultPartner && (
-        <p data-testid="result-title-partner" className="mx-auto mt-1.5 block w-fit rounded-full bg-white px-3.5 py-1 text-[14px] font-bold tracking-tight text-brand-700 ring-1 ring-brand-200">
+        <p data-testid="result-title-partner" className="mx-auto mt-1.5 block w-fit rounded-full bg-hanok-cream px-3.5 py-1 text-[14px] font-bold tracking-tight text-hanok-brown ring-1 ring-brand-200">
           {`${resultPartner.name} ${birthSummary(resultPartner.birth)}`}
         </p>
       )}
@@ -898,7 +898,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const hidePriceTag = compat && phase === "result";
   const header = hidePriceTag ? null : (
     <div className="text-center mb-4">
-      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${luxe ? "border border-[#e6c887]/50 text-[#e6c887]" : "bg-brand-100 text-brand-700"}`}>
+      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${luxe ? "border border-[#e6c887]/50 text-[#e6c887]" : "bg-hanok-line/50 text-hanok-brown"}`}>
         {target.fortune} · {target.price}
       </span>
     </div>
@@ -909,7 +909,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   return (
     <ModalShell
       labelId="intake-title"
-      panelClass={`max-w-md ${luxe ? "min-[560px]:max-w-[620px] md:max-w-[800px]" : ""} ${fullLoading ? "p-0 overflow-hidden" : "p-5 sm:p-6 max-h-[90vh] overflow-y-auto"} ${luxe ? "border border-[#e6c887]/40" : "border-2 border-brand-300"}`}
+      panelClass={`max-w-md ${luxe ? "min-[560px]:max-w-[620px] md:max-w-[800px]" : ""} ${fullLoading ? "p-0 overflow-hidden" : "p-5 sm:p-6 max-h-[90vh] overflow-y-auto"} ${luxe ? "border border-[#e6c887]/40" : "border-2 border-hanok-line"}`}
       onClose={onClose}
       closeOnOverlay={false}
       luxe={luxe}
@@ -947,7 +947,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               )}
 
               {birthNote && (
-                <p data-testid="birth-adjust-note" className={`mt-4 p-3 rounded-2xl border text-xs leading-relaxed ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#e8dfca]/80" : "bg-brand-50 border-brand-100 text-gray-700"}`}>
+                <p data-testid="birth-adjust-note" className={`mt-4 p-3 rounded-2xl border text-xs leading-relaxed ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#e8dfca]/80" : "bg-hanok-sand border-hanok-line/70 text-hanok-text"}`}>
                   {birthNote.split("\n").map((l) => (
                     <span key={l} className="block">
                       {l}
@@ -1006,16 +1006,16 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
             </>
           ) : (
             <>
-              <p role="status" data-testid="premium-error" className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center text-sm text-amber-800">
+              <p role="status" data-testid="premium-error" className="p-4 rounded-2xl bg-hanok-sand border border-hanok-line text-center text-sm text-hanok-brown">
                 {premiumError ?? "사주 리포트를 불러오지 못했어."}
               </p>
               {reading?.kkotgeoji && (
-                <p data-testid="reading-quote" className="mt-3 p-4 rounded-2xl bg-brand-50/60 border border-brand-100 text-center text-sm text-gray-800 leading-relaxed">
+                <p data-testid="reading-quote" className="mt-3 p-4 rounded-2xl bg-hanok-sand/60 border border-hanok-line/70 text-center text-sm text-hanok-ink leading-relaxed">
                   {reading.kkotgeoji}
                 </p>
               )}
               {!reading && readingStatus !== "unavailable" && (
-                <p data-testid="reading-missing" className="mt-3 text-center text-xs text-gray-500">
+                <p data-testid="reading-missing" className="mt-3 text-center text-xs text-hanok-muted">
                   도리가 잠깐 물놀이하러 갔어. 잠시 뒤에 다시 뽑아볼래?
                 </p>
               )}
@@ -1024,13 +1024,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
 
           {!premiumReport && (
           <details className="mt-4 rounded-2xl border border-gray-100 p-3">
-            <summary className="cursor-pointer text-xs font-bold text-gray-600">내 사주 네 기둥 보기</summary>
-            <p className="text-[11px] text-gray-500 text-center mt-2">
+            <summary className="cursor-pointer text-xs font-bold text-hanok-text">내 사주 네 기둥 보기</summary>
+            <p className="text-[11px] text-hanok-muted text-center mt-2">
               양력 {chart.solarDate.year}.{chart.solarDate.month}.{chart.solarDate.day}
             </p>
             <table className="w-full mt-2 text-center border-collapse">
               <thead>
-                <tr className="text-xs text-gray-500">
+                <tr className="text-xs text-hanok-muted">
                   <th className="pb-1.5 font-semibold">시</th>
                   <th className="pb-1.5 font-semibold">일</th>
                   <th className="pb-1.5 font-semibold">월</th>
@@ -1047,12 +1047,12 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               </tbody>
             </table>
             {chart.uncertainPillars.length > 0 && (
-              <p className="mt-3 text-[11px] text-amber-700">
+              <p className="mt-3 text-[11px] text-hanok-brown">
                 이 날은 절기가 바뀌는 날이라, 태어난 시간을 알아야 연·월 기둥이 정확해져.
               </p>
             )}
             {chart.warnings.map((w) => (
-              <p key={w} className="mt-2 text-[11px] text-amber-700">
+              <p key={w} className="mt-2 text-[11px] text-hanok-brown">
                 {w}
               </p>
             ))}
@@ -1065,7 +1065,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
 
           {phase === "result" && premiumReport && askInput && !(storyMode && !compat) && (
             <div className="mt-6 text-center">
-              <p data-testid="chat-guide" className={`mb-3 text-[13.5px] leading-relaxed ${luxe ? "text-[#e8dfca]/85" : "text-gray-600"}`}>
+              <p data-testid="chat-guide" className={`mb-3 text-[13.5px] leading-relaxed ${luxe ? "text-[#e8dfca]/85" : "text-hanok-text"}`}>
                 혹시 이번 장을 읽다가 조금 더 궁금하거나, 자잘하게라도 물어보고 싶은 게 있으면 도유 상담실로 와~
               </p>
               <ChatEntry
@@ -1085,10 +1085,10 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           )}
 
           {!loggedIn && (
-            <div data-testid="login-nudge-result" className={`mt-4 rounded-2xl border px-4 py-3 text-center ${luxe ? "bg-white/[0.04] border-[#e6c887]/30" : "bg-amber-50 border-amber-200"}`}>
-              <p className={`text-xs font-bold ${luxe ? "text-[#f3e7c9]" : "text-amber-900"}`}>❄️ {LOGIN_NUDGE}</p>
+            <div data-testid="login-nudge-result" className={`mt-4 rounded-2xl border px-4 py-3 text-center ${luxe ? "bg-white/[0.04] border-[#e6c887]/30" : "bg-hanok-sand border-hanok-line"}`}>
+              <p className={`text-xs font-bold ${luxe ? "text-[#f3e7c9]" : "text-hanok-ink"}`}>❄️ {LOGIN_NUDGE}</p>
               {onRequestLogin && (
-                <button type="button" onClick={onRequestLogin} className={`mt-1.5 text-[11px] font-bold underline underline-offset-2 ${luxe ? "text-[#e6c887]" : "text-brand-600"}`}>
+                <button type="button" onClick={onRequestLogin} className={`mt-1.5 text-[11px] font-bold underline underline-offset-2 ${luxe ? "text-[#e6c887]" : "text-hanok-brown"}`}>
                   로그인하러 가기
                 </button>
               )}
@@ -1099,7 +1099,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
             type="button"
             onClick={onClose}
             data-testid="close-result"
-            className={`mt-3 w-full py-2 text-xs font-bold transition-colors ${luxe ? "text-[#e6c887]/70 hover:text-[#e6c887]" : "text-gray-400 hover:text-gray-600"}`}
+            className={`mt-3 w-full py-2 text-xs font-bold transition-colors ${luxe ? "text-[#e6c887]/70 hover:text-[#e6c887]" : "text-hanok-muted hover:text-hanok-text"}`}
           >
             닫기
           </button>
@@ -1120,7 +1120,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       {phase === "form" && !whoOpen && (
         <form onSubmit={next} noValidate>
           {loggedIn && !compat && people.length > 0 && whoDone && (stepIndex === 0 || stepIndex === firstAfterMe) && (
-            <button type="button" data-testid="who-again" onClick={() => setWhoDone(false)} className="mb-2 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+            <button type="button" data-testid="who-again" onClick={() => setWhoDone(false)} className="mb-2 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
               ← 다른 사람 고르기
             </button>
           )}
@@ -1130,27 +1130,27 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
             aria-valuemin={1}
             aria-valuemax={steps.length}
             aria-valuenow={stepIndex + 1}
-            className="h-1.5 rounded-full bg-brand-100 overflow-hidden mb-1"
+            className="h-1.5 rounded-full bg-hanok-line/50 overflow-hidden mb-1"
           >
             <div
-              className="h-full bg-brand-500 transition-all"
+              className="h-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber transition-all"
               style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
             />
           </div>
-          <div className="text-[11px] text-gray-400 text-right mb-3" data-testid="intake-step">
+          <div className="text-[11px] text-hanok-muted text-right mb-3" data-testid="intake-step">
             {stepIndex + 1} / {steps.length}
           </div>
 
           <div className="flex items-start gap-2.5 mb-4">
             <DoriSpeaker fortune={target.fortune} premium={target.premium} />
-            <p className="flex-1 rounded-2xl rounded-tl-sm bg-brand-50 border border-brand-100 px-3.5 py-2.5 text-sm text-gray-800">
+            <p className="flex-1 rounded-2xl rounded-tl-sm bg-hanok-sand border border-hanok-line/70 px-3.5 py-2.5 text-sm text-hanok-ink">
               {step === "pdate" && partnerList ? "이번엔 궁합을 볼 상대방이야! 누구랑 볼까? 💞" : BUBBLE[step]}
             </p>
           </div>
 
           {newPerson && !compat && stepIndex === 0 && (
-            <div data-testid="other-who" className="mb-4 rounded-xl border border-brand-100 bg-white px-3 py-3 space-y-2">
-              <p className="text-xs font-bold text-gray-800">이 사람은 누구야? <span className="font-normal text-gray-500">(선택)</span></p>
+            <div data-testid="other-who" className="mb-4 rounded-xl border border-hanok-line/70 bg-hanok-cream px-3 py-3 space-y-2">
+              <p className="text-xs font-bold text-hanok-ink">이 사람은 누구야? <span className="font-normal text-hanok-muted">(선택)</span></p>
               <div className="flex flex-wrap gap-1.5">
                 {["엄마", "아빠", "배우자", "연인", "자녀", "친구", "직장 동료"].map((w) => (
                   <button
@@ -1158,7 +1158,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                     type="button"
                     data-testid="other-rel"
                     onClick={() => setOtherLabel(w)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-bold ${otherLabel === w ? "border-brand-500 bg-brand-500 text-white" : "border-brand-200 bg-white text-brand-700 hover:bg-brand-50"}`}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-bold ${otherLabel === w ? "border-hanok-amber bg-hanok-sand0 text-white" : "border-hanok-line bg-hanok-cream text-hanok-brown hover:bg-hanok-sand"}`}
                   >
                     {w}
                   </button>
@@ -1172,30 +1172,30 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 maxLength={MAX_LABEL}
                 onChange={(e) => setOtherLabel(e.target.value)}
                 placeholder="나와의 관계나 이름·별명 (예: 엄마, 내 짝꿍, 민수)"
-                className="w-full rounded-xl border border-brand-200 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-hanok-line px-3 py-2 text-sm"
               />
-              <p className="text-[11px] text-gray-500">적어 주면 풀이와 상담에서 이 이름으로 불러 줄게.</p>
+              <p className="text-[11px] text-hanok-muted">적어 주면 풀이와 상담에서 이 이름으로 불러 줄게.</p>
             </div>
           )}
 
           {savedProfile && stepIndex >= firstAfterMe && step !== "pdate" && step !== "ptime" && step !== "pgender" && (
-            <div data-testid="saved-profile" className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-brand-50 border border-brand-100 px-3 py-2">
-              <span className="text-[11px] text-gray-600 leading-snug">
-                <b className="text-brand-700">기억해 둔 정보</b>
+            <div data-testid="saved-profile" className="mb-3 flex items-center justify-between gap-2 rounded-xl bg-hanok-sand border border-hanok-line/70 px-3 py-2">
+              <span className="text-[11px] text-hanok-text leading-snug">
+                <b className="text-hanok-brown">기억해 둔 정보</b>
                 <br />
                 {profileSummary(savedProfile)}
               </span>
-              <button type="button" data-testid="edit-profile" onClick={() => setStepIndex(0)} className="shrink-0 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+              <button type="button" data-testid="edit-profile" onClick={() => setStepIndex(0)} className="shrink-0 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
                 수정하기
               </button>
             </div>
           )}
 
           {(step === "date" || step === "birth") && !loggedIn && (
-            <div data-testid="login-nudge" className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-center">
-              <p className="text-[12px] font-bold text-amber-900 leading-snug">❄️ {LOGIN_NUDGE}</p>
+            <div data-testid="login-nudge" className="mb-3 rounded-xl bg-hanok-sand border border-hanok-line px-3 py-2.5 text-center">
+              <p className="text-[12px] font-bold text-hanok-ink leading-snug">❄️ {LOGIN_NUDGE}</p>
               {onRequestLogin && (
-                <button type="button" data-testid="nudge-login" onClick={onRequestLogin} className="mt-1.5 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+                <button type="button" data-testid="nudge-login" onClick={onRequestLogin} className="mt-1.5 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
                   로그인하러 가기
                 </button>
               )}
@@ -1207,13 +1207,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {(step === "date" || step === "time" || step === "gender") && <BirthStepFields kind={step} f={form} patch={update} />}
           {step === "pdate" && partnerList && <PartnerList people={people} onPick={pickPerson} onNew={() => setPartnerNew(true)} />}
           {step === "pdate" && !partnerList && loggedIn && people.length > 0 && (
-            <button type="button" data-testid="partner-back-list" onClick={() => setPartnerNew(false)} className="mb-2 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+            <button type="button" data-testid="partner-back-list" onClick={() => setPartnerNew(false)} className="mb-2 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
               ‹ 기억해 둔 사람 목록으로
             </button>
           )}
           {step === "pdate" && <InvitePanel loggedIn={loggedIn} onRequestLogin={onRequestLogin} onTaken={takeInvited} />}
           {step === "pdate" && !loggedIn && (
-            <p data-testid="people-nudge" className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-center text-[11px] font-bold text-amber-900">
+            <p data-testid="people-nudge" className="mb-3 rounded-xl bg-hanok-sand border border-hanok-line px-3 py-2 text-center text-[11px] font-bold text-hanok-ink">
               ❄️ 로그인하면 상대방 정보를 기억해 두고, 다음에 눌러서 바로 고를 수 있어
             </p>
           )}
@@ -1223,9 +1223,9 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
 
           {step === "concern" && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-[11px] text-gray-500">
+              <div className="flex items-center justify-between text-[11px] text-hanok-muted">
                 <span>최대 {MAX_CONCERN_TAGS}개까지 고를 수 있어 (건너뛰어도 돼)</span>
-                <span data-testid="concern-count" className="font-bold text-brand-600">
+                <span data-testid="concern-count" className="font-bold text-hanok-brown">
                   {form.concernTags.length}/{MAX_CONCERN_TAGS}
                 </span>
               </div>
@@ -1249,7 +1249,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 })}
               </div>
               <div>
-                <label htmlFor="concern-text" className="block text-xs font-bold text-gray-600 mb-1">
+                <label htmlFor="concern-text" className="block text-xs font-bold text-hanok-text mb-1">
                   직접 적고 싶다면 (선택)
                 </label>
                 <textarea
@@ -1262,11 +1262,11 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   placeholder="예) 3년 다닌 회사를 옮길지 고민이야"
                   className={`${INPUT} resize-none`}
                 />
-                <div className="mt-1 text-right text-[10px] text-gray-400" data-testid="concern-text-count">
+                <div className="mt-1 text-right text-[10px] text-hanok-muted" data-testid="concern-text-count">
                   {form.concernText.length}/{MAX_CONCERN_TEXT}
                 </div>
               </div>
-              <p className="text-[11px] text-gray-400 leading-relaxed">
+              <p className="text-[11px] text-hanok-muted leading-relaxed">
                 병원·약·투자 종목 같은 건 풀이에 쓰지 않아. 개인정보(이름·연락처 등)는 적지 말아 줘.
               </p>
             </div>
@@ -1274,17 +1274,17 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
 
           {step === "consent" && (
             <div className="space-y-3">
-              <label className="flex items-center justify-between gap-3 text-xs text-gray-700 leading-relaxed">
+              <label className="flex items-center justify-between gap-3 text-xs text-hanok-text leading-relaxed">
                 <span>
                   사주를 풀려면 생년월일이랑 성별{compat ? "(상대방 것도)" : ""}이 꼭 필요해! 태어난 시간·고민 내용을 적었다면 그것도 풀이에 쓰려고 해. 이 개인정보를 풀이에만 쓰려고 하는데 동의해 줄래?{" "}
-                  (<a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-600 underline">개인정보처리방침 보기</a>)
+                  (<a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-hanok-brown underline">개인정보처리방침 보기</a>)
                   {compat && (
-                    <span className="mt-1 block text-[11px] text-gray-500">
+                    <span className="mt-1 block text-[11px] text-hanok-muted">
                       상대방 정보는 궁합 계산에만 쓰고, 아래 선택에 동의하지 않으면 서버에 저장하지 않아.
                     </span>
                   )}
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[13px] font-bold text-brand-700">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-sand px-3 py-1.5 text-[13px] font-bold text-hanok-brown">
                   <input
                     type="checkbox"
                     name="consent"
@@ -1295,7 +1295,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   동의함
                 </span>
               </label>
-              {!(loggedIn || buildConcern(form)) && <p className="text-[11px] text-gray-400">입력한 정보는 서버에 저장하지 않아.</p>}
+              {!(loggedIn || buildConcern(form)) && <p className="text-[11px] text-hanok-muted">입력한 정보는 서버에 저장하지 않아.</p>}
 
               {loggedIn && !newPerson && !(savedProfile && sameBirth(savedProfile, buildBirthInput({ ...form, consent: true }))) && (
                 <OptRow name="saveProfile" checked={saveProfile} onChange={(v) => { setSaveProfile(v); if (v) setSaveOther(false); }} pill="응">
@@ -1310,7 +1310,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               )}
 
               {newPerson && !compat && loggedIn && people.length >= MAX_PEOPLE && (
-                <p className="text-[11px] text-gray-500" data-testid="people-full">기억해 둔 사람이 가득 찼어(최대 {MAX_PEOPLE}명). 로그인 창에서 한 명을 지우면 이 사람도 기억해 둘 수 있어.</p>
+                <p className="text-[11px] text-hanok-muted" data-testid="people-full">기억해 둔 사람이 가득 찼어(최대 {MAX_PEOPLE}명). 로그인 창에서 한 명을 지우면 이 사람도 기억해 둘 수 있어.</p>
               )}
               {newPerson && !compat && loggedIn && people.length < MAX_PEOPLE && (
                 <div className="space-y-1.5">
@@ -1335,7 +1335,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                       maxLength={MAX_LABEL}
                       onChange={(e) => setPersonLabel(e.target.value)}
                       placeholder="이름 또는 별명 (선택, 예: 내 짝꿍)"
-                      className="w-full rounded-xl border border-brand-200 px-3 py-2 text-xs"
+                      className="w-full rounded-xl border border-hanok-line px-3 py-2 text-xs"
                     />
                   )}
                   {savePerson && <PersonOkCheck checked={personOk} onChange={setPersonOk} />}
@@ -1356,7 +1356,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
             </p>
           )}
           {freeUsed && error && (
-            <button type="button" onClick={() => setPayOpen(true)} className="mt-2 w-full rounded-full bg-brand-500 py-2.5 text-sm font-bold text-white">
+            <button type="button" onClick={() => setPayOpen(true)} className="mt-2 w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-sm font-bold text-hanok-ink">
               {target.premium === true ? "조약돌 충전하고 보기" : "조약돌로 한 번 더 뽑기"}
             </button>
           )}
@@ -1401,11 +1401,11 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 type="button"
                 data-testid="consent-all-go"
                 onClick={agreeAllAndGo}
-                className="w-full rounded-full border-[1.5px] border-brand-500 bg-white py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50 active:scale-[0.99]"
+                className="w-full rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream py-2.5 text-sm font-bold text-hanok-brown hover:bg-hanok-sand active:scale-[0.99]"
               >
                 모두 동의하고 풀이 보기 ✧
               </button>
-              <p className="mt-1.5 text-center text-[10.5px] text-gray-400">위의 선택 항목까지 모두 켜고 바로 시작해. 필수만 동의하려면 아래 &lsquo;풀이 보기&rsquo;를 눌러.</p>
+              <p className="mt-1.5 text-center text-[10.5px] text-hanok-muted">위의 선택 항목까지 모두 켜고 바로 시작해. 필수만 동의하려면 아래 &lsquo;풀이 보기&rsquo;를 눌러.</p>
             </div>
           )}
           <div className="mt-3 flex gap-2">
@@ -1413,19 +1413,19 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               <button
                 type="button"
                 onClick={back}
-                className="px-4 py-2.5 rounded-full border border-brand-200 text-sm font-bold text-gray-600 hover:bg-brand-50"
+                className="px-4 py-2.5 rounded-full border border-hanok-line text-sm font-bold text-hanok-text hover:bg-hanok-sand"
               >
                 이전
               </button>
             )}
             {!(step === "pdate" && partnerList) && <button
               type="submit"
-              className="flex-1 py-2.5 rounded-full bg-brand-600 text-white font-cute font-normal text-sm shadow-md hover:bg-brand-700 transition-colors"
+              className="flex-1 py-2.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink font-cute font-normal text-sm shadow-md hover:brightness-95 transition-colors"
             >
               {isLast ? "풀이 보기 ✧" : step === "concern" && form.concernTags.length === 0 && !form.concernText.trim() ? "건너뛰기" : step === "mbti" && !form.mbti ? "건너뛰기" : "다음"}
             </button>}
           </div>
-          <p className="mt-3 text-center text-[10px] text-gray-400">* 베타 기간이라 결제는 발생하지 않아.</p>
+          <p className="mt-3 text-center text-[10px] text-hanok-muted">* 베타 기간이라 결제는 발생하지 않아.</p>
         </form>
       )}
       {/* 창이 길어서 아래에 더 볼 내용이 있을 때만 보이는 안내(프리미엄 책에서는 보이지 않아요) */}

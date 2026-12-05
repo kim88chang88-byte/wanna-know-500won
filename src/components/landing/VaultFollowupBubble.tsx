@@ -88,17 +88,17 @@ export function VaultFollowupBubble({ onShow, variant = "header" }: { onShow?: (
       : isChat
         ? "vf-bubble mx-4 mt-3"
         : "vf-bubble mb-3";
-  const box = `relative rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-3 ${variant === "header" ? "shadow-[0_8px_22px_rgba(124,90,10,0.18)]" : "shadow-sm"}`;
+  const box = `relative rounded-2xl border border-amber-300 bg-hanok-sand px-3.5 py-3 ${variant === "header" ? "shadow-[0_8px_22px_rgba(124,90,10,0.18)]" : "shadow-sm"}`;
 
   return (
     <div className={wrap} data-testid="vault-followup" data-variant={variant} role="region" aria-label="지난 풀이 안부">
       {variant === "header" && (
-        <span aria-hidden="true" className="absolute -top-[7px] right-[5.4rem] h-3.5 w-3.5 rotate-45 border-l border-t border-amber-300 bg-amber-50 sm:right-[6.4rem]" />
+        <span aria-hidden="true" className="absolute -top-[7px] right-[5.4rem] h-3.5 w-3.5 rotate-45 border-l border-t border-amber-300 bg-hanok-sand sm:right-[6.4rem]" />
       )}
       <div className={box}>
         <div className="flex items-start gap-1">
-          <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-gray-900"><DoriIcon className="!h-6 !w-6" />{isChat ? `안녕! ${title}` : title}</p>
-          <button type="button" onClick={close} aria-label="안부 말풍선 닫기" data-testid="vault-followup-close" className="-mr-1 -mt-0.5 shrink-0 px-1.5 text-base leading-none text-gray-400 hover:text-gray-600">
+          <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-hanok-ink"><DoriIcon className="!h-6 !w-6" />{isChat ? `안녕! ${title}` : title}</p>
+          <button type="button" onClick={close} aria-label="안부 말풍선 닫기" data-testid="vault-followup-close" className="-mr-1 -mt-0.5 shrink-0 px-1.5 text-base leading-none text-hanok-muted hover:text-hanok-text">
             ✕
           </button>
         </div>
@@ -111,7 +111,7 @@ export function VaultFollowupBubble({ onShow, variant = "header" }: { onShow?: (
               aria-pressed={chosen === i}
               disabled={chosen !== null}
               onClick={() => setAsking(i)}
-              className={`whitespace-nowrap rounded-full border px-2 py-1.5 text-[11.5px] font-bold transition-colors ${chosen === i ? "border-amber-500 bg-amber-500 text-white" : "border-amber-300 bg-white text-amber-800 hover:border-amber-500 disabled:opacity-60"}`}
+              className={`whitespace-nowrap rounded-full border px-2 py-1.5 text-[11.5px] font-bold transition-colors ${chosen === i ? "border-amber-500 bg-hanok-sand0 text-white" : "border-amber-300 bg-hanok-cream text-hanok-brown hover:border-amber-500 disabled:opacity-60"}`}
             >
               {o.label}
             </button>
@@ -129,12 +129,12 @@ export function VaultFollowupBubble({ onShow, variant = "header" }: { onShow?: (
         )}
         {chosen !== null && (
           <div role="status" className="mt-2.5">
-            <p data-testid="vault-followup-reply" className="flow-root text-[13px] leading-relaxed text-gray-800">
+            <p data-testid="vault-followup-reply" className="flow-root text-[13px] leading-relaxed text-hanok-ink">
               {check.options[chosen].message}{" "}
-              <a href="/vault" className="float-right ml-1.5 inline-block whitespace-nowrap rounded-full bg-brand-500 px-3.5 py-1.5 text-xs font-bold text-white">그때 풀이 다시 보기</a>
+              <a href="/vault" className="float-right ml-1.5 inline-block whitespace-nowrap rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-1.5 text-xs font-bold text-hanok-ink">그때 풀이 다시 보기</a>
             </p>
             <div className="mt-2 text-right text-xs">
-              <button type="button" onClick={close} className="text-gray-500 underline">닫기</button>
+              <button type="button" onClick={close} className="text-hanok-muted underline">닫기</button>
             </div>
           </div>
         )}

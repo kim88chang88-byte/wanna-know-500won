@@ -61,7 +61,7 @@ export function ModalShell({ labelId, panelClass, onClose, closeOnOverlay = true
         aria-modal="true"
         aria-labelledby={labelId}
         tabIndex={-1}
-        className={`relative w-full rounded-3xl shadow-2xl outline-none ${luxe ? "bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#12101a] text-[#f5efe0]" : "bg-white"} ${panelClass}`}
+        className={`relative w-full rounded-3xl shadow-2xl outline-none ${luxe ? "bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#12101a] text-[#f5efe0]" : "bg-hanok-cream"} ${panelClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -78,7 +78,7 @@ export function CloseButton({ onClose, luxe = false }: { onClose: () => void; lu
         onClick={onClose}
         type="button"
         aria-label="닫기"
-        className={`absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm ${luxe ? "bg-[#12101a]/70 text-[#e6c887]/80 hover:text-[#e6c887]" : "bg-white/80 text-gray-400 hover:text-gray-600"}`}
+        className={`absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm ${luxe ? "bg-[#12101a]/70 text-[#e6c887]/80 hover:text-[#e6c887]" : "bg-hanok-cream/80 text-hanok-muted hover:text-hanok-text"}`}
       >
         <span className="material-symbols-outlined text-[20px]">close</span>
       </button>
@@ -131,12 +131,12 @@ function SavedPeopleBox() {
   // 기능이 꺼져 있거나(표가 아직 없음) 불러오지 못했으면 아무것도 안 보여요.
   if (!enabled) return null;
   return (
-    <div data-testid="saved-people-box" className="rounded-2xl bg-brand-50 border border-brand-100 p-3">
-      <p className="text-[11px] font-bold text-brand-700 text-center">도리가 기억하고 있는 다른 사람</p>
-      {people.length === 0 && !adding && <p className="mt-1 text-center text-[11px] text-gray-500">아직 없어. 가족·친구·연인을 추가해 두면 눌러서 바로 풀이할 수 있어.</p>}
+    <div data-testid="saved-people-box" className="rounded-2xl bg-hanok-sand border border-hanok-line/70 p-3">
+      <p className="text-[11px] font-bold text-hanok-brown text-center">도리가 기억하고 있는 다른 사람</p>
+      {people.length === 0 && !adding && <p className="mt-1 text-center text-[11px] text-hanok-muted">아직 없어. 가족·친구·연인을 추가해 두면 눌러서 바로 풀이할 수 있어.</p>}
       <ul className="mt-1.5 space-y-1">
         {people.map((p) => (
-          <li key={p.id} className="text-xs text-gray-700">
+          <li key={p.id} className="text-xs text-hanok-text">
            {editingId === p.id ? (
             <AddPersonForm
               edit={p}
@@ -159,7 +159,7 @@ function SavedPeopleBox() {
                 setAdding(false);
                 setEditingId(p.id);
               }}
-              className="shrink-0 text-[11px] font-bold text-brand-600 underline underline-offset-2"
+              className="shrink-0 text-[11px] font-bold text-hanok-brown underline underline-offset-2"
             >
               수정하기
             </button>
@@ -179,7 +179,7 @@ function SavedPeopleBox() {
                 }
                 setBusyId(null);
               }}
-              className="shrink-0 text-[11px] text-gray-500 underline underline-offset-2 hover:text-gray-700 disabled:opacity-50"
+              className="shrink-0 text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text disabled:opacity-50"
             >
               {busyId === p.id ? "지우는 중…" : "지우기"}
             </button>
@@ -190,7 +190,7 @@ function SavedPeopleBox() {
         ))}
       </ul>
       {failed && (
-        <p role="alert" className="text-[11px] font-bold text-brand-600 mt-1 text-center">
+        <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1 text-center">
           지우지 못했어. 잠시 뒤에 다시 시도해 줘.
         </p>
       )}
@@ -207,12 +207,12 @@ function SavedPeopleBox() {
           type="button"
           data-testid="add-person"
           onClick={() => setAdding(true)}
-          className="mt-2 w-full rounded-full border border-brand-300 bg-white py-1.5 text-[11px] font-bold text-brand-700 active:scale-95 transition-transform"
+          className="mt-2 w-full rounded-full border border-hanok-line bg-hanok-cream py-1.5 text-[11px] font-bold text-hanok-brown active:scale-95 transition-transform"
         >
           + 다른 사람 추가하기
         </button>
       ) : (
-        <p className="mt-2 text-center text-[11px] text-gray-500">가득 찼어. (최대 {MAX_PEOPLE}명) 안 쓰는 사람을 지우면 새로 추가할 수 있어.</p>
+        <p className="mt-2 text-center text-[11px] text-hanok-muted">가득 찼어. (최대 {MAX_PEOPLE}명) 안 쓰는 사람을 지우면 새로 추가할 수 있어.</p>
       )}
     </div>
   );
@@ -238,11 +238,11 @@ function RefCodeEntry() {
     setMsg(null);
   }
   return (
-    <details data-testid="ref-entry" open={saved !== null} className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-left">
-      <summary className="cursor-pointer list-none text-xs font-bold text-amber-900">🎁 친구에게 받은 초대 코드가 있나? (선택)</summary>
+    <details data-testid="ref-entry" open={saved !== null} className="mb-3 rounded-2xl border border-hanok-line bg-hanok-sand px-3.5 py-2.5 text-left">
+      <summary className="cursor-pointer list-none text-xs font-bold text-hanok-ink">🎁 친구에게 받은 초대 코드가 있나? (선택)</summary>
       {saved ? (
         <div className="mt-2">
-          <p data-testid="ref-entry-saved" className="text-[11.5px] leading-relaxed text-amber-900">
+          <p data-testid="ref-entry-saved" className="text-[11.5px] leading-relaxed text-hanok-ink">
             초대 코드 <b className="font-mono tracking-widest">{saved}</b>를 저장해 뒀어. 아래에서 가입하고 첫 풀이를 마치면 두 분 모두 조약돌 2개를 받아 🎁
           </p>
           <button
@@ -251,7 +251,7 @@ function RefCodeEntry() {
               clearRef(getBrowserStorage());
               setSaved(null);
             }}
-            className="mt-1 text-[11px] text-amber-800 underline"
+            className="mt-1 text-[11px] text-hanok-brown underline"
           >
             코드 지우기
           </button>
@@ -268,13 +268,13 @@ function RefCodeEntry() {
               maxLength={12}
               placeholder="예: C8C4F7C9"
               aria-label="친구에게 받은 초대 코드"
-              className="min-w-0 flex-1 rounded-lg border border-amber-200 bg-white px-3 py-1.5 font-mono text-sm uppercase tracking-widest"
+              className="min-w-0 flex-1 rounded-lg border border-hanok-line bg-hanok-cream px-3 py-1.5 font-mono text-sm uppercase tracking-widest"
             />
-            <button type="button" onClick={save} disabled={input.trim().length === 0} className="rounded-full bg-brand-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">
+            <button type="button" onClick={save} disabled={input.trim().length === 0} className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3 py-1.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
               저장
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-amber-800">코드를 적어 두고 아래에서 가입하면 자동으로 적용돼.</p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-hanok-brown">코드를 적어 두고 아래에서 가입하면 자동으로 적용돼.</p>
           {msg && <p role="status" className="mt-1 text-[11px] text-rose-600">{msg}</p>}
         </div>
       )}
@@ -291,16 +291,16 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
   const [withdrawError, setWithdrawError] = useState(false);
 
   return (
-    <ModalShell labelId="login-title" panelClass="max-w-sm p-6 sm:p-7 border border-brand-200 max-h-[90dvh] overflow-y-auto overscroll-contain" onClose={onClose}>
+    <ModalShell labelId="login-title" panelClass="max-w-sm p-6 sm:p-7 border border-hanok-line max-h-[90dvh] overflow-y-auto overscroll-contain" onClose={onClose}>
       <CloseButton onClose={onClose} />
       <div className="text-center mb-5">
         <div className="w-16 h-16 flex items-center justify-center mx-auto mb-2">
           <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="w-full h-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
         </div>
-        <h4 id="login-title" className="font-cute font-normal text-lg text-gray-900">
+        <h4 id="login-title" className="font-cute font-normal text-lg text-hanok-ink">
           {user ? "내 정보" : "도유사주 로그인"}
         </h4>
-        <p className="text-xs text-gray-500 mt-1 whitespace-pre-line">
+        <p className="text-xs text-hanok-muted mt-1 whitespace-pre-line">
           {user
             ? `${user.nickname ? `${user.nickname}님, ` : ""}어서 와! 로그인되어 있어.`
             : `${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n로그인하면 도리가 생년월일시를 기억해서 다시 입력할 필요가 없어!`}
@@ -310,9 +310,9 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
       {user ? (
         <div className="flex flex-col gap-2.5 mb-4">
           {profile && onDeleteProfile && (
-            <div data-testid="saved-profile-box" className="rounded-2xl bg-brand-50 border border-brand-100 p-3 text-center">
-              <p className="text-[11px] font-bold text-brand-700">도리가 기억하고 있는 정보</p>
-              <p className="text-xs text-gray-700 mt-1">{profileSummary(profile)}</p>
+            <div data-testid="saved-profile-box" className="rounded-2xl bg-hanok-sand border border-hanok-line/70 p-3 text-center">
+              <p className="text-[11px] font-bold text-hanok-brown">도리가 기억하고 있는 정보</p>
+              <p className="text-xs text-hanok-text mt-1">{profileSummary(profile)}</p>
               {editingProfile && onProfileChange ? (
                 <AddPersonForm
                   edit={{ id: "me", label: "", birth: profile }}
@@ -324,13 +324,13 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
                 />
               ) : (
                 onProfileChange && (
-                  <button type="button" data-testid="edit-my-profile" onClick={() => setEditingProfile(true)} className="mt-1.5 mr-3 text-[11px] font-bold text-brand-600 underline underline-offset-2">
+                  <button type="button" data-testid="edit-my-profile" onClick={() => setEditingProfile(true)} className="mt-1.5 mr-3 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
                     수정하기
                   </button>
                 )
               )}
               {profileError && (
-                <p role="alert" className="text-[11px] font-bold text-brand-600 mt-1">
+                <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1">
                   지우지 못했어. 잠시 뒤에 다시 시도해 줘.
                 </p>
               )}
@@ -345,7 +345,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
                   setProfileBusy(false);
                   if (!done) setProfileError(true);
                 }}
-                className="mt-1.5 text-[11px] text-gray-500 underline underline-offset-2 hover:text-gray-700 disabled:opacity-50"
+                className="mt-1.5 text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text disabled:opacity-50"
               >
                 {profileBusy ? "지우는 중…" : "기억한 정보 지우기"}
               </button>
@@ -355,7 +355,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
           <a
             href="/vault"
             data-testid="open-vault"
-            className="w-full py-2.5 px-4 rounded-full bg-brand-50 border border-brand-100 text-brand-700 font-bold text-xs text-center hover:bg-brand-100"
+            className="w-full py-2.5 px-4 rounded-full bg-hanok-sand border border-hanok-line/70 text-hanok-brown font-bold text-xs text-center hover:bg-hanok-line/50"
           >
             📚 내 보관함 (봤던 풀이 다시 보기)
           </a>
@@ -366,7 +366,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
               onClose();
             }}
             type="button"
-            className="w-full py-2.5 px-4 rounded-full bg-gray-100 text-gray-700 font-bold text-xs hover:bg-gray-200"
+            className="w-full py-2.5 px-4 rounded-full bg-hanok-sand text-hanok-text font-bold text-xs hover:bg-gray-200"
           >
             로그아웃
           </button>
@@ -374,19 +374,19 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
             <button
               onClick={() => setConfirmWithdraw(true)}
               type="button"
-              className="text-[11px] text-gray-400 underline underline-offset-2 hover:text-gray-600"
+              className="text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text"
             >
               회원 탈퇴
             </button>
           )}
           {onWithdraw && confirmWithdraw && (
-            <div role="group" aria-label="회원 탈퇴 확인" className="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-center">
-              <p className="text-xs font-bold text-gray-800">정말 탈퇴할까?</p>
-              <p className="text-[11px] text-gray-600 mt-1">
+            <div role="group" aria-label="회원 탈퇴 확인" className="rounded-2xl bg-sky-50 border border-hanok-line p-3 text-center">
+              <p className="text-xs font-bold text-hanok-ink">정말 탈퇴할까?</p>
+              <p className="text-[11px] text-hanok-text mt-1">
                 저장된 회원 정보(회원번호·닉네임), 뽑기 기록, 기억해 둔 생년월일시, 동의해서 남긴 고민 통계, 로그인해서 남긴 후기가 모두 삭제되고 되돌릴 수 없어.
               </p>
               {withdrawError && (
-                <p role="alert" className="text-[11px] font-bold text-brand-600 mt-1">
+                <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1">
                   탈퇴 처리에 실패했어. 잠시 뒤에 다시 시도해 줘.
                 </p>
               )}
@@ -398,7 +398,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
                     setConfirmWithdraw(false);
                     setWithdrawError(false);
                   }}
-                  className="flex-1 py-2 rounded-full bg-white border border-gray-200 text-xs font-bold text-gray-700"
+                  className="flex-1 py-2 rounded-full bg-hanok-cream border border-hanok-line text-xs font-bold text-hanok-text"
                 >
                   취소
                 </button>
@@ -413,7 +413,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
                     if (ok) onClose();
                     else setWithdrawError(true);
                   }}
-                  className="flex-1 py-2 rounded-full bg-brand-600 text-white text-xs font-bold disabled:opacity-60"
+                  className="flex-1 py-2 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink text-xs font-bold disabled:opacity-60"
                 >
                   {withdrawing ? "처리 중…" : "탈퇴하기"}
                 </button>
@@ -429,17 +429,17 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
       )}
 
       {result && (
-        <p role="status" className="text-center text-xs font-bold text-brand-600 mb-2">
+        <p role="status" className="text-center text-xs font-bold text-hanok-brown mb-2">
           {LOGIN_RESULT_MESSAGE[result]}
         </p>
       )}
 
       {!user && (
-        <p className="text-center text-[10px] text-gray-400 mb-1">
+        <p className="text-center text-[10px] text-hanok-muted mb-1">
           로그인하면 카카오·구글·네이버 계정의 고유번호와 닉네임(이름)만 받아. 자세한 내용은 개인정보처리방침을 확인해 줘.
         </p>
       )}
-      <div className="text-center text-[10px] text-gray-400 mt-3">
+      <div className="text-center text-[10px] text-hanok-muted mt-3">
         * 지금은 베타 테스트 중이라 별도 결제 없이 무료로 체험할 수 있어요.
       </div>
     </ModalShell>

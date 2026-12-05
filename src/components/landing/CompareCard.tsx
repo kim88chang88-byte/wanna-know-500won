@@ -45,37 +45,37 @@ export function CompareCard({ input }: { input: BirthInput }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full text-left px-4 py-3 rounded-2xl bg-white border border-brand-200 hover:bg-brand-50 transition"
+        className="w-full text-left px-4 py-3 rounded-2xl bg-hanok-cream border border-hanok-line hover:bg-hanok-sand transition"
       >
-        <span className="text-sm font-bold text-gray-900">⚖️ A냐 B냐, 고민될 땐?</span>
-        <span className="block text-xs text-gray-500 mt-0.5">두 선택지를 적으면 내 사주 결에 맞춰 판단 재료를 정리해 줘. 결정은 내가 해.</span>
+        <span className="text-sm font-bold text-hanok-ink">⚖️ A냐 B냐, 고민될 땐?</span>
+        <span className="block text-xs text-hanok-muted mt-0.5">두 선택지를 적으면 내 사주 결에 맞춰 판단 재료를 정리해 줘. 결정은 내가 해.</span>
       </button>
       {open && (
-        <form onSubmit={run} className="mt-2 p-4 rounded-2xl bg-brand-50/50 border border-brand-100 space-y-3">
-          <label className="block text-xs font-semibold text-gray-700">
+        <form onSubmit={run} className="mt-2 p-4 rounded-2xl bg-hanok-sand/50 border border-hanok-line/70 space-y-3">
+          <label className="block text-xs font-semibold text-hanok-text">
             선택지 A
-            <input value={a} onChange={(e) => setA(e.target.value)} maxLength={40} placeholder="예: 지금 회사에 남아 승진을 노린다" className="mt-1 w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm font-normal" />
+            <input value={a} onChange={(e) => setA(e.target.value)} maxLength={40} placeholder="예: 지금 회사에 남아 승진을 노린다" className="mt-1 w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm font-normal" />
           </label>
-          <label className="block text-xs font-semibold text-gray-700">
+          <label className="block text-xs font-semibold text-hanok-text">
             선택지 B
-            <input value={b} onChange={(e) => setB(e.target.value)} maxLength={40} placeholder="예: 다른 업계 회사로 옮긴다" className="mt-1 w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm font-normal" />
+            <input value={b} onChange={(e) => setB(e.target.value)} maxLength={40} placeholder="예: 다른 업계 회사로 옮긴다" className="mt-1 w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm font-normal" />
           </label>
-          <p className="text-[11px] text-gray-500">이름·회사명 같은 개인 정보는 적지 않아도 돼. 건강·법률·투자 판단은 도리가 도와줄 수 없어.</p>
-          <button type="submit" disabled={loading || a.trim().length < 2 || b.trim().length < 2} className="w-full py-2.5 rounded-xl bg-brand-500 text-white text-sm font-bold disabled:opacity-50">
+          <p className="text-[11px] text-hanok-muted">이름·회사명 같은 개인 정보는 적지 않아도 돼. 건강·법률·투자 판단은 도리가 도와줄 수 없어.</p>
+          <button type="submit" disabled={loading || a.trim().length < 2 || b.trim().length < 2} className="w-full py-2.5 rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink text-sm font-bold disabled:opacity-50">
             비교해 보기
           </button>
           {loading && <InlineProgress label="도리가 저울에 올려보는 중이야" done={done} />}
         </form>
       )}
       <div role="status" aria-live="polite">
-        {error && <p className="mt-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">{error}</p>}
+        {error && <p className="mt-2 p-3 rounded-2xl bg-hanok-sand border border-hanok-line text-xs text-hanok-brown">{error}</p>}
         {result && (
-          <div data-testid="compare-result" className="mt-3 p-4 rounded-2xl bg-white border border-brand-100 text-sm text-gray-800 leading-relaxed space-y-3">
-            <p className="font-bold text-gray-900">{LEAN_TEXT[result.lean]}</p>
+          <div data-testid="compare-result" className="mt-3 p-4 rounded-2xl bg-hanok-cream border border-hanok-line/70 text-sm text-hanok-ink leading-relaxed space-y-3">
+            <p className="font-bold text-hanok-ink">{LEAN_TEXT[result.lean]}</p>
             <p>{result.summary}</p>
             <div className="grid gap-2 sm:grid-cols-2">
-              <div className="p-3 rounded-xl bg-brand-50/60"><p className="text-xs font-bold text-brand-700">A · {a}</p><p className="mt-1">👍 {result.whyA}</p><p className="mt-1 text-gray-600">⚠️ {result.hardA}</p></div>
-              <div className="p-3 rounded-xl bg-brand-50/60"><p className="text-xs font-bold text-brand-700">B · {b}</p><p className="mt-1">👍 {result.whyB}</p><p className="mt-1 text-gray-600">⚠️ {result.hardB}</p></div>
+              <div className="p-3 rounded-xl bg-hanok-sand/60"><p className="text-xs font-bold text-hanok-brown">A · {a}</p><p className="mt-1">👍 {result.whyA}</p><p className="mt-1 text-hanok-text">⚠️ {result.hardA}</p></div>
+              <div className="p-3 rounded-xl bg-hanok-sand/60"><p className="text-xs font-bold text-hanok-brown">B · {b}</p><p className="mt-1">👍 {result.whyB}</p><p className="mt-1 text-hanok-text">⚠️ {result.hardB}</p></div>
             </div>
             <p><span className="font-semibold">🗓 시기</span> {result.timing}</p>
             <div>

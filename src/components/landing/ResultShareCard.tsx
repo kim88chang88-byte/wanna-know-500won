@@ -160,28 +160,28 @@ export default function ResultShareCard({ report, aiQuote, shareNames, reading }
         ref={canvasRef}
         role="img"
         aria-label={photoAltText(data)}
-        className={`mx-auto w-44 rounded-2xl shadow-[0_10px_30px_rgba(128,87,224,0.25)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`mx-auto w-44 rounded-2xl shadow-[0_10px_30px_rgba(58,36,18,0.25)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
         style={{ aspectRatio: `${CARD_W} / ${CARD_H}`, height: "auto" }}
       />
       {data.tier === "premium" && (
-        <label data-testid="share-hide-pillars" className="mx-auto mt-3 flex w-fit cursor-pointer items-center gap-2 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-[12px] text-gray-700">
-          <input type="checkbox" checked={hidePillars} onChange={(e) => setHidePillars(e.target.checked)} className="h-4 w-4 accent-brand-600" />
-          사주 글자 가리기 <span className="text-[10.5px] text-gray-400">(켜면 연·월·일·시 글자가 안 보여)</span>
+        <label data-testid="share-hide-pillars" className="mx-auto mt-3 flex w-fit cursor-pointer items-center gap-2 rounded-full border border-hanok-line/70 bg-hanok-cream px-3 py-1.5 text-[12px] text-hanok-text">
+          <input type="checkbox" checked={hidePillars} onChange={(e) => setHidePillars(e.target.checked)} className="h-4 w-4 accent-[#f09a2b]" />
+          사주 글자 가리기 <span className="text-[10.5px] text-hanok-muted">(켜면 연·월·일·시 글자가 안 보여)</span>
         </label>
       )}
       <button
         type="button"
         onClick={save}
         disabled={!ready || state === "busy"}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-500 to-fuchsia-500 px-5 py-2 text-sm font-bold text-white shadow disabled:opacity-50 active:scale-95"
+        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-5 py-2 text-sm font-bold text-hanok-ink shadow disabled:opacity-50 active:scale-95"
       >
         {state === "busy" ? "카드 만드는 중…" : "✨ 결과 카드 저장·공유하기"}
       </button>
       <ShareFullButton className="mt-2" report={report} reading={reading ?? null} topic={report.topic?.label ?? "사주"} name={shareNames?.me ?? null} partnerName={shareNames?.partner ?? null} />
       {/* 공유 창에서 앱에 따라 글(링크)이 빠질 수 있어서, 링크를 눈에 보이게 두고 따로 복사할 수 있게 해 */}
-      <div data-testid="share-link-row" className="mx-auto mt-2.5 flex max-w-[19rem] items-center gap-1.5 rounded-full border border-brand-100 bg-white px-3 py-1.5 text-left">
+      <div data-testid="share-link-row" className="mx-auto mt-2.5 flex max-w-[19rem] items-center gap-1.5 rounded-full border border-hanok-line/70 bg-hanok-cream px-3 py-1.5 text-left">
         <span aria-hidden="true">🔗</span>
-        <span className="min-w-0 flex-1 truncate text-[11px] text-gray-600" title={link}>{link.replace(/^https?:\/\//, "")}</span>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-hanok-text" title={link}>{link.replace(/^https?:\/\//, "")}</span>
         {/* 공유하기를 누르면 글이 자동으로 복사돼. 복사가 막혔을 때만 따로 복사하는 버튼을 보여 줘. */}
         {(state === "done" || state === "cancel") && !copied && (
           <button
@@ -191,13 +191,13 @@ export default function ResultShareCard({ report, aiQuote, shareNames, reading }
               setLinkCopied(ok ? "ok" : "fail");
               window.setTimeout(() => setLinkCopied("idle"), 2200);
             }}
-            className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 active:scale-95"
+            className="shrink-0 rounded-full bg-hanok-sand px-2.5 py-1 text-[11px] font-bold text-hanok-brown active:scale-95"
           >
             {linkCopied === "ok" ? "✓ 복사했어" : linkCopied === "fail" ? "복사 실패" : report.compat ? "요약 복사" : "링크 복사"}
           </button>
         )}
       </div>
-      <p role="status" className="mt-1.5 text-[11px] leading-relaxed text-gray-500">
+      <p role="status" className="mt-1.5 text-[11px] leading-relaxed text-hanok-muted">
         {state === "done"
           ? copied ? (report.compat ? "카드를 만들었어. 궁합 요약 글도 복사했으니 보낼 때 붙여넣기만 해 ❄️" : "카드를 만들었어. 링크도 복사했으니 올릴 때 붙여넣기만 해 ❄️") : `카드를 만들었어. 보내는 앱에서 링크가 안 보이면 위 '${report.compat ? "요약 복사" : "링크 복사"}'를 눌러 붙여넣어 줘 ❄️`
           : state === "cancel"

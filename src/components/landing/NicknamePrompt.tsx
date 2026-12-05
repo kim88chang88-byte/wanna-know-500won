@@ -65,9 +65,9 @@ export default function NicknamePrompt({ loggedIn, nickname, justLoggedIn }: { l
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label="닉네임 정하기">
-      <div data-testid="nickname-prompt" className="flex w-full max-w-[26rem] flex-col gap-2.5 rounded-t-3xl bg-white px-5 pb-6 pt-5 sm:rounded-3xl">
-        <p className="text-center text-sm font-extrabold text-gray-900">{justLoggedIn ? "도리가 뭐라고 불러줄까?" : "도리가 이름을 불러 주고 싶어"}</p>
-        <p className="text-center text-[11px] leading-relaxed text-gray-500">
+      <div data-testid="nickname-prompt" className="flex w-full max-w-[26rem] flex-col gap-2.5 rounded-t-3xl bg-hanok-cream px-5 pb-6 pt-5 sm:rounded-3xl">
+        <p className="text-center text-sm font-extrabold text-hanok-ink">{justLoggedIn ? "도리가 뭐라고 불러줄까?" : "도리가 이름을 불러 주고 싶어"}</p>
+        <p className="text-center text-[11px] leading-relaxed text-hanok-muted">
           {justLoggedIn ? (
             <>
               풀이 속에서 도리가 불러 줄 이름이야.
@@ -78,7 +78,7 @@ export default function NicknamePrompt({ loggedIn, nickname, justLoggedIn }: { l
             "닉네임을 정하면 풀이와 상담에서 이름으로 불러 줘."
           )}
         </p>
-        <label htmlFor="nick-prompt-input" className="text-xs font-bold text-gray-700">
+        <label htmlFor="nick-prompt-input" className="text-xs font-bold text-hanok-text">
           닉네임
         </label>
         <input
@@ -94,9 +94,9 @@ export default function NicknamePrompt({ loggedIn, nickname, justLoggedIn }: { l
           }}
           onKeyDown={(e) => e.key === "Enter" && !busy && void save()}
           placeholder="예: 서윤, 달토끼"
-          className="w-full rounded-xl border-[1.5px] border-brand-200 px-3 py-2.5 text-sm"
+          className="w-full rounded-xl border-[1.5px] border-hanok-line px-3 py-2.5 text-sm"
         />
-        <p className="-mt-1.5 text-right text-[10px] text-gray-400">
+        <p className="-mt-1.5 text-right text-[10px] text-hanok-muted">
           {nick.length} / {NICK_MAX}
         </p>
         {shown.length >= 2 && !error && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-center text-[11px] font-bold text-emerald-700">“{shown}님, 안녕해!”라고 불러 줄게</p>}
@@ -105,13 +105,13 @@ export default function NicknamePrompt({ loggedIn, nickname, justLoggedIn }: { l
             {error}
           </p>
         )}
-        <button type="button" onClick={() => void save()} disabled={busy || shown.length < 2} className="w-full rounded-full bg-brand-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+        <button type="button" onClick={() => void save()} disabled={busy || shown.length < 2} className="w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
           {busy ? "저장하는 중…" : "정했어"}
         </button>
-        <button type="button" onClick={later} className="text-center text-[11px] text-gray-500 underline underline-offset-2">
+        <button type="button" onClick={later} className="text-center text-[11px] text-hanok-muted underline underline-offset-2">
           {justLoggedIn ? "건너뛰기 (회원님으로 부를게)" : "나중에 할게 (7일 뒤에 다시 물어봐)"}
         </button>
-        <p className="text-center text-[10px] leading-relaxed text-gray-400">한글·영문·숫자·공백만, 2~10자까지 쓸 수 있어. 다른 사람에게 공개되는 아이디가 아니야.</p>
+        <p className="text-center text-[10px] leading-relaxed text-hanok-muted">한글·영문·숫자·공백만, 2~10자까지 쓸 수 있어. 다른 사람에게 공개되는 아이디가 아니야.</p>
       </div>
     </div>
   );

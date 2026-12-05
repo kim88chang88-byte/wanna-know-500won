@@ -42,8 +42,8 @@ export function AskChips({ input, luxe = false, topic, hideTitle = false }: { in
   const current = active ? answers[active] : null;
   return (
     <section data-testid="ask-chips" aria-label="도리에게 더 물어보기" className="mt-6">
-      {!hideTitle && <p className={`text-sm font-bold ${luxe ? "text-[#fbf3de]" : "text-gray-900"}`}>🦦 도리에게 더 물어보기</p>}
-      <p className={`mt-0.5 text-xs ${luxe ? "text-[#e8dfca]/70" : "text-gray-500"}`}>궁금한 걸 눌러 봐. 내 사주 근거로 짧게 답해줄게.</p>
+      {!hideTitle && <p className={`text-sm font-bold ${luxe ? "text-[#fbf3de]" : "text-hanok-ink"}`}>🦦 도리에게 더 물어보기</p>}
+      <p className={`mt-0.5 text-xs ${luxe ? "text-[#e8dfca]/70" : "text-hanok-muted"}`}>궁금한 걸 눌러 봐. 내 사주 근거로 짧게 답해줄게.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {askQuestionsFor(topic).map((q) => (
           <button
@@ -58,8 +58,8 @@ export function AskChips({ input, luxe = false, topic, hideTitle = false }: { in
                   ? "bg-[#e6c887] border-[#e6c887] text-[#1b1824] font-bold"
                   : "border-[#e6c887]/40 text-[#efe7d3] hover:border-[#e6c887]"
                 : active === q.id
-                  ? "bg-brand-500 border-brand-500 text-white"
-                  : "bg-white border-brand-200 text-gray-800 hover:bg-brand-50"
+                  ? "bg-hanok-sand0 border-hanok-amber text-white"
+                  : "bg-hanok-cream border-hanok-line text-hanok-ink hover:bg-hanok-sand"
             } disabled:opacity-60`}
           >
             {q.label}
@@ -68,8 +68,8 @@ export function AskChips({ input, luxe = false, topic, hideTitle = false }: { in
       </div>
       <div role="status" aria-live="polite" className="mt-3">
         {loading && <InlineProgress done={done} luxe={luxe} />}
-        {!loading && current && <p data-testid="ask-answer" className={`p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-line ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#f5efe0]" : "bg-brand-50/60 border-brand-100 text-gray-800"}`}>{current}</p>}
-        {!loading && error && <p className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">{error}</p>}
+        {!loading && current && <p data-testid="ask-answer" className={`p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-line ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#f5efe0]" : "bg-hanok-sand/60 border-hanok-line/70 text-hanok-ink"}`}>{current}</p>}
+        {!loading && error && <p className="p-3 rounded-2xl bg-hanok-sand border border-hanok-line text-xs text-hanok-brown">{error}</p>}
       </div>
     </section>
   );

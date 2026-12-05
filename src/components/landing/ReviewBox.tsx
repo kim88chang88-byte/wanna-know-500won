@@ -66,8 +66,8 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
   }
 
   return (
-    <section data-testid="review-box" aria-labelledby="review-h" className="mt-5 rounded-2xl bg-white border border-brand-100 px-4 py-4 shadow-sm">
-      <h4 id="review-h" className="font-cute font-normal text-sm text-gray-900 text-center">
+    <section data-testid="review-box" aria-labelledby="review-h" className="mt-5 rounded-2xl bg-hanok-cream border border-hanok-line/70 px-4 py-4 shadow-sm">
+      <h4 id="review-h" className="font-cute font-normal text-sm text-hanok-ink text-center">
         오늘 도리의 풀이는 어땠어?
       </h4>
       <div role="radiogroup" aria-label="별점" className="mt-2 flex justify-center gap-1">
@@ -95,7 +95,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
           </button>
         ))}
       </div>
-      <p data-testid="star-label" className="mt-1 h-4 text-center text-[11px] font-bold text-brand-600">
+      <p data-testid="star-label" className="mt-1 h-4 text-center text-[11px] font-bold text-hanok-brown">
         {rating > 0 ? LABELS[rating] : "별을 눌러 알려 줘"}
       </p>
 
@@ -103,7 +103,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
         <div className="mt-3 space-y-3">
           {rating <= LOW_RATING && (
             <div data-testid="review-reasons">
-              <p className="text-[11px] font-bold text-gray-600 mb-1.5">어떤 점이 아쉬웠나? (선택, 최대 {MAX_REVIEW_REASONS}개)</p>
+              <p className="text-[11px] font-bold text-hanok-text mb-1.5">어떤 점이 아쉬웠나? (선택, 최대 {MAX_REVIEW_REASONS}개)</p>
               <div className="flex flex-wrap gap-1.5">
                 {REVIEW_REASONS.map((r) => {
                   const on = reasons.includes(r.id);
@@ -114,7 +114,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
                       aria-pressed={on}
                       data-testid={`reason-${r.id}`}
                       onClick={() => toggleReason(r.id)}
-                      className={`px-2.5 py-1.5 rounded-full border text-[11px] font-bold ${on ? "bg-brand-600 text-white border-brand-600" : "bg-white text-gray-700 border-brand-200 hover:bg-brand-50"}`}
+                      className={`px-2.5 py-1.5 rounded-full border text-[11px] font-bold ${on ? "bg-brand-600 text-white border-brand-600" : "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand"}`}
                     >
                       {r.label}
                     </button>
@@ -124,7 +124,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
             </div>
           )}
           <div>
-            <label htmlFor="review-text" className="block text-[11px] font-bold text-gray-600 mb-1">
+            <label htmlFor="review-text" className="block text-[11px] font-bold text-hanok-text mb-1">
               한 줄 후기 (선택)
             </label>
             <textarea
@@ -135,13 +135,13 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="예) 내 얘기 같아서 놀랐어"
-              className="w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm text-gray-800 resize-none focus:outline-none focus:ring-2 focus:ring-brand-300"
+              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm text-hanok-ink resize-none focus:outline-none focus:ring-2 focus:ring-brand-300"
             />
-            <p className="mt-1 text-[10px] text-gray-400">
+            <p className="mt-1 text-[10px] text-hanok-muted">
               {text.length}/{MAX_REVIEW_TEXT} · 이름·연락처 같은 개인정보는 적지 말아 줘. 후기는 서비스 개선에 써.
             </p>
           </div>
-          <p data-testid="review-reward-hint" className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${loggedIn && isRewardableText(text) ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>
+          <p data-testid="review-reward-hint" className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${loggedIn && isRewardableText(text) ? "bg-emerald-50 text-emerald-800" : "bg-hanok-sand text-hanok-brown"}`}>
             {loggedIn
               ? isRewardableText(text)
                 ? "🎁 선물 조건을 채웠어! 후기를 남기면 500원 뽑기 1회를 바로 줘."
@@ -149,8 +149,8 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
               : `🎁 로그인하고 ${REWARD_MIN_CHARS}자 이상 정성껏 남기면 500원 뽑기 1회를 선물로 줘.`}
           </p>
           {text.trim().length > 0 && (
-            <label className="flex items-start gap-2 rounded-xl bg-brand-50/60 px-3 py-2 text-[11px] leading-relaxed text-gray-700">
-              <input type="checkbox" data-testid="review-public" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-brand-600" />
+            <label className="flex items-start gap-2 rounded-xl bg-hanok-sand/60 px-3 py-2 text-[11px] leading-relaxed text-hanok-text">
+              <input type="checkbox" data-testid="review-public" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#f09a2b]" />
               <span>(선택) 이 한 줄 후기를 메인 화면에 닉네임을 가려서(예: 장OO) 보여 줘도 좋아. 가린 닉네임, 별점, 글, 뽑은 운세 종류만 공개돼.</span>
             </label>
           )}
@@ -164,7 +164,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
             data-testid="review-submit"
             disabled={phase === "sending"}
             onClick={submit}
-            className="w-full py-2.5 rounded-full bg-brand-600 text-white font-cute font-normal text-sm shadow-md hover:bg-brand-700 disabled:opacity-60"
+            className="w-full py-2.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink font-cute font-normal text-sm shadow-md hover:bg-brand-700 disabled:opacity-60"
           >
             {phase === "sending" ? "보내는 중…" : "후기 남기기"}
           </button>

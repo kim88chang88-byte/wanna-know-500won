@@ -142,9 +142,9 @@ export default function LoadingScene({
         )}
       </svg>}
 
-      {label && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-700">{label}</span>}
+      {label && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full bg-hanok-cream/90 px-3 py-1 text-xs font-bold text-hanok-brown">{label}</span>}
       {onClose && (
-        <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-white/25 text-white hover:bg-white/40">
+        <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-hanok-cream/25 text-white hover:bg-hanok-cream/40">
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       )}
@@ -178,7 +178,7 @@ export default function LoadingScene({
           </span>
           <span className="min-w-0 truncate text-xs opacity-90">{stageText}</span>
         </div>
-        <div role="progressbar" aria-label="풀이 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shown} className="h-2.5 rounded-full bg-white/30 overflow-hidden">
+        <div role="progressbar" aria-label="풀이 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shown} className="h-2.5 rounded-full bg-hanok-cream/30 overflow-hidden">
           <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#fff,#ffd1ea)" }} />
         </div>
       </div>
