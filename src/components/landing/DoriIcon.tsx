@@ -4,7 +4,7 @@ import SafeImage from "./SafeImage";
 export default function DoriIcon({ className = "" }: { className?: string }) {
   return (
     <SafeImage
-      src="/images/dori-icon.webp"
+      src="/images/dori-face.webp"
       alt=""
       className={`mr-1.5 inline-block h-7 w-7 -translate-y-0.5 object-contain align-middle ${className}`}
       fallback="🦦"
