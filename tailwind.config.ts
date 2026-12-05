@@ -37,6 +37,18 @@ const config: Config = {
         brand: otter,
         sky: blush,
         otter,
+        // 한옥 톤(2026-12 개편): 크림 바탕 + 짙은 갈색 글씨 + 호박색 포인트. 새 화면은 이 이름으로 써요.
+        hanok: {
+          ink: "#3a2412", // 짙은 갈색(글씨·어두운 바탕)
+          text: "#5a3a1e", // 본문 갈색
+          muted: "#8a6a42", // 보조 글씨
+          brown: "#a8641a", // 강조 글씨(제목·선택된 칸)
+          cream: "#fff8ea", // 카드·패널 바탕
+          sand: "#fdefd0", // 입력칸·칩 바탕
+          line: "#f3d9a4", // 금빛 테두리
+          amber: "#f09a2b", // 포인트(버튼 아래쪽 색)
+          "amber-light": "#ffc65a", // 버튼 위쪽 색
+        },
         gold: {
           50: "#fdfbf2",
           100: "#faf5df",
