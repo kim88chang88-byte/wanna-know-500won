@@ -55,7 +55,7 @@ export function firstGlyph(nickname: string | null | undefined): string {
 export function Header({ onOpenLogin, user = null, bubble = null, strip = null }: { onOpenLogin: () => void; user?: AuthUser | null; bubble?: React.ReactNode; strip?: React.ReactNode }) {
   return (
     <>
-      <HideOnScrollHeader className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-brand-100 shadow-[0_2px_15px_rgba(128,87,224,0.06)]">
+      <HideOnScrollHeader className="sticky top-0 z-40 bg-hanok-cream/95 backdrop-blur-md border-b border-hanok-line/80 shadow-[0_2px_15px_rgba(58,36,18,0.08)]">
         <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           {/* 왼쪽 위: 로고 + Beta 스티커 */}
           <div className="flex flex-col items-start gap-1 min-w-0">
@@ -74,12 +74,12 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
               className={`group relative flex items-center gap-1.5 sm:gap-2 rounded-full border transition-all text-left shadow-sm ${
                 user
                   ? "p-0.5 bg-emerald-50 hover:bg-emerald-100/70 border-emerald-300/70"
-                  : "p-1 pr-2.5 sm:px-3.5 sm:py-1.5 bg-brand-600 hover:bg-brand-700 border-brand-600 text-white"
+                  : "p-1 pr-2.5 sm:px-3.5 sm:py-1.5 bg-hanok-ink hover:bg-hanok-text border-hanok-ink text-hanok-cream"
               }`}
             >
               <div
                 className={`relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-white flex items-center justify-center group-hover:scale-105 transition-transform ${
-                  user ? "text-emerald-700 font-bold text-sm sm:h-9 sm:w-9" : "text-brand-600"
+                  user ? "text-emerald-700 font-bold text-sm sm:h-9 sm:w-9" : "text-hanok-brown"
                 }`}
               >
                 {user ? (
@@ -105,7 +105,7 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
                   <span data-testid="login-label" className="block text-xs font-bold text-white leading-tight">
                     로그인
                   </span>
-                  <span className="hidden sm:block text-[10px] text-brand-100 leading-tight">카카오·구글·네이버</span>
+                  <span className="hidden sm:block text-[10px] text-hanok-line leading-tight">카카오·구글·네이버</span>
                 </div>
               )}
             </button>
@@ -127,17 +127,17 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
 export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitors?: { today: number; total: number } | null; wallet?: WalletValues | null; onBuy?: () => void }) {
   if (!visitors && !wallet) return null;
   return (
-    <div data-testid="header-strip" className="border-t border-brand-50 bg-gradient-to-b from-[#f9f1fd]/95 to-[#f4eefc]/95">
+    <div data-testid="header-strip" className="border-t border-hanok-line/60 bg-hanok-sand/95">
       <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-2">
         {visitors ? (
-          <div data-testid="visitors" className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-brand-100 px-3 py-1 text-xs text-gray-500 shadow-sm shrink-0">
+          <div data-testid="visitors" className="inline-flex items-center gap-1.5 rounded-full bg-hanok-cream/90 border border-hanok-line/80 px-3 py-1 text-xs text-hanok-muted shadow-sm shrink-0">
             <span>
-              <b className="font-bold text-brand-500">Today</b> <span data-testid="visitors-today">{visitors.today.toLocaleString("ko-KR")}</span>
+              <b className="font-bold text-hanok-brown">Today</b> <span data-testid="visitors-today">{visitors.today.toLocaleString("ko-KR")}</span>
               <span className="hidden min-[400px]:inline">명</span>
             </span>
-            <span aria-hidden="true" className="h-3 w-px bg-brand-200" />
+            <span aria-hidden="true" className="h-3 w-px bg-hanok-line" />
             <span>
-              <b className="font-bold text-indigo-800">Total</b> <span data-testid="visitors-total">{visitors.total.toLocaleString("ko-KR")}</span>
+              <b className="font-bold text-hanok-text">Total</b> <span data-testid="visitors-total">{visitors.total.toLocaleString("ko-KR")}</span>
               <span className="hidden min-[400px]:inline">명</span>
             </span>
           </div>

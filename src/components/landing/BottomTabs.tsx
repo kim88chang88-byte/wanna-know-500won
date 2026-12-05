@@ -49,7 +49,7 @@ function VaultIcon() {
 }
 
 /** 새 항목이 있을 때 아이콘 오른쪽 위에 붙는 빨간 점 (숫자 없음) */
-const Dot = () => <i data-testid="nav-dot" aria-hidden="true" className="absolute left-[calc(50%+7px)] top-0 h-[8px] w-[8px] rounded-full border-2 border-white bg-red-500 box-content" />;
+const Dot = () => <i data-testid="nav-dot" aria-hidden="true" className="absolute left-[calc(50%+7px)] top-0 h-[8px] w-[8px] rounded-full border-2 border-hanok-cream bg-red-500 box-content" />;
 
 /**
  * 휴대폰·태블릿 아래에 붙는 4칸 메뉴. (큰 화면에서는 숨겨요)
@@ -120,10 +120,10 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
     return () => io.disconnect();
   }, [page]);
 
-  const off = "text-[#7a7f98] hover:text-brand-600";
-  const tab = (key: TabKey) => `${base} ${active === key ? "text-brand-600" : off}`;
+  const off = "text-hanok-muted hover:text-hanok-brown";
+  const tab = (key: TabKey) => `${base} ${active === key ? "text-hanok-brown" : off}`;
   // 선택된 칸 위에 보라색 막대
-  const bar = (key: TabKey) => (active === key ? <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-brand-600" /> : null);
+  const bar = (key: TabKey) => (active === key ? <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-hanok-amber" /> : null);
 
   return (
     <nav
@@ -131,7 +131,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
       aria-label="하단 메뉴"
       className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[34rem] px-3 pb-[max(6px,env(safe-area-inset-bottom,0px))] lg:hidden"
     >
-      <div className="relative flex items-stretch rounded-[18px] bg-white/95 px-1 pb-1.5 pt-2 shadow-[0_6px_24px_rgba(59,42,138,0.16)] backdrop-blur-xl">
+      <div className="relative flex items-stretch rounded-[20px] border border-hanok-line/80 bg-hanok-cream/95 px-1 pb-1.5 pt-2 shadow-[0_6px_24px_rgba(58,36,18,0.22)] backdrop-blur-xl">
         {page ? (
           <Link href="/" className={`${base} ${off}`}>
             <HomeIcon />홈
@@ -164,8 +164,8 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
           </button>
         )}
         {chatOn || page === "chat" ? (
-          <Link href="/chat" className={`${base} ${page === "chat" ? "text-brand-600" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => seen("chat")}>
-            {page === "chat" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-brand-600" />}
+          <Link href="/chat" className={`${base} ${page === "chat" ? "text-hanok-brown" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => seen("chat")}>
+            {page === "chat" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-hanok-amber" />}
             <ChatIcon />
             {dots.chat && <Dot />}
             도유상담실
@@ -181,15 +181,15 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
             도유상담실
           </button>
         )}
-        <Link href="/vault" className={`${base} ${page === "vault" ? "text-brand-600" : off}`} aria-current={page === "vault" ? "page" : undefined} onClick={() => seen("vault")}>
-          {page === "vault" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-brand-600" />}
+        <Link href="/vault" className={`${base} ${page === "vault" ? "text-hanok-brown" : off}`} aria-current={page === "vault" ? "page" : undefined} onClick={() => seen("vault")}>
+          {page === "vault" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-hanok-amber" />}
           <VaultIcon />
           {dots.vault && <Dot />}
           보관함
         </Link>
       </div>
       {soon && (
-        <p role="status" className="absolute -top-11 left-1/2 w-max -translate-x-1/2 rounded-full bg-gray-900/90 px-4 py-2 text-xs text-white shadow-lg">
+        <p role="status" className="absolute -top-11 left-1/2 w-max -translate-x-1/2 rounded-full bg-hanok-ink/95 px-4 py-2 text-xs text-hanok-cream shadow-lg">
           도유 상담실은 곧 열려 ❄️
         </p>
       )}

@@ -8,6 +8,19 @@ body {
   background-attachment: fixed;
 }
 
+/* ------------------------------------------------------------------ 한옥 톤 공용 부품 (크림 카드 / 호박색 버튼 / 칩) */
+@layer components {
+  .hanok-card {
+    @apply rounded-[24px] border border-hanok-line/80 bg-hanok-cream text-hanok-ink shadow-[0_6px_20px_rgba(58,36,18,0.12)];
+  }
+  .hanok-btn {
+    @apply rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber font-cute text-hanok-ink shadow-[0_4px_12px_rgba(240,154,43,0.45)] transition active:scale-95 disabled:opacity-60;
+  }
+  .hanok-chip {
+    @apply rounded-full bg-hanok-sand px-2.5 py-0.5 text-[11.5px] font-extrabold text-hanok-brown;
+  }
+}
+
 /* ------------------------------------------------------------------ 랜딩 애니메이션 */
 @keyframes betaPop {
   from { transform: scale(0.88); opacity: 0; }

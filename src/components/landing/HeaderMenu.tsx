@@ -63,7 +63,7 @@ export default function HeaderMenu({
     };
   }, [open]);
 
-  const itemClass = "flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-600";
+  const itemClass = "flex items-center gap-2 px-4 py-2.5 text-sm text-hanok-text hover:bg-hanok-sand hover:text-hanok-brown";
 
   return (
     <div ref={wrapRef}>
@@ -76,7 +76,7 @@ export default function HeaderMenu({
         aria-expanded={open}
         aria-controls={id}
         data-testid={testId}
-        className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-brand-50 hover:bg-brand-100/70 border border-brand-200/60 shadow-sm flex items-center justify-center text-brand-600 transition-colors"
+        className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-hanok-sand hover:bg-hanok-line/60 border border-hanok-line shadow-sm flex items-center justify-center text-hanok-brown transition-colors"
       >
         {icon}
       </button>
@@ -85,11 +85,11 @@ export default function HeaderMenu({
         <nav
           id={id}
           aria-label={panelLabel}
-          className="absolute right-3 sm:right-6 lg:right-8 top-full mt-2 z-50 w-60 max-h-[70vh] overflow-y-auto rounded-2xl bg-white border border-brand-100 shadow-xl py-2"
+          className="absolute right-3 sm:right-6 lg:right-8 top-full mt-2 z-50 w-60 max-h-[70vh] overflow-y-auto rounded-2xl bg-hanok-cream border border-hanok-line shadow-[0_10px_30px_rgba(58,36,18,0.25)] py-2"
         >
           {groups.map((g, gi) => (
-            <div key={g.heading ?? gi} className={gi > 0 ? "mt-1 pt-1 border-t border-brand-100" : ""}>
-              {g.heading && <p className="px-4 pt-2 pb-1 text-[11px] font-bold text-brand-500">{g.heading}</p>}
+            <div key={g.heading ?? gi} className={gi > 0 ? "mt-1 pt-1 border-t border-hanok-line/70" : ""}>
+              {g.heading && <p className="px-4 pt-2 pb-1 text-[11px] font-bold text-hanok-brown">{g.heading}</p>}
               {g.items.map((item) => {
                 const content = (
                   <>
