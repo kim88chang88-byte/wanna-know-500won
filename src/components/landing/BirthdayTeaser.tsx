@@ -12,18 +12,6 @@ interface Teaser {
   ganzhi: string;
 }
 
-/** 도리 말풍선 (왼쪽). delay 는 처음 나타나는 순서예요. */
-function DoriBubble({ children, delay = 0, wide = false }: { children: React.ReactNode; delay?: number; wide?: boolean }) {
-  return (
-    <div
-      className={`dori-pop self-start rounded-[6px_20px_20px_20px] bg-white px-4 py-3 text-[15.5px] leading-relaxed text-slate-800 shadow-[0_2px_10px_rgba(109,68,204,0.08)] [word-break:keep-all] ${wide ? "self-stretch" : "max-w-[85%]"}`}
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
 /**
  * 처음 들어온 사람에게 도리가 손을 흔들며 다가와 별을 건네는 10초 영상이에요. (소리 없음, 한 번 재생하고 마지막 장면에서 멈춰요)
  * 움직임 줄이기 설정이거나 영상을 못 불러오면 첫 장면 그림만 보여줘요.
@@ -142,11 +130,6 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       ) : (
         <DoriIntroVideo />
       )}
-
-      <DoriBubble delay={150}>
-        안녕, 난 수달 도사 <b className="font-cute font-normal text-brand-600">도리</b>야.
-      </DoriBubble>
-      <DoriBubble delay={650}>생일만 알려주면, 오늘 너한테 해 줄 말이 있어.</DoriBubble>
 
       {asked && (
         <div className="dori-pop self-end rounded-[20px_6px_20px_20px] bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-sm">{asked}</div>
