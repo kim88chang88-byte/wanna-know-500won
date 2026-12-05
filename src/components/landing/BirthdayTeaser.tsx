@@ -47,7 +47,7 @@ function DoriIntroVideo() {
       <video
         ref={ref}
         data-testid="dori-intro-video"
-        className="h-full w-full object-contain"
+        className="h-full w-full object-cover"
         poster="/videos/dori-intro-poster.jpg"
         muted
         playsInline
@@ -152,7 +152,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
   const tip = result ? result.tip.replace(/^(?:❄️|🫧)\s*/u, "") : "";
 
   const formEl = (
-        <form onSubmit={submit} className="flex flex-col gap-2 rounded-[26px] bg-white/95 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur">
+        <form onSubmit={submit} className="flex flex-col gap-2 rounded-[26px] border border-[#f3d9a4]/80 bg-[#fff8ea]/90 p-3 shadow-[0_8px_30px_rgba(58,36,18,0.45)] backdrop-blur-md">
           <div className="flex gap-2">
             <input
               type="text"
@@ -165,12 +165,12 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               value={value}
               disabled={loading}
               onChange={(e) => setValue(formatDateInput(e.target.value))}
-              className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[16px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none disabled:opacity-60"
+              className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 text-[16px] text-[#3a2412] placeholder:text-[#a8875a] transition-colors focus:border-[#e0a43c] focus:bg-white focus:outline-none disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={loading}
-              className="h-12 shrink-0 rounded-2xl bg-brand-500 px-5 font-cute text-[18px] text-white shadow-md transition active:scale-95 disabled:opacity-60"
+              className="h-12 shrink-0 rounded-2xl bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-5 font-cute text-[18px] text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.5)] transition active:scale-95 disabled:opacity-60"
             >
               {loading ? "…" : "보기"}
             </button>
@@ -187,7 +187,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               value={time}
               disabled={loading}
               onChange={(e) => setTime(formatTimeInput(e.target.value))}
-              className="h-11 w-full min-w-0 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[15px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none"
+              className="h-11 w-full min-w-0 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 text-[15px] text-[#3a2412] placeholder:text-[#a8875a] transition-colors focus:border-[#e0a43c] focus:bg-white focus:outline-none"
             />
           )}
           <div className="flex items-center justify-between gap-2 px-1">
@@ -199,11 +199,11 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                 setShowTime((v) => !v);
                 if (showTime) setTime("");
               }}
-              className="py-1.5 text-[12.5px] font-semibold text-brand-600"
+              className="py-1.5 text-[12.5px] font-semibold text-[#a8641a]"
             >
               {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
             </button>
-            <span className="flex items-center gap-0.5 text-[11px] text-gray-500">
+            <span className="flex items-center gap-0.5 text-[11px] text-[#8a6a42]">
               <span aria-hidden="true" className="material-symbols-outlined text-[13px]">lock</span>
               계산에만 쓰고 저장 안 해
             </span>
@@ -218,23 +218,18 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
         id="daily-try"
         data-testid="birthday-teaser"
         aria-label="도리의 인사"
-        className="relative -mx-4 mb-6 mt-0 flex h-[calc(100svh-12rem)] min-h-[520px] lg:h-[calc(100svh-7rem)] flex-col overflow-hidden bg-[#1e1238] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
+        className="relative -mx-4 mb-6 mt-0 flex h-[calc(100svh-12rem)] min-h-[520px] lg:h-[calc(100svh-7rem)] flex-col overflow-hidden bg-[#3a2412] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
       >
-        {/* 영상 뒤를 채우는 흐린 배경 (영상이 가로 비율이라 세로 화면에선 위아래가 비어요) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/videos/dori-intro-poster.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1e1238]/40 via-transparent to-[#1e1238]/85" />
-
-        <div className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 items-center">
-          <div className="w-full" style={{ aspectRatio: "16 / 9" }}>
-            <DoriIntroVideo />
-          </div>
+        <div className="absolute inset-0">
+          <DoriIntroVideo />
         </div>
+        {/* 영상 아래쪽을 따뜻한 갈색으로 눌러서 입력창이 또렷하게 보이게 해요 */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#3a2412]/90 via-[#3a2412]/55 to-transparent" />
 
-        <div className="relative mx-auto w-full max-w-md px-4 pb-3">
-          <p className="mb-2 text-center font-cute text-[17px] text-white drop-shadow">생일만 알려줘, 오늘의 한마디를 줄게!</p>
+        <div className="relative mt-auto mx-auto w-full max-w-md px-4 pb-3">
+          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6] [text-shadow:0_2px_8px_rgba(58,36,18,0.7)]">생일만 알려줘, 오늘의 한마디를 줄게!</p>
           {formEl}
-          <button type="button" onClick={scrollToFriends} className="mx-auto mt-2 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-white/85">
+          <button type="button" onClick={scrollToFriends} className="mx-auto mt-1.5 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-[#fff3d6]/90 [text-shadow:0_1px_4px_rgba(58,36,18,0.7)]">
             도리 친구들 먼저 보기
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
           </button>
