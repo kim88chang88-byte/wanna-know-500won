@@ -4,6 +4,7 @@ import { dailyLine } from "@/lib/daily/line";
 import { kstDay } from "@/lib/db/kst";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 import { calculateSaju } from "@/lib/saju/calculate";
+import { SajuInputError } from "@/lib/saju/errors";
 
 export const runtime = "nodejs";
 
@@ -17,14 +18,17 @@ export async function POST(request: Request) {
   const denied = await enforceLimits(request, { name: "daily-try", windowMs: 60000, ip: 12, user: 12 }, "잠시 뒤에 다시 시도해 줘.");
   if (denied) return denied;
 
-  const body = (await request.json().catch(() => null)) as { year?: unknown; month?: unknown; day?: unknown; hour?: unknown; minute?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { year?: unknown; month?: unknown; day?: unknown; hour?: unknown; minute?: unknown; calendar?: unknown; isLeapMonth?: unknown } | null;
   const year = Number(body?.year);
   const month = Number(body?.month);
   const day = Number(body?.day);
+  const lunar = body?.calendar === "lunar";
+  const isLeapMonth = lunar && body?.isLeapMonth === true;
+  // 음력은 없는 날짜(작은 달 30일, 윤달 없는 해의 윤달)를 변환기가 알려 주므로 여기서는 범위만 봐요
   const valid =
     Number.isInteger(year) && Number.isInteger(month) && Number.isInteger(day) &&
     year >= 1900 && year <= new Date().getUTCFullYear() && month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
-    new Date(Date.UTC(year, month - 1, day)).getUTCMonth() === month - 1;
+    (lunar || new Date(Date.UTC(year, month - 1, day)).getUTCMonth() === month - 1);
   if (!valid) return NextResponse.json({ error: "생년월일을 다시 확인해 줘." }, { status: 400 });
   // 태어난 시간은 선택. 있으면 형식만 확인해서 계산에 넘겨요. (한마디는 일진과 일간만 쓰므로 결과는 같아요)
   const hasTime = body?.hour !== undefined && body?.hour !== null;
@@ -35,11 +39,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const chart = calculateSaju({ year, month, day, hour, minute, calendar: "solar", gender: "female" });
+    const chart = calculateSaju({ year, month, day, hour, minute, calendar: lunar ? "lunar" : "solar", isLeapMonth, gender: "female" });
     const now = new Date();
     const r = dailyLine(buildDailyFacts(chart, kstToday(now)), kstDay(now));
     return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, ganzhi: r.ganzhi }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (err) {
+    if (err instanceof SajuInputError) return NextResponse.json({ error: err.message }, { status: 400 });
     return NextResponse.json({ error: "한마디를 만들지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502 });
   }
 }
