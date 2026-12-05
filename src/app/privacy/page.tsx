@@ -27,81 +27,81 @@ export default function PrivacyPage() {
 
       <H2>1. 받는 정보와 사용 목적</H2>
       <div className="overflow-x-auto">
-        <table className="w-full text-xs border border-brand-100">
-          <thead className="bg-brand-50 text-left">
+        <table className="w-full text-xs border border-hanok-line/70">
+          <thead className="bg-hanok-sand text-left">
             <tr>
-              <th className="p-2 border border-brand-100">구분</th>
-              <th className="p-2 border border-brand-100">항목</th>
-              <th className="p-2 border border-brand-100">목적</th>
+              <th className="p-2 border border-hanok-line/70">구분</th>
+              <th className="p-2 border border-hanok-line/70">항목</th>
+              <th className="p-2 border border-hanok-line/70">목적</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className="p-2 border border-brand-100">필수</td>
-              <td className="p-2 border border-brand-100">
+              <td className="p-2 border border-hanok-line/70">필수</td>
+              <td className="p-2 border border-hanok-line/70">
                 생년월일(양력/음력, 윤달 여부), 성별
               </td>
-              <td className="p-2 border border-brand-100">사주(만세력) 계산과 풀이 제공</td>
+              <td className="p-2 border border-hanok-line/70">사주(만세력) 계산과 풀이 제공</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택</td>
-              <td className="p-2 border border-brand-100">태어난 시간</td>
-              <td className="p-2 border border-brand-100">시주 계산 (입력하지 않으면 시주는 표시되지 않아)</td>
+              <td className="p-2 border border-hanok-line/70">선택</td>
+              <td className="p-2 border border-hanok-line/70">태어난 시간</td>
+              <td className="p-2 border border-hanok-line/70">시주 계산 (입력하지 않으면 시주는 표시되지 않아)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 (궁합 리포트를 볼 때)</td>
-              <td className="p-2 border border-brand-100">상대방의 생년월일(양력/음력)·태어난 시간(알면)·성별 (연락처는 받지 않아. 이름은 회원이 &lsquo;기억해 둘게&rsquo;로 저장할 때 붙이는 이름(실명 가능)만 받아)</td>
-              <td className="p-2 border border-brand-100">두 사람의 궁합 계산에만 쓰고, 계산이 끝나면 서버에 저장하지 않아. 다만 로그인한 회원이 &lsquo;이 상대방의 생년월일시·성별도 기억해 둘까?&rsquo;를 직접 켜 둔 채로 풀이를 보면 이름·별명(또는 생년월일)과 함께 저장해(아래 2항 참고). 상대방 정보는 사용자가 상대방에게 알려도 괜찮다고 판단한 범위에서만 입력해 줘</td>
+              <td className="p-2 border border-hanok-line/70">선택 (궁합 리포트를 볼 때)</td>
+              <td className="p-2 border border-hanok-line/70">상대방의 생년월일(양력/음력)·태어난 시간(알면)·성별 (연락처는 받지 않아. 이름은 회원이 &lsquo;기억해 둘게&rsquo;로 저장할 때 붙이는 이름(실명 가능)만 받아)</td>
+              <td className="p-2 border border-hanok-line/70">두 사람의 궁합 계산에만 쓰고, 계산이 끝나면 서버에 저장하지 않아. 다만 로그인한 회원이 &lsquo;이 상대방의 생년월일시·성별도 기억해 둘까?&rsquo;를 직접 켜 둔 채로 풀이를 보면 이름·별명(또는 생년월일)과 함께 저장해(아래 2항 참고). 상대방 정보는 사용자가 상대방에게 알려도 괜찮다고 판단한 범위에서만 입력해 줘</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 (카카오·구글·네이버·이메일 로그인 시)</td>
-              <td className="p-2 border border-brand-100">카카오 회원번호·닉네임, 구글 계정 고유번호·이름 또는 네이버 회원 고유 ID·별명, 이메일 로그인 회원의 이메일 암호화 값(이메일 주소 원문은 저장하지 않아)과 직접 정한 닉네임(선택)</td>
-              <td className="p-2 border border-brand-100">로그인 상태 유지, 인사 표시, 회원 식별 (소셜 로그인에서는 이메일·프로필 사진·연락처를 받지 않아)</td>
+              <td className="p-2 border border-hanok-line/70">선택 (카카오·구글·네이버·이메일 로그인 시)</td>
+              <td className="p-2 border border-hanok-line/70">카카오 회원번호·닉네임, 구글 계정 고유번호·이름 또는 네이버 회원 고유 ID·별명, 이메일 로그인 회원의 이메일 암호화 값(이메일 주소 원문은 저장하지 않아)과 직접 정한 닉네임(선택)</td>
+              <td className="p-2 border border-hanok-line/70">로그인 상태 유지, 인사 표시, 회원 식별 (소셜 로그인에서는 이메일·프로필 사진·연락처를 받지 않아)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 (이메일로 로그인할 때)</td>
-              <td className="p-2 border border-brand-100">이메일 주소, 메일로 보낸 6자리 인증번호</td>
-              <td className="p-2 border border-brand-100">인증번호 메일 발송과 본인 확인. 인증이 끝나도 이메일 주소 원문은 저장하지 않고, 서버만 아는 비밀키로 만든 암호화 값만 회원 식별에 써. 인증번호는 서버에 저장하지 않고 10분이 지나면 쓸 수 없어.</td>
+              <td className="p-2 border border-hanok-line/70">선택 (이메일로 로그인할 때)</td>
+              <td className="p-2 border border-hanok-line/70">이메일 주소, 메일로 보낸 6자리 인증번호</td>
+              <td className="p-2 border border-hanok-line/70">인증번호 메일 발송과 본인 확인. 인증이 끝나도 이메일 주소 원문은 저장하지 않고, 서버만 아는 비밀키로 만든 암호화 값만 회원 식별에 써. 인증번호는 서버에 저장하지 않고 10분이 지나면 쓸 수 없어.</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">자동 생성 (로그인 회원)</td>
-              <td className="p-2 border border-brand-100">뽑기 기록(날짜와 주제), 마지막 로그인 시각</td>
-              <td className="p-2 border border-brand-100">&ldquo;매일 첫 1회 무료&rdquo; 횟수 계산, 이번 달 뽑기 횟수 표시</td>
+              <td className="p-2 border border-hanok-line/70">자동 생성 (로그인 회원)</td>
+              <td className="p-2 border border-hanok-line/70">뽑기 기록(날짜와 주제), 마지막 로그인 시각</td>
+              <td className="p-2 border border-hanok-line/70">&ldquo;매일 첫 1회 무료&rdquo; 횟수 계산, 이번 달 뽑기 횟수 표시</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">자동 저장 (로그인 회원이 도유 상담실을 쓸 때)</td>
-              <td className="p-2 border border-brand-100">상담실 대화방: 내가 보낸 질문과 도리의 답, 풀이 요약, 그 풀이의 생년월일시·성별(상대방 정보 포함)</td>
-              <td className="p-2 border border-brand-100">다시 로그인하거나 다른 기기에서도 대화를 이어 가기 위해 서버에 한 부 저장 (마지막 대화 후 30일 보관, 아래 2항)</td>
+              <td className="p-2 border border-hanok-line/70">자동 저장 (로그인 회원이 도유 상담실을 쓸 때)</td>
+              <td className="p-2 border border-hanok-line/70">상담실 대화방: 내가 보낸 질문과 도리의 답, 풀이 요약, 그 풀이의 생년월일시·성별(상대방 정보 포함)</td>
+              <td className="p-2 border border-hanok-line/70">다시 로그인하거나 다른 기기에서도 대화를 이어 가기 위해 서버에 한 부 저장 (마지막 대화 후 30일 보관, 아래 2항)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 (문의할 때)</td>
-              <td className="p-2 border border-brand-100">문의 내용과 답장을 받을 이메일 주소 (이름·연락처는 받지 않아)</td>
-              <td className="p-2 border border-brand-100">문의 확인과 답변, 분쟁 처리 (처리 후 3년 보관, 아래 2항)</td>
+              <td className="p-2 border border-hanok-line/70">선택 (문의할 때)</td>
+              <td className="p-2 border border-hanok-line/70">문의 내용과 답장을 받을 이메일 주소 (이름·연락처는 받지 않아)</td>
+              <td className="p-2 border border-hanok-line/70">문의 확인과 답변, 분쟁 처리 (처리 후 3년 보관, 아래 2항)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">자동 생성 (모든 이용자)</td>
-              <td className="p-2 border border-brand-100">접속 IP 주소와 요청 횟수(로그인 회원은 회원번호 포함)</td>
-              <td className="p-2 border border-brand-100">짧은 시간에 요청이 몰리는 부정 이용을 막는 속도 제한. 대부분 1분(길어도 1시간) 단위로 세고 기록은 최대 2시간 뒤 자동 정리 대상이 되며, 다른 용도로 쓰지 않아</td>
+              <td className="p-2 border border-hanok-line/70">자동 생성 (모든 이용자)</td>
+              <td className="p-2 border border-hanok-line/70">접속 IP 주소와 요청 횟수(로그인 회원은 회원번호 포함)</td>
+              <td className="p-2 border border-hanok-line/70">짧은 시간에 요청이 몰리는 부정 이용을 막는 속도 제한. 대부분 1분(길어도 1시간) 단위로 세고 기록은 최대 2시간 뒤 자동 정리 대상이 되며, 다른 용도로 쓰지 않아</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 동의 (로그인 회원)</td>
-              <td className="p-2 border border-brand-100">생년월일(양력/음력)·태어난 시간(알면)·성별</td>
-              <td className="p-2 border border-brand-100">다음부터 같은 정보를 다시 입력하지 않도록 기억 (&lsquo;기억하기&rsquo;에 동의한 경우에만)</td>
+              <td className="p-2 border border-hanok-line/70">선택 동의 (로그인 회원)</td>
+              <td className="p-2 border border-hanok-line/70">생년월일(양력/음력)·태어난 시간(알면)·성별</td>
+              <td className="p-2 border border-hanok-line/70">다음부터 같은 정보를 다시 입력하지 않도록 기억 (&lsquo;기억하기&rsquo;에 동의한 경우에만)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 동의 (로그인 여부 무관)</td>
-              <td className="p-2 border border-brand-100">고른 고민 버튼, 직접 적은 고민 글(200자 이내), 나이대, 성별, 날짜, 뽑기 주제</td>
-              <td className="p-2 border border-brand-100">서비스 개선을 위한 고민 통계 (&lsquo;통계에 써도 좋아&rsquo;에 동의한 경우에만. 생년월일은 남기지 않아)</td>
+              <td className="p-2 border border-hanok-line/70">선택 동의 (로그인 여부 무관)</td>
+              <td className="p-2 border border-hanok-line/70">고른 고민 버튼, 직접 적은 고민 글(200자 이내), 나이대, 성별, 날짜, 뽑기 주제</td>
+              <td className="p-2 border border-hanok-line/70">서비스 개선을 위한 고민 통계 (&lsquo;통계에 써도 좋아&rsquo;에 동의한 경우에만. 생년월일은 남기지 않아)</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">선택 (후기를 남길 때)</td>
-              <td className="p-2 border border-brand-100">별점, 아쉬운 점(고른 항목), 한 줄 후기(200자 이내), 본 풀이 종류, 작성 시각 (로그인한 경우에만 회원과 연결)</td>
-              <td className="p-2 border border-brand-100">서비스 품질 개선. (선택으로 공개에 동의한 별점 4점 이상 후기는 메인 화면에 닉네임을 가려서(예: 장OO) 게시) 로그인하지 않고 남긴 후기는 누구의 것인지 알 수 없어</td>
+              <td className="p-2 border border-hanok-line/70">선택 (후기를 남길 때)</td>
+              <td className="p-2 border border-hanok-line/70">별점, 아쉬운 점(고른 항목), 한 줄 후기(200자 이내), 본 풀이 종류, 작성 시각 (로그인한 경우에만 회원과 연결)</td>
+              <td className="p-2 border border-hanok-line/70">서비스 품질 개선. (선택으로 공개에 동의한 별점 4점 이상 후기는 메인 화면에 닉네임을 가려서(예: 장OO) 게시) 로그인하지 않고 남긴 후기는 누구의 것인지 알 수 없어</td>
             </tr>
             <tr>
-              <td className="p-2 border border-brand-100">자동 저장(내 기기)</td>
-              <td className="p-2 border border-brand-100">오늘/이번 달 뽑기 횟수 (로그인하지 않았을 때)</td>
-              <td className="p-2 border border-brand-100">&ldquo;매일 첫 1회 무료&rdquo; 안내 표시</td>
+              <td className="p-2 border border-hanok-line/70">자동 저장(내 기기)</td>
+              <td className="p-2 border border-hanok-line/70">오늘/이번 달 뽑기 횟수 (로그인하지 않았을 때)</td>
+              <td className="p-2 border border-hanok-line/70">&ldquo;매일 첫 1회 무료&rdquo; 안내 표시</td>
             </tr>
           </tbody>
         </table>
@@ -174,27 +174,27 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <p className="mt-3 font-bold text-gray-800">관계 법령에 따라 보관하는 정보 (유료 결제가 시작된 뒤 적용)</p>
+      <p className="mt-3 font-bold text-hanok-ink">관계 법령에 따라 보관하는 정보 (유료 결제가 시작된 뒤 적용)</p>
       <p className="mt-1">현재는 베타 기간으로 결제가 없어 아래 정보를 보관하지 않아. 결제가 시작되면 법령이 정한 기간 동안 다른 정보와 분리해 보관하고, 그 목적으로만 쓰며, 기간이 끝나면 지체 없이 파기해.</p>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-xs border border-brand-100">
-          <thead className="bg-brand-50 text-left">
+        <table className="w-full text-xs border border-hanok-line/70">
+          <thead className="bg-hanok-sand text-left">
             <tr>
-              <th className="p-2 border border-brand-100">보관 항목</th>
-              <th className="p-2 border border-brand-100">근거</th>
-              <th className="p-2 border border-brand-100">기간</th>
+              <th className="p-2 border border-hanok-line/70">보관 항목</th>
+              <th className="p-2 border border-hanok-line/70">근거</th>
+              <th className="p-2 border border-hanok-line/70">기간</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td className="p-2 border border-brand-100">계약 또는 청약철회 기록</td><td className="p-2 border border-brand-100">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-brand-100">5년</td></tr>
-            <tr><td className="p-2 border border-brand-100">대금 결제 및 재화·서비스 공급 기록</td><td className="p-2 border border-brand-100">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-brand-100">5년</td></tr>
-            <tr><td className="p-2 border border-brand-100">소비자 불만 또는 분쟁 처리 기록(문의 내용 포함)</td><td className="p-2 border border-brand-100">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-brand-100">3년</td></tr>
-            <tr><td className="p-2 border border-brand-100">표시·광고에 관한 기록</td><td className="p-2 border border-brand-100">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-brand-100">6개월</td></tr>
-            <tr><td className="p-2 border border-brand-100">거래 관련 장부와 증거 서류</td><td className="p-2 border border-brand-100">국세기본법</td><td className="p-2 border border-brand-100">5년</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">계약 또는 청약철회 기록</td><td className="p-2 border border-hanok-line/70">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-hanok-line/70">5년</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">대금 결제 및 재화·서비스 공급 기록</td><td className="p-2 border border-hanok-line/70">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-hanok-line/70">5년</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">소비자 불만 또는 분쟁 처리 기록(문의 내용 포함)</td><td className="p-2 border border-hanok-line/70">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-hanok-line/70">3년</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">표시·광고에 관한 기록</td><td className="p-2 border border-hanok-line/70">전자상거래 등에서의 소비자보호에 관한 법률</td><td className="p-2 border border-hanok-line/70">6개월</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">거래 관련 장부와 증거 서류</td><td className="p-2 border border-hanok-line/70">국세기본법</td><td className="p-2 border border-hanok-line/70">5년</td></tr>
           </tbody>
         </table>
       </div>
-      <p className="mt-3 font-bold text-gray-800">파기 절차와 방법</p>
+      <p className="mt-3 font-bold text-hanok-ink">파기 절차와 방법</p>
       <ul className="list-disc pl-5 space-y-1">
         <li>보관 기간이 지났거나 처리 목적이 끝나 더 필요 없어진 정보는 지체 없이 파기해. 회원 탈퇴를 요청받으면 법령에 따라 보관해야 하는 정보를 뺀 나머지를 지체 없이 파기해.</li>
         <li>전자 파일은 복구하거나 다시 볼 수 없는 방법으로 데이터베이스에서 삭제해. 법령에 따라 보관하는 정보는 그 목적 외에는 쓰지 않아.</li>
@@ -297,22 +297,22 @@ export default function PrivacyPage() {
       <p className="mt-1">서비스는 개인정보 처리를 총괄하고 이용자의 불만을 처리하기 위해 아래와 같이 개인정보 보호책임자를 둬. 문의·동의 철회·열람·정정·삭제·처리정지·불만은 아래 이메일로 보내 줘. 접수하면 지체 없이 확인하고 처리해.</p>
       <p className="mt-2">개인정보 보호책임자: 서비스 운영자 · 문의 이메일:</p>
       <ContactList />
-      <p className="mt-3 font-bold text-gray-800">권리침해 구제 기관</p>
+      <p className="mt-3 font-bold text-hanok-ink">권리침해 구제 기관</p>
       <p className="mt-1">아래 기관은 서비스와 별개의 기관이야. 서비스의 처리에 대한 불만은 위 보호책임자에게 먼저 문의해 줘.</p>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-xs border border-brand-100">
-          <thead className="bg-brand-50 text-left">
+        <table className="w-full text-xs border border-hanok-line/70">
+          <thead className="bg-hanok-sand text-left">
             <tr>
-              <th className="p-2 border border-brand-100">기관</th>
-              <th className="p-2 border border-brand-100">연락처</th>
-              <th className="p-2 border border-brand-100">웹사이트</th>
+              <th className="p-2 border border-hanok-line/70">기관</th>
+              <th className="p-2 border border-hanok-line/70">연락처</th>
+              <th className="p-2 border border-hanok-line/70">웹사이트</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td className="p-2 border border-brand-100">개인정보분쟁조정위원회</td><td className="p-2 border border-brand-100">1833-6972</td><td className="p-2 border border-brand-100">www.kopico.go.kr</td></tr>
-            <tr><td className="p-2 border border-brand-100">개인정보침해신고센터</td><td className="p-2 border border-brand-100">국번없이 118</td><td className="p-2 border border-brand-100">privacy.kisa.or.kr</td></tr>
-            <tr><td className="p-2 border border-brand-100">대검찰청</td><td className="p-2 border border-brand-100">국번없이 1301</td><td className="p-2 border border-brand-100">www.spo.go.kr</td></tr>
-            <tr><td className="p-2 border border-brand-100">경찰청</td><td className="p-2 border border-brand-100">국번없이 182</td><td className="p-2 border border-brand-100">ecrm.police.go.kr</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">개인정보분쟁조정위원회</td><td className="p-2 border border-hanok-line/70">1833-6972</td><td className="p-2 border border-hanok-line/70">www.kopico.go.kr</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">개인정보침해신고센터</td><td className="p-2 border border-hanok-line/70">국번없이 118</td><td className="p-2 border border-hanok-line/70">privacy.kisa.or.kr</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">대검찰청</td><td className="p-2 border border-hanok-line/70">국번없이 1301</td><td className="p-2 border border-hanok-line/70">www.spo.go.kr</td></tr>
+            <tr><td className="p-2 border border-hanok-line/70">경찰청</td><td className="p-2 border border-hanok-line/70">국번없이 182</td><td className="p-2 border border-hanok-line/70">ecrm.police.go.kr</td></tr>
           </tbody>
         </table>
       </div>
@@ -323,7 +323,7 @@ export default function PrivacyPage() {
         선택 동의(생년월일시 기억하기, 고민 통계)를 하면 동의한 시각과 당시 동의 문구의 버전을 함께 기록해. 동의가 있었음을 확인하고 문구가 바뀐 뒤에도
         과거 동의를 구분하기 위한 용도로만 쓰며, 해당 정보와 함께 삭제돼.
       </p>
-      <p className="mt-3 font-bold text-gray-800">개정 이력</p>
+      <p className="mt-3 font-bold text-hanok-ink">개정 이력</p>
       <ul className="list-disc pl-5 space-y-1" data-testid="legal-revisions">
         {LEGAL_REVISIONS.map((r) => (
           <li key={r.date}>

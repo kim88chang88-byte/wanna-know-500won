@@ -74,15 +74,15 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
 
   return (
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/45 sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="도리 메뉴판" onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-[380px] overflow-y-auto rounded-t-3xl bg-white shadow-xl sm:rounded-3xl">
+      <div role="dialog" aria-modal="true" aria-label="도리 메뉴판" onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-[380px] overflow-y-auto rounded-t-3xl bg-hanok-cream shadow-xl sm:rounded-3xl">
         {step === "buy" ? (
           <>
-            <div className="flex items-center justify-between bg-brand-600 px-4 py-3.5 text-white">
+            <div className="flex items-center justify-between bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-3.5 text-hanok-ink">
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
             <p className="border-b border-orange-200 bg-orange-50 px-4 py-2 text-center text-xs font-bold text-orange-800">🧪 베타 체험 · 실제 결제는 없어</p>
-            <p className="bg-amber-50 px-4 py-2.5 text-center text-xs font-semibold text-amber-800">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
+            <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
                 <button
@@ -91,30 +91,30 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                   role="radio"
                   aria-checked={sel === p.id}
                   onClick={() => setSel(p.id)}
-                  className={`flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-3.5 text-left ${sel === p.id ? "bg-brand-50 shadow-[inset_3px_0_0_#7c3aed]" : "bg-white"}`}
+                  className={`flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-3.5 text-left ${sel === p.id ? "bg-hanok-sand shadow-[inset_3px_0_0_#7c3aed]" : "bg-hanok-cream"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.id === "pack2" ? "/images/pack-pebble2.webp" : p.id === "pack7" ? "/images/pack-pearl1.webp" : "/images/pack-pearl3.webp"} alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 object-contain drop-shadow-sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-extrabold text-gray-900">
+                    <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-extrabold text-hanok-ink">
                       {p.name}
                       {p.hot && <span className="rounded-md bg-red-500 px-1.5 py-px text-[10px] font-extrabold text-white">HOT</span>}
                       {p.best && <span className="rounded-md bg-orange-500 px-1.5 py-px text-[10px] font-extrabold text-white">BEST</span>}
                     </p>
                     {(p.line || p.bonus) && (
                       <p className="mt-0.5 text-[12.5px] font-bold">
-                        {p.line && <span className="text-pink-600">{p.line}</span>}
+                        {p.line && <span className="text-hanok-amber">{p.line}</span>}
                         {p.bonus && <span className="text-orange-600">{p.bonus}</span>}
                       </p>
                     )}
-                    <p className="text-[11.5px] text-slate-500">{p.use}</p>
+                    <p className="text-[11.5px] text-hanok-muted">{p.use}</p>
                   </div>
-                  <p className="shrink-0 text-base font-extrabold text-gray-900">{won(p.price)}</p>
+                  <p className="shrink-0 text-base font-extrabold text-hanok-ink">{won(p.price)}</p>
                 </button>
               ))}
             </div>
             <div className="space-y-2 border-t border-slate-100 px-4 pb-4 pt-3">
-              <label className="flex items-start gap-2 text-[11.5px] leading-relaxed text-slate-500">
+              <label className="flex items-start gap-2 text-[11.5px] leading-relaxed text-hanok-muted">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   <a href="/terms" target="_blank" rel="noreferrer" className="underline">이용약관</a>·<a href="/refund" target="_blank" rel="noreferrer" className="underline">환불 안내</a>에 동의해. 지금은 체험이라 환불할 돈이 없어.
@@ -128,11 +128,11 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                   setErr("");
                   setStep("confirm");
                 }}
-                className="w-full rounded-2xl bg-brand-500 py-3 text-sm font-extrabold text-white disabled:opacity-50"
+                className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink disabled:opacity-50"
               >
                 {picked ? `${won(picked.price)} 체험 결제하기` : "상품을 골라 줘"}
               </button>
-              <p className="rounded-xl border border-dashed border-slate-300 px-3 py-2 text-xs leading-relaxed text-slate-500">
+              <p className="rounded-xl border border-dashed border-slate-300 px-3 py-2 text-xs leading-relaxed text-hanok-muted">
                 <b className="text-slate-700">무료로 받는 방법</b>
                 <br />
                 정성 후기(월 2개) · 친구 초대 · 도장 3일 연속
@@ -141,37 +141,37 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
           </>
         ) : step === "confirm" && picked ? (
           <div className="space-y-3 p-5">
-            <h2 className="text-base font-extrabold text-gray-900">체험 결제 확인</h2>
+            <h2 className="text-base font-extrabold text-hanok-ink">체험 결제 확인</h2>
             <DemoNote />
-            <p className="text-sm leading-relaxed text-slate-600">돈이 나가지 않고, 카드·계좌 정보도 받지 않아. 구매 흐름을 미리 써 보는 베타 체험이야.</p>
+            <p className="text-sm leading-relaxed text-hanok-text">돈이 나가지 않고, 카드·계좌 정보도 받지 않아. 구매 흐름을 미리 써 보는 베타 체험이야.</p>
             <dl className="space-y-2 text-[13px]">
-              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-slate-500">상품</dt><dd className="font-bold">{picked.name}</dd></div>
-              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-slate-500">받게 되는 것</dt><dd className="font-bold">{pebbleText(DEMO_COINS[picked.id])}</dd></div>
-              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-slate-500">결제 금액</dt><dd className="font-bold">0원 (체험)</dd></div>
-              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-slate-500">체험 한도</dt><dd className="font-bold">한 달 {DEMO_MONTH_CAP}번</dd></div>
+              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">상품</dt><dd className="font-bold">{picked.name}</dd></div>
+              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">받게 되는 것</dt><dd className="font-bold">{pebbleText(DEMO_COINS[picked.id])}</dd></div>
+              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">결제 금액</dt><dd className="font-bold">0원 (체험)</dd></div>
+              <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">체험 한도</dt><dd className="font-bold">한 달 {DEMO_MONTH_CAP}번</dd></div>
             </dl>
             {err === "login" && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">로그인한 뒤에 체험할 수 있어. 위쪽 로그인 버튼을 눌러 줘.</p>}
             {err === "fail" && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">지금은 체험을 받지 못했어. 잠시 뒤 다시 눌러 줘.</p>}
-            <button type="button" disabled={busy} onClick={buyDemo} className="w-full rounded-2xl bg-brand-500 py-3 text-sm font-extrabold text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={buyDemo} className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink disabled:opacity-50">
               {busy ? "받는 중…" : "체험으로 받기"}
             </button>
-            <button type="button" onClick={() => setStep("buy")} className="w-full py-1.5 text-xs text-slate-400">돌아가기</button>
+            <button type="button" onClick={() => setStep("buy")} className="w-full py-1.5 text-xs text-hanok-muted">돌아가기</button>
           </div>
         ) : step === "done" ? (
           <div className="space-y-3 p-5">
-            <h2 className="text-base font-extrabold text-gray-900">구매 완료 (체험)</h2>
-            <p className="text-center text-xl font-black text-gray-900">🎉 {pebbleText(gotCoins)} 분량이 들어왔어</p>
+            <h2 className="text-base font-extrabold text-hanok-ink">구매 완료 (체험)</h2>
+            <p className="text-center text-xl font-black text-hanok-ink">🎉 {pebbleText(gotCoins)} 분량이 들어왔어</p>
             <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-center text-sm font-bold text-emerald-700">베타 체험으로 받은 조약돌이야. 실제 결제는 없었어.</p>
             <DemoNote />
-            {balance > 0 && <p className="text-center text-[13px] text-slate-600">내 잔액 <b>{pebbleText(balance)}</b> · 풀이 뽑기나 상담실 질문에 쓸 수 있어</p>}
-            <button type="button" data-testid={onContinue ? "pay-continue" : undefined} onClick={onContinue ?? onClose} className="w-full rounded-2xl bg-brand-500 py-3 text-sm font-extrabold text-white">
+            {balance > 0 && <p className="text-center text-[13px] text-hanok-text">내 잔액 <b>{pebbleText(balance)}</b> · 풀이 뽑기나 상담실 질문에 쓸 수 있어</p>}
+            <button type="button" data-testid={onContinue ? "pay-continue" : undefined} onClick={onContinue ?? onClose} className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink">
               {onContinue ? continueLabel : "확인"}
             </button>
           </div>
         ) : (
           <div className="space-y-3 p-5">
-            <h2 className="text-base font-extrabold text-gray-900">결제는 곧 열려</h2>
-            <p className="text-sm leading-relaxed text-slate-600">이번 달 체험 구매 3번을 모두 썼어. 다음 달 1일에 다시 열려. 정식 결제가 열리면 가장 먼저 알려 줄게. 알림만 받으면 되고, 아무것도 결제되지 않아.</p>
+            <h2 className="text-base font-extrabold text-hanok-ink">결제는 곧 열려</h2>
+            <p className="text-sm leading-relaxed text-hanok-text">이번 달 체험 구매 3번을 모두 썼어. 다음 달 1일에 다시 열려. 정식 결제가 열리면 가장 먼저 알려 줄게. 알림만 받으면 되고, 아무것도 결제되지 않아.</p>
             {notified ? (
               <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">알림 신청 완료! 결제가 열리면 알려 줄게 ❄️</p>
             ) : (
@@ -181,12 +181,12 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                   track("pay_notify");
                   setNotified(true);
                 }}
-                className="w-full rounded-2xl bg-brand-500 py-3 text-sm font-extrabold text-white"
+                className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink"
               >
                 오픈 알림 받기
               </button>
             )}
-            <button type="button" onClick={onClose} className="w-full py-1.5 text-xs text-slate-400">
+            <button type="button" onClick={onClose} className="w-full py-1.5 text-xs text-hanok-muted">
               닫기
             </button>
           </div>
