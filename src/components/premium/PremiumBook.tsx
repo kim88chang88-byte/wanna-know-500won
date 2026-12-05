@@ -542,7 +542,7 @@ function LifeChart({ chart }: { chart: BookChart }) {
             {p.tag && !p.locked && (
               <text x={x(i)} y={y(val(p)) + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{p.tag}</text>
             )}
-            {(!p.fine || p.age % 5 === 0 || p.current) && !(p.locked && p.fine && i !== lockedFirst) && (
+            {(!p.fine || p.age % 5 === 0 || (p.current && [2, 3].includes(p.age % 5))) && !(p.locked && p.fine && i !== lockedFirst) && (
               <text transform={`translate(${(x(i) - 4).toFixed(1)} ${H - bottom + 13}) rotate(45)`} textAnchor="start" fontSize={love ? 8 : 9.5} fill="#e8dfca" fillOpacity="0.9">{p.endAge > p.age ? `${p.age}~${p.endAge}세` : `${p.age}세`}</text>
             )}
           </g>
