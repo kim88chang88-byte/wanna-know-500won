@@ -43,7 +43,7 @@ function DoriIntroVideo() {
   }
 
   return (
-    <div className="relative mx-auto w-full overflow-hidden rounded-[26px] border border-brand-100 bg-white shadow-[0_8px_26px_rgba(109,68,204,0.14)]" style={{ aspectRatio: "16 / 9" }}>
+    <div className="relative h-full w-full">
       <video
         ref={ref}
         data-testid="dori-intro-video"
@@ -66,7 +66,7 @@ function DoriIntroVideo() {
         data-testid="dori-video-sound"
         aria-pressed={sound}
         onClick={toggleSound}
-        className="absolute right-2.5 top-2.5 flex h-9 items-center gap-1 rounded-full bg-black/45 px-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
+        className="absolute right-3 top-3 flex h-9 items-center gap-1 rounded-full bg-black/45 px-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
@@ -151,6 +151,93 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
   const parts = result ? ganzhiSentenceParts(result.ganzhi) : null;
   const tip = result ? result.tip.replace(/^(?:❄️|🫧)\s*/u, "") : "";
 
+  const formEl = (
+        <form onSubmit={submit} className="flex flex-col gap-2 rounded-[26px] border border-[#f3d9a4]/80 bg-[#fff8ea]/90 p-3 shadow-[0_8px_30px_rgba(58,36,18,0.45)] backdrop-blur-md">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="생년월일 (양력)"
+              data-testid="teaser-date"
+              placeholder="생일  예) 2000-01-01"
+              maxLength={10}
+              value={value}
+              disabled={loading}
+              onChange={(e) => setValue(formatDateInput(e.target.value))}
+              className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 text-[16px] text-[#3a2412] placeholder:text-[#a8875a] transition-colors focus:border-[#e0a43c] focus:bg-white focus:outline-none disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-12 shrink-0 rounded-2xl bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-5 font-cute text-[18px] text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.5)] transition active:scale-95 disabled:opacity-60"
+            >
+              {loading ? "…" : "보기"}
+            </button>
+          </div>
+          {showTime && (
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="태어난 시간"
+              data-testid="teaser-time"
+              placeholder="태어난 시간  예) 14:30 (몰라도 돼)"
+              maxLength={5}
+              value={time}
+              disabled={loading}
+              onChange={(e) => setTime(formatTimeInput(e.target.value))}
+              className="h-11 w-full min-w-0 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 text-[15px] text-[#3a2412] placeholder:text-[#a8875a] transition-colors focus:border-[#e0a43c] focus:bg-white focus:outline-none"
+            />
+          )}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              data-testid="teaser-time-toggle"
+              aria-expanded={showTime}
+              onClick={() => {
+                setShowTime((v) => !v);
+                if (showTime) setTime("");
+              }}
+              className="py-1.5 text-[12.5px] font-semibold text-[#a8641a]"
+            >
+              {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
+            </button>
+            <span className="flex items-center gap-0.5 text-[11px] text-[#8a6a42]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[13px]">lock</span>
+              계산에만 쓰고 저장 안 해
+            </span>
+          </div>
+          {state === "error" && <p role="alert" className="px-1 text-xs text-rose-600">{error}</p>}
+        </form>
+  );
+
+  if (!result) {
+    return (
+      <section
+        id="daily-try"
+        data-testid="birthday-teaser"
+        aria-label="도리의 인사"
+        className="relative -mx-4 mb-6 mt-0 flex h-[calc(100svh-12rem)] min-h-[520px] lg:h-[calc(100svh-7rem)] flex-col overflow-hidden bg-[#3a2412] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
+      >
+        <div className="absolute inset-0">
+          <DoriIntroVideo />
+        </div>
+        {/* 영상 아래쪽을 따뜻한 갈색으로 눌러서 입력창이 또렷하게 보이게 해요 */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#3a2412]/90 via-[#3a2412]/55 to-transparent" />
+
+        <div className="relative mt-auto mx-auto w-full max-w-md px-4 pb-3">
+          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6] [text-shadow:0_2px_8px_rgba(58,36,18,0.7)]">생일만 알려줘, 오늘의 한마디를 줄게!</p>
+          {formEl}
+          <button type="button" onClick={scrollToFriends} className="mx-auto mt-1.5 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-[#fff3d6]/90 [text-shadow:0_1px_4px_rgba(58,36,18,0.7)]">
+            도리 친구들 먼저 보기
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id="daily-try"
@@ -158,14 +245,10 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       aria-label="오늘의 도리 한마디"
       className="mx-auto mb-7 mt-1 flex w-full max-w-md flex-col gap-2.5"
     >
-      {result ? (
-        <div className="flex justify-center pb-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/stickers/nod.webp" alt="고개를 끄덕이는 수달 도사 도리" width={215} height={220} className="dori-bob h-auto w-[84px] object-contain" />
-        </div>
-      ) : (
-        <DoriIntroVideo />
-      )}
+      <div className="flex justify-center pb-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/stickers/nod.webp" alt="고개를 끄덕이는 수달 도사 도리" width={215} height={220} className="dori-bob h-auto w-[84px] object-contain" />
+      </div>
 
       {asked && (
         <div className="dori-pop self-end rounded-[20px_6px_20px_20px] bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-sm">{asked}</div>
@@ -229,66 +312,6 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
         </>
       )}
 
-      {!result && (
-        <form onSubmit={submit} className="mt-2 flex flex-col gap-2 rounded-[26px] bg-white p-3 shadow-[0_4px_24px_rgba(109,68,204,0.12)]">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              aria-label="생년월일 (양력)"
-              data-testid="teaser-date"
-              placeholder="생일  예) 2000-01-01"
-              maxLength={10}
-              value={value}
-              disabled={loading}
-              onChange={(e) => setValue(formatDateInput(e.target.value))}
-              className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[16px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="h-12 shrink-0 rounded-2xl bg-brand-500 px-5 font-cute text-[18px] text-white shadow-md transition active:scale-95 disabled:opacity-60"
-            >
-              {loading ? "…" : "보기"}
-            </button>
-          </div>
-          {showTime && (
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              aria-label="태어난 시간"
-              data-testid="teaser-time"
-              placeholder="태어난 시간  예) 14:30 (몰라도 돼)"
-              maxLength={5}
-              value={time}
-              disabled={loading}
-              onChange={(e) => setTime(formatTimeInput(e.target.value))}
-              className="h-11 w-full min-w-0 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[15px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none"
-            />
-          )}
-          <div className="flex items-center justify-between gap-2 px-1">
-            <button
-              type="button"
-              data-testid="teaser-time-toggle"
-              aria-expanded={showTime}
-              onClick={() => {
-                setShowTime((v) => !v);
-                if (showTime) setTime("");
-              }}
-              className="py-1.5 text-[12.5px] font-semibold text-brand-600"
-            >
-              {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
-            </button>
-            <span className="flex items-center gap-0.5 text-[11px] text-gray-500">
-              <span aria-hidden="true" className="material-symbols-outlined text-[13px]">lock</span>
-              계산에만 쓰고 저장 안 해
-            </span>
-          </div>
-          {state === "error" && <p role="alert" className="px-1 text-xs text-rose-600">{error}</p>}
-        </form>
-      )}
     </section>
   );
 }
