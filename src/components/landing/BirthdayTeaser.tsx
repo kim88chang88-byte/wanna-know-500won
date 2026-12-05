@@ -243,35 +243,38 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       id="daily-try"
       data-testid="birthday-teaser"
       aria-label="오늘의 도리 한마디"
-      className="mx-auto mb-7 mt-1 flex w-full max-w-md flex-col gap-2.5"
+      className="relative -mx-4 mb-6 mt-0 flex flex-col overflow-hidden bg-[#3a2412] pb-5 sm:-mx-6 sm:rounded-[28px] lg:mx-0"
     >
-      <div className="flex justify-center pb-1">
+      {/* 입력 화면과 같은 장면(도리가 별을 건네는 마지막 모습)을 위에 두고, 아래는 같은 갈색 바탕으로 이어 가요 */}
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-3xl shrink-0 overflow-hidden sm:aspect-video">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/stickers/nod.webp" alt="고개를 끄덕이는 수달 도사 도리" width={215} height={220} className="dori-bob h-auto w-[84px] object-contain" />
+        <img src="/videos/dori-intro-end.jpg" alt="별을 건네며 웃는 수달 도사 도리" className="dori-pop h-[122%] w-full object-cover object-top" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3a2412] to-transparent" />
       </div>
 
+      <div className="relative mx-auto -mt-3 flex w-full max-w-md flex-col gap-2.5 px-4">
       {asked && (
-        <div className="dori-pop self-end rounded-[20px_6px_20px_20px] bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-sm">{asked}</div>
+        <div className="dori-pop self-end rounded-[20px_6px_20px_20px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 py-2.5 text-[15px] font-semibold text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.4)]">{asked}</div>
       )}
 
       {loading && (
-        <div className="dori-pop flex items-center gap-1.5 self-start rounded-[6px_20px_20px_20px] bg-white px-4 py-3.5" role="status">
-          <span className="mr-1.5 text-sm text-slate-500">물길 읽는 중</span>
-          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" />
-          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" style={{ animationDelay: "200ms" }} />
-          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" style={{ animationDelay: "400ms" }} />
+        <div className="dori-pop flex items-center gap-1.5 self-start rounded-[6px_20px_20px_20px] bg-[#fff8ea] px-4 py-3.5" role="status">
+          <span className="mr-1.5 text-sm text-[#8a6a42]">물길 읽는 중</span>
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-[#f09a2b]" />
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-[#f09a2b]" style={{ animationDelay: "200ms" }} />
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-[#f09a2b]" style={{ animationDelay: "400ms" }} />
         </div>
       )}
 
       {result && (
         <>
-          <div data-testid="teaser-answer" className="dori-pop self-stretch rounded-[6px_22px_22px_22px] border border-brand-100 bg-white px-4 py-4 shadow-[0_6px_22px_rgba(109,68,204,0.14)]">
-            <p className="mb-2 font-cute text-[17px] text-brand-600">오늘의 도리 한마디</p>
+          <div data-testid="teaser-answer" className="dori-pop self-stretch rounded-[6px_22px_22px_22px] border border-[#f3d9a4]/80 bg-[#fff8ea] px-4 py-4 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+            <p className="mb-2 font-cute text-[17px] text-[#a8641a]">오늘의 도리 한마디</p>
             {parts && (
-              <p className="mb-2 text-[13px] font-semibold leading-relaxed text-slate-600 [word-break:keep-all]">
+              <p className="mb-2 text-[13px] font-semibold leading-relaxed text-[#6b5233] [word-break:keep-all]">
                 {parts.map((p, i) =>
                   p.hl ? (
-                    <mark key={i} className="rounded-sm bg-transparent px-0.5 font-bold text-slate-900" style={{ backgroundImage: "linear-gradient(transparent 50%, #f3dcff 50%)" }}>
+                    <mark key={i} className="rounded-sm bg-transparent px-0.5 font-bold text-[#3a2412]" style={{ backgroundImage: "linear-gradient(transparent 50%, #ffdc8a 50%)" }}>
                       {p.text}
                     </mark>
                   ) : (
@@ -280,8 +283,8 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                 )}
               </p>
             )}
-            <p data-testid="teaser-line" className="text-[16px] font-bold leading-relaxed text-slate-800 [word-break:keep-all]">“{result.line}”</p>
-            {tip && <p className="mt-3 rounded-2xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-sky-800 [word-break:keep-all]">{tip}</p>}
+            <p data-testid="teaser-line" className="text-[16px] font-bold leading-relaxed text-[#3a2412] [word-break:keep-all]">“{result.line}”</p>
+            {tip && <p className="mt-3 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-[#7a4a14] [word-break:keep-all]">{tip}</p>}
           </div>
 
           <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>
@@ -289,7 +292,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               type="button"
               data-testid="teaser-friends"
               onClick={scrollToFriends}
-              className="h-[52px] w-full rounded-[18px] bg-brand-500 font-cute text-[18px] text-white shadow-[0_6px_16px_rgba(128,87,224,0.35)] transition active:scale-[0.98]"
+              className="h-[52px] w-full rounded-[18px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] font-cute text-[18px] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98]"
             >
               더 궁금한 건 친구들한테 물어봐
             </button>
@@ -299,12 +302,12 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                   type="button"
                   data-testid="teaser-chat-login"
                   onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
-                  className="h-11 flex-1 rounded-2xl border border-brand-200 bg-white text-[13.5px] font-semibold text-brand-700 transition active:scale-[0.98]"
+                  className="h-11 flex-1 rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] text-[13.5px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
                 >
                   도리한테 이어서 묻기
                 </button>
               )}
-              <button type="button" onClick={again} className="h-11 flex-1 rounded-2xl border border-sky-200 bg-sky-50 text-[13.5px] font-semibold text-sky-700 transition active:scale-[0.98]">
+              <button type="button" onClick={again} className="h-11 flex-1 rounded-2xl border border-[#f3d9a4]/50 bg-white/10 text-[13.5px] font-semibold text-[#fff3d6] transition active:scale-[0.98]">
                 다른 생일로 보기
               </button>
             </div>
@@ -312,6 +315,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
         </>
       )}
 
+      </div>
     </section>
   );
 }
