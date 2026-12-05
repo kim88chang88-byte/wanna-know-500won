@@ -36,7 +36,7 @@ export default function ExamWelcomePopup() {
     <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/55 px-5" role="dialog" aria-modal="true" aria-label="2027 수험생 환영 안내" data-testid="exam-welcome-popup" onClick={close}>
       <div className="relative w-fit min-w-[260px] max-w-full animate-[betaPop_.4s_cubic-bezier(.2,1.3,.4,1)] overflow-hidden rounded-[22px] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/exam-welcome.webp" alt="2026년도 고생 많았어! 2027년도 도리와 함께 힘내보자" width={992} height={1346} className="mx-auto block h-auto max-h-[62dvh] w-auto max-w-[min(360px,100%)]" draggable={false} />
+        <img src="/images/exam-welcome.webp" alt="2026년도 고생 많았어! 2027년도 도리와 함께 힘내보자" width={910} height={1234} className="mx-auto block h-auto max-h-[62dvh] w-auto max-w-[min(360px,100%)]" draggable={false} />
         <div className="flex items-stretch border-t border-[#ece8f4]">
           <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 py-3.5 text-[13px] font-bold text-[#7a7590]">
             <input type="checkbox" checked={hideToday} onChange={(e) => setHideToday(e.target.checked)} className="h-4 w-4 accent-[#5a3fd0]" data-testid="exam-hide-today" />
