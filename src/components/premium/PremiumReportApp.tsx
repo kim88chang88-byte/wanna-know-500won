@@ -36,7 +36,7 @@ function PremiumProgress() {
   const stage = [...STAGES].reverse().find((x) => pct >= x.at) ?? STAGES[0];
   return (
     <div data-testid="premium-progress" className="mt-4">
-      <div role="progressbar" aria-label="미리보기 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+      <div role="progressbar" aria-label="미리보기 진행" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2.5 rounded-full bg-hanok-cream/10 overflow-hidden">
         <div className="h-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] transition-[width] duration-100 ease-out" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-2 text-center text-xs text-[#e8dfca]/80">

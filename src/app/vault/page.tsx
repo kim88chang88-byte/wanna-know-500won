@@ -11,19 +11,19 @@ export const metadata = {
 
 export default function VaultPage() {
   return (
-    <div className="min-h-screen bg-[#FBF7FF]">
-      <header className="border-b border-brand-100 bg-white/90">
+    <div className="min-h-screen bg-transparent">
+      <header className="border-b border-hanok-line/70 bg-hanok-cream/90">
         <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <BrandLink heading={false} />
-          <Link href="/" className="text-xs font-bold text-gray-500 hover:text-gray-700">
+          <Link href="/" className="text-xs font-bold text-hanok-muted hover:text-hanok-text">
             처음으로
           </Link>
         </div>
       </header>
       <main className="max-w-2xl mx-auto px-4 py-8 space-y-5">
         <div>
-          <h1 className="font-serifKr font-black text-2xl sm:text-3xl text-brand-700">내 보관함 📚</h1>
-          <p className="mt-2 text-sm text-slate-600">봤던 풀이가 여기에 모여. 다시 열어 볼 때는 추가 비용이 없어.</p>
+          <h1 className="font-serifKr font-black text-2xl sm:text-3xl text-hanok-brown">내 보관함 📚</h1>
+          <p className="mt-2 text-sm text-hanok-text">봤던 풀이가 여기에 모여. 다시 열어 볼 때는 추가 비용이 없어.</p>
         </div>
         <VaultApp />
       </main>

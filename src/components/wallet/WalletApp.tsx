@@ -23,9 +23,9 @@ function Need({ label, need, have }: { label: string; need: number; have: number
   const ok = have >= need;
   const times = Math.floor(have / need);
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 border border-brand-100">
+    <li className="flex items-center justify-between gap-3 rounded-xl bg-hanok-cream px-3.5 py-2.5 border border-hanok-line/70">
       <span className="text-sm font-bold text-slate-700">{label}</span>
-      <span className={`text-sm font-black ${ok ? "text-brand-700" : "text-slate-400"}`}>{ok ? `${times}번 가능` : `${pebbleText(need)} 필요`}</span>
+      <span className={`text-sm font-black ${ok ? "text-hanok-brown" : "text-hanok-muted"}`}>{ok ? `${times}번 가능` : `${pebbleText(need)} 필요`}</span>
     </li>
   );
 }
@@ -71,11 +71,11 @@ export default function WalletApp() {
     };
   }, []);
 
-  if (view.kind === "loading") return <p className="text-sm text-slate-500">지갑을 열고 있어…</p>;
+  if (view.kind === "loading") return <p className="text-sm text-hanok-muted">지갑을 열고 있어…</p>;
   if (view.kind === "login")
     return (
-      <div className="rounded-2xl border border-brand-100 bg-white p-5 space-y-3">
-        <p className="text-sm text-slate-600">로그인하면 내 조약돌과 진주를 볼 수 있어.</p>
+      <div className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 space-y-3">
+        <p className="text-sm text-hanok-text">로그인하면 내 조약돌과 진주를 볼 수 있어.</p>
         <LoginButtons className="flex flex-col gap-2.5" />
       </div>
     );
@@ -84,19 +84,19 @@ export default function WalletApp() {
   const { balance, items } = view;
   return (
     <div className="space-y-5" data-testid="wallet-page">
-      <section className="rounded-2xl border border-brand-100 bg-white p-5 text-center space-y-1">
-        <p className="text-xs font-bold text-slate-500">내 잔액</p>
-        <p className="font-serifKr font-black text-3xl text-brand-700" data-testid="wallet-total">{pebbleText(balance)}</p>
-        <p className="text-sm text-slate-600">{(balance * 500).toLocaleString("ko-KR")}원 어치</p>
-        <p className="text-xs text-slate-400">조약돌 6개가 모이면 진주 1개로 묶어서 보여줘</p>
-        <button type="button" onClick={() => setPayOpen(true)} className="mt-3 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-black text-white active:scale-95">
+      <section className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 text-center space-y-1">
+        <p className="text-xs font-bold text-hanok-muted">내 잔액</p>
+        <p className="font-serifKr font-black text-3xl text-hanok-brown" data-testid="wallet-total">{pebbleText(balance)}</p>
+        <p className="text-sm text-hanok-text">{(balance * 500).toLocaleString("ko-KR")}원 어치</p>
+        <p className="text-xs text-hanok-muted">조약돌 6개가 모이면 진주 1개로 묶어서 보여줘</p>
+        <button type="button" onClick={() => setPayOpen(true)} className="mt-3 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-6 py-2.5 text-sm font-black text-hanok-ink active:scale-95">
           충전하기
         </button>
       </section>
 
-      <section className="rounded-2xl border border-pink-100 bg-white p-4 space-y-1">
+      <section className="rounded-2xl border border-pink-100 bg-hanok-cream p-4 space-y-1">
         <p className="text-sm font-black text-slate-700">오늘의 무료 뽑기</p>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-hanok-text">
           오늘 무료 {freeLeft}회 남음{tickets > 0 ? ` · 보너스 뽑기권 ${tickets}장` : ""}
         </p>
       </section>
@@ -113,16 +113,16 @@ export default function WalletApp() {
       <section className="space-y-2">
         <h2 className="text-sm font-black text-slate-700">최근 내역</h2>
         {items.length === 0 ? (
-          <p className="rounded-xl bg-white border border-brand-100 p-4 text-sm text-slate-500">아직 내역이 없어.</p>
+          <p className="rounded-xl bg-hanok-cream border border-hanok-line/70 p-4 text-sm text-hanok-muted">아직 내역이 없어.</p>
         ) : (
-          <ul className="divide-y divide-brand-100 rounded-xl border border-brand-100 bg-white">
+          <ul className="divide-y divide-hanok-line/60 rounded-xl border border-hanok-line/70 bg-hanok-cream">
             {items.map((it, i) => (
               <li key={`${it.at}-${i}`} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-slate-700">{it.label}</span>
-                  <span className="block text-[11px] text-slate-400">{when(it.at)}</span>
+                  <span className="block text-[11px] text-hanok-muted">{when(it.at)}</span>
                 </span>
-                <span className={`shrink-0 text-sm font-black ${it.delta > 0 ? "text-emerald-600" : "text-slate-500"}`}>
+                <span className={`shrink-0 text-sm font-black ${it.delta > 0 ? "text-emerald-600" : "text-hanok-muted"}`}>
                   {it.delta > 0 ? "+" : "−"}
                   {pebbleText(Math.abs(it.delta))}
                 </span>
@@ -132,7 +132,7 @@ export default function WalletApp() {
         )}
       </section>
 
-      <p className="text-xs text-slate-500 leading-relaxed">무료로 받는 방법: 정성 후기(월 2개) · 친구 초대 · 도장 3일 연속</p>
+      <p className="text-xs text-hanok-muted leading-relaxed">무료로 받는 방법: 정성 후기(월 2개) · 친구 초대 · 도장 3일 연속</p>
 
       {payOpen && (
         <PurchaseModal

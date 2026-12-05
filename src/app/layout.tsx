@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#FFF8FC] text-[#2A2140] font-sans antialiased selection:bg-brand-200">{children}
+      <body className="bg-hanok-cream text-hanok-ink font-sans antialiased selection:bg-hanok-line">{children}
         <ClickBubbles />
       </body>
     </html>
