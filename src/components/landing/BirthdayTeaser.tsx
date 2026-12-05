@@ -91,6 +91,8 @@ function scrollToFriends() {
  */
 export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 이 한마디를 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx) => void } = {}) {
   const [value, setValue] = useState("");
+  const [lunar, setLunar] = useState(false);
+  const [leap, setLeap] = useState(false);
   const [time, setTime] = useState("");
   const [showTime, setShowTime] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -119,13 +121,13 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       hour = Number(t[1]);
       minute = Number(t[2]);
     }
-    setAsked(`${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일${hour !== undefined ? ` ${time}` : ""}`);
+    setAsked(`${lunar ? `음력 ${leap ? "윤" : ""}` : ""}${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일${hour !== undefined ? ` ${time}` : ""}`);
     setState("loading");
     try {
       const res = await fetch("/api/daily/try", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), hour, minute }),
+        body: JSON.stringify({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), hour, minute, calendar: lunar ? "lunar" : "solar", isLeapMonth: lunar && leap }),
       });
       const data = (await res.json().catch(() => null)) as (Teaser & { error?: string }) | null;
       if (!res.ok || !data?.line) throw new Error(data?.error ?? "");
@@ -143,6 +145,8 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
     setResult(null);
     setAsked(null);
     setValue("");
+    setLunar(false);
+    setLeap(false);
     setTime("");
     setState("idle");
   }
@@ -153,14 +157,40 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
 
   const formEl = (
         <form onSubmit={submit} className="flex flex-col gap-2 rounded-[26px] border border-[#f3d9a4]/80 bg-[#fff8ea]/90 p-3 shadow-[0_8px_30px_rgba(58,36,18,0.45)] backdrop-blur-md">
+          <div className="flex items-center gap-2 px-0.5">
+            <div role="group" aria-label="양력 음력 선택" className="flex rounded-full bg-[#fdefd0] p-0.5">
+              {([false, true] as const).map((isLunar) => (
+                <button
+                  key={String(isLunar)}
+                  type="button"
+                  data-testid={isLunar ? "teaser-cal-lunar" : "teaser-cal-solar"}
+                  aria-pressed={lunar === isLunar}
+                  disabled={loading}
+                  onClick={() => {
+                    setLunar(isLunar);
+                    if (!isLunar) setLeap(false);
+                  }}
+                  className={`h-8 rounded-full px-4 text-[13.5px] font-bold transition ${lunar === isLunar ? "bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[#4a2a0c] shadow-sm" : "text-[#8a6a42]"}`}
+                >
+                  {isLunar ? "음력" : "양력"}
+                </button>
+              ))}
+            </div>
+            {lunar && (
+              <label className="flex items-center gap-1.5 text-[13px] font-semibold text-[#7a4a14]">
+                <input type="checkbox" data-testid="teaser-leap" checked={leap} onChange={(e) => setLeap(e.target.checked)} className="h-4 w-4 accent-[#f09a2b]" />
+                윤달이야
+              </label>
+            )}
+          </div>
           <div className="flex gap-2">
             <input
               type="text"
               inputMode="numeric"
               autoComplete="off"
-              aria-label="생년월일 (양력)"
+              aria-label={lunar ? "생년월일 (음력)" : "생년월일 (양력)"}
               data-testid="teaser-date"
-              placeholder="생일  예) 2000-01-01"
+              placeholder={lunar ? "음력 생일  예) 2000-01-01" : "생일  예) 2000-01-01"}
               maxLength={10}
               value={value}
               disabled={loading}
