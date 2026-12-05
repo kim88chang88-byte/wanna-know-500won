@@ -101,16 +101,16 @@ export function roomLook(ctx: ChatCtx, day = ""): { title: string; chip: string;
 
 /** 방 목록 맨 왼쪽에 보여 줄 도유사주 동물 얼굴 (주제로 정해요) */
 export function roomAnimal(ctx: ChatCtx): string {
-  const img = (n: string) => `/images/animal-${n}.webp`;
-  if (ctx.kind === "daily") return img("otter");
-  if (ctx.kind === "compat") return img("panda-wedding");
-  if (ctx.premium) return img("otter-awakened");
-  if (isStudyRoom(ctx)) return img("otter-newyear");
+  const img = (n: string) => `/images/${n}.webp`;
+  if (ctx.kind === "daily") return img("animal-otter");
+  if (ctx.kind === "compat") return img("friend-pair");
+  if (ctx.premium) return img("animal-otter-awakened");
+  if (isStudyRoom(ctx)) return img("friend-dori");
   const t = topicLine(ctx.summary);
-  if (/연애|결혼/.test(t)) return img("panda-couple");
-  if (/재물/.test(t)) return img("rabbit-rich");
-  if (/건강/.test(t)) return img("fox-run");
-  return img("dragon");
+  if (/연애|결혼/.test(t)) return img("friend-panda");
+  if (/재물/.test(t)) return img("friend-rabbit");
+  if (/건강/.test(t)) return img("friend-fox");
+  return img("friend-dragon");
 }
 
 /** 방 목록 카드의 주제 색 (색 띠·동물 링·이름 앞 점) */
