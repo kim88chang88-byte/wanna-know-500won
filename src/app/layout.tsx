@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   icons: { icon: "/images/logo.png", apple: "/images/apple-logo.png" },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "ko_KR", images: [{ url: "/images/hero.jpg", alt: "궁금하면 500원! 수달 도사 도리의 오늘의 운세" }] },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "ko_KR", images: [{ url: "/images/og-share.jpg", width: 1200, height: 630, alt: "별을 건네며 웃는 수달 도사 도리" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/images/og-share.jpg"] },
 };
 
 export const viewport: Viewport = {
