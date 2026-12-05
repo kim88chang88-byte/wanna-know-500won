@@ -153,11 +153,11 @@ const NAME_LEAD = /^([가-힣]{1,4}[아야]),\s*(.+)$/s;
 function Highlight({ text }: { text: string }) {
   const m = NAME_LEAD.exec(text);
   if (!m) {
-    return <mark className="bg-transparent bg-[linear-gradient(transparent_62%,#f3dcff_62%)] font-extrabold text-brand-700">{text}</mark>;
+    return <mark className="bg-transparent bg-[linear-gradient(transparent_62%,#f3dcff_62%)] font-extrabold text-hanok-brown">{text}</mark>;
   }
   return (
     <span data-testid="name-highlight">
-      <b className="font-extrabold text-brand-600">{m[1]},</b>{" "}
+      <b className="font-extrabold text-hanok-brown">{m[1]},</b>{" "}
       <mark className="rounded-[3px] bg-[#ffe9a8] px-[3px] py-px font-bold text-[#2A2140]">{m[2]}</mark>
     </span>
   );
@@ -185,11 +185,11 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
   const cur = list[Math.min(sel, list.length - 1)];
   return (
     <figure data-testid="outfit-card" className="mx-auto mt-2 w-full max-w-[300px] rounded-2xl bg-[#fffdf6] p-3 text-center shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
-      <p className="mb-2 text-[15px] font-bold text-gray-900">이렇게 입어 보면 어때?</p>
+      <p className="mb-2 text-[15px] font-bold text-hanok-ink">이렇게 입어 보면 어때?</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={outfitSrc(cur.key)} alt={cur.name} className="mx-auto w-full max-w-[250px] rounded-[14px]" loading="lazy" />
-      <figcaption className="mt-2 text-[13px] font-bold leading-snug text-gray-900">{cur.name}</figcaption>
-      <p className="mt-0.5 text-[11.5px] text-[#8a7fa8]">{cur.cols} · {cur.mood}</p>
+      <figcaption className="mt-2 text-[13px] font-bold leading-snug text-hanok-ink">{cur.name}</figcaption>
+      <p className="mt-0.5 text-[11.5px] text-hanok-muted">{cur.cols} · {cur.mood}</p>
       {!pick.exact && pick.near && <p className="mt-1 text-[11.5px] text-[#7a4fd6]">&lsquo;{pick.fam}&rsquo; 코디는 없어서 비슷한 &lsquo;{pick.near}&rsquo; 계열로 보여 줘</p>}
       {list.length > 1 && (
         <div className="mt-2 flex justify-center gap-2" role="group" aria-label="다른 코디 보기">
@@ -201,7 +201,7 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
           ))}
         </div>
       )}
-      <p className="mt-2 text-[11px] text-[#8a7fa8]">예시 이미지는 도리가 입혀 본 모습이야. 실제 옷 색은 조금 다를 수 있어.</p>
+      <p className="mt-2 text-[11px] text-hanok-muted">예시 이미지는 도리가 입혀 본 모습이야. 실제 옷 색은 조금 다를 수 있어.</p>
     </figure>
   );
 }
@@ -588,15 +588,15 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
   return (
     <div
-      className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-gradient-to-b from-[#fff1f8] via-[#f5eeff] to-[#eaf2ff]"
+      className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-gradient-to-b from-hanok-cream via-[#fdf1d8] to-[#fbe9c9]"
       style={{ height: vh ? `${vh}px` : "100dvh" }}
     >
       {/* 둥둥 떠다니는 물방울(장식) */}
-      <span aria-hidden="true" className="pointer-events-none absolute -left-6 top-[38%] h-24 w-24 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#c9b6ff22)]" />
-      <span aria-hidden="true" className="pointer-events-none absolute right-4 top-[26%] h-12 w-12 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#c9b6ff22)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute -left-6 top-[38%] h-24 w-24 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#f3d9a455)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute right-4 top-[26%] h-12 w-12 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#f3d9a455)]" />
 
-      <header className="z-20 flex items-center gap-2.5 border-b border-brand-100 bg-white/80 px-3 py-2.5 backdrop-blur">
-        <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full text-xl text-gray-600 hover:bg-gray-100">
+      <header className="z-20 flex items-center gap-2.5 border-b border-hanok-line/70 bg-hanok-cream/80 px-3 py-2.5 backdrop-blur">
+        <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </button>
         <div className="relative h-[42px] w-[42px] shrink-0">
@@ -604,15 +604,15 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <i aria-hidden="true" className="absolute -bottom-px -right-px h-[11px] w-[11px] rounded-full border-2 border-white bg-emerald-400" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight text-gray-900">도유 상담실</p>
-          <p className="text-[11px] text-[#8a7fa8]">초승달 아래 고민 상담 중</p>
+          <p className="font-bold leading-tight text-hanok-ink">도유 상담실</p>
+          <p className="text-[11px] text-hanok-muted">초승달 아래 고민 상담 중</p>
         </div>
         <div className="relative">
-          <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-gray-600 hover:bg-gray-100">
+          <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-hanok-text hover:bg-hanok-sand">
             ⋯
           </button>
           {menuOpen && (
-            <div role="menu" className="absolute right-0 top-10 z-30 min-w-[180px] rounded-xl border border-brand-100 bg-white p-1 text-[13px] shadow-lg">
+            <div role="menu" className="absolute right-0 top-10 z-30 min-w-[180px] rounded-xl border border-hanok-line/70 bg-hanok-cream p-1 text-[13px] shadow-lg">
               <button
                 type="button"
                 role="menuitem"
@@ -620,7 +620,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                   setMenuOpen(false);
                   setMemOpen(true);
                 }}
-                className="w-full rounded-lg px-3 py-2 text-left font-bold text-brand-600 hover:bg-brand-50"
+                className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand"
               >
                 🧠 도리가 기억하는 것
               </button>
@@ -631,7 +631,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       {memOpen && <MemorySheet onClose={() => setMemOpen(false)} />}
 
       {/* 도리가 기억하고 있는 풀이 */}
-      <div className="z-10 mx-3.5 mt-2.5 overflow-hidden rounded-2xl border border-brand-200 bg-white/70 text-xs text-brand-700">
+      <div className="z-10 mx-3.5 mt-2.5 overflow-hidden rounded-2xl border border-hanok-line bg-hanok-cream/70 text-xs text-hanok-brown">
         <button
           type="button"
           onClick={() => summaryLines.length > 0 && setCtxOpen((o) => !o)}
@@ -642,10 +642,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <span className="flex-1">
             <b className="font-extrabold">{label.name}</b>를 기억하고 있어
           </span>
-          {summaryLines.length > 0 && <span aria-hidden="true" className={`text-[#a99bd0] transition-transform ${ctxOpen ? "rotate-180" : ""}`}>⌄</span>}
+          {summaryLines.length > 0 && <span aria-hidden="true" className={`text-hanok-muted transition-transform ${ctxOpen ? "rotate-180" : ""}`}>⌄</span>}
         </button>
         {ctxOpen && (
-          <ul className="space-y-1 border-t border-brand-100 px-3 py-2 text-[11.5px] leading-relaxed text-gray-600">
+          <ul className="space-y-1 border-t border-hanok-line/70 px-3 py-2 text-[11.5px] leading-relaxed text-hanok-text">
             {summaryLines.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
@@ -665,7 +665,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         aria-live="polite"
         aria-label="도리와의 대화"
       >
-        <p className="mx-auto w-fit rounded-full border border-brand-100 bg-white/60 px-3 py-1 text-[11px] text-[#8a7fa8]">오늘 · 도리의 달빛 서재에서 🌙</p>
+        <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · 도리의 달빛 서재에서 🌙</p>
         <DoriRow face={face} text={greetingFor(ctx)} />
         <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -677,7 +677,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         {msgs.map((m, i) => {
           if (m.log) {
             const t = new Date(m.at).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit", hour12: true });
-            return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-[#8a7fa8]/10 px-3 py-1 text-[11.5px] text-[#8a7fa8]">{m.text} · {t}</p>;
+            return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-[#8a7fa8]/10 px-3 py-1 text-[11.5px] text-hanok-muted">{m.text} · {t}</p>;
           }
           if (m.role === "user") return <UserRow key={i} text={m.text} at={m.at} />;
           const live = typing?.idx === i;
@@ -695,21 +695,21 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 m.error ? (
                   <>
                   <span data-testid="abnormal-sticker" className="-rotate-2 whitespace-nowrap rounded-[7px] bg-[#e8590c] px-2.5 py-[3px] text-[11px] font-extrabold text-white shadow">⚠ 비정상 답변</span>
-                  <span className="text-[11px] text-[#8a7fa8]">질문은 쓰지 않았어요.</span>
+                  <span className="text-[11px] text-hanok-muted">질문은 쓰지 않았어요.</span>
                   <button type="button" onClick={retry} className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 active:scale-95">
                     ↻ 다시 보내기
                   </button>
                   </>
                 ) : live ? null : (
                   <>
-                    <button type="button" onClick={() => void copy(plainAnswer(m.text), i)} className="rounded-full border border-brand-100 bg-white/70 px-2.5 py-1 text-[11px] text-[#8a7fa8] active:scale-95">
+                    <button type="button" onClick={() => void copy(plainAnswer(m.text), i)} className="rounded-full border border-hanok-line/70 bg-hanok-cream/70 px-2.5 py-1 text-[11px] text-hanok-muted active:scale-95">
                       {copied === i ? "✓ 복사했어" : "📋 복사"}
                     </button>
                     <button
                       type="button"
                       aria-pressed={m.liked === true}
                       onClick={() => setMsgs((all) => all.map((x, k) => (k === i ? { ...x, liked: !x.liked } : x)))}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] active:scale-95 ${m.liked ? "border-brand-300 bg-brand-100 font-bold text-brand-700" : "border-brand-100 bg-white/70 text-[#8a7fa8]"}`}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] active:scale-95 ${m.liked ? "border-hanok-line bg-hanok-line/50 font-bold text-hanok-brown" : "border-hanok-line/70 bg-hanok-cream/70 text-hanok-muted"}`}
                     >
                       👍 도움 됐어
                     </button>
@@ -723,7 +723,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             {m.links && m.links.length > 0 && !live && !m.error && (
               <div className="ml-11 flex flex-wrap gap-1.5" data-testid="reply-links">
                 {m.links.map((l) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-500 px-3.5 py-1.5 text-[12.5px] font-extrabold text-white shadow-sm active:scale-95">
+                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-ink shadow-sm active:scale-95">
                     📍 {l.label}
                   </a>
                 ))}
@@ -732,11 +732,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             {!live && !m.error && !busy && i === msgs.length - 1 && leftNow > 0 && m.choices && m.choices.length === 2 && (
               <div className="ml-11 flex flex-wrap gap-1.5" aria-label="도리 질문에 답하기" data-testid="reply-choices">
                 {m.choices.map((c) => (
-                  <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-[12.5px] font-bold text-brand-700 shadow-sm active:scale-95">
+                  <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-bold text-hanok-brown shadow-sm active:scale-95">
                     {c}
                   </button>
                 ))}
-              {m.clarify && <p className="basis-full text-[10.5px] text-slate-400" data-testid="clarify-free">골라 주면 도리가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
+              {m.clarify && <p className="basis-full text-[10.5px] text-hanok-muted" data-testid="clarify-free">골라 주면 도리가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
               </div>
             )}
             </Fragment>
@@ -745,48 +745,48 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         {busy && (
           <div className="flex items-start gap-2" role="status" aria-label="도리가 답을 쓰는 중">
             <span className="w-9 shrink-0" />
-            <div className="inline-flex gap-1 rounded-[4px_18px_18px_18px] bg-white px-4 py-3.5 shadow-[0_2px_10px_#5a36a814]">
+            <div className="inline-flex gap-1 rounded-[4px_18px_18px_18px] bg-hanok-cream px-4 py-3.5 shadow-[0_2px_10px_rgba(58,36,18,0.1)]">
               {[0, 150, 300].map((d) => (
-                <i key={d} className="block h-[7px] w-[7px] rounded-full bg-brand-300 motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+                <i key={d} className="block h-[7px] w-[7px] rounded-full bg-hanok-amber-light motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
               ))}
             </div>
           </div>
         )}
         {showEnd && (
           <section className="rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
-            <p className="text-[15px] font-bold text-gray-900">오늘의 무료 질문은 여기까지야 🌙</p>
+            <p className="text-[15px] font-bold text-hanok-ink">오늘의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
               도리가 더 들여다보고 싶은 얘기가 남았다면,
               <br />
               조약돌 하나로 질문을 5번 더 할 수 있어.
             </p>
-            <button type="button" onClick={askBuy} className="mx-auto mt-3 block rounded-full bg-gradient-to-br from-brand-500 to-[#c24fe0] px-6 py-2.5 text-sm font-extrabold text-white shadow active:scale-[0.98]">
+            <button type="button" onClick={askBuy} className="mx-auto mt-3 block rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-6 py-2.5 text-sm font-extrabold text-hanok-ink shadow active:scale-[0.98]">
               <CoinIcon /> 조약돌 하나로 5번 더 물어보기
             </button>
-            <button type="button" onClick={onBack} className="mt-2 text-xs font-bold text-brand-600">
+            <button type="button" onClick={onBack} className="mt-2 text-xs font-bold text-hanok-brown">
               대화 목록으로
             </button>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#8a7fa8]">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
           </section>
         )}
       </div>
 
       {jump && (
-        <button type="button" onClick={() => toBottom()} className="absolute bottom-[8.5rem] left-1/2 z-20 -translate-x-1/2 rounded-full bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-lg active:scale-95">
+        <button type="button" onClick={() => toBottom()} className="absolute bottom-[8.5rem] left-1/2 z-20 -translate-x-1/2 rounded-full bg-hanok-ink px-4 py-2 text-xs font-bold text-white shadow-lg active:scale-95">
           새 답변 ↓
         </button>
       )}
       {cheer !== null && (
-        <div role="status" data-testid="refill-cheer" className="absolute left-3 right-3 top-3 z-40 flex animate-[cheerIn_.45s_ease-out] items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-[0_6px_24px_rgba(0,0,0,0.22)]">
+        <div role="status" data-testid="refill-cheer" className="absolute left-3 right-3 top-3 z-40 flex animate-[cheerIn_.45s_ease-out] items-center gap-3 rounded-2xl bg-hanok-cream px-3.5 py-3 shadow-[0_6px_24px_rgba(0,0,0,0.22)]">
           <span aria-hidden="true" className="text-[26px]">🎉</span>
           <div>
-            <b className="block text-[13px] text-gray-900">질문 {cheer}개가 충전됐어!</b>
-            <span className="text-xs text-slate-500">조약돌 1개로 도리에게 {cheer}번 더 물어볼 수 있어</span>
+            <b className="block text-[13px] text-hanok-ink">질문 {cheer}개가 충전됐어!</b>
+            <span className="text-xs text-hanok-muted">조약돌 1개로 도리에게 {cheer}번 더 물어볼 수 있어</span>
           </div>
         </div>
       )}
       {note && (
-        <p role="status" className="absolute bottom-[8.5rem] left-1/2 z-30 w-max max-w-[88%] -translate-x-1/2 rounded-full bg-gray-900/90 px-4 py-2 text-center text-xs text-white shadow-lg">
+        <p role="status" className="absolute bottom-[8.5rem] left-1/2 z-30 w-max max-w-[88%] -translate-x-1/2 rounded-full bg-hanok-ink/95 px-4 py-2 text-center text-xs text-white shadow-lg">
           {note}
         </p>
       )}
@@ -794,7 +794,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       {!readOnly && leftNow > 0 && !busy && !typingNow && chips.length > 0 && (
         <div className="z-10 flex gap-[7px] overflow-x-auto px-3.5 pb-2 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="추천 질문">
           {chips.map((c) => (
-            <button key={c} type="button" onClick={() => void send(c)} className="shrink-0 whitespace-nowrap rounded-full border border-brand-200 bg-white px-3.5 py-2 text-[12.5px] font-semibold text-brand-700 shadow-sm active:scale-95">
+            <button key={c} type="button" onClick={() => void send(c)} className="shrink-0 whitespace-nowrap rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-2 text-[12.5px] font-semibold text-hanok-brown shadow-sm active:scale-95">
               {c}
             </button>
           ))}
@@ -802,10 +802,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       )}
 
       {readOnly ? (
-        <div data-testid="past-daily-note" role="status" className="z-20 border-t border-brand-100 bg-white/90 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 text-center">
+        <div data-testid="past-daily-note" role="status" className="z-20 border-t border-hanok-line/70 bg-hanok-cream/90 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 text-center">
           <p className="text-[13px] leading-relaxed text-[#6b5f8f]">{readOnlyNote}</p>
           {onToday && (
-            <button type="button" onClick={onToday} className="mt-2.5 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-extrabold text-white active:scale-95">
+            <button type="button" onClick={onToday} className="mt-2.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-5 py-2.5 text-sm font-extrabold text-hanok-ink active:scale-95">
               🌙 오늘의 한마디로 이어 묻기
             </button>
           )}
@@ -817,14 +817,14 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           void send(input);
         }}
         data-no-click-fx=""
-        className="z-20 border-t border-brand-100 bg-white/85 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur"
+        className="z-20 border-t border-hanok-line/70 bg-hanok-cream/85 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur"
       >
-        <div className="mx-1 mb-1.5 flex items-center justify-between gap-2 text-[11px] text-[#8a7fa8]">
+        <div className="mx-1 mb-1.5 flex items-center justify-between gap-2 text-[11px] text-hanok-muted">
           <span className="min-w-0">
-            ❄️ 질문 <b className="text-gray-800">{leftNow}번</b> 남았어
+            ❄️ 질문 <b className="text-hanok-ink">{leftNow}번</b> 남았어
             <span className="ml-2 text-[#b08722]"><CoinIcon /> 조약돌 {coins}개</span>
             {skipBuyAsk && (
-              <button type="button" data-testid="skip-buy-off" onClick={() => setSkipPref(false)} className="ml-2 text-[10.5px] text-slate-400 underline underline-offset-2">
+              <button type="button" data-testid="skip-buy-off" onClick={() => setSkipPref(false)} className="ml-2 text-[10.5px] text-hanok-muted underline underline-offset-2">
                 확인 다시 켜기
               </button>
             )}
@@ -840,19 +840,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             type="button"
             onClick={() => void copyAll()}
             disabled={msgs.length === 0}
-            className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-3.5 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95 disabled:opacity-40"
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow-[0_1px_4px_rgba(58,36,18,0.15)] active:scale-95 disabled:opacity-40"
           >
             📋 대화 내용 복사
           </button>
           {leftNow > 0 ? (
             <button type="button" onClick={() => setPopOpen(true)} aria-label="인기질문 보기" className="-my-1 py-1 active:scale-95">
               <span className="flex h-8 items-center gap-[5px] rounded-full border border-[#ef6a7d] bg-gradient-to-b from-[#e8485c] to-[#d12f45] px-[3px] text-[12.5px] font-bold text-white shadow-[0_2px_6px_rgba(209,47,69,0.3)]">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hanok-cream">
                   <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 4.6 2.4 8.2 3.2 8.8.6.5 4.2 1.4 6.8 1.2-2.6.2-6.2.7-6.8 1.2-.8.6-2.4 4.2-3.2 8.8-.8-4.6-2.4-8.2-3.2-8.8-.6-.5-4.2-1-6.8-1.2 2.6-.2 6.2-.7 6.8-1.2C9.6 10.2 11.2 6.6 12 2z" fill="#d12f45" /></svg>
                 </span>
                 <span>인기질문</span>
                 <span className="rounded-full bg-[#fdecef] px-1.5 py-[2px] text-[9.5px] font-bold leading-none text-[#c42a40]">HOT</span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hanok-cream">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#d12f45" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
                 </span>
               </span>
@@ -860,15 +860,15 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           ) : <span />}
         </div>
         {about && !readOnly && (
-          <div data-testid="about-banner" role="status" className="z-10 mx-1 mb-2 flex items-center gap-1.5 rounded-full border-2 border-brand-500 bg-white py-1 pl-2.5 pr-1.5 text-xs text-gray-800 shadow-[0_2px_8px_rgba(122,79,214,0.14)]">
+          <div data-testid="about-banner" role="status" className="z-10 mx-1 mb-2 flex items-center gap-1.5 rounded-full border-2 border-hanok-amber bg-hanok-cream py-1 pl-2.5 pr-1.5 text-xs text-hanok-ink shadow-[0_2px_8px_rgba(58,36,18,0.12)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/swap-person.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] shrink-0 select-none" draggable={false} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="shrink-0 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-extrabold text-white">다른 사람</span>
+              <span className="shrink-0 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10px] font-extrabold text-hanok-ink">다른 사람</span>
               <b className="min-w-0 truncate text-[13px]">{about.name}</b>
-              <span className="shrink-0 text-[11px] text-gray-500">사주로 상담 중</span>
+              <span className="shrink-0 text-[11px] text-hanok-muted">사주로 상담 중</span>
             </span>
-            <button type="button" onClick={() => setAboutOpen(true)} className="shrink-0 rounded-full border border-brand-300 px-2.5 py-1.5 text-[12px] font-bold text-brand-600 active:scale-95">
+            <button type="button" onClick={() => setAboutOpen(true)} className="shrink-0 rounded-full border border-hanok-line px-2.5 py-1.5 text-[12px] font-bold text-hanok-brown active:scale-95">
               다른 사람으로 바꾸기
             </button>
             <button
@@ -880,7 +880,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 setAbout(null);
                 setMsgs((m) => [...m, { role: "dori", text: "다시 네 사주로 볼게", at: Date.now(), log: true }]);
               }}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-base text-gray-500 active:scale-95"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-base text-hanok-muted active:scale-95"
             >
               ✕
             </button>
@@ -891,7 +891,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             type="button"
             data-testid="about-open"
             onClick={() => setAboutOpen(true)}
-            className="mx-1 mb-2 flex w-[calc(100%-0.5rem)] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-brand-500 bg-white px-2 py-1.5 text-[12.5px] font-extrabold text-brand-600 shadow-[0_1px_4px_rgba(107,63,201,0.18)] active:scale-95"
+            className="mx-1 mb-2 flex w-[calc(100%-0.5rem)] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-2 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow-[0_1px_4px_rgba(58,36,18,0.15)] active:scale-95"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/swap-person-btn.webp" alt="" width={24} height={24} className="h-6 w-6 shrink-0 select-none" draggable={false} />
@@ -912,20 +912,20 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             rows={1}
             placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : "도리에게 고민을 적어봐…"}
             aria-label="도리에게 보낼 질문"
-            className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-brand-200 bg-white px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-brand-400 disabled:bg-[#f3f0fa]"
+            className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-brand-400 disabled:bg-[#f3f0fa]"
           />
           <button
             type="submit"
             aria-label="보내기"
             disabled={busy || typingNow || !input.trim()}
-            className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_4px_12px_#8057e055] transition active:scale-95 disabled:bg-none disabled:bg-[#e5defa] disabled:shadow-none"
+            className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink shadow-[0_4px_12px_rgba(240,154,43,0.5)] transition active:scale-95 disabled:bg-none disabled:bg-hanok-line disabled:shadow-none"
           >
             <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
               <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z" />
             </svg>
           </button>
         </div>
-        {input.length > MSG_MAX - 60 && <p className="mr-2 mt-1 text-right text-[10px] text-[#a99bd0]">{input.length}/{MSG_MAX}</p>}
+        {input.length > MSG_MAX - 60 && <p className="mr-2 mt-1 text-right text-[10px] text-hanok-muted">{input.length}/{MSG_MAX}</p>}
       </form>
       )}
       {aboutOpen && (
@@ -978,25 +978,25 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       )}
       {buyOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-6" onClick={() => !buying && setBuyOpen(false)}>
-          <div role="alertdialog" aria-modal="true" aria-label="조약돌로 질문 더하기" onClick={(e) => e.stopPropagation()} className="w-full max-w-[320px] rounded-2xl bg-white px-5 py-5 text-center shadow-xl">
-            <p className="text-[15px] font-bold leading-relaxed text-gray-900">조약돌 하나로 질문 5개를 더 할까?</p>
-            <p className="mt-1 text-xs text-slate-500">내 조약돌: {coins}개 {coins === 0 && "· 조약돌이 없어"}</p>
+          <div role="alertdialog" aria-modal="true" aria-label="조약돌로 질문 더하기" onClick={(e) => e.stopPropagation()} className="w-full max-w-[320px] rounded-2xl bg-hanok-cream px-5 py-5 text-center shadow-xl">
+            <p className="text-[15px] font-bold leading-relaxed text-hanok-ink">조약돌 하나로 질문 5개를 더 할까?</p>
+            <p className="mt-1 text-xs text-hanok-muted">내 조약돌: {coins}개 {coins === 0 && "· 조약돌이 없어"}</p>
             {coins > 0 && (
-              <label data-testid="skip-buy-ask" className="mt-3 flex cursor-pointer items-center justify-center gap-1.5 text-xs text-slate-500">
+              <label data-testid="skip-buy-ask" className="mt-3 flex cursor-pointer items-center justify-center gap-1.5 text-xs text-hanok-muted">
                 <input type="checkbox" checked={rememberSkip} onChange={(e) => setRememberSkip(e.target.checked)} className="h-3.5 w-3.5 accent-[#7a4fd6]" />
-                앞으로 묻지 않기 <span className="text-[10.5px] text-slate-400">(누르면 바로 조약돌 1개 써)</span>
+                앞으로 묻지 않기 <span className="text-[10.5px] text-hanok-muted">(누르면 바로 조약돌 1개 써)</span>
               </label>
             )}
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setBuyOpen(false)} disabled={buying} className="flex-1 rounded-full border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-600">
+              <button type="button" onClick={() => setBuyOpen(false)} disabled={buying} className="flex-1 rounded-full border border-slate-300 bg-hanok-cream py-2.5 text-sm font-bold text-slate-600">
                 아니, 괜찮아
               </button>
               {coins === 0 ? (
-                <button type="button" onClick={() => { setBuyOpen(false); setPayOpen(true); }} className="flex-1 rounded-full bg-brand-500 py-2.5 text-sm font-bold text-white">
+                <button type="button" onClick={() => { setBuyOpen(false); setPayOpen(true); }} className="flex-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-sm font-bold text-hanok-ink">
                   조약돌 사러 갈래
                 </button>
               ) : (
-                <button type="button" onClick={() => { if (rememberSkip) setSkipPref(true); void buy(); }} disabled={buying} className="flex-1 rounded-full bg-brand-500 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                <button type="button" onClick={() => { if (rememberSkip) setSkipPref(true); void buy(); }} disabled={buying} className="flex-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-sm font-bold text-hanok-ink disabled:opacity-50">
                   {buying ? "쓰는 중이야…" : "응, 더 해볼래"}
                 </button>
               )}
@@ -1024,7 +1024,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 /** 방마다 정해진 동물 얼굴 (둥글게 잘라 얼굴이 보이게 키워요) */
 function AnimalFace({ src, color, size }: { src: string; color: string; size: number }) {
   return (
-    <span className="relative inline-block shrink-0 overflow-hidden rounded-full bg-brand-50" style={{ width: size, height: size, boxShadow: `0 0 0 1.5px #fff, 0 0 0 3px ${color}` }} aria-hidden="true">
+    <span className="relative inline-block shrink-0 overflow-hidden rounded-full bg-hanok-sand" style={{ width: size, height: size, boxShadow: `0 0 0 1.5px #fff, 0 0 0 3px ${color}` }} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" className="h-full w-full origin-[50%_30%] scale-[1.35] object-cover object-[50%_22%]" />
     </span>
@@ -1041,14 +1041,14 @@ function MemoCard({ memo }: { memo: ChatMemo }) {
         <div key={k} className="border-b border-dashed border-[#eadfb8] py-[3px] text-[12.5px]">
           <div className="flex justify-between gap-2.5">
             <span className="shrink-0 text-[#8a7a52]">{k}</span>
-            <em className="text-right font-extrabold not-italic text-[#2b2350]">{v}</em>
+            <em className="text-right font-extrabold not-italic text-hanok-ink">{v}</em>
           </div>
           {hint && <p data-testid="memo-hint" className="mt-px text-right text-[10.5px] leading-snug text-[#a2956b]">{hint}</p>}
         </div>
       ))}
       <div className="flex justify-between gap-2.5 py-[3px] text-[12.5px]">
         <span className="shrink-0 text-[#8a7a52]">{memo.scoreLabel}</span>
-        <em className="text-right font-extrabold not-italic text-[#2b2350]">
+        <em className="text-right font-extrabold not-italic text-hanok-ink">
           {memo.score} · {memo.tone}
         </em>
       </div>
@@ -1081,7 +1081,7 @@ function DoriRow({ face, text, at, error, actions, onSkip, count, memo, sticker 
               <div className="flex items-end gap-1.5 motion-safe:animate-[betaPop_.3s_ease_both]">
                 <div
                   onClick={onSkip}
-                  className={`${i === 0 ? "rounded-[4px_18px_18px_18px]" : "rounded-[18px]"} bg-white px-3.5 py-[10px] text-[14px] leading-[1.62] shadow-[0_2px_10px_#5a36a814] ${error ? "text-amber-800" : "text-gray-900"} ${onSkip ? "cursor-pointer" : ""}`}
+                  className={`${i === 0 ? "rounded-[4px_18px_18px_18px]" : "rounded-[18px]"} bg-hanok-cream px-3.5 py-[10px] text-[14px] leading-[1.62] shadow-[0_2px_10px_rgba(58,36,18,0.1)] ${error ? "text-amber-800" : "text-hanok-ink"} ${onSkip ? "cursor-pointer" : ""}`}
                 >
                   {i === 0 && mood.emoji && (
                     <span data-testid="mood-emoji" aria-hidden="true" className="mb-1 block text-[24px] leading-none">
@@ -1090,7 +1090,7 @@ function DoriRow({ face, text, at, error, actions, onSkip, count, memo, sticker 
                   )}
                   <p className="whitespace-pre-wrap">{rich(c)}</p>
                 </div>
-                {last && done && at !== undefined && <span className="shrink-0 whitespace-nowrap text-[10px] text-[#a99bd0]">{timeOf(at)}</span>}
+                {last && done && at !== undefined && <span className="shrink-0 whitespace-nowrap text-[10px] text-hanok-muted">{timeOf(at)}</span>}
               </div>
               {sticker && i === stickerAt && (
                 <div data-testid="dori-sticker" className="motion-safe:animate-[betaPop_.3s_ease_both]">
@@ -1125,7 +1125,7 @@ function ElementsBubble({ counts }: { counts: Record<Element, number> }) {
         ))}
       </div>
       {total > 0 && counts[top] > 0 && (
-        <p className="mt-1.5 text-[12px] font-bold text-gray-700">
+        <p className="mt-1.5 text-[12px] font-bold text-hanok-text">
           {tops.length >= 2 ? (
             <>
               {tops.map((e, i) => (
@@ -1152,7 +1152,7 @@ function IntroRow({ b }: { b: IntroBubble }) {
   return (
     <div className="flex items-start gap-2 animate-[fadeUp_.35s_ease_both]">
       <span className="w-9 shrink-0" aria-hidden="true" />
-      <div className={`min-w-0 max-w-[82%] rounded-[4px_18px_18px_18px] bg-white px-3.5 py-[11px] text-[14px] leading-[1.62] text-gray-900 shadow-[0_2px_10px_#5a36a814] ${b.kind === "pillars" ? "w-[82%]" : ""}`}>
+      <div className={`min-w-0 max-w-[82%] rounded-[4px_18px_18px_18px] bg-hanok-cream px-3.5 py-[11px] text-[14px] leading-[1.62] text-hanok-ink shadow-[0_2px_10px_rgba(58,36,18,0.1)] ${b.kind === "pillars" ? "w-[82%]" : ""}`}>
         {b.kind === "text" && <p className="whitespace-pre-wrap">{rich(b.text)}</p>}
         {b.kind === "pillars" && (
           <div data-testid="intro-pillars">
@@ -1160,23 +1160,23 @@ function IntroRow({ b }: { b: IntroBubble }) {
               {b.pillars.map((p) => (
                 <div key={p.label} className="space-y-1.5">
                   <div className="leading-tight">
-                    <div className={`text-[11px] font-bold ${p.me ? "text-brand-600" : "text-gray-500"}`}>{p.label}</div>
-                    <div className={`text-[10px] ${p.me ? "font-bold text-brand-500" : "text-gray-400"}`}>{p.hint}</div>
+                    <div className={`text-[11px] font-bold ${p.me ? "text-hanok-brown" : "text-hanok-muted"}`}>{p.label}</div>
+                    <div className={`text-[10px] ${p.me ? "font-bold text-hanok-brown" : "text-hanok-muted"}`}>{p.hint}</div>
                   </div>
                   <ElementTile ch={p.stem} el={p.stemEl} reading={p.stemKo} label={`${p.label} ${p.stem}${p.branch}`} />
                   <ElementTile ch={p.branch} el={p.branchEl} reading={p.branchKo} label={`${p.label} ${p.stem}${p.branch}`} />
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-gray-500">위 칸은 겉으로 드러나는 기운, 아래 칸은 바탕이 되는 기운이야. 색은 다섯 가지 기운을 뜻해.</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-hanok-muted">위 칸은 겉으로 드러나는 기운, 아래 칸은 바탕이 되는 기운이야. 색은 다섯 가지 기운을 뜻해.</p>
           </div>
         )}
         {b.kind === "elements" && <ElementsBubble counts={b.counts} />}
         {b.kind === "pair" && (
           <div data-testid="intro-pair" className="grid grid-cols-2 gap-1.5 text-center">
             {b.people.map((p) => (
-              <div key={p.name} className="rounded-xl border border-brand-100 px-2 py-1.5">
-                <p className="text-[10.5px] text-gray-500">{p.name}의 일주</p>
+              <div key={p.name} className="rounded-xl border border-hanok-line/70 px-2 py-1.5">
+                <p className="text-[10.5px] text-hanok-muted">{p.name}의 일주</p>
                 <div className="mt-1 flex justify-center gap-1.5">
                   {p.cells.map((c, i) => (
                     <div key={i} className="w-[3.4rem]">
@@ -1184,7 +1184,7 @@ function IntroRow({ b }: { b: IntroBubble }) {
                     </div>
                   ))}
                 </div>
-                <p className="mt-1 text-[10px] text-gray-400">{p.date}</p>
+                <p className="mt-1 text-[10px] text-hanok-muted">{p.date}</p>
               </div>
             ))}
           </div>
@@ -1197,8 +1197,8 @@ function IntroRow({ b }: { b: IntroBubble }) {
 function UserRow({ text, at }: { text: string; at: number }) {
   return (
     <div className="flex items-end justify-end gap-1.5">
-      <span className="whitespace-nowrap text-[10px] text-[#a99bd0]">{timeOf(at)}</span>
-      <p className="max-w-[78%] whitespace-pre-wrap rounded-[18px_4px_18px_18px] bg-gradient-to-br from-brand-500 to-brand-600 px-3.5 py-2.5 text-[14px] leading-[1.55] text-white shadow-sm">{text}</p>
+      <span className="whitespace-nowrap text-[10px] text-hanok-muted">{timeOf(at)}</span>
+      <p className="max-w-[78%] whitespace-pre-wrap rounded-[18px_4px_18px_18px] bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-2.5 text-[14px] leading-[1.55] text-hanok-ink shadow-sm">{text}</p>
     </div>
   );
 }
