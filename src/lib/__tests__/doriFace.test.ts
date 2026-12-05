@@ -7,9 +7,9 @@ describe("doriFace", () => {
   it("질문지 말풍선 동물이 자판기 카드 동물과 같다", () => {
     for (const m of MACHINES) expect(doriFace(m.fortune), m.fortune).toBe(IMAGES[m.image]);
   });
-  it("연애·결혼운은 판다 커플, 궁합은 판다 웨딩, 그 밖은 수달", () => {
-    expect(doriFace("연애·결혼운")).toBe("/images/animal-panda-couple.webp");
-    expect(doriFace("둘의 궁합")).toBe("/images/animal-panda-wedding.webp");
+  it("연애·결혼운은 핑크 판다, 궁합은 판다+도리, 그 밖은 수달", () => {
+    expect(doriFace("연애·결혼운")).toBe("/images/friend-panda.webp");
+    expect(doriFace("둘의 궁합")).toBe("/images/friend-pair.webp");
     expect(doriFace("프리미엄 종합 사주")).toBe("/images/animal-otter.webp");
   });
 });
