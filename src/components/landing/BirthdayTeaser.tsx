@@ -3,9 +3,6 @@
 import { track } from "@/lib/track";
 import { useState } from "react";
 import { formatDateInput, formatTimeInput } from "@/lib/intake";
-import DoriScene from "./DoriScene";
-import DoriIcon from "./DoriIcon";
-import FitText from "./FitText";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
 
@@ -15,27 +12,50 @@ interface Teaser {
   ganzhi: string;
 }
 
-/** 가입 없이 생년월일만 넣으면 바로 보이는 '오늘의 도리 한마디'. 입력값은 저장하지 않아요. */
+/** 도리 말풍선 (왼쪽). delay 는 처음 나타나는 순서예요. */
+function DoriBubble({ children, delay = 0, wide = false }: { children: React.ReactNode; delay?: number; wide?: boolean }) {
+  return (
+    <div
+      className={`dori-pop self-start rounded-[6px_20px_20px_20px] bg-white px-4 py-3 text-[15.5px] leading-relaxed text-slate-800 shadow-[0_2px_10px_rgba(109,68,204,0.08)] [word-break:keep-all] ${wide ? "self-stretch" : "max-w-[85%]"}`}
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function scrollToFriends() {
+  const el = document.getElementById("machines");
+  if (!el) return;
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+}
+
+/**
+ * 첫 화면: 도리가 먼저 말을 걸고, 생일을 채팅 답장처럼 넣으면 같은 자리에서 '오늘의 도리 한마디'를 보여줘요.
+ * 가입 없이 쓸 수 있고, 입력값은 저장하지 않아요. (서버 /api/daily/try 는 계산만 해요)
+ */
 export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 이 한마디를 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx) => void } = {}) {
   const [value, setValue] = useState("");
   const [time, setTime] = useState("");
-  const [timeUnknown, setTimeUnknown] = useState(false);
+  const [showTime, setShowTime] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Teaser | null>(null);
+  const [asked, setAsked] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     if (!m) {
       setState("error");
-      setError("생년월일을 입력해 줘. (예: 2000-01-01)");
+      setError("생일을 2000-01-01 처럼 적어 줘.");
       return;
     }
     let hour: number | undefined;
     let minute: number | undefined;
-    // 시간 칸을 비워 두면 '모름'으로 봐요. (생일만 넣어도 바로 볼 수 있게. 적었는데 형식이 틀리면 알려줘요)
-    if (!timeUnknown && time.trim() !== "") {
+    // 시간 칸을 열지 않았거나 비워 두면 '모름'으로 봐요. (적었는데 형식이 틀리면 알려줘요)
+    if (showTime && time.trim() !== "") {
       const t = /^(\d{2}):(\d{2})$/.exec(time);
       if (!t || Number(t[1]) > 23 || Number(t[2]) > 59) {
         setState("error");
@@ -45,6 +65,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       hour = Number(t[1]);
       minute = Number(t[2]);
     }
+    setAsked(`${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일${hour !== undefined ? ` ${time}` : ""}`);
     setState("loading");
     try {
       const res = await fetch("/api/daily/try", {
@@ -58,106 +79,169 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       setState("idle");
       track("bday_read");
     } catch (err) {
+      setAsked(null);
       setState("error");
       setError(err instanceof Error && err.message ? err.message : "지금은 열 수 없어. 잠시 뒤에 다시 시도해 줘.");
     }
   }
 
+  function again() {
+    setResult(null);
+    setAsked(null);
+    setValue("");
+    setTime("");
+    setState("idle");
+  }
+
+  const loading = state === "loading";
+  const sticker = result ? "nod" : loading ? "curious" : "hello";
+  const parts = result ? ganzhiSentenceParts(result.ganzhi) : null;
+  const tip = result ? result.tip.replace(/^(?:❄️|🫧)\s*/u, "") : "";
+
   return (
-    <section id="daily-try" data-testid="birthday-teaser" className={`mb-6 rounded-3xl border border-brand-200/70 bg-white/85 shadow-sm ${result ? "-mx-2.5 px-2.5 py-3 sm:mx-0 sm:p-5" : "mx-auto max-w-[18.75rem] px-2.5 py-3"}`}>
-      {result ? (
-        <div className="text-center">
-          <p className="text-left text-xs font-bold text-brand-500">오늘의 도리 한마디</p>
-          {ganzhiSentenceParts(result.ganzhi) && (
-            <FitText maxPx={13} minPx={9} className="mt-1.5 text-left font-semibold text-slate-600">
-              {ganzhiSentenceParts(result.ganzhi)!.map((p, i) =>
-                p.hl ? (
-                  <mark key={i} className="rounded-sm bg-transparent px-0.5 font-bold text-slate-900" style={{ backgroundImage: "linear-gradient(transparent 50%, #f3dcff 50%)" }}>
-                    {p.text}
-                  </mark>
-                ) : (
-                  <span key={i}>{p.text}</span>
-                ),
-              )}
-            </FitText>
-          )}
-          <div className="mt-3">
-            <DoriScene
-              line={result.line}
-              tip={result.tip}
-              action={
-                onOpenLogin ? (
-                  <button
-                    type="button"
-                    data-testid="teaser-chat-login"
-                    onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
-                    className="w-full rounded-full bg-brand-500 font-bold text-white shadow-sm active:scale-95"
-                    style={{ fontSize: "3cqw", lineHeight: 1.25, padding: "2cqw 1.5cqw" }}
-                  >
-                    💬 로그인하고 도리에게 더 물어보기
-                  </button>
-                ) : undefined
-              }
-            />
-          </div>
-          <button type="button" onClick={() => setResult(null)} className="mt-3 block mx-auto text-[11px] text-gray-400 underline">
-            다른 생일로 보기
-          </button>
+    <section
+      id="daily-try"
+      data-testid="birthday-teaser"
+      aria-label="오늘의 도리 한마디"
+      className="mx-auto mb-7 mt-1 flex w-full max-w-md flex-col gap-2.5"
+    >
+      <div className="flex justify-center pb-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          key={sticker}
+          src={`/images/stickers/${sticker}.webp`}
+          alt={result ? "고개를 끄덕이는 수달 도사 도리" : loading ? "돋보기로 살펴보는 도리" : "손을 흔드는 수달 도사 도리"}
+          width={215}
+          height={220}
+          className={`dori-bob h-auto object-contain transition-[width] duration-300 ${result ? "w-[84px]" : "w-[128px] sm:w-[140px]"}`}
+        />
+      </div>
+
+      <DoriBubble delay={150}>
+        안녕, 난 수달 도사 <b className="font-cute font-normal text-brand-600">도리</b>야.
+      </DoriBubble>
+      <DoriBubble delay={650}>생일만 알려주면, 오늘 너한테 해 줄 말이 있어.</DoriBubble>
+
+      {asked && (
+        <div className="dori-pop self-end rounded-[20px_6px_20px_20px] bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-sm">{asked}</div>
+      )}
+
+      {loading && (
+        <div className="dori-pop flex items-center gap-1.5 self-start rounded-[6px_20px_20px_20px] bg-white px-4 py-3.5" role="status">
+          <span className="mr-1.5 text-sm text-slate-500">물길 읽는 중</span>
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" />
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" style={{ animationDelay: "200ms" }} />
+          <span className="dori-dot h-[7px] w-[7px] rounded-full bg-brand-500" style={{ animationDelay: "400ms" }} />
         </div>
-      ) : (
-        <form onSubmit={submit} className="flex flex-col items-center gap-2">
-          <p className="text-center text-[13.5px] font-bold leading-normal text-slate-700 [word-break:keep-all]">생일만 알려줘도<br />오늘의 도리 한마디를 보여줄게 <DoriIcon className="!mr-0 ml-1" /></p>
-          <div className="flex w-full max-w-[18.5rem] flex-col gap-2">
+      )}
+
+      {result && (
+        <>
+          <div data-testid="teaser-answer" className="dori-pop self-stretch rounded-[6px_22px_22px_22px] border border-brand-100 bg-white px-4 py-4 shadow-[0_6px_22px_rgba(109,68,204,0.14)]">
+            <p className="mb-2 font-cute text-[17px] text-brand-600">오늘의 도리 한마디</p>
+            {parts && (
+              <p className="mb-2 text-[13px] font-semibold leading-relaxed text-slate-600 [word-break:keep-all]">
+                {parts.map((p, i) =>
+                  p.hl ? (
+                    <mark key={i} className="rounded-sm bg-transparent px-0.5 font-bold text-slate-900" style={{ backgroundImage: "linear-gradient(transparent 50%, #f3dcff 50%)" }}>
+                      {p.text}
+                    </mark>
+                  ) : (
+                    <span key={i}>{p.text}</span>
+                  ),
+                )}
+              </p>
+            )}
+            <p data-testid="teaser-line" className="text-[16px] font-bold leading-relaxed text-slate-800 [word-break:keep-all]">“{result.line}”</p>
+            {tip && <p className="mt-3 rounded-2xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-sky-800 [word-break:keep-all]">{tip}</p>}
+          </div>
+
+          <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>
+            <button
+              type="button"
+              data-testid="teaser-friends"
+              onClick={scrollToFriends}
+              className="h-[52px] w-full rounded-[18px] bg-brand-500 font-cute text-[18px] text-white shadow-[0_6px_16px_rgba(128,87,224,0.35)] transition active:scale-[0.98]"
+            >
+              더 궁금한 건 친구들한테 물어봐
+            </button>
+            <div className="flex gap-2">
+              {onOpenLogin && (
+                <button
+                  type="button"
+                  data-testid="teaser-chat-login"
+                  onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
+                  className="h-11 flex-1 rounded-2xl border border-brand-200 bg-white text-[13.5px] font-semibold text-brand-700 transition active:scale-[0.98]"
+                >
+                  도리한테 이어서 묻기
+                </button>
+              )}
+              <button type="button" onClick={again} className="h-11 flex-1 rounded-2xl border border-sky-200 bg-sky-50 text-[13.5px] font-semibold text-sky-700 transition active:scale-[0.98]">
+                다른 생일로 보기
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {!result && (
+        <form onSubmit={submit} className="mt-2 flex flex-col gap-2 rounded-[26px] bg-white p-3 shadow-[0_4px_24px_rgba(109,68,204,0.12)]">
+          <div className="flex gap-2">
             <input
               type="text"
               inputMode="numeric"
               autoComplete="off"
               aria-label="생년월일 (양력)"
-              placeholder="생년월일 2000-01-01"
+              data-testid="teaser-date"
+              placeholder="생일  예) 2000-01-01"
               maxLength={10}
               value={value}
+              disabled={loading}
               onChange={(e) => setValue(formatDateInput(e.target.value))}
-              className="h-11 w-full min-w-0 rounded-[14px] border-2 border-transparent bg-gray-100 px-3 text-[14px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none"
+              className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[16px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none disabled:opacity-60"
             />
-            <div className="relative flex">
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label="태어난 시간"
-                data-testid="teaser-time"
-                placeholder="태어난 시간 (몰라도 돼)"
-                maxLength={5}
-                disabled={timeUnknown}
-                value={time}
-                onChange={(e) => setTime(formatTimeInput(e.target.value))}
-                className="h-11 w-full min-w-0 rounded-[14px] border-2 border-transparent bg-gray-100 px-3 text-[14px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none pr-[72px] disabled:opacity-45"
-              />
-              <label className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-full border border-gray-200 bg-white py-[3px] pl-1.5 pr-2 text-[11.5px] text-gray-500">
-                <input
-                  type="checkbox"
-                  data-testid="teaser-time-unknown"
-                  checked={timeUnknown}
-                  onChange={(e) => {
-                    setTimeUnknown(e.target.checked);
-                    if (e.target.checked) setTime("");
-                  }}
-                  aria-label="태어난 시간을 몰라요"
-                  className="h-3.5 w-3.5 accent-brand-500"
-                />
-                모름
-              </label>
-            </div>
             <button
               type="submit"
-              disabled={state === "loading"}
-              className="h-11 w-full rounded-[14px] bg-brand-500 px-5 text-[14px] font-bold text-white shadow-md transition active:scale-95 disabled:opacity-60"
+              disabled={loading}
+              className="h-12 shrink-0 rounded-2xl bg-brand-500 px-5 font-cute text-[18px] text-white shadow-md transition active:scale-95 disabled:opacity-60"
             >
-              {state === "loading" ? "여는 중…" : "보기"}
+              {loading ? "…" : "보기"}
             </button>
           </div>
-          {state === "error" && <p role="alert" className="text-xs text-rose-600">{error}</p>}
-          <p className="flex items-center justify-center gap-1 text-center text-[10.5px] leading-relaxed text-gray-400"><span aria-hidden="true" className="material-symbols-outlined text-[14px]">lock</span>입력값은 사주풀이 계산에만 쓰고 저장하지 않아!</p>
+          {showTime && (
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="태어난 시간"
+              data-testid="teaser-time"
+              placeholder="태어난 시간  예) 14:30 (몰라도 돼)"
+              maxLength={5}
+              value={time}
+              disabled={loading}
+              onChange={(e) => setTime(formatTimeInput(e.target.value))}
+              className="h-11 w-full min-w-0 rounded-2xl border border-brand-100 bg-brand-50 px-3.5 text-[15px] text-gray-900 placeholder:text-gray-400 transition-colors focus:border-brand-300 focus:bg-white focus:outline-none"
+            />
+          )}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              data-testid="teaser-time-toggle"
+              aria-expanded={showTime}
+              onClick={() => {
+                setShowTime((v) => !v);
+                if (showTime) setTime("");
+              }}
+              className="py-1.5 text-[12.5px] font-semibold text-brand-600"
+            >
+              {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
+            </button>
+            <span className="flex items-center gap-0.5 text-[11px] text-gray-500">
+              <span aria-hidden="true" className="material-symbols-outlined text-[13px]">lock</span>
+              계산에만 쓰고 저장 안 해
+            </span>
+          </div>
+          {state === "error" && <p role="alert" className="px-1 text-xs text-rose-600">{error}</p>}
         </form>
       )}
     </section>

@@ -17,10 +17,17 @@ describe("랜딩 카드 데이터", () => {
     expect(new Set(allKeys).size).toBe(allKeys.length);
   });
 
-  it("'HOT' 스티커는 성공운·재물운·연애·결혼운·둘의 궁합, 'NEW' 스티커는 2027 신년운 카드에만 붙는다", () => {
-    expect(MACHINES.filter((m) => m.sticker === "HOT").map((m) => m.fortune)).toEqual(["성공운", "둘의 궁합", "재물운", "연애·결혼운"]);
+  it("모든 카드에 붙던 'HOT' 스티커는 없애고, 'NEW' 는 2027 신년운 카드 하나에만 붙는다", () => {
+    expect(MACHINES.filter((m) => m.sticker === "HOT")).toHaveLength(0);
     expect(MACHINES.filter((m) => m.sticker === "NEW").map((m) => m.fortune)).toEqual(["2027 신년운"]);
-    expect(MACHINES.filter((m) => m.sticker).length).toBe(5);
+    expect(MACHINES.filter((m) => m.sticker).length).toBe(1);
+  });
+
+  it("카드마다 짧은 소개와 친구의 말 한 줄이 있다", () => {
+    for (const m of MACHINES) {
+      expect([m.short, m.voice, m.friend].every(Boolean)).toBe(true);
+      expect(m.short.length).toBeLessThanOrEqual(20);
+    }
   });
 
   it("BEST 는 연애운 자판기 하나뿐", () => {

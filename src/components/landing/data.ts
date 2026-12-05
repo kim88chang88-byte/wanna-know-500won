@@ -19,6 +19,12 @@ export interface MachineCard {
   /** 모달에 표시되는 운 이름 (서버가 주제를 알아보는 글자가 들어 있어야 해요) */
   fortune: string;
   desc: string;
+  /** 카드에 보이는 짧은 한 줄 */
+  short: string;
+  /** 카드를 누르면 그 운을 맡은 친구가 건네는 말 */
+  voice: string;
+  /** 말 거는 친구 (말풍선 창 제목에 써요) */
+  friend: string;
   /** 오른쪽 위 작은 표시 */
   tag: string;
   best: boolean;
@@ -51,6 +57,9 @@ export const MACHINES: readonly MachineCard[] = [
     name: "2027 신년운",
     fortune: "2027 신년운",
     desc: "붉은 양의 해, 2027년 한 해의 흐름과 새해에 챙기면 좋은 한마디",
+    short: "붉은 양의 해, 1년 흐름 미리 보기",
+    voice: "새해 물길을 미리 봐 둘까? 1년 동안 챙기면 좋은 것들을 한 장에 정리해 줄게.",
+    friend: "도리",
     tag: "매일 첫 1회 무료",
     best: false,
     sticker: "NEW",
@@ -71,9 +80,12 @@ export const MACHINES: readonly MachineCard[] = [
     name: "성공운",
     fortune: "성공운",
     desc: "승진·이직·합격을 뚫는 물길",
+    short: "승진·이직·합격, 막힌 길 뚫기",
+    voice: "요즘 일이 좀 막혀 있지? 어디로 힘을 쓰면 길이 트이는지 내가 봐 줄게.",
+    friend: "용",
     tag: "매일 첫 1회 무료",
     best: false,
-    sticker: "HOT",
+    sticker: null,
     card: "bg-gradient-to-b from-amber-50/70 via-white to-white border border-amber-200 shadow-sm",
     badgeClass: "bg-amber-100 text-amber-800 border border-amber-200/80",
     tagClass: "text-amber-700 bg-amber-50 border border-amber-200",
@@ -91,9 +103,12 @@ export const MACHINES: readonly MachineCard[] = [
     name: "둘의 궁합",
     fortune: "둘의 궁합",
     desc: "둘의 사주를 겹쳐 보고 잘 맞는 점과 조심할 점을 알려줘",
+    short: "둘이 잘 맞는 점, 조심할 점",
+    voice: "궁금한 사람이 있구나? 둘의 사주를 겹쳐서 잘 맞는 점이랑 조심할 점을 알려 줄게.",
+    friend: "판다 부부",
     tag: "매일 첫 1회 무료",
     best: false,
-    sticker: "HOT",
+    sticker: null,
     card: "bg-gradient-to-b from-fuchsia-50/70 via-white to-white border border-fuchsia-200 shadow-sm",
     badgeClass: "bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200/80",
     tagClass: "text-fuchsia-700 bg-fuchsia-50 border border-fuchsia-200",
@@ -114,9 +129,12 @@ export const MACHINES: readonly MachineCard[] = [
     name: "재물운",
     fortune: "재물운",
     desc: "통장에 차곡차곡 쌓이는 금전 행운과 돈 모이는 타이밍",
+    short: "돈이 모이는 타이밍",
+    voice: "통장이 왜 늘 가벼운지 궁금해? 돈이 들어오는 때와 새는 구멍을 같이 찾아보자.",
+    friend: "토끼",
     tag: "매일 첫 1회 무료",
     best: false,
-    sticker: "HOT",
+    sticker: null,
     card: "bg-gradient-to-b from-pink-50/70 via-white to-white border border-pink-200 shadow-sm",
     badgeClass: "bg-pink-100 text-pink-700 border border-pink-200/80",
     tagClass: "text-pink-700 bg-pink-50 border border-pink-200",
@@ -134,9 +152,12 @@ export const MACHINES: readonly MachineCard[] = [
     name: "연애·결혼운",
     fortune: "연애·결혼운",
     desc: "설레는 썸부터 결혼까지, 인연이 오는 시기와 흐름을 짚어줘",
+    short: "썸부터 결혼까지, 인연의 시기",
+    voice: "설레는 사람 있어, 아니면 기다리는 중이야? 인연이 다가오는 흐름을 짚어 줄게.",
+    friend: "판다 커플",
     tag: "매일 첫 1회 무료",
     best: true,
-    sticker: "HOT",
+    sticker: null,
     card: "bg-gradient-to-b from-brand-50 via-white to-white border-2 border-brand-300 shadow-md",
     badgeClass: "bg-brand-500 text-white shadow-sm",
     tagClass: "text-brand-600 bg-brand-100 border border-brand-200",
@@ -154,6 +175,9 @@ export const MACHINES: readonly MachineCard[] = [
     name: "건강운",
     fortune: "건강운",
     desc: "몸과 마음을 가볍게 챙겨 주는 오늘의 컨디션 한마디",
+    short: "몸과 마음 컨디션 체크",
+    voice: "요즘 몸이 좀 무거웠지? 무리하지 않고 컨디션 챙기는 법을 알려 줄게.",
+    friend: "여우",
     tag: "매일 첫 1회 무료",
     best: false,
     sticker: null,
