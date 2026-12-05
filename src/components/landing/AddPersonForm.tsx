@@ -6,9 +6,9 @@ import { buildBirthFields, dateTextToFields, EMPTY_BIRTH, formatDateInput, type 
 import { MAX_LABEL, type SavedPerson } from "@/lib/people";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
 
-const INPUT = "w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-300";
+const INPUT = "w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-xs text-hanok-ink focus:outline-none focus:ring-2 focus:ring-brand-300";
 const ON = "bg-brand-600 text-white border-brand-600";
-const OFF = "bg-white text-gray-700 border-brand-200 hover:bg-brand-50";
+const OFF = "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand";
 
 function Pill({ on, onClick, children, testId }: { on: boolean; onClick: () => void; children: React.ReactNode; testId?: string }) {
   return (
@@ -108,7 +108,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
   }
 
   return (
-    <div data-testid="add-person-form" className="mt-2 space-y-2.5 rounded-xl border border-brand-200 bg-white p-3 text-left">
+    <div data-testid="add-person-form" className="mt-2 space-y-2.5 rounded-xl border border-hanok-line bg-hanok-cream p-3 text-left">
       {!(edit && edit.id === "me") && <input
         type="text"
         name="addLabel"
@@ -120,12 +120,12 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
         className={INPUT}
       />}
       {allowSessionOnly && (
-        <label className="flex items-start gap-2 text-[11px] leading-relaxed text-gray-700">
+        <label className="flex items-start gap-2 text-[11px] leading-relaxed text-hanok-text">
           <input type="checkbox" name="addKeep" data-testid="add-person-keep" className="mt-0.5" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
           <span>다음에도 바로 고를 수 있게 이 사람을 저장해 둘게. (끄면 이번 대화에서만 쓰고 저장하지 않아)</span>
         </label>
       )}
-      <label className={`${keep && !edit ? "flex" : "hidden"} items-start gap-2 text-[11px] leading-relaxed text-gray-700`}>
+      <label className={`${keep && !edit ? "flex" : "hidden"} items-start gap-2 text-[11px] leading-relaxed text-hanok-text`}>
         <input type="checkbox" name="addAgree" data-testid="add-person-agree" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>실명이나 별명을 적어도 괜찮고, 이 정보를 저장해도 되는 사람이야.</span>
       </label>
@@ -151,7 +151,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
         className={INPUT}
       />
       {f.calendar === "lunar" && (
-        <label className="flex items-center gap-2 text-[11px] text-gray-600">
+        <label className="flex items-center gap-2 text-[11px] text-hanok-text">
           <input type="checkbox" checked={f.isLeapMonth} onChange={(e) => patch({ isLeapMonth: e.target.checked })} />
           윤달이야
         </label>
@@ -165,17 +165,17 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
         </Pill>
       </div>
       <BirthTimeSelect time={f.time} known={f.timeKnown} onChange={(n) => patch({ time: n.time, timeKnown: n.known })} selectClassName={INPUT} />
-      <p className="text-[11px] leading-relaxed text-gray-500">이 목록에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.</p>
+      <p className="text-[11px] leading-relaxed text-hanok-muted">이 목록에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.</p>
       {error && (
         <p role="alert" className="block rounded-[10px] bg-[#fff0f0] px-2.5 py-2 text-[13px] font-extrabold text-[#d4202c]">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1.5 text-[11px] text-gray-500 underline underline-offset-2">
+        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1.5 text-[11px] text-hanok-muted underline underline-offset-2">
           취소
         </button>
-        <button type="button" data-testid="add-person-save" disabled={busy} onClick={save} className="rounded-full bg-brand-600 px-4 py-1.5 text-[11px] font-bold text-white disabled:opacity-50 active:scale-95 transition-transform">
+        <button type="button" data-testid="add-person-save" disabled={busy} onClick={save} className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-1.5 text-[11px] font-bold text-hanok-ink disabled:opacity-50 active:scale-95 transition-transform">
           {busy ? "저장 중…" : edit ? "고쳐서 저장" : allowSessionOnly && !keep ? "이 사람으로 보기" : allowSessionOnly ? "저장하고 보기" : "저장하기"}
         </button>
       </div>

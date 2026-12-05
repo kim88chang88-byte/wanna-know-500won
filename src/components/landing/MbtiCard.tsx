@@ -47,30 +47,30 @@ export function MbtiCard({ input }: { input: BirthInput }) {
 
   return (
     <section data-testid="mbti-card" aria-label="사주와 MBTI 교차" className="mt-3">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full text-left px-4 py-3 rounded-2xl bg-white border border-brand-200 hover:bg-brand-50 transition">
-        <span className="text-sm font-bold text-gray-900">🧬 사주 × MBTI, 같이 보면?</span>
-        <span className="block text-xs text-gray-500 mt-0.5">두 가지가 같은 말을 하는 곳이 진짜 내 모습일지도 몰라.</span>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="w-full text-left px-4 py-3 rounded-2xl bg-hanok-cream border border-hanok-line hover:bg-hanok-sand transition">
+        <span className="text-sm font-bold text-hanok-ink">🧬 사주 × MBTI, 같이 보면?</span>
+        <span className="block text-xs text-hanok-muted mt-0.5">두 가지가 같은 말을 하는 곳이 진짜 내 모습일지도 몰라.</span>
       </button>
       {open && (
-        <form onSubmit={run} className="mt-2 p-4 rounded-2xl bg-brand-50/50 border border-brand-100 space-y-3">
-          <label className="block text-xs font-semibold text-gray-700">
+        <form onSubmit={run} className="mt-2 p-4 rounded-2xl bg-hanok-sand/50 border border-hanok-line/70 space-y-3">
+          <label className="block text-xs font-semibold text-hanok-text">
             내 MBTI
-            <select value={mbti} onChange={(e) => setMbti(e.target.value)} className="mt-1 w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm font-normal">
+            <select value={mbti} onChange={(e) => setMbti(e.target.value)} className="mt-1 w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm font-normal">
               <option value="">골라 줘</option>
               {MBTI_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
-          <button type="submit" disabled={loading || !mbti} className="w-full py-2.5 rounded-xl bg-brand-500 text-white text-sm font-bold disabled:opacity-50">
+          <button type="submit" disabled={loading || !mbti} className="w-full py-2.5 rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink text-sm font-bold disabled:opacity-50">
             교차해서 보기
           </button>
           {loading && <InlineProgress label="도리가 두 지도를 겹쳐 보는 중이야" done={done} />}
         </form>
       )}
       <div role="status" aria-live="polite">
-        {error && <p className="mt-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">{error}</p>}
+        {error && <p className="mt-2 p-3 rounded-2xl bg-hanok-sand border border-hanok-line text-xs text-hanok-brown">{error}</p>}
         {out && (
-          <div data-testid="mbti-result" className="mt-3 p-4 rounded-2xl bg-white border border-brand-100 text-sm text-gray-800 leading-relaxed space-y-2.5">
-            <p className="font-bold text-gray-900">사주 × {out.mbti}</p>
+          <div data-testid="mbti-result" className="mt-3 p-4 rounded-2xl bg-hanok-cream border border-hanok-line/70 text-sm text-hanok-ink leading-relaxed space-y-2.5">
+            <p className="font-bold text-hanok-ink">사주 × {out.mbti}</p>
             {ROWS.map(([k, label]) => (
               <p key={k}><span className="font-semibold">{label}</span><br />{out.result[k]}</p>
             ))}

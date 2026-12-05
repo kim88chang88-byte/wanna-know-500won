@@ -87,21 +87,21 @@ export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true }:
   }, [autoSave, ready]);
 
   return (
-    <div data-testid="vault-save-bar" className={`mt-4 flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${luxe ? "border-[#e6c887]/25 bg-white/[0.03]" : "border-brand-100 bg-white"}`}>
-      <span className={`leading-snug ${luxe ? "text-[#efe7d3]" : "text-gray-700"}`}>
+    <div data-testid="vault-save-bar" className={`mt-4 flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${luxe ? "border-[#e6c887]/25 bg-white/[0.03]" : "border-hanok-line/70 bg-hanok-cream"}`}>
+      <span className={`leading-snug ${luxe ? "text-[#efe7d3]" : "text-hanok-text"}`}>
         {status === "saved" && <>📚 내 보관함에 저장했어. 언제든 다시 볼 수 있어.</>}
         {status === "saving" && <>📚 보관함에 저장하는 중…</>}
         {status === "idle" && (autoSave && !ready ? <>📚 풀이를 끝까지 받으면 보관함에 자동으로 저장할게.</> : <>📚 이 풀이를 내 보관함에 넣어 둘까?</>)}
-        {(status === "error" || status === "full") && <span className={luxe ? "text-[#f6dfa8]" : "text-amber-800"}>{message}</span>}
+        {(status === "error" || status === "full") && <span className={luxe ? "text-[#f6dfa8]" : "text-hanok-brown"}>{message}</span>}
       </span>
       {status === "saved" ? (
-        <Link href="/vault" className={`shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-3 py-[7px] font-bold active:scale-95 ${luxe ? "border-[#e6c887] text-[#e6c887]" : "border-brand-500 text-brand-600"}`}>
+        <Link href="/vault" className={`shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-3 py-[7px] font-bold active:scale-95 ${luxe ? "border-[#e6c887] text-[#e6c887]" : "border-hanok-amber text-hanok-brown"}`}>
           보관함으로 이동 ›
         </Link>
       ) : (
         status !== "saving" &&
         status !== "full" && (
-          <button type="button" onClick={() => void save()} className={`shrink-0 font-bold underline underline-offset-2 ${luxe ? "text-[#e6c887]" : "text-brand-600"}`}>
+          <button type="button" onClick={() => void save()} className={`shrink-0 font-bold underline underline-offset-2 ${luxe ? "text-[#e6c887]" : "text-hanok-brown"}`}>
             {status === "error" ? "다시 저장" : "저장하기"}
           </button>
         )

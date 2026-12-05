@@ -103,48 +103,48 @@ export default function InviteFill({ token }: { token: string }) {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-4 py-8" data-testid="invite-fill">
-      <Link href="/" className="font-black text-lg text-brand-700">
+      <Link href="/" className="font-black text-lg text-hanok-brown">
         ❄️ {SERVICE_NAME}
       </Link>
 
-      {view === "loading" && <p className="mt-10 text-center text-sm text-gray-500">불러오는 중…</p>}
+      {view === "loading" && <p className="mt-10 text-center text-sm text-hanok-muted">불러오는 중…</p>}
 
       {view === "gone" && (
-        <section className="mt-10 rounded-2xl border border-brand-200 bg-white p-5 text-center" data-testid="invite-gone">
-          <p className="text-base font-bold text-gray-800">이 링크는 더 쓸 수 없어</p>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">기간(7일)이 지났거나 없는 링크야. 보낸 사람에게 새 링크를 부탁해 줘.</p>
-          <Link href="/" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white">
+        <section className="mt-10 rounded-2xl border border-hanok-line bg-hanok-cream p-5 text-center" data-testid="invite-gone">
+          <p className="text-base font-bold text-hanok-ink">이 링크는 더 쓸 수 없어</p>
+          <p className="mt-2 text-sm leading-relaxed text-hanok-text">기간(7일)이 지났거나 없는 링크야. 보낸 사람에게 새 링크를 부탁해 줘.</p>
+          <Link href="/" className="mt-4 inline-block rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-2.5 text-sm font-bold text-hanok-ink">
             내 사주 보러 가기
           </Link>
         </section>
       )}
 
       {view === "used" && (
-        <section className="mt-10 rounded-2xl border border-brand-200 bg-white p-5 text-center" data-testid="invite-used">
-          <p className="text-base font-bold text-gray-800">이미 답을 보낸 링크야</p>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">한 링크로는 한 번만 보낼 수 있어. 다시 보내려면 {who}에게 새 링크를 부탁해 줘.</p>
-          <Link href="/" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white">
+        <section className="mt-10 rounded-2xl border border-hanok-line bg-hanok-cream p-5 text-center" data-testid="invite-used">
+          <p className="text-base font-bold text-hanok-ink">이미 답을 보낸 링크야</p>
+          <p className="mt-2 text-sm leading-relaxed text-hanok-text">한 링크로는 한 번만 보낼 수 있어. 다시 보내려면 {who}에게 새 링크를 부탁해 줘.</p>
+          <Link href="/" className="mt-4 inline-block rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-2.5 text-sm font-bold text-hanok-ink">
             내 사주 보러 가기
           </Link>
         </section>
       )}
 
       {view === "error" && (
-        <section className="mt-10 rounded-2xl border border-brand-200 bg-white p-5 text-center">
-          <p className="text-sm text-gray-700">지금은 열 수 없어. 잠시 뒤에 다시 시도해 줘.</p>
+        <section className="mt-10 rounded-2xl border border-hanok-line bg-hanok-cream p-5 text-center">
+          <p className="text-sm text-hanok-text">지금은 열 수 없어. 잠시 뒤에 다시 시도해 줘.</p>
         </section>
       )}
 
       {view === "sent" && (
-        <section className="mt-10 rounded-2xl border border-brand-200 bg-white p-5 text-center" data-testid="invite-sent">
-          <p className="text-lg font-bold text-gray-800">보냈어! 💌</p>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">
+        <section className="mt-10 rounded-2xl border border-hanok-line bg-hanok-cream p-5 text-center" data-testid="invite-sent">
+          <p className="text-lg font-bold text-hanok-ink">보냈어! 💌</p>
+          <p className="mt-2 text-sm leading-relaxed text-hanok-text">
             {who}이 확인하면 둘의 궁합 풀이를 볼 수 있어. 보낸 정보는 {who}이 확인한 뒤 24시간 안에, 확인하지 않으면 7일 뒤에 지워져.
           </p>
-          <div className="mt-4 rounded-xl bg-brand-50 px-3 py-3 text-left text-[13px] leading-relaxed text-brand-800">
+          <div className="mt-4 rounded-xl bg-hanok-sand px-3 py-3 text-left text-[13px] leading-relaxed text-brand-800">
             나도 내 사주가 궁금하다면? 도리가 하루 한 번 무료로 한마디 풀이해 줘. 가입하고 첫 풀이를 마치면 친구 초대 혜택으로 조약돌을 받을 수 있어.
           </div>
-          <Link href="/" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white" data-testid="invite-home">
+          <Link href="/" className="mt-4 inline-block rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-2.5 text-sm font-bold text-hanok-ink" data-testid="invite-home">
             내 운세 보러 가기
           </Link>
         </section>
@@ -152,17 +152,17 @@ export default function InviteFill({ token }: { token: string }) {
 
       {view === "form" && (
         <form onSubmit={send} className="mt-6 space-y-5" data-testid="invite-form">
-          <section className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 via-white to-amber-50 p-4 text-center">
-            <p className="text-base font-bold leading-snug text-gray-800">
+          <section className="rounded-2xl border border-hanok-line bg-gradient-to-br from-hanok-sand via-hanok-cream to-amber-50 p-4 text-center">
+            <p className="text-base font-bold leading-snug text-hanok-ink">
               {who}이 {rel ? `${rel} 사이로 ` : ""}둘의 궁합을 보고 싶대 💞
             </p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-gray-600">생년월일과 성별만 넣어 줘. 태어난 시간은 몰라도 괜찮아. 가입은 안 해도 돼.</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-hanok-text">생년월일과 성별만 넣어 줘. 태어난 시간은 몰라도 괜찮아. 가입은 안 해도 돼.</p>
           </section>
 
           <CombinedBirthFields f={form} patch={patch} />
 
           <div>
-            <label htmlFor="invite-name" className="mb-1 block text-xs font-bold text-gray-600">
+            <label htmlFor="invite-name" className="mb-1 block text-xs font-bold text-hanok-text">
               {who}이 부를 이름 (선택)
             </label>
             <input
@@ -174,20 +174,20 @@ export default function InviteFill({ token }: { token: string }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="예) 별명, 이름 (실명은 안 적어도 돼)"
-              className="w-full rounded-xl border border-brand-200 bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-300"
+              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2.5 text-sm text-hanok-ink focus:outline-none focus:ring-2 focus:ring-brand-300"
             />
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-gray-200 bg-white p-3">
-            <label className="flex items-start gap-2 text-xs leading-relaxed text-gray-700">
+          <div className="space-y-2.5 rounded-xl border border-hanok-line bg-hanok-cream p-3">
+            <label className="flex items-start gap-2 text-xs leading-relaxed text-hanok-text">
               <input type="checkbox" name="age14" className="mt-0.5" checked={age14} onChange={(e) => { setAge14(e.target.checked); setError(null); }} />
               <span>(필수) 나는 만 14세 이상이야.</span>
             </label>
-            <label className="flex items-start gap-2 text-xs leading-relaxed text-gray-700">
+            <label className="flex items-start gap-2 text-xs leading-relaxed text-hanok-text">
               <input type="checkbox" name="consent" className="mt-0.5" checked={consent} onChange={(e) => { setConsent(e.target.checked); setError(null); }} />
               <span>
                 (필수) {who}이 둘의 궁합을 볼 수 있게, 내가 적은 생년월일·성별(선택: 태어난 시간)과 이름을 {who}에게 전달하는 것에 동의해. 이 정보는 궁합 풀이에만 쓰이고, {who}이 확인한 뒤 24시간 안에, 확인하지 않으면 7일 뒤에 지워져. 가입하지 않아도 되고, 지금 보내기 전에는 아무것도 저장되지 않아.{" "}
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-600 underline">
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-hanok-brown underline">
                   개인정보처리방침 보기
                 </a>
               </span>
@@ -199,7 +199,7 @@ export default function InviteFill({ token }: { token: string }) {
               {error}
             </p>
           )}
-          <button type="submit" disabled={busy} data-testid="invite-submit" className="w-full rounded-xl bg-brand-600 py-3 text-sm font-bold text-white disabled:opacity-60">
+          <button type="submit" disabled={busy} data-testid="invite-submit" className="w-full rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-bold text-hanok-ink disabled:opacity-60">
             {busy ? "보내는 중…" : `${who}에게 보내기`}
           </button>
         </form>

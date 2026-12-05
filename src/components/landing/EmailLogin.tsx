@@ -108,9 +108,9 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
     const shown = nick.replace(/\s+/g, " ").trim();
     return (
       <div data-testid="email-nick-form" className="flex flex-col gap-2.5">
-        <p className="text-center text-sm font-extrabold text-gray-900">도리가 뭐라고 불러줄까?</p>
-        <p className="text-center text-[11px] leading-relaxed text-gray-500">풀이 속에서 도리가 불러 줄 이름이야.<br />나중에 바꾸거나 건너뛸 수도 있어.</p>
-        <label htmlFor="email-nick-input" className="text-xs font-bold text-gray-700">
+        <p className="text-center text-sm font-extrabold text-hanok-ink">도리가 뭐라고 불러줄까?</p>
+        <p className="text-center text-[11px] leading-relaxed text-hanok-muted">풀이 속에서 도리가 불러 줄 이름이야.<br />나중에 바꾸거나 건너뛸 수도 있어.</p>
+        <label htmlFor="email-nick-input" className="text-xs font-bold text-hanok-text">
           닉네임
         </label>
         <input
@@ -126,22 +126,22 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
           }}
           onKeyDown={(e) => e.key === "Enter" && !busy && saveNick()}
           placeholder="예: 서윤, 달토끼"
-          className="w-full rounded-xl border-[1.5px] border-brand-200 px-3 py-2.5 text-sm"
+          className="w-full rounded-xl border-[1.5px] border-hanok-line px-3 py-2.5 text-sm"
         />
-        <p className="-mt-1.5 text-right text-[10px] text-gray-400">{nick.length} / 10</p>
+        <p className="-mt-1.5 text-right text-[10px] text-hanok-muted">{nick.length} / 10</p>
         {shown.length >= 2 && !error && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-center text-[11px] font-bold text-emerald-700">“{shown}님, 안녕해!”라고 불러 줄게</p>}
         {error && (
           <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-center text-[11px] font-bold text-rose-700">
             {error}
           </p>
         )}
-        <button type="button" onClick={saveNick} disabled={busy || shown.length < 2} className="w-full rounded-full bg-brand-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+        <button type="button" onClick={saveNick} disabled={busy || shown.length < 2} className="w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
           {busy ? "저장하는 중…" : "정했어"}
         </button>
-        <button type="button" onClick={() => (window.location.href = "/?login=success")} className="text-center text-[11px] text-gray-500 underline underline-offset-2">
+        <button type="button" onClick={() => (window.location.href = "/?login=success")} className="text-center text-[11px] text-hanok-muted underline underline-offset-2">
           건너뛰기 (회원님으로 부를게)
         </button>
-        <p className="text-center text-[10px] leading-relaxed text-gray-400">한글·영문·숫자·공백만, 2~10자까지 쓸 수 있어. 다른 사람에게 공개되는 아이디가 아니야.</p>
+        <p className="text-center text-[10px] leading-relaxed text-hanok-muted">한글·영문·숫자·공백만, 2~10자까지 쓸 수 있어. 다른 사람에게 공개되는 아이디가 아니야.</p>
       </div>
     );
   }
@@ -150,9 +150,9 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
     <div data-testid="email-login-form" className="flex flex-col gap-2.5">
       {step === "email" ? (
         <>
-          <p className="text-center text-sm font-extrabold text-gray-900">이메일로 로그인</p>
-          <p className="text-center text-[11px] text-gray-500">가입 여부와 상관없이 이 주소로 바로 시작해.</p>
-          <label htmlFor="email-login-input" className="text-xs font-bold text-gray-700">
+          <p className="text-center text-sm font-extrabold text-hanok-ink">이메일로 로그인</p>
+          <p className="text-center text-[11px] text-hanok-muted">가입 여부와 상관없이 이 주소로 바로 시작해.</p>
+          <label htmlFor="email-login-input" className="text-xs font-bold text-hanok-text">
             이메일 주소
           </label>
           <input
@@ -169,17 +169,17 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
             }}
             onKeyDown={(e) => e.key === "Enter" && !busy && send()}
             placeholder="me@example.com"
-            className="w-full rounded-xl border-[1.5px] border-brand-200 px-3 py-2.5 text-sm"
+            className="w-full rounded-xl border-[1.5px] border-hanok-line px-3 py-2.5 text-sm"
           />
-          <button type="button" onClick={send} disabled={busy || email.trim().length < 6} className="w-full rounded-full bg-brand-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+          <button type="button" onClick={send} disabled={busy || email.trim().length < 6} className="w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
             {busy ? "보내는 중…" : "인증번호 받기"}
           </button>
-          <p className="text-center text-[11px] leading-relaxed text-gray-500">입력한 주소로 6자리 인증번호를 보내. 메일이 안 보이면 스팸함도 확인해 줘.</p>
+          <p className="text-center text-[11px] leading-relaxed text-hanok-muted">입력한 주소로 6자리 인증번호를 보내. 메일이 안 보이면 스팸함도 확인해 줘.</p>
         </>
       ) : (
         <>
-          <p className="text-center text-sm font-extrabold text-gray-900">인증번호를 입력해 줘</p>
-          <p className="text-center text-[11px] text-gray-500">{email.trim()} 으로 보냈어</p>
+          <p className="text-center text-sm font-extrabold text-hanok-ink">인증번호를 입력해 줘</p>
+          <p className="text-center text-[11px] text-hanok-muted">{email.trim()} 으로 보냈어</p>
           <input
             type="text"
             inputMode="numeric"
@@ -194,14 +194,14 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
             }}
             onKeyDown={(e) => e.key === "Enter" && !busy && verify()}
             placeholder="000000"
-            className="w-full rounded-xl border-[1.5px] border-brand-300 bg-brand-50/40 px-3 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.5em]"
+            className="w-full rounded-xl border-[1.5px] border-hanok-line bg-hanok-sand/40 px-3 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.5em]"
           />
-          <button type="button" onClick={verify} disabled={busy || code.length !== 6} className="w-full rounded-full bg-brand-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+          <button type="button" onClick={verify} disabled={busy || code.length !== 6} className="w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
             {busy ? "확인하는 중…" : "로그인하기"}
           </button>
-          <p className="text-center text-[11px] leading-relaxed text-gray-500">
-            인증번호는 <b className="text-brand-700">10분</b> 동안만 쓸 수 있어.{" "}
-            <button type="button" onClick={send} disabled={busy || cooldown > 0} className="font-bold text-brand-700 underline underline-offset-2 disabled:text-gray-400 disabled:no-underline">
+          <p className="text-center text-[11px] leading-relaxed text-hanok-muted">
+            인증번호는 <b className="text-hanok-brown">10분</b> 동안만 쓸 수 있어.{" "}
+            <button type="button" onClick={send} disabled={busy || cooldown > 0} className="font-bold text-hanok-brown underline underline-offset-2 disabled:text-hanok-muted disabled:no-underline">
               {cooldown > 0 ? `인증번호 다시 받기 (${cooldown}초)` : "인증번호 다시 받기"}
             </button>
           </p>
@@ -222,11 +222,11 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
             onBack();
           }
         }}
-        className="text-center text-[11px] text-gray-500 underline underline-offset-2"
+        className="text-center text-[11px] text-hanok-muted underline underline-offset-2"
       >
         {step === "code" ? "← 이메일 다시 입력" : "← 다른 방법으로 로그인"}
       </button>
-      <p className="text-center text-[10px] leading-relaxed text-gray-400">이메일 주소는 인증번호를 보내는 데만 쓰고, 원문은 저장하지 않아.</p>
+      <p className="text-center text-[10px] leading-relaxed text-hanok-muted">이메일 주소는 인증번호를 보내는 데만 쓰고, 원문은 저장하지 않아.</p>
     </div>
   );
 }

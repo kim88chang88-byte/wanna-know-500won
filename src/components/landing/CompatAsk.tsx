@@ -46,14 +46,14 @@ export default function CompatAsk({ compat }: { compat: CompatView }) {
             type="button"
             onClick={() => setActive(q.id === active ? null : q.id)}
             aria-pressed={q.id === active}
-            className={`rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${q.id === active ? "border-brand-500 bg-brand-500 text-white" : "border-amber-200 bg-white text-gray-800 hover:bg-amber-50"}`}
+            className={`rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${q.id === active ? "border-hanok-amber bg-hanok-sand0 text-white" : "border-hanok-line bg-hanok-cream text-hanok-ink hover:bg-hanok-sand"}`}
           >
             {q.label}
           </button>
         ))}
       </div>
       {cur && (
-        <p data-testid="compat-ask-answer" role="status" className="mt-3 rounded-xl bg-white px-3.5 py-3 text-[14px] leading-relaxed text-gray-800 break-keep">
+        <p data-testid="compat-ask-answer" role="status" className="mt-3 rounded-xl bg-hanok-cream px-3.5 py-3 text-[14px] leading-relaxed text-hanok-ink break-keep">
           {cur.answer}
         </p>
       )}

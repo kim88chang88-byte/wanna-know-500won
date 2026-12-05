@@ -108,8 +108,8 @@ export function Pillars({ report, pillars, owner = "내", hint }: { report?: Pre
           return (
             <div key={p.key} className="space-y-1.5">
               <div className="leading-tight">
-                <div className={`text-[11px] font-bold ${p.key === "day" ? "text-brand-600" : "text-gray-500"}`}>{p.label}</div>
-                <div className={`text-[10px] ${p.key === "day" ? "font-bold text-brand-500" : "text-gray-400"}`}>{PILLAR_HINT[p.key] ?? ""}</div>
+                <div className={`text-[11px] font-bold ${p.key === "day" ? "text-hanok-brown" : "text-hanok-muted"}`}>{p.label}</div>
+                <div className={`text-[10px] ${p.key === "day" ? "font-bold text-hanok-brown" : "text-hanok-muted"}`}>{PILLAR_HINT[p.key] ?? ""}</div>
               </div>
               {p.full ? (
                 <>
@@ -117,13 +117,13 @@ export function Pillars({ report, pillars, owner = "내", hint }: { report?: Pre
                   {cell(branch, be, p.reading?.[1], `${p.label} ${p.full}`)}
                 </>
               ) : (
-                <div className="rounded-xl bg-gray-100 py-9 text-xs text-gray-400">시간 미상</div>
+                <div className="rounded-xl bg-hanok-sand py-9 text-xs text-hanok-muted">시간 미상</div>
               )}
             </div>
           );
         })}
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-gray-500">{hint ?? "위 칸은 겉으로 드러나는 기운(하늘 글자), 아래 칸은 바탕이 되는 기운(뿌리 글자)이야. 색은 다섯 가지 기운을 뜻해."}</p>
+      <p className="mt-2 text-[11px] leading-relaxed text-hanok-muted">{hint ?? "위 칸은 겉으로 드러나는 기운(하늘 글자), 아래 칸은 바탕이 되는 기운(뿌리 글자)이야. 색은 다섯 가지 기운을 뜻해."}</p>
       <div data-testid="element-legend" className="mt-2 flex flex-wrap items-center gap-1.5">
         {EL_ORDER.map((e) => (
           <span key={e} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${ELEMENT_BOX[e]} ${counts[e] === 0 ? "opacity-40" : ""}`}>
@@ -132,7 +132,7 @@ export function Pillars({ report, pillars, owner = "내", hint }: { report?: Pre
         ))}
       </div>
       {total > 0 && counts[top] > 0 && (
-        <p data-testid="element-summary" className="mt-1.5 text-[12px] font-bold text-gray-700">
+        <p data-testid="element-summary" className="mt-1.5 text-[12px] font-bold text-hanok-text">
           {tops.length >= 2 ? (
             <>
               {owner} 사주엔{" "}
@@ -164,7 +164,7 @@ export function Paras({ text, className = "", mark }: { text: string; className?
           {splitBold(p).map((x, j) => (x.bold ? (
             <mark
               key={j}
-              className="rounded-sm px-0.5 text-gray-900 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+              className="rounded-sm px-0.5 text-hanok-ink [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
               style={{ background: `linear-gradient(transparent 38%, ${mark} 38%, ${mark} 92%, transparent 92%)` }}
             >
               {x.text}
@@ -181,7 +181,7 @@ export function Paras({ text, className = "", mark }: { text: string; className?
 /** AI 풀이를 받지 못한 접이식 칸에 넣는 안내 */
 function PendingNote() {
   return (
-    <p data-testid="fold-pending" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[14px] font-bold leading-relaxed text-amber-800">
+    <p data-testid="fold-pending" className="mt-3 rounded-xl border border-hanok-line bg-hanok-sand px-3.5 py-2.5 text-[14px] font-bold leading-relaxed text-hanok-brown">
       풀이를 준비 중이야. 잠시 뒤에 다시 시도해 줘.
     </p>
   );
@@ -189,15 +189,15 @@ function PendingNote() {
 
 export function Fold({ label, title, children, testId, defaultOpen = false }: { label: string; title: string; children: ReactNode; testId?: string; defaultOpen?: boolean }) {
   return (
-    <details data-testid={testId ?? "story-fold"} open={defaultOpen} className="group border-t border-brand-100 first:border-t-0">
+    <details data-testid={testId ?? "story-fold"} open={defaultOpen} className="group border-t border-hanok-line/70 first:border-t-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-1 py-3.5">
         <span className="min-w-0">
-          <span className="block text-[11px] font-bold text-brand-500">{label}</span>
-          <span className="mt-0.5 block text-[16.5px] font-bold leading-snug text-gray-900 break-keep">{title}</span>
+          <span className="block text-[11px] font-bold text-hanok-brown">{label}</span>
+          <span className="mt-0.5 block text-[16.5px] font-bold leading-snug text-hanok-ink break-keep">{title}</span>
         </span>
-        <span aria-hidden="true" className="shrink-0 text-gray-400 transition-transform group-open:rotate-180">⌄</span>
+        <span aria-hidden="true" className="shrink-0 text-hanok-muted transition-transform group-open:rotate-180">⌄</span>
       </summary>
-      <div className="whitespace-pre-line px-1 pb-4 text-[16px] leading-[1.85] text-gray-700 break-keep">{children}</div>
+      <div className="whitespace-pre-line px-1 pb-4 text-[16px] leading-[1.85] text-hanok-text break-keep">{children}</div>
     </details>
   );
 }
@@ -256,42 +256,42 @@ export default function StoryReport({
   const who = (name ?? report.viewerName ?? "").trim();
   const leadTitle = summaryFirst ? `${who ? possessive(who) : "나의"} 고민에 대한 도리의 답은...` : "요약하자면";
   const summaryBlock = summary ? (
-        <section data-testid="story-lead" aria-labelledby="story-lead-h" className="rounded-2xl bg-gradient-to-br from-brand-50 via-white to-amber-50/60 border border-brand-100 p-4">
+        <section data-testid="story-lead" aria-labelledby="story-lead-h" className="rounded-2xl bg-gradient-to-br from-hanok-sand via-hanok-cream to-hanok-sand/60 border border-hanok-line/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <h5 id="story-lead-h" className="min-w-0 basis-[11rem] flex-1 font-cute text-lg font-normal text-brand-700">{leadTitle}</h5>
+            <h5 id="story-lead-h" className="min-w-0 basis-[11rem] flex-1 font-cute text-lg font-normal text-hanok-brown">{leadTitle}</h5>
             {reading && (
               <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs">
                 <Stars score={reading.total.score} />
-                <span className="rounded-full border border-brand-100 bg-white px-2 py-0.5 text-[11px] font-bold text-brand-700">#{reading.keyword}</span>
+                <span className="rounded-full border border-hanok-line/70 bg-hanok-cream px-2 py-0.5 text-[11px] font-bold text-hanok-brown">#{reading.keyword}</span>
               </span>
             )}
           </div>
-          <Paras mark={mark} text={summary} className="mt-3 text-[16px] leading-[1.85] text-gray-800 break-keep" />
+          <Paras mark={mark} text={summary} className="mt-3 text-[16px] leading-[1.85] text-hanok-ink break-keep" />
         </section>
       ) : null;
   const pillarsBlock = (
     <>
-      <p className="mt-3.5 text-[11px] font-bold text-gray-500">나의 사주 네 기둥</p>
+      <p className="mt-3.5 text-[11px] font-bold text-hanok-muted">나의 사주 네 기둥</p>
       <Pillars report={report} />
-      {report.hourUnknown && <p className="mt-2 text-[11px] leading-relaxed text-amber-700">태어난 시간을 몰라 정오(12시) 기준으로 계산했어. 시주는 비워 뒀어.</p>}
+      {report.hourUnknown && <p className="mt-2 text-[11px] leading-relaxed text-hanok-brown">태어난 시간을 몰라 정오(12시) 기준으로 계산했어. 시주는 비워 뒀어.</p>}
     </>
   );
   return (
     <div data-testid="story-report" data-no-click-fx="" className="mt-5 space-y-5">
       {/* 1) 내 정보와 고민 (질문 문장 고민이면: 고민 → 요약하자면(답) → 네 기둥) */}
-      <section aria-label="내 정보" className="rounded-2xl border border-brand-100 bg-white p-4">
-        {intro && <p data-testid="story-intro" className="text-xs font-semibold text-brand-700">{intro}</p>}
+      <section aria-label="내 정보" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-4">
+        {intro && <p data-testid="story-intro" className="text-xs font-semibold text-hanok-brown">{intro}</p>}
         {concernText && (
-          <div data-testid="story-concern" className="mt-2.5 rounded-xl bg-brand-50/70 px-3.5 py-2.5">
-            <p className="text-[11px] font-bold text-gray-500">내가 고른 고민</p>
-            <p className="mt-0.5 text-sm leading-relaxed text-gray-800">{concernText}</p>
+          <div data-testid="story-concern" className="mt-2.5 rounded-xl bg-hanok-sand/70 px-3.5 py-2.5">
+            <p className="text-[11px] font-bold text-hanok-muted">내가 고른 고민</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-hanok-ink">{concernText}</p>
           </div>
         )}
         {concernText && concern?.answers[0] && (
-          <div data-testid="story-concern-answer" className="mt-2 rounded-xl border border-brand-100 bg-gradient-to-br from-white to-amber-50/60 px-3.5 py-3">
-            <p className="text-[11px] font-bold text-brand-700">도리의 답</p>
-            <p className="mt-1 text-sm font-bold text-gray-900">{concern.answers[0].emoji} {concern.answers[0].title}</p>
-            <Paras mark={mark} text={concern.answers[0].body} className="mt-1.5 text-[14.5px] leading-[1.8] text-gray-800 break-keep" />
+          <div data-testid="story-concern-answer" className="mt-2 rounded-xl border border-hanok-line/70 bg-gradient-to-br from-hanok-cream to-hanok-sand/60 px-3.5 py-3">
+            <p className="text-[11px] font-bold text-hanok-brown">도리의 답</p>
+            <p className="mt-1 text-sm font-bold text-hanok-ink">{concern.answers[0].emoji} {concern.answers[0].title}</p>
+            <Paras mark={mark} text={concern.answers[0].body} className="mt-1.5 text-[14.5px] leading-[1.8] text-hanok-ink break-keep" />
           </div>
         )}
         {!summaryFirst && pillarsBlock}
@@ -299,7 +299,7 @@ export default function StoryReport({
 
       {summaryFirst && summaryBlock}
       {summaryFirst && (
-        <section aria-label="나의 사주 네 기둥" className="rounded-2xl border border-brand-100 bg-white p-4 [&>p:first-child]:mt-0">
+        <section aria-label="나의 사주 네 기둥" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-4 [&>p:first-child]:mt-0">
           {pillarsBlock}
         </section>
       )}
@@ -309,8 +309,8 @@ export default function StoryReport({
       {t.key === "health" && <BodyPicks states={bodyStates(report.elements)} elements={report.elements} />}
 
       {/* 3) 접어 둔 풀이: 오행 → 나는 누구 → 칭찬 → 아쉬움 → 개선 → 행운 처방 → 원국 → 마지막 한마디 */}
-      <section aria-label="자세한 풀이" data-testid="story-folds" className="rounded-2xl border border-brand-100 bg-white px-4">
-        <p className="pt-3.5 text-xs text-gray-500">각 제목을 누르면 풀이가 펼쳐져!</p>
+      <section aria-label="자세한 풀이" data-testid="story-folds" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream px-4">
+        <p className="pt-3.5 text-xs text-hanok-muted">각 제목을 누르면 풀이가 펼쳐져!</p>
         {hasFolds ? (
           <>
             {STEPS.map((st, n) => (
@@ -328,7 +328,7 @@ export default function StoryReport({
                         <span
                           key={e.name}
                           data-testid="fold-element-chip"
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold ${el ? (e.count === 0 ? ELEMENT_SOFT_ZERO : ELEMENT_SOFT[el]) : "bg-brand-50 text-gray-700"}`}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold ${el ? (e.count === 0 ? ELEMENT_SOFT_ZERO : ELEMENT_SOFT[el]) : "bg-hanok-sand text-hanok-text"}`}
                         >
                           {el ? <ElIconName e={el} /> : e.name} {e.count}
                         </span>
@@ -340,8 +340,8 @@ export default function StoryReport({
                 {st.key === "improve" && concern && concern.answers.length > 1 && (
                   <ul className="mt-3 space-y-2.5">
                     {concern.answers.slice(1).map((a) => (
-                      <li key={a.id} className="rounded-xl bg-brand-50/60 px-3.5 py-2.5">
-                        <b className="text-gray-900">{a.emoji} {a.title}</b>
+                      <li key={a.id} className="rounded-xl bg-hanok-sand/60 px-3.5 py-2.5">
+                        <b className="text-hanok-ink">{a.emoji} {a.title}</b>
                         <p className="mt-0.5 text-[13.5px]">{a.body}</p>
                       </li>
                     ))}
@@ -363,7 +363,7 @@ export default function StoryReport({
                 <ul className="space-y-2.5">
                   {t.timing.map((x) => (
                     <li key={x.title}>
-                      <b className="text-gray-900">{x.title}</b>
+                      <b className="text-hanok-ink">{x.title}</b>
                       <p>{x.body}</p>
                     </li>
                   ))}
@@ -377,10 +377,10 @@ export default function StoryReport({
           {f.lucky && <Paras mark={mark} text={f.lucky} className="mb-3.5" />}
           <p className="flex items-center gap-2">
             <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: t.lucky.hex }} />
-            행운 컬러 <b className="text-gray-900">{t.lucky.color}</b> · 행운 방향 <b className="text-gray-900">{t.lucky.direction}</b>
+            행운 컬러 <b className="text-hanok-ink">{t.lucky.color}</b> · 행운 방향 <b className="text-hanok-ink">{t.lucky.direction}</b>
           </p>
           {!f.lucky && <PendingNote />}
-          {!f.lucky && <p className="mt-1 text-[13px] text-gray-500">비어 있는 {t.lucky.element} 기운을 가볍게 채워 주는 전통 오행 대응이야. 소품이나 옷 색으로 기분 전환하듯 써 봐.</p>}
+          {!f.lucky && <p className="mt-1 text-[13px] text-hanok-muted">비어 있는 {t.lucky.element} 기운을 가볍게 채워 주는 전통 오행 대응이야. 소품이나 옷 색으로 기분 전환하듯 써 봐.</p>}
         </Fold>
         <Fold testId="story-fold-chart" label="내 사주 원국" title="십성·오행 분포·신강신약을 표로 자세히 볼래?">
           <ManseReport report={report} hideHeadline parts="base" />
@@ -397,19 +397,19 @@ export default function StoryReport({
 
       {/* 도유 상담실이 열려 있으면: 현실 견주기 바로 아래에서 상담실로 안내하고, 쪽지(질문 칩)는 숨겨 */}
       {chatOn && (
-        <section data-testid="story-chat-cta" aria-label="도유 상담실" className="rounded-2xl border border-brand-300 bg-gradient-to-br from-brand-50 to-white p-4 text-center shadow-sm">
-          <p className="text-[14.5px] font-bold text-gray-900">🦦 읽다가 더 궁금한 게 생겼어?</p>
-          <p className="mt-1 text-xs text-gray-500">도리가 방금 본 풀이를 기억하고 있어. 편하게 이야기해 봐 ❄️</p>
+        <section data-testid="story-chat-cta" aria-label="도유 상담실" className="rounded-2xl border border-hanok-line bg-gradient-to-br from-hanok-sand to-hanok-cream p-4 text-center shadow-sm">
+          <p className="text-[14.5px] font-bold text-hanok-ink">🦦 읽다가 더 궁금한 게 생겼어?</p>
+          <p className="mt-1 text-xs text-hanok-muted">도리가 방금 본 풀이를 기억하고 있어. 편하게 이야기해 봐 ❄️</p>
           <div className="mt-3">{chat}</div>
         </section>
       )}
 
       {/* 4) 도리의 쪽지 (상담실이 꺼져 있을 때만) */}
       {!chatOn && (
-      <section data-testid="story-note" aria-label="도리의 쪽지" className="relative rounded-2xl border border-amber-200 bg-[#fff9e6] p-4 shadow-sm">
+      <section data-testid="story-note" aria-label="도리의 쪽지" className="relative rounded-2xl border border-hanok-line bg-[#fff9e6] p-4 shadow-sm">
         <span aria-hidden="true" className="absolute -top-2.5 left-6 h-4 w-16 -rotate-2 rounded-sm bg-amber-200/80" />
-        <p className="text-[11px] font-bold text-amber-700">🦦 도리의 쪽지 · 더 물어보기</p>
-        <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-gray-900">읽다가 더 궁금한 게 생겼어? 도리한테 편하게 물어봐 ❄️</p>
+        <p className="text-[11px] font-bold text-hanok-brown">🦦 도리의 쪽지 · 더 물어보기</p>
+        <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-hanok-ink">읽다가 더 궁금한 게 생겼어? 도리한테 편하게 물어봐 ❄️</p>
         {closing}
       </section>
       )}
