@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------ 깜찍 파스텔 바탕 (연분홍 → 연보라 → 연하늘) */
 body {
-  background-image: linear-gradient(180deg, #fff6fb 0%, #f8f2ff 42%, #f0f4ff 100%);
+  background-image: linear-gradient(180deg, #fff8ea 0%, #fdf1d8 55%, #fbe9c9 100%);
   background-attachment: fixed;
 }
 
