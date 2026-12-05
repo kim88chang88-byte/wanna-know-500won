@@ -23,8 +23,8 @@ export default function FreeCountdown({ onElapsed }: { onElapsed?: () => void })
   // 서버가 만든 HTML 과 맞추기 위해 첫 그리기는 비워 둬요
   const clock = ms === null ? "--:--:--" : formatClock(ms);
   return (
-    <p data-testid="free-countdown" className="mt-1 text-right text-[11px] leading-tight text-slate-500">
-      ⏳ 무료 뽑기 충전까지 <b className="font-extrabold tabular-nums text-brand-600" aria-label={ms === null ? undefined : `${clock.slice(0, 2)}시간 ${clock.slice(3, 5)}분 ${clock.slice(6)}초`}>{clock}</b>
+    <p data-testid="free-countdown" className="mt-1 text-right text-[11px] leading-tight text-hanok-muted">
+      ⏳ 무료 뽑기 충전까지 <b className="font-extrabold tabular-nums text-hanok-brown" aria-label={ms === null ? undefined : `${clock.slice(0, 2)}시간 ${clock.slice(3, 5)}분 ${clock.slice(6)}초`}>{clock}</b>
     </p>
   );
 }

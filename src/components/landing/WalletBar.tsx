@@ -27,11 +27,11 @@ function Chip({ label, count, tone, children }: { label: string; count: number; 
       role="img"
       aria-label={`${label} ${text}`}
       title={`${label} ${text}`}
-      className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full border bg-white/95 pl-0.5 pr-1.5 shadow-sm sm:h-7 sm:gap-1 sm:pl-1 sm:pr-2 ${tone} ${count > 0 ? "" : "opacity-60 grayscale-[35%]"}`}
+      className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full border bg-hanok-cream/95 pl-0.5 pr-1.5 shadow-sm sm:h-7 sm:gap-1 sm:pl-1 sm:pr-2 ${tone} ${count > 0 ? "" : "opacity-60 grayscale-[35%]"}`}
     >
       {children}
       {/* 숫자가 바뀔 때 톡 튀어 오르도록 key 에 숫자를 넣어 */}
-      <span key={text} aria-hidden="true" className="wallet-pop min-w-[0.65rem] text-center text-[12px] sm:min-w-[0.75rem] sm:text-[13px] font-extrabold leading-none text-gray-800">
+      <span key={text} aria-hidden="true" className="wallet-pop min-w-[0.65rem] text-center text-[12px] sm:min-w-[0.75rem] sm:text-[13px] font-extrabold leading-none text-hanok-ink">
         {text}
       </span>
     </span>
@@ -42,13 +42,13 @@ export default function WalletBar({ pearls, pebbles, free, onBuy }: WalletValues
   const money = (
     <>
       <span data-testid="wallet-pearls" className="contents">
-        <Chip label="진주" count={pearls} tone="border-violet-200">
+        <Chip label="진주" count={pearls} tone="border-hanok-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/pearl-3000.webp" alt="" width={22} height={22} className="h-[18px] w-[18px] object-contain sm:h-[22px] sm:w-[22px] drop-shadow-sm" />
         </Chip>
       </span>
       <span data-testid="wallet-pebbles" className="contents">
-        <Chip label="조약돌" count={pebbles} tone="border-sky-200">
+        <Chip label="조약돌" count={pebbles} tone="border-hanok-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/coin-500.webp" alt="" width={22} height={22} className="h-[18px] w-[18px] object-contain sm:h-[22px] sm:w-[22px] drop-shadow-sm" />
         </Chip>

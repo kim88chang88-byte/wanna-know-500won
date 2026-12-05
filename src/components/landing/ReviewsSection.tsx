@@ -17,11 +17,11 @@ interface PublicReview {
 const MIN_REAL = 3;
 
 const TAGS = [
-  "bg-brand-500 text-white",
+  "bg-hanok-sand0 text-white",
   "bg-amber-100 text-amber-800",
   "bg-emerald-100 text-emerald-800",
-  "bg-pink-100 text-pink-800",
-  "bg-sky-100 text-sky-800",
+  "bg-hanok-sand text-hanok-brown",
+  "bg-hanok-sand text-sky-800",
 ];
 
 function Stars({ n }: { n: number }) {
@@ -59,22 +59,22 @@ export default function ReviewsSection() {
 
   const cards = real
     ? real.map((r, i) => (
-        <div key={r.id} className="card-water-glow mr-5 w-[280px] shrink-0 rounded-3xl border border-brand-200 bg-white p-6 shadow-sm sm:w-[340px]">
+        <div key={r.id} className="card-water-glow mr-5 w-[280px] shrink-0 rounded-3xl border border-hanok-line bg-hanok-cream p-6 shadow-sm sm:w-[340px]">
           <div className="mb-4 flex items-center justify-between">
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TAGS[i % TAGS.length]}`}>{r.topic}</span>
             <Stars n={r.rating} />
           </div>
-          <p className="text-sm leading-relaxed text-slate-800 break-keep">&ldquo;{r.text}&rdquo;</p>
-          <p className="mt-3 text-[11px] text-slate-400">{r.name ? `${r.name} 님` : "도유사주 이용자"}</p>
+          <p className="text-sm leading-relaxed text-hanok-ink break-keep">&ldquo;{r.text}&rdquo;</p>
+          <p className="mt-3 text-[11px] text-hanok-muted">{r.name ? `${r.name} 님` : "도유사주 이용자"}</p>
         </div>
       ))
     : SAMPLE_CAPSULES.map((s) => (
-        <div key={s.key} className={`card-water-glow mr-5 w-[280px] shrink-0 rounded-3xl border bg-white p-6 shadow-sm sm:w-[340px] ${s.border}`}>
+        <div key={s.key} className={`card-water-glow mr-5 w-[280px] shrink-0 rounded-3xl border bg-hanok-cream p-6 shadow-sm sm:w-[340px] ${s.border}`}>
           <div className="mb-4 flex items-center justify-between">
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.tagClass}`}>{s.tag}</span>
-            <span className="text-xs text-slate-400">예시</span>
+            <span className="text-xs text-hanok-muted">예시</span>
           </div>
-          <p className="text-sm leading-relaxed text-slate-800">
+          <p className="text-sm leading-relaxed text-hanok-ink">
             {s.parts.map((p, i) => (p.strong ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}
           </p>
         </div>
@@ -84,16 +84,16 @@ export default function ReviewsSection() {
     <section className="mb-8 relative z-10" data-testid={real ? "review-section" : "sample-section"}>
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-brand-500">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-hanok-sand text-hanok-brown">
             <span className="material-symbols-outlined text-[22px]">{real ? "chat_bubble" : "bubble_chart"}</span>
           </div>
           <div>
-            <h3 className="font-cute text-xl font-normal text-gray-900 sm:text-2xl">{real ? "도유사주를 만난 분들의 이야기" : "이런 운세 풀이가 나와"}</h3>
-            <p className="text-xs text-slate-500">{real ? "실제로 사주를 확인한 이용자들의 솔직 후기에" : "수달 도사 '도리'가 건네는 한마디, 이런 느낌이야"}</p>
+            <h3 className="font-cute text-xl font-normal text-hanok-ink sm:text-2xl">{real ? "도유사주를 만난 분들의 이야기" : "이런 운세 풀이가 나와"}</h3>
+            <p className="text-xs text-hanok-muted">{real ? "실제로 사주를 확인한 이용자들의 솔직 후기에" : "수달 도사 '도리'가 건네는 한마디, 이런 느낌이야"}</p>
           </div>
         </div>
         {!real && (
-          <span className="hidden rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-brand-500 sm:inline-flex">예시 문구</span>
+          <span className="hidden rounded-full border border-hanok-line bg-hanok-sand px-3 py-1.5 text-xs font-semibold text-hanok-brown sm:inline-flex">예시 문구</span>
         )}
       </div>
 
@@ -102,7 +102,7 @@ export default function ReviewsSection() {
       <AutoMarquee testId="sample-marquee" speed={48} className="py-2">
         {() => <>{cards}</>}
       </AutoMarquee>
-      <p className="mt-3 text-center text-[11px] text-slate-400">
+      <p className="mt-3 text-center text-[11px] text-hanok-muted">
         {real
           ? "* 이용자가 직접 공개에 동의한 후기만 닉네임을 가려서(예: 장OO) 보여 줘. 풀이는 사람마다 달라질 수 있어."
           : "* 예시 문구야. 실제 이용자의 기록이 아니며, 실제 풀이는 입력한 정보에 따라 달라져."}

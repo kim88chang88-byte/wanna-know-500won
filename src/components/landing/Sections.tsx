@@ -78,7 +78,7 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
               }`}
             >
               <div
-                className={`relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-white flex items-center justify-center group-hover:scale-105 transition-transform ${
+                className={`relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-hanok-cream flex items-center justify-center group-hover:scale-105 transition-transform ${
                   user ? "text-emerald-700 font-bold text-sm sm:h-9 sm:w-9" : "text-hanok-brown"
                 }`}
               >
@@ -163,7 +163,7 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
         <FreeCountdown onElapsed={onRefill} />
       ) : (
         wallet && wallet.pearls + wallet.pebbles > 0 && (
-          <p data-testid="coin-note" className="mt-1 text-right text-[11px] leading-tight text-slate-500">
+          <p data-testid="coin-note" className="mt-1 text-right text-[11px] leading-tight text-hanok-muted">
             {tickets > 0 ? "그다음 조약돌이 자동으로 쓰여" : "무료 뽑기를 다 쓰면 조약돌이 자동으로 쓰여"}
           </p>
         )
@@ -176,13 +176,13 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
 
 export function ShowcaseSection() {
   return (
-    <section id="hero-showcase" className="rounded-[2.5rem] bg-gradient-to-b from-white via-sky-50/40 to-white border border-brand-200/70 p-3 sm:p-5 mb-6 shadow-[0_12px_40px_rgba(128,87,224,0.06)] relative overflow-hidden">
+    <section id="hero-showcase" className="rounded-[2.5rem] bg-gradient-to-b from-hanok-cream via-hanok-sand/50 to-hanok-cream border border-hanok-line/70 p-3 sm:p-5 mb-6 shadow-[0_12px_40px_rgba(58,36,18,0.08)] relative overflow-hidden">
       <div className="pointer-events-none absolute -top-16 -right-16 w-80 h-80 rounded-full bg-sky-200/35 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-indigo-100/40 blur-3xl" aria-hidden="true" />
 
-      <div className="relative w-full max-w-5xl mx-auto rounded-3xl shadow-[0_14px_34px_rgba(128,87,224,0.12)] bg-white p-3 sm:p-5 border-2 border-sky-200 overflow-hidden z-10">
+      <div className="relative w-full max-w-5xl mx-auto rounded-3xl shadow-[0_14px_34px_rgba(58,36,18,0.14)] bg-hanok-cream p-3 sm:p-5 border-2 border-hanok-line overflow-hidden z-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 items-center">
-          <div className="relative w-full max-w-3xl lg:max-w-4xl mx-auto aspect-[16/9] rounded-2xl overflow-hidden bg-sky-50 flex items-center justify-center border border-sky-100 shadow-sm">
+          <div className="relative w-full max-w-3xl lg:max-w-4xl mx-auto aspect-[16/9] rounded-2xl overflow-hidden bg-hanok-sand flex items-center justify-center border border-hanok-line/70 shadow-sm">
             <SafeImage
               src={HERO_IMAGE}
               alt="수달 도사 도리와 오행 친구들이 말해: 궁금행? 궁금하면 500원!!"
@@ -205,8 +205,8 @@ export function MachinesSection({ onSpin, lastKey = null }: SpinProps & { lastKe
   return (
     <section id="machines" className="mb-8 relative z-10 scroll-mt-20">
       <div className="mb-3 px-1">
-        <h3 className="font-cute text-[24px] font-normal leading-tight text-brand-900">누구한테 물어볼까?</h3>
-        <p className="mt-1 text-[13.5px] text-slate-500">운세마다 맡은 친구가 있어. 눌러서 인사해 봐.</p>
+        <h3 className="font-cute text-[24px] font-normal leading-tight text-hanok-ink">누구한테 물어볼까?</h3>
+        <p className="mt-1 text-[13.5px] text-hanok-muted">운세마다 맡은 친구가 있어. 눌러서 인사해 봐.</p>
       </div>
       <FriendPicker onSpin={onSpin} lastKey={lastKey} />
     </section>
@@ -220,13 +220,10 @@ export function PremiumSection({ onSpin }: SpinProps) {
     <section id="premium" className="mb-8 relative z-10 scroll-mt-20">
       <div className="flex items-end justify-between gap-2 px-1 mb-2">
         <div>
-          <div className="flex items-center gap-1 text-brand-600">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">workspace_premium</span>
-            <span className="text-[11px] font-bold uppercase tracking-wider">Premium Report</span>
-          </div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-900">신통방통 프리미엄 종합 사주</h3>
+          <h3 className="font-cute text-[22px] font-normal leading-tight text-hanok-ink">신통방통 프리미엄 종합 사주</h3>
+          <p className="mt-0.5 text-[13px] text-hanok-muted">나만을 위한 한 권, 밤하늘 서재에서 열어 봐.</p>
         </div>
-        <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] text-gray-500">심층 리포트</span>
+        <span className="shrink-0 hanok-chip">심층 리포트</span>
       </div>
       <div
         className="card-water-glow rounded-[2.5rem] p-2.5 sm:p-4 bg-[#2a1a5e] border-2 border-brand-300 shadow-[0_12px_36px_rgba(80,40,160,0.35)] relative overflow-hidden"
@@ -297,34 +294,34 @@ export function SampleSection() {
 /* ------------------------------------------------------------------ 소개 (후기 자리) */
 
 const TRUST_POINTS = [
-  { title: "500원", desc: "조약돌 하나면 한 번 봐줄게!", titleClass: "text-amber-600" },
-  { title: "매일 첫 1회 무료", desc: "오늘 운은 도리가 공짜로 ❄️", titleClass: "text-brand-500" },
-  { title: "내 보관함", desc: "도리가 잘 챙겨둘게!", titleClass: "text-indigo-600" },
+  { title: "500원", desc: "조약돌 하나면 한 번 봐줄게!", titleClass: "text-hanok-amber" },
+  { title: "매일 첫 1회 무료", desc: "오늘 운은 도리가 공짜로 ❄️", titleClass: "text-hanok-brown" },
+  { title: "내 보관함", desc: "도리가 잘 챙겨둘게!", titleClass: "text-hanok-text" },
 ] as const;
 
 export function TrustSection() {
   return (
-    <section className="rounded-[2rem] bg-white border border-sky-100 px-4 py-3.5 sm:p-6 mb-4 shadow-sm relative z-10">
-      <div className="inline-flex items-center gap-1.5 text-brand-500 font-bold text-xs">
+    <section className="rounded-[2rem] bg-hanok-cream border border-hanok-line/70 px-4 py-3.5 sm:p-6 mb-4 shadow-sm relative z-10">
+      <div className="inline-flex items-center gap-1.5 text-hanok-brown font-bold text-xs">
         <span className="material-symbols-outlined text-[18px]">verified</span>
         <span>찾아갈 필요 없는 사주</span>
       </div>
-      <h3 className="font-cute text-xl sm:text-3xl font-normal text-gray-900 leading-snug mt-1.5">
+      <h3 className="font-cute text-xl sm:text-3xl font-normal text-hanok-ink leading-snug mt-1.5">
         철학관 찾아가지 않아도,
         <br />
-        <span className="text-brand-500">조약돌 하나</span>로 제대로 된 사주.
+        <span className="text-hanok-brown">조약돌 하나</span>로 제대로 된 사주.
       </h3>
-      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1.5">
+      <p className="text-xs sm:text-sm text-hanok-text leading-relaxed mt-1.5">
         예약도 대기도 없이, 내 사주를 꼼꼼하게 풀어낸 풀이를 500원 조약돌 하나로 받아봐. 마음에 드는 결과는 보관함에 남겨두고 언제든 다시 볼 수 있어.
       </p>
-      <p data-testid="ai-notice" className="text-[11px] sm:text-xs text-slate-500 leading-relaxed mt-1.5">
+      <p data-testid="ai-notice" className="text-[11px] sm:text-xs text-hanok-muted leading-relaxed mt-1.5">
         사주 계산은 프로그램이 하고, 풀이 글은 AI 도리가 써. 재미로 보는 참고용이니, 중요한 결정은 꼭 직접 판단해 줘.
       </p>
-      <div className="grid grid-cols-3 mt-3 pt-3 border-t border-sky-100">
+      <div className="grid grid-cols-3 mt-3 pt-3 border-t border-hanok-line/70">
         {TRUST_POINTS.map((t, i) => (
-          <div key={t.title} className={`min-w-0 px-1.5 text-center ${i === 0 ? "" : "border-l border-sky-100"}`}>
+          <div key={t.title} className={`min-w-0 px-1.5 text-center ${i === 0 ? "" : "border-l border-hanok-line/70"}`}>
             <div className={`font-cute text-[13.5px] sm:text-xl font-normal leading-tight ${t.titleClass}`}>{t.title}</div>
-            <div className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">{t.desc}</div>
+            <div className="text-[11px] sm:text-xs text-hanok-text mt-1 leading-snug">{t.desc}</div>
           </div>
         ))}
       </div>
@@ -337,16 +334,16 @@ export function TrustSection() {
 
 export function FaqSection() {
   return (
-    <section id="faq" data-testid="faq-section" className="rounded-[2.5rem] bg-white border border-sky-100 p-4 sm:p-6 mb-4 shadow-sm relative z-10 scroll-mt-20">
-      <h3 className="font-cute text-xl sm:text-2xl font-normal text-gray-900 mb-2 px-1">자주 묻는 질문</h3>
-      <div className="divide-y divide-sky-100">
+    <section id="faq" data-testid="faq-section" className="rounded-[2.5rem] bg-hanok-cream border border-hanok-line/70 p-4 sm:p-6 mb-4 shadow-sm relative z-10 scroll-mt-20">
+      <h3 className="font-cute text-xl sm:text-2xl font-normal text-hanok-ink mb-2 px-1">자주 묻는 질문</h3>
+      <div className="divide-y divide-hanok-line/70">
         {FAQ_ITEMS.map((f) => (
           <details key={f.q} className="group py-1">
-            <summary className="cursor-pointer list-none flex items-center justify-between gap-3 px-1 py-3 text-sm font-bold text-gray-900">
+            <summary className="cursor-pointer list-none flex items-center justify-between gap-3 px-1 py-3 text-sm font-bold text-hanok-ink">
               <span>{f.q}</span>
-              <span aria-hidden="true" className="text-gray-400 transition-transform group-open:rotate-180">⌄</span>
+              <span aria-hidden="true" className="text-hanok-muted transition-transform group-open:rotate-180">⌄</span>
             </summary>
-            <p className="px-1 pb-3 text-xs sm:text-sm text-slate-600 leading-relaxed">{f.a}</p>
+            <p className="px-1 pb-3 text-xs sm:text-sm text-hanok-text leading-relaxed">{f.a}</p>
           </details>
         ))}
       </div>
@@ -358,27 +355,27 @@ export function FaqSection() {
 
 export function Footer() {
   return (
-    <footer className="relative z-10 bg-white border-t border-brand-100 pt-5 pb-24 sm:pb-8 text-center text-xs text-gray-500">
+    <footer className="relative z-10 bg-hanok-cream border-t border-hanok-line pt-5 pb-24 sm:pb-8 text-center text-xs text-hanok-muted">
       <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-4 flex flex-col items-center gap-2">
-        <div className="flex items-center gap-1.5 text-brand-500 font-cute font-normal">
+        <div className="flex items-center gap-1.5 text-hanok-brown font-cute font-normal">
           <DoriIcon className="!mr-0" /> {SERVICE_NAME} <span aria-hidden="true">❄️</span>
         </div>
-        <p className="text-gray-400">“궁금하면 500원! 퐁당, 오늘의 운을 뽑아봐.”</p>
+        <p className="text-hanok-muted">“궁금하면 500원! 퐁당, 오늘의 운을 뽑아봐.”</p>
         <ShareSiteBar />
-        <div className="flex items-center gap-3 text-gray-400 mt-2">
-          <Link href="/terms" className="hover:text-brand-500">
+        <div className="flex items-center gap-3 text-hanok-muted mt-2">
+          <Link href="/terms" className="hover:text-hanok-brown">
             이용약관
           </Link>
           <span aria-hidden="true">•</span>
-          <Link href="/privacy" className="hover:text-brand-500">
+          <Link href="/privacy" className="hover:text-hanok-brown">
             개인정보처리방침
           </Link>
           <span aria-hidden="true">•</span>
-          <Link href="/refund" className="hover:text-brand-500">
+          <Link href="/refund" className="hover:text-hanok-brown">
             환불 안내
           </Link>
         </div>
-        <div className="text-[11px] text-gray-400 mt-1">
+        <div className="text-[11px] text-hanok-muted mt-1">
           © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {SERVICE_NAME}. All rights reserved.
         </div>
       </div>
