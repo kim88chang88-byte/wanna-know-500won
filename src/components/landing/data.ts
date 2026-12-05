@@ -70,7 +70,7 @@ export const MACHINES: readonly MachineCard[] = [
     imageBox: "bg-gradient-to-b from-blue-50/80 to-indigo-50/40 border-blue-100",
     titleClass: "text-gray-900",
     divider: "border-blue-100",
-    blob: "bg-blue-200",
+    blob: "bg-indigo-200",
   },
   {
     key: "machine-success",

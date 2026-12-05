@@ -8,15 +8,15 @@ const SHOW_DEV_LINKS = process.env.NODE_ENV === "development";
 
 /** 메뉴에 붙는 작은 캐릭터: 판매대마다 정해진 동물 (책·상담실과 같은 그림) */
 const MENU_ANIMAL: Record<string, string> = {
-  "machine-study": "otter-newyear",
-  "machine-success": "dragon",
-  "machine-compat": "panda-wedding",
-  "machine-money": "rabbit-rich",
-  "machine-love": "panda-couple",
-  "machine-health": "fox-run",
-  "premium-all": "otter",
+  "machine-study": "friend-dori",
+  "machine-success": "friend-dragon",
+  "machine-compat": "friend-pair",
+  "machine-money": "friend-rabbit",
+  "machine-love": "friend-panda",
+  "machine-health": "friend-fox",
+  "premium-all": "animal-otter",
 };
-const animalImg = (key: string) => (MENU_ANIMAL[key] ? `/images/animal-${MENU_ANIMAL[key]}.webp` : undefined);
+const animalImg = (key: string) => (MENU_ANIMAL[key] ? `/images/${MENU_ANIMAL[key]}.webp` : undefined);
 
 const HOME_GROUP: MenuGroup = {
   items: [
