@@ -13,7 +13,8 @@ export default function StickyDrawCta({ hidden = false }: { hidden?: boolean }) 
   const [up, setUp] = useState(false); // 마지막 스크롤이 위쪽 방향인가
 
   useEffect(() => {
-    const hero = document.getElementById("hero-showcase");
+    // 로그인 전에는 대문 그림 대신 도리의 첫인사(daily-try)가 그 자리에 있어요
+    const hero = document.getElementById("hero-showcase") ?? document.getElementById("daily-try");
     const machines = document.getElementById("machines");
     const footer = document.querySelector("footer");
     if (!hero || !machines || typeof IntersectionObserver === "undefined") return;

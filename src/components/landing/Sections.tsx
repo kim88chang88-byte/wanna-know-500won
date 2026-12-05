@@ -4,8 +4,9 @@ import type React from "react";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 import type { AuthUser } from "./useAuth";
 import { FAQ_ITEMS } from "./faq";
-import { FREE_PRICE_LABEL, MACHINES, PREMIUM_CARDS } from "./data";
+import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
+import FriendPicker from "./FriendPicker";
 import { HERO_IMAGE, IMAGES, LOGO_IMAGE } from "./images";
 import SafeImage from "./SafeImage";
 import FreeCountdown from "./FreeCountdown";
@@ -198,76 +199,16 @@ export function ShowcaseSection() {
   );
 }
 
-/* ------------------------------------------------------------------ 6대 운명의 자판기 */
+/* ------------------------------------------------------------------ 동물 친구 운세 카드 */
 
 export function MachinesSection({ onSpin, lastKey = null }: SpinProps & { lastKey?: string | null }) {
   return (
     <section id="machines" className="mb-8 relative z-10 scroll-mt-20">
-      <div className="flex items-end justify-between gap-2 px-1 mb-2">
-        <div>
-          <div className="flex items-center gap-1 text-brand-600">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">wb_sunny</span>
-            <span className="text-[11px] font-bold uppercase tracking-wider">Daily Special</span>
-          </div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-900">하루 1번, 골라서 무료</h3>
-        </div>
-        <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] text-gray-500">기본 500원 · 궁합 1,000원</span>
+      <div className="mb-3 px-1">
+        <h3 className="font-cute text-[24px] font-normal leading-tight text-brand-900">누구한테 물어볼까?</h3>
+        <p className="mt-1 text-[13.5px] text-slate-500">운세마다 맡은 친구가 있어. 눌러서 인사해 봐.</p>
       </div>
-
-      {/* 폰에서는 2열로 아래로 내려 보여요. 맨 위 카드(새해운)만 가로로 크게. (큰 화면에서는 3열로 펼쳐져) */}
-      <div data-testid="machine-grid" className="grid grid-cols-2 gap-x-3 gap-y-4 pb-4 pt-3 lg:grid-cols-3 lg:gap-4">
-        {MACHINES.map((m, idx) => (
-          <div key={m.key} className={`relative ${idx === 0 ? "col-span-2 lg:col-span-1" : ""}`}>
-            {m.sticker && <Sticker text={m.sticker} testId="machine-sticker" />}
-            {lastKey === m.key && (
-              <span data-testid="last-drawn" className="absolute -top-2 left-3 z-10 rounded-full bg-white border border-sky-300 px-2 py-0.5 text-[10px] font-bold text-sky-700 shadow-sm">
-                지난번에 뽑았어
-              </span>
-            )}
-            <div
-              id={m.key}
-              data-testid="machine-card"
-              role="button"
-              tabIndex={0}
-              aria-label={`${m.name} 운세 보기`}
-              onClick={() => onSpin(m.key, m.fortune, m.price ?? FREE_PRICE_LABEL, m.premium)}
-              onKeyDown={(e) => activateOnKey(e, () => onSpin(m.key, m.fortune, m.price ?? FREE_PRICE_LABEL, m.premium))}
-              className={`scroll-mt-24 relative flex h-full cursor-pointer select-none overflow-hidden rounded-3xl p-2.5 transition-shadow lg:p-3 ${idx === 0 ? "max-lg:flex-row max-lg:items-center max-lg:gap-3 flex-col gap-2.5" : "flex-col gap-2 lg:gap-2.5"} hover:shadow-lg group focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 ${m.card}`}
-            >
-              <span aria-hidden="true" className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-50 blur-xl ${m.blob}`} />
-              <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-2xl border p-1.5 ${idx === 0 ? "aspect-[4/3] max-lg:w-[44%] max-lg:shrink-0" : "aspect-[16/10] lg:aspect-[4/3]"} ${m.imageBox}`}>
-                <SafeImage
-                  src={IMAGES[m.image]}
-                  alt={m.name}
-                  className="h-full w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                  fallback={m.emoji}
-                />
-              </div>
-
-              <div className="relative min-w-0 flex-1">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <h4 className={`font-cute font-normal ${idx === 0 ? "text-base" : "text-[15px] lg:text-base"} ${m.titleClass}`}>{m.name}</h4>
-                  {m.chip && <span className="shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">{m.chip}</span>}
-                </div>
-                <p className={`line-clamp-2 text-xs leading-relaxed text-slate-600 ${idx === 0 ? "min-h-[2.6rem]" : "min-h-[2.4rem] text-[11.5px] lg:min-h-[2.6rem] lg:text-xs"}`}>{m.desc}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-        {/* 2열에서 마지막 한 칸이 비어 보이지 않게 채워 두는 "곧 만나요" 카드예요. 눌리지 않아요. (3열 큰 화면에서는 숨겨요) */}
-        <div data-testid="machine-coming-soon" aria-hidden="true" className="pointer-events-none relative select-none lg:hidden">
-          <div className="flex h-full flex-col gap-2 overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-100/70 p-2.5">
-            <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-1.5">
-              <SafeImage src="/images/animal-otter.webp" alt="" className="h-full w-auto max-w-full object-contain opacity-30 grayscale" fallback="🦦" fallbackClass="text-4xl" />
-              <span className="absolute inset-0 flex items-center justify-center font-cute text-4xl text-gray-400/90">?</span>
-            </div>
-            <div className="min-w-0">
-              <h4 className="mb-1 font-cute text-[15px] font-normal text-gray-400">???</h4>
-              <p className="text-[11.5px] leading-relaxed text-gray-400">Coming soon · 곧 만나요</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <FriendPicker onSpin={onSpin} lastKey={lastKey} />
     </section>
   );
 }
