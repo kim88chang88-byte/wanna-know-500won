@@ -43,7 +43,7 @@ function readOpened(day: string): Daily | null {
 function LuckCoin({ luck, grade, cheer }: { luck: number; grade: string; cheer: string }) {
   const high = luck >= 90;
   return (
-    <div data-testid="daily-luck" className="mt-2.5 flex items-center gap-3 rounded-2xl bg-[#fff8e6] px-3 py-2.5">
+    <div data-testid="daily-luck" className="mt-2 flex items-center gap-3 rounded-[22px] border border-[#f3d9a4]/80 bg-[#fff8ea] px-3 py-2.5">
       <div className="relative h-[84px] w-[84px] shrink-0 [perspective:500px]" aria-hidden="true">
         <div className="coin-flip relative h-full w-full [transform-style:preserve-3d]">
           <div className="absolute inset-0 [backface-visibility:hidden]">
@@ -57,8 +57,8 @@ function LuckCoin({ luck, grade, cheer }: { luck: number; grade: string; cheer: 
           </div>
         </div>
       </div>
-      <p className="min-w-0 flex-1 text-[13px] font-semibold leading-relaxed text-slate-800">
-        <span className="block font-hand text-[17px] font-bold text-[#d4558a]">도리의 응원</span>
+      <p className="min-w-0 flex-1 text-[13px] font-semibold leading-relaxed text-[#3a2412]">
+        <span className="block font-hand text-[17px] font-bold text-[#a8641a]">도리의 응원</span>
         {cheer}
         <em className="mt-1 inline-block rounded-full bg-[#fff0c2] px-2.5 py-0.5 text-[11.5px] font-extrabold not-italic text-[#a8730a]">오늘의 행운 {luck}점 · {grade}</em>
       </p>
@@ -99,19 +99,19 @@ export function DailyLineCard({ onOpened, birth }: { onOpened?: () => void; /** 
   }
 
   return (
-    <section id="daily-today" data-testid="daily-line" aria-label="오늘의 도리 한마디" className="mb-4 rounded-2xl border border-brand-200 bg-white/90 px-4 py-3.5 shadow-sm">
+    <section id="daily-today" data-testid="daily-line" aria-label="오늘의 도리 한마디" className={`mb-4 rounded-[28px] shadow-[0_8px_26px_rgba(58,36,18,0.25)] ${daily ? "bg-[#3a2412] p-2" : "border border-[#f3d9a4]/80 bg-[#3a2412] px-4 py-3.5"}`}>
       {daily ? (
         <div role="status">
-          <p className="text-xs font-bold text-brand-600"><DoriIcon />오늘의 도리 한마디</p>
-          <div className="mt-2">
-            <DoriScene line={daily.line} tip={daily.tip} action={<ChatEntry inScene ctx={{ kind: "daily", ...(birth ? { birth } : {}), summary: `오늘의 한마디: ${daily.line}\n오늘의 팁: ${daily.tip}\n오늘 일진: ${daily.ganzhi}${daily.luck ? `\n오늘의 행운 지수: ${daily.luck}점(${daily.grade})` : ""}` }} />} />
+          <p className="px-2 pb-1.5 pt-1 text-xs font-bold text-[#ffd98a]"><DoriIcon />오늘의 도리 한마디</p>
+          <div>
+            <DoriScene line={daily.line} tip={daily.tip} action={<ChatEntry warm ctx={{ kind: "daily", ...(birth ? { birth } : {}), summary: `오늘의 한마디: ${daily.line}\n오늘의 팁: ${daily.tip}\n오늘 일진: ${daily.ganzhi}${daily.luck ? `\n오늘의 행운 지수: ${daily.luck}점(${daily.grade})` : ""}` }} />} />
           </div>
           {typeof daily.luck === "number" && daily.cheer && <LuckCoin luck={daily.luck} grade={daily.grade ?? ""} cheer={daily.cheer} />}
-          <div data-testid="daily-ganzhi" className="mt-2 flex items-center gap-1.5">
-            <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600">오늘 일진</span>
-            <FitText maxPx={11} minPx={8} className="min-w-0 flex-1 text-gray-500">
+          <div data-testid="daily-ganzhi" className="mt-2 flex items-center gap-1.5 px-2 pb-1">
+            <span className="shrink-0 rounded-full bg-[#fdefd0] px-2 py-0.5 text-[11px] font-bold text-[#a8641a]">오늘 일진</span>
+            <FitText maxPx={11} minPx={8} className="min-w-0 flex-1 text-[#fff3d6]/80">
               <span className="font-semibold">{ganzhiParts(daily.ganzhi).hangul || daily.ganzhi}</span>
-              {ganzhiParts(daily.ganzhi).hangul && <span className="ml-0.5 text-gray-400">({ganzhiParts(daily.ganzhi).hanja})</span>}
+              {ganzhiParts(daily.ganzhi).hangul && <span className="ml-0.5 text-[#fff3d6]/50">({ganzhiParts(daily.ganzhi).hanja})</span>}
               {ganzhiMeaning(daily.ganzhi, true) && <span> · {ganzhiMeaning(daily.ganzhi, true)}</span>}
             </FitText>
           </div>
@@ -122,23 +122,23 @@ export function DailyLineCard({ onOpened, birth }: { onOpened?: () => void; /** 
           <span aria-hidden="true" className="dl-spark pointer-events-none absolute left-[3.4rem] top-0 text-[11px] text-amber-400" style={{ animationDelay: "0.15s" }}>✦</span>
           <div className="flex min-w-0 items-center gap-2">
             <div className="dl-hop relative h-[54px] w-[54px] shrink-0">
-              <span aria-hidden="true" className="dl-bubble pointer-events-none absolute -top-3 left-10 z-10 whitespace-nowrap rounded-xl border-[1.5px] border-brand-500 bg-white px-2 py-0.5 text-[11px] font-bold text-brand-600">눌러 봐~</span>
+              <span aria-hidden="true" className="dl-bubble pointer-events-none absolute -top-3 left-10 z-10 whitespace-nowrap rounded-xl border-[1.5px] border-[#f09a2b] bg-[#fff8ea] px-2 py-0.5 text-[11px] font-bold text-[#a8641a]">눌러 봐~</span>
               <SafeImage src="/images/dori-icon.webp" alt="" className="h-[54px] w-[54px] object-contain" fallback="🦦" fallbackClass="text-3xl" />
             </div>
-            <p className="text-sm font-bold text-gray-900">오늘의 도리 한마디가 도착했어</p>
+            <p className="text-sm font-bold text-[#fff3d6]">오늘의 도리 한마디가 도착했어</p>
           </div>
           <button
             type="button"
             data-testid="daily-line-open"
             onClick={() => void open()}
             disabled={state === "loading"}
-            className="dl-beat relative shrink-0 overflow-hidden rounded-full bg-brand-500 px-4 py-1.5 text-center text-xs font-bold leading-tight text-white disabled:opacity-60"
+            className="dl-beat relative shrink-0 overflow-hidden rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 py-1.5 text-center text-xs font-bold leading-tight text-[#4a2a0c] disabled:opacity-60"
           >
             {state === "loading" ? "여는 중…" : <>지금 바로<br />열어보기</>}
           </button>
         </div>
       )}
-      {state === "error" && <p role="alert" className="mt-2 text-xs text-amber-800">지금은 열지 못했어. 잠시 뒤에 다시 눌러 줘.</p>}
+      {state === "error" && <p role="alert" className="mt-2 text-xs text-[#ffd98a]">지금은 열지 못했어. 잠시 뒤에 다시 눌러 줘.</p>}
     </section>
   );
 }
