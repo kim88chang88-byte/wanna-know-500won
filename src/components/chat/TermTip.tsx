@@ -62,7 +62,7 @@ export default function TermTip({ term }: { term: string }) {
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        className="cursor-help border-b-[1.5px] border-dotted border-brand-500/60"
+        className="cursor-help border-b-[1.5px] border-dotted border-hanok-line"
       >
         {term}
       </span>

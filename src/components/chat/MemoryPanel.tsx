@@ -45,28 +45,28 @@ export function MemorySheet({ onClose, onChange }: { onClose: () => void; onChan
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label="도리가 기억하는 것" onClick={onClose}>
-      <section data-testid="memory-panel" className="max-h-[80dvh] w-full max-w-[34rem] overflow-y-auto rounded-t-3xl bg-white px-4 pb-6 pt-4 text-[12.5px] text-gray-700 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <section data-testid="memory-panel" className="max-h-[80dvh] w-full max-w-[34rem] overflow-y-auto rounded-t-3xl bg-hanok-cream px-4 pb-6 pt-4 text-[12.5px] text-hanok-text sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <b className="text-[14px] text-brand-600">🧠 도리가 기억하는 것</b>
-          <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-[12px] text-[#8a7fa8]">
+          <b className="text-[14px] text-hanok-brown">🧠 도리가 기억하는 것</b>
+          <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-[12px] text-hanok-muted">
             닫기
           </button>
         </div>
-        <p className="mt-1 leading-relaxed text-[#8a7fa8]">다른 방에서 네가 직접 말한 큰 일만 짧게 적어 두고, 다른 방 상담에서 마음을 헤아리는 데 써. {MEMORY_KEEP_DAYS}일이 지나면 저절로 지워지고, 언제든 지울 수 있어.</p>
+        <p className="mt-1 leading-relaxed text-hanok-muted">다른 방에서 네가 직접 말한 큰 일만 짧게 적어 두고, 다른 방 상담에서 마음을 헤아리는 데 써. {MEMORY_KEEP_DAYS}일이 지나면 저절로 지워지고, 언제든 지울 수 있어.</p>
         {items === null ? (
-          <p className="mt-3 text-[#a99bd0]">불러오는 중…</p>
+          <p className="mt-3 text-hanok-muted">불러오는 중…</p>
         ) : items.length === 0 ? (
-          <p className="mt-3 text-[#8a7fa8]">아직 기억해 둔 게 없어.</p>
+          <p className="mt-3 text-hanok-muted">아직 기억해 둔 게 없어.</p>
         ) : (
           <div className="mt-3 grid gap-2">
             <ul className="grid gap-1.5">
               {items.map((m) => (
-                <li key={m.id} className="flex items-start justify-between gap-2 rounded-xl bg-brand-50 px-2.5 py-1.5">
+                <li key={m.id} className="flex items-start justify-between gap-2 rounded-xl bg-hanok-sand px-2.5 py-1.5">
                   <span className="min-w-0 break-words">
                     {m.text}
-                    <span className="ml-1 text-[11px] text-[#9a8fb8]">· {m.src}</span>
+                    <span className="ml-1 text-[11px] text-hanok-muted">· {m.src}</span>
                   </span>
-                  <button type="button" aria-label={`"${m.text}" 지우기`} onClick={() => void remove({ id: m.id })} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] text-[#9a8fb8] active:scale-95">
+                  <button type="button" aria-label={`"${m.text}" 지우기`} onClick={() => void remove({ id: m.id })} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] text-hanok-muted active:scale-95">
                     지우기
                   </button>
                 </li>
@@ -77,12 +77,12 @@ export function MemorySheet({ onClose, onChange }: { onClose: () => void; onChan
                 <button type="button" onClick={() => void remove({ all: true })} className="rounded-full bg-red-500 px-3 py-1 text-[12px] font-bold text-white active:scale-95">
                   전부 지우기
                 </button>
-                <button type="button" onClick={() => setConfirmAll(false)} className="text-[12px] text-[#8a7fa8]">
+                <button type="button" onClick={() => setConfirmAll(false)} className="text-[12px] text-hanok-muted">
                   취소
                 </button>
               </div>
             ) : (
-              <button type="button" onClick={() => setConfirmAll(true)} className="justify-self-start text-[12px] text-[#8a7fa8] underline">
+              <button type="button" onClick={() => setConfirmAll(true)} className="justify-self-start text-[12px] text-hanok-muted underline">
                 모두 지우기
               </button>
             )}
@@ -109,9 +109,9 @@ export default function MemoryFooter() {
   if (n === 0 && !open) return null;
   return (
     <>
-      <p data-testid="memory-footer" className="mx-4 mb-6 mt-2 text-center text-[11.5px] leading-snug text-[#a99bd0]">
+      <p data-testid="memory-footer" className="mx-4 mb-6 mt-2 text-center text-[11.5px] leading-snug text-hanok-muted">
         도리가 다른 방에서 한 큰 일을 기억해 상담에 써요 ·{" "}
-        <button type="button" onClick={() => setOpen(true)} className="font-bold text-brand-600 underline">
+        <button type="button" onClick={() => setOpen(true)} className="font-bold text-hanok-brown underline">
           기억 보기 {n}개
         </button>
       </p>

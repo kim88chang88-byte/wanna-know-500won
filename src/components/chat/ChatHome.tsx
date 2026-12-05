@@ -196,34 +196,34 @@ export default function ChatHome() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[34rem] flex-col bg-gradient-to-b from-[#fbf7ff] to-[#f1ecfb] pb-28 lg:pb-0">
-      <header className="flex items-center gap-2.5 border-b border-brand-100 bg-white/80 px-3 py-2.5 backdrop-blur">
-        <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-gray-600 hover:bg-gray-100">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[34rem] flex-col bg-gradient-to-b from-hanok-cream to-[#fbe9c9] pb-28 lg:pb-0">
+      <header className="flex items-center gap-2.5 border-b border-hanok-line/70 bg-hanok-cream/80 px-3 py-2.5 backdrop-blur">
+        <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </Link>
-        <SafeImage src="/images/dori-icon.webp" alt="" className="h-9 w-9 rounded-full border-2 border-brand-200 bg-white object-contain" fallback="🦦" fallbackClass="text-2xl" />
+        <SafeImage src="/images/dori-icon.webp" alt="" className="h-9 w-9 rounded-full border-2 border-hanok-line bg-hanok-cream object-contain" fallback="🦦" fallbackClass="text-2xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight text-gray-900">도유 상담실</p>
-          <p className="text-[11px] text-[#8a7fa8]">{cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
+          <p className="font-bold leading-tight text-hanok-ink">도유 상담실</p>
+          <p className="text-[11px] text-hanok-muted">{cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
         </div>
       </header>
 
       <VaultFollowupBubble variant="chat" />
 
-      <p data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-[#8a7fa8]">
-        💬 질문은 <b className="text-brand-600">방마다 따로</b> 세. 풀이 방은 이번 달 5번, 궁합 방은 10번, 오늘의 한마디는 하루 3번이 무료야.
+      <p data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
+        💬 질문은 <b className="text-hanok-brown">방마다 따로</b> 세. 풀이 방은 이번 달 5번, 궁합 방은 10번, 오늘의 한마디는 하루 3번이 무료야.
       </p>
 
       {ready && rooms.length === 0 ? (
-        <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-[#8a7fa8]">
-          <SafeImage src="/images/dori-icon.webp" alt="" className="h-[72px] w-[72px] rounded-full border-2 border-brand-200 bg-white object-contain" fallback="🦦" fallbackClass="text-4xl" />
-          <b className="text-gray-900">아직 나눈 대화가 없어</b>
+        <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-hanok-muted">
+          <SafeImage src="/images/dori/think.webp" alt="" className="h-[150px] w-auto object-contain drop-shadow-[0_8px_8px_rgba(58,36,18,0.15)]" fallback="🦦" fallbackClass="text-6xl" />
+          <b className="text-hanok-ink">아직 나눈 대화가 없어</b>
           <span className="leading-relaxed">
             풀이를 본 뒤 &ldquo;도유 상담실에서 이어 묻기&rdquo;를 누르거나,
             <br />
             오늘의 한마디로 가볍게 시작해 봐.
           </span>
-          <button type="button" onClick={() => void startDaily()} className="rounded-2xl bg-brand-500 px-5 py-3 text-sm font-extrabold text-white">
+          <button type="button" onClick={() => void startDaily()} className="rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-5 py-3 text-sm font-extrabold text-hanok-ink">
             오늘의 한마디로 시작하기
           </button>
         </div>
@@ -231,27 +231,27 @@ export default function ChatHome() {
         <div className="mt-3 flex-1">
           <ul className="flex flex-col gap-[7px] px-3">
             {rooms.map((r) => (
-              <li key={r.id} data-testid="room-card" className="relative flex flex-wrap items-center gap-1 overflow-hidden rounded-2xl border border-brand-100 bg-white pr-2.5">
+              <li key={r.id} data-testid="room-card" className="relative flex flex-wrap items-center gap-1 overflow-hidden rounded-2xl border border-hanok-line/70 bg-hanok-cream pr-2.5">
                 <i aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: roomColor(r.ctx) }} />
                 <button type="button" onClick={() => setOpen(r.id)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-5 pr-1 text-left">
-                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-brand-50" style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${roomColor(r.ctx)}` }} aria-hidden="true">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-hanok-sand" style={{ boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${roomColor(r.ctx)}` }} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={roomAnimal(r.ctx)} alt="" className="h-full w-full origin-[50%_30%] scale-[1.35] object-cover object-[50%_22%]" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-sm font-extrabold text-gray-900">
+                    <span className="flex items-center gap-1.5 text-sm font-extrabold text-hanok-ink">
                       <i aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: roomColor(r.ctx) }} />
                       <span className="truncate">{r.title}</span>
-                      <span className="shrink-0 rounded-full bg-brand-50 px-2 py-px text-[10.5px] font-bold text-brand-600">{r.ctx.kind === "daily" ? dayChip(r.day) : r.chip}</span>
+                      <span className="shrink-0 rounded-full bg-hanok-sand px-2 py-px text-[10.5px] font-bold text-hanok-brown">{r.ctx.kind === "daily" ? dayChip(r.day) : r.chip}</span>
                     </span>
-                    <span className="block truncate text-[12.5px] text-[#8a7fa8]">{lastText(r)}</span>
+                    <span className="block truncate text-[12.5px] text-hanok-muted">{lastText(r)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1 self-start pt-0.5">
-                    <span className="min-h-[16px] text-[11px] text-[#a99bd0]">{r.msgs.length > 0 ? whenLabel(r.updatedAt) : ""}</span>
+                    <span className="min-h-[16px] text-[11px] text-hanok-muted">{r.msgs.length > 0 ? whenLabel(r.updatedAt) : ""}</span>
                     {roomLeft[r.id] !== undefined && !isStaleDaily(r) && (
                       <span
                         data-testid="room-left"
-                        className={`whitespace-nowrap rounded-full px-2.5 py-px text-[11px] font-extrabold ${roomLeft[r.id] === 0 ? "bg-gray-100 text-[#8a7fa8]" : roomLeft[r.id] <= 2 ? "bg-amber-50 text-amber-800" : "bg-brand-50 text-brand-600"}`}
+                        className={`whitespace-nowrap rounded-full px-2.5 py-px text-[11px] font-extrabold ${roomLeft[r.id] === 0 ? "bg-hanok-sand text-hanok-muted" : roomLeft[r.id] <= 2 ? "bg-amber-50 text-amber-800" : "bg-hanok-sand text-hanok-brown"}`}
                       >
                         {leftLabel(r.ctx, roomLeft[r.id])}
                       </span>
@@ -269,7 +269,7 @@ export default function ChatHome() {
                       setDelId(null);
                     } else setDelId(r.id);
                   }}
-                  className={`flex min-w-[34px] shrink-0 flex-col items-center gap-px rounded-xl px-1.5 py-1 text-[10.5px] ${delId === r.id ? "bg-red-50 font-bold text-red-600" : "text-[#9a8fb8]"}`}
+                  className={`flex min-w-[34px] shrink-0 flex-col items-center gap-px rounded-xl px-1.5 py-1 text-[10.5px] ${delId === r.id ? "bg-red-50 font-bold text-red-600" : "text-hanok-muted"}`}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -288,12 +288,12 @@ export default function ChatHome() {
           </ul>
           {/* 오늘 날짜의 한마디 방이 목록에 없을 때만 시작 버튼을 보여 줘요. (오늘 날짜 방이 있으면 위 카드가 그 방이에요. 지난 날 방은 읽기만 할 수 있어요) */}
           {!rooms.some((r) => r.ctx.kind === "daily" && !isStaleDaily(r)) && (
-            <button type="button" onClick={() => void startDaily()} className="mx-3.5 mb-6 mt-3 w-[calc(100%-1.75rem)] rounded-2xl border-[1.5px] border-dashed border-brand-300 py-3 text-sm font-extrabold text-brand-600">
+            <button type="button" onClick={() => void startDaily()} className="mx-3.5 mb-6 mt-3 w-[calc(100%-1.75rem)] rounded-2xl border-[1.5px] border-dashed border-hanok-line py-3 text-sm font-extrabold text-hanok-brown">
               ＋ 오늘의 한마디로 상담하기
             </button>
           )}
           {rooms.some((r) => r.ctx.kind === "daily") && (
-            <p data-testid="daily-keep-note" className="mx-4 mb-6 mt-3 text-center text-[11.5px] leading-snug text-[#a99bd0]">오늘의 한마디 대화는 날짜별로 따로 쌓이고, 7일이 지나면 자동으로 정리돼.</p>
+            <p data-testid="daily-keep-note" className="mx-4 mb-6 mt-3 text-center text-[11.5px] leading-snug text-hanok-muted">오늘의 한마디 대화는 날짜별로 따로 쌓이고, 7일이 지나면 자동으로 정리돼.</p>
           )}
         </div>
       )}
