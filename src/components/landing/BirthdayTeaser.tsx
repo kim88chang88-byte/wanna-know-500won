@@ -13,18 +13,39 @@ interface Teaser {
 }
 
 /**
- * 처음 들어온 사람에게 도리가 손을 흔들며 다가와 별을 건네는 10초 영상이에요. (소리 없음, 한 번 재생하고 마지막 장면에서 멈춰요)
+ * 처음 들어온 사람에게 도리가 손을 흔들며 다가와 별을 건네는 10초 영상이에요. (처음엔 소리 없이 한 번 재생하고 마지막 장면에서 멈춰요. "소리 켜기"를 누르면 소리와 함께 다시 재생해요)
  * 움직임 줄이기 설정이거나 영상을 못 불러오면 첫 장면 그림만 보여줘요.
  */
 function DoriIntroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
+  const [sound, setSound] = useState(false);
   useEffect(() => {
     // 움직임 줄이기 설정이면 재생하지 않고 첫 장면(poster)만 보여줘요
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ref.current?.pause();
   }, []);
+
+  // 소리 있는 자동 재생은 브라우저가 막아서, 누르면 처음부터 소리와 함께 다시 재생해요. (다시 누르면 소리만 꺼요)
+  function toggleSound() {
+    const v = ref.current;
+    if (!v) return;
+    if (sound) {
+      v.muted = true;
+      setSound(false);
+      return;
+    }
+    v.muted = false;
+    v.currentTime = 0;
+    void v.play().catch(() => {
+      v.muted = true;
+      setSound(false);
+    });
+    setSound(true);
+  }
+
   return (
-    <div className="mx-auto w-full overflow-hidden rounded-[26px] border border-brand-100 bg-white shadow-[0_8px_26px_rgba(109,68,204,0.14)]" style={{ aspectRatio: "16 / 9" }}>
+    <div className="relative mx-auto w-full overflow-hidden rounded-[26px] border border-brand-100 bg-white shadow-[0_8px_26px_rgba(109,68,204,0.14)]" style={{ aspectRatio: "16 / 9" }}>
       <video
+        ref={ref}
         data-testid="dori-intro-video"
         className="h-full w-full object-cover"
         poster="/videos/dori-intro-poster.jpg"
@@ -33,11 +54,26 @@ function DoriIntroVideo() {
         autoPlay
         preload="auto"
         aria-label="도리가 손을 흔들며 다가와 별을 건네는 영상"
-        onEnded={(e) => e.currentTarget.pause()}
-        ref={ref}
+        onEnded={(e) => {
+          e.currentTarget.pause();
+          setSound(false);
+        }}
       >
         <source src="/videos/dori-intro.mp4" type="video/mp4" />
       </video>
+      <button
+        type="button"
+        data-testid="dori-video-sound"
+        aria-pressed={sound}
+        onClick={toggleSound}
+        className="absolute right-2.5 top-2.5 flex h-9 items-center gap-1 rounded-full bg-black/45 px-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
+      >
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
+          {sound ? <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /> : <path d="m16 9 5 6m0-6-5 6" />}
+        </svg>
+        {sound ? "소리 끄기" : "소리 켜기"}
+      </button>
     </div>
   );
 }
