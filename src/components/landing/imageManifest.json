@@ -1,11 +1,11 @@
 {
   "logo": "/images/logo.webp",
   "hero": "/images/hero-login.webp",
-  "machineSuccess": "/images/animal-dragon.webp",
-  "machineMoney": "/images/animal-rabbit-rich.webp",
-  "machineLove": "/images/animal-panda-couple.webp",
-  "machineMarriage": "/images/animal-panda-wedding.webp",
-  "machineHealth": "/images/animal-fox-run.webp",
-  "machineStudy": "/images/animal-otter-newyear.webp",
+  "machineSuccess": "/images/friend-dragon.webp",
+  "machineMoney": "/images/friend-rabbit.webp",
+  "machineLove": "/images/friend-panda.webp",
+  "machineMarriage": "/images/friend-pair.webp",
+  "machineHealth": "/images/friend-fox.webp",
+  "machineStudy": "/images/friend-dori.webp",
   "premiumMain": "/images/premium-main.webp"
 }

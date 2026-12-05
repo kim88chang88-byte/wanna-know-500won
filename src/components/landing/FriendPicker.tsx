@@ -43,12 +43,13 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
               aria-label={`${m.name}: ${m.friend}에게 물어보기`}
               aria-haspopup="dialog"
               onClick={() => pick(m)}
-              className={`group flex h-full min-h-[176px] w-full scroll-mt-24 flex-col items-center rounded-3xl px-3 pb-3 pt-2.5 text-center transition active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 ${m.card}`}
+              className="group flex h-full min-h-[200px] w-full scroll-mt-24 flex-col items-center rounded-[28px] border border-brand-100/80 bg-white px-3 pb-3.5 pt-3 text-center shadow-[0_6px_20px_rgba(109,68,204,0.09)] transition active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
             >
-              <span key={hop?.key === m.key ? hop.n : 0} className={`flex h-[88px] w-[88px] items-center justify-center ${hop?.key === m.key ? "friend-hop" : ""}`}>
-                <SafeImage src={IMAGES[m.image]} alt="" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" fallback={m.emoji} />
+              <span key={hop?.key === m.key ? hop.n : 0} className={`relative flex h-[112px] w-full items-end justify-center ${hop?.key === m.key ? "friend-hop" : ""}`}>
+                <span aria-hidden="true" className={`absolute bottom-0 h-[88px] w-[88px] rounded-full opacity-45 ${m.blob}`} />
+                <SafeImage src={IMAGES[m.image]} alt="" className="relative h-[112px] max-w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-105" fallback={m.emoji} />
               </span>
-              <span className={`mt-1 font-cute text-[17px] ${m.titleClass}`}>{m.name}</span>
+              <span className="mt-2 font-cute text-[18px] text-slate-900">{m.name}</span>
               <span className="mt-0.5 text-[12.5px] leading-snug text-slate-600 [word-break:keep-all]">{m.short}</span>
             </button>
           </div>
@@ -103,11 +104,12 @@ function FriendSheet({ m, onClose, onAsk }: { m: MachineCard; onClose: () => voi
         </div>
 
         <div className="mt-4 flex items-start gap-3.5">
-          <span className={`friend-hop flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-[22px] border ${m.imageBox}`}>
-            <SafeImage src={IMAGES[m.image]} alt={m.friend} className="h-[76px] w-[76px] object-contain" fallback={m.emoji} />
+          <span className="friend-hop relative flex h-[96px] w-[96px] shrink-0 items-end justify-center">
+            <span aria-hidden="true" className={`absolute bottom-0 h-[78px] w-[78px] rounded-full opacity-45 ${m.blob}`} />
+            <SafeImage src={IMAGES[m.image]} alt={m.friend} className="relative h-[96px] max-w-full object-contain object-bottom" fallback={m.emoji} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 id="friend-sheet-title" className={`font-cute text-[20px] font-normal ${m.titleClass}`}>{m.name}</h3>
+            <h3 id="friend-sheet-title" className="font-cute text-[20px] font-normal text-slate-900">{m.name}</h3>
             <p className="mt-1.5 rounded-[4px_18px_18px_18px] bg-brand-50 px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-800 [word-break:keep-all]">{m.voice}</p>
           </div>
         </div>
