@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@/lib/track";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDateInput, formatTimeInput } from "@/lib/intake";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
@@ -20,6 +20,36 @@ function DoriBubble({ children, delay = 0, wide = false }: { children: React.Rea
       style={{ animationDelay: `${delay}ms` }}
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * 처음 들어온 사람에게 도리가 손을 흔들며 다가와 별을 건네는 10초 영상이에요. (소리 없음, 한 번 재생하고 마지막 장면에서 멈춰요)
+ * 움직임 줄이기 설정이거나 영상을 못 불러오면 첫 장면 그림만 보여줘요.
+ */
+function DoriIntroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    // 움직임 줄이기 설정이면 재생하지 않고 첫 장면(poster)만 보여줘요
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ref.current?.pause();
+  }, []);
+  return (
+    <div className="mx-auto w-full overflow-hidden rounded-[26px] border border-brand-100 bg-white shadow-[0_8px_26px_rgba(109,68,204,0.14)]" style={{ aspectRatio: "16 / 9" }}>
+      <video
+        data-testid="dori-intro-video"
+        className="h-full w-full object-cover"
+        poster="/videos/dori-intro-poster.jpg"
+        muted
+        playsInline
+        autoPlay
+        preload="auto"
+        aria-label="도리가 손을 흔들며 다가와 별을 건네는 영상"
+        onEnded={(e) => e.currentTarget.pause()}
+        ref={ref}
+      >
+        <source src="/videos/dori-intro.mp4" type="video/mp4" />
+      </video>
     </div>
   );
 }
@@ -94,7 +124,6 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
   }
 
   const loading = state === "loading";
-  const sticker = result ? "nod" : loading ? "curious" : "hello";
   const parts = result ? ganzhiSentenceParts(result.ganzhi) : null;
   const tip = result ? result.tip.replace(/^(?:❄️|🫧)\s*/u, "") : "";
 
@@ -105,17 +134,14 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       aria-label="오늘의 도리 한마디"
       className="mx-auto mb-7 mt-1 flex w-full max-w-md flex-col gap-2.5"
     >
-      <div className="flex justify-center pb-1">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={sticker}
-          src={`/images/stickers/${sticker}.webp`}
-          alt={result ? "고개를 끄덕이는 수달 도사 도리" : loading ? "돋보기로 살펴보는 도리" : "손을 흔드는 수달 도사 도리"}
-          width={215}
-          height={220}
-          className={`dori-bob h-auto object-contain transition-[width] duration-300 ${result ? "w-[84px]" : "w-[128px] sm:w-[140px]"}`}
-        />
-      </div>
+      {result ? (
+        <div className="flex justify-center pb-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/stickers/nod.webp" alt="고개를 끄덕이는 수달 도사 도리" width={215} height={220} className="dori-bob h-auto w-[84px] object-contain" />
+        </div>
+      ) : (
+        <DoriIntroVideo />
+      )}
 
       <DoriBubble delay={150}>
         안녕, 난 수달 도사 <b className="font-cute font-normal text-brand-600">도리</b>야.
