@@ -218,18 +218,18 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
         id="daily-try"
         data-testid="birthday-teaser"
         aria-label="도리의 인사"
-        className="relative -mx-4 mb-6 mt-0 flex h-[calc(100svh-12rem)] min-h-[520px] lg:h-[calc(100svh-7rem)] flex-col overflow-hidden bg-[#3a2412] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
+        className="relative -mx-4 mb-6 mt-0 flex pb-2 flex-col overflow-hidden bg-[#3a2412] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
       >
-        <div className="absolute inset-0">
+        {/* 자막이 영상 맨 아래쪽(약 90% 지점)에 박혀 있어서, 영상은 정사각형으로 보여 자막이 안 잘리게 하고 입력창은 그 바로 아래에 이어 붙여요 */}
+        <div className="relative mx-auto aspect-square w-full max-w-3xl shrink-0 sm:aspect-video">
           <DoriIntroVideo />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#3a2412] to-transparent" />
         </div>
-        {/* 영상 아래쪽을 따뜻한 갈색으로 눌러서 입력창이 또렷하게 보이게 해요 */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#3a2412]/90 via-[#3a2412]/55 to-transparent" />
 
-        <div className="relative mt-auto mx-auto w-full max-w-md px-4 pb-3">
-          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6] [text-shadow:0_2px_8px_rgba(58,36,18,0.7)]">생일만 알려줘, 오늘의 한마디를 줄게!</p>
+        <div className="relative mx-auto -mt-1 w-full max-w-md px-4 pb-3 pt-0">
+          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6]">생일만 알려줘, 오늘의 한마디를 줄게!</p>
           {formEl}
-          <button type="button" onClick={scrollToFriends} className="mx-auto mt-1.5 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-[#fff3d6]/90 [text-shadow:0_1px_4px_rgba(58,36,18,0.7)]">
+          <button type="button" onClick={scrollToFriends} className="mx-auto mt-1.5 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-[#fff3d6]/90">
             도리 친구들 먼저 보기
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
           </button>
