@@ -15,6 +15,20 @@ import { getBrowserStorage } from "@/lib/drawCounter";
 import MemoryFooter from "@/components/chat/MemoryPanel";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
+function whenLabel(at: number, now = new Date()): string {
+  const d = new Date(at);
+  const day = (x: Date) => Math.floor(new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime() / 86_400_000);
+  const diff = day(now) - day(d);
+  if (diff <= 0) return d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+  if (diff === 1) return "어제";
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+function lastText(r: ChatRoom): string {
+  const m = [...r.msgs].reverse().find((x) => !x.error && !x.log);
+  return m ? m.text.replace(/\*\*/g, "").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\s+/g, " ") : "아직 나눈 말이 없어";
+}
+
 export default function ChatHome() {
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -233,9 +247,13 @@ export default function ChatHome() {
                         {leftLabel(r.ctx, roomLeft[r.id])}
                       </span>
                     )}
+                    <span data-testid="room-last" className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1 pt-5 pr-[3.6rem] text-[10px] leading-[1.3] text-white ${r.msgs.length === 0 ? "opacity-70" : ""}`}>
+                      <span className="line-clamp-2">{lastText(r)}</span>
+                    </span>
                   </span>
-                  <span className="block min-w-0 px-1.5 pb-1 pt-1">
-                    <span className="font-cute block truncate text-[12.5px] text-hanok-ink">{roomCharacter(r.ctx).name}</span>
+                  <span className="flex min-w-0 items-baseline justify-between gap-1 px-1.5 pb-1 pt-1">
+                    <span className="font-cute min-w-0 truncate text-[12.5px] text-hanok-ink">{roomCharacter(r.ctx).name}</span>
+                    {r.msgs.length > 0 && <span className="shrink-0 whitespace-nowrap text-[9.5px] text-hanok-muted">{whenLabel(r.updatedAt)}</span>}
                   </span>
                 </button>
                 <button
