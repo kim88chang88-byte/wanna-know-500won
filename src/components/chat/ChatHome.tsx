@@ -26,7 +26,7 @@ function whenLabel(at: number, now = new Date()): string {
 
 function lastText(r: ChatRoom): string {
   const m = [...r.msgs].reverse().find((x) => !x.error && !x.log);
-  return m ? m.text.replace(/\*\*/g, "").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\s+/g, " ") : "아직 나눈 말이 없어";
+  return m ? m.text.replace(/\*\*/g, "").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*\s*/u, "").replace(/\s+/g, " ") : "아직 나눈 말이 없어";
 }
 
 export default function ChatHome() {
@@ -203,7 +203,7 @@ export default function ChatHome() {
         </Link>
         <SafeImage src="/images/dori-icon.webp" alt="" className="h-9 w-9 rounded-full border-2 border-hanok-line bg-hanok-cream object-contain" fallback="🦦" fallbackClass="text-2xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight text-hanok-ink">도유 상담실</p>
+          <p className="font-cute text-[19px] leading-tight text-hanok-ink">도유 상담실</p>
           <p className="text-[11px] text-hanok-muted">{cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
         </div>
       </header>
@@ -231,23 +231,24 @@ export default function ChatHome() {
         <div className="mt-3 flex-1">
           <ul className="grid grid-cols-3 gap-2 px-3">
             {rooms.map((r) => (
-              <li key={r.id} data-testid="room-card" className="relative flex flex-col overflow-hidden rounded-[14px] border-2 border-hanok-line bg-hanok-sand shadow-[0_2px_0_rgba(168,100,26,0.18)]">
+              <li key={r.id} data-testid="room-card" className="relative flex flex-col overflow-hidden rounded-[14px] border-[2.5px] bg-hanok-sand shadow-[0_2px_0_rgba(168,100,26,0.18)]" style={{ borderColor: roomColor(r.ctx) }}>
                 <button type="button" onClick={() => setOpen(r.id)} className="flex min-w-0 flex-1 flex-col text-left active:scale-[0.98]">
                   <span className="relative block aspect-square w-full overflow-hidden bg-hanok-sand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={roomCharacter(r.ctx).scene} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
-                    <span className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] truncate rounded-full px-1.5 py-px text-[9.5px] font-extrabold text-white shadow" style={{ background: roomColor(r.ctx) }}>
+                    <span className="absolute left-1 top-1 z-10 max-w-[58%] truncate rounded-full px-1.5 py-px text-[10px] font-extrabold text-white shadow" style={{ background: roomColor(r.ctx) }}>
                       {r.ctx.kind === "daily" ? dayChip(r.day) : r.chip}
                     </span>
                     {roomLeft[r.id] !== undefined && !isStaleDaily(r) && (
                       <span
                         data-testid="room-left"
-                        className={`absolute bottom-1 right-1 whitespace-nowrap rounded-full px-1.5 py-px text-[9.5px] font-extrabold shadow ${roomLeft[r.id] === 0 ? "bg-hanok-sand text-hanok-muted" : roomLeft[r.id] <= 2 ? "bg-amber-50 text-amber-800" : "bg-hanok-amber text-white"}`}
+                        aria-label={leftLabel(r.ctx, roomLeft[r.id])}
+                        className={`absolute right-1 top-1 z-10 whitespace-nowrap rounded-full bg-white px-1.5 py-px text-[10px] font-extrabold shadow ${roomLeft[r.id] === 0 ? "text-hanok-muted" : roomLeft[r.id] <= 2 ? "text-amber-700" : "text-hanok-brown"}`}
                       >
-                        {leftLabel(r.ctx, roomLeft[r.id])}
+                        ❄️{roomLeft[r.id]}번
                       </span>
                     )}
-                    <span data-testid="room-last" className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1 pt-5 pr-[3.6rem] text-[10px] leading-[1.3] text-white ${r.msgs.length === 0 ? "opacity-70" : ""}`}>
+                    <span data-testid="room-last" className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1 pt-5 text-[10px] leading-[1.3] text-white ${r.msgs.length === 0 ? "opacity-70" : ""}`}>
                       <span className="line-clamp-2">{lastText(r)}</span>
                     </span>
                   </span>
@@ -276,14 +277,14 @@ export default function ChatHome() {
                   </svg>
                   {delId === r.id ? "정말?" : "나가기"}
                 </button>
-                {delId === r.id && (
-                  <p data-testid="room-leave-note" role="status" className="px-1.5 py-1 text-center text-[10px] leading-snug text-red-600">
-                    대화 내용만 지워져. 남은 질문과 조약돌은 그대로야.
-                  </p>
-                )}
               </li>
             ))}
           </ul>
+          {delId && (
+            <p data-testid="room-leave-note" role="status" className="mx-3.5 mt-2 text-center text-[11.5px] leading-snug text-red-600">
+              한 번 더 누르면 이 방의 대화만 지워져. 남은 질문과 조약돌은 그대로야.
+            </p>
+          )}
           {/* 오늘 날짜의 한마디 방이 목록에 없을 때만 시작 버튼을 보여 줘요. (오늘 날짜 방이 있으면 위 카드가 그 방이에요. 지난 날 방은 읽기만 할 수 있어요) */}
           {!rooms.some((r) => r.ctx.kind === "daily" && !isStaleDaily(r)) && (
             <button type="button" onClick={() => void startDaily()} className="mx-3.5 mb-6 mt-3 w-[calc(100%-1.75rem)] rounded-2xl border-[1.5px] border-dashed border-hanok-line py-3 text-sm font-extrabold text-hanok-brown">
