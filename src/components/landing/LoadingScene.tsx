@@ -1,7 +1,5 @@
 "use client";
 
-import NewYearSky from "./NewYearSky";
-import { useState } from "react";
 import SafeImage from "./SafeImage";
 
 /*
@@ -21,19 +19,18 @@ const COLORS = ["#ff95c6", "#ffd98a", "#9ff3e1", "#a07df0", "#ffffff", "#34c38f"
 /**
  * 2027 신년운 로딩 영상. 가로 영상(도리·양·오행 구슬)을 화면 비율에 맞춰 자르지 않고 통째로 보여 줘요.
  * 영상 양옆의 빈 하늘만 살짝 덜어 냈고, 위·아래 남는 자리는 같은 장면을 흐리게 깔아 이어 붙여요.
- * 불러오는 동안은 기존 새벽 풍경이 보이다가, 재생되면 부드럽게 덮어요. 소리 없이 반복 재생해요.
+ * 재생 전에는 영상의 첫 장면(포스터)이 먼저 보여서 빈 화면이나 다른 그림이 비치지 않아요. 소리 없이 반복 재생해요.
  */
 function NewYearVideo() {
-  const [ready, setReady] = useState(false);
   return (
     <>
       {/* 위·아래 빈 자리: 영상 한 장면을 흐리게 깔아요 */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 transition-opacity duration-700"
-        style={{ opacity: ready ? 1 : 0, backgroundImage: "url(/videos/newyear-loading-poster.webp)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(26px) brightness(.62) saturate(1.15)", transform: "scale(1.25)" }}
+        className="absolute inset-0"
+        style={{ backgroundImage: "url(/videos/newyear-loading-poster.webp)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(26px) brightness(.62) saturate(1.15)", transform: "scale(1.25)" }}
       />
-      <div className="absolute inset-x-0 bottom-[168px] top-[52px] flex items-center justify-center transition-opacity duration-700" style={{ opacity: ready ? 1 : 0 }}>
+      <div className="absolute inset-x-0 bottom-[168px] top-[52px] flex items-center justify-center">
         <div
           className="max-h-full w-full"
           style={{ aspectRatio: "640 / 514", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)" }}
@@ -48,7 +45,6 @@ function NewYearVideo() {
             loop
             playsInline
             preload="auto"
-            onPlaying={() => setReady(true)}
           >
             <source src="/videos/newyear-loading.mp4" type="video/mp4" />
             <source src="/videos/newyear-loading.webm" type="video/webm" />
@@ -139,8 +135,7 @@ export default function LoadingScene({
   const shown = Math.round(pct);
 
   return (
-    <div className={`ls-full relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${newYear ? `ny-root${done ? " ny-done" : ""}` : ""}`} data-testid={newYear ? "loading-newyear" : undefined} style={{ background: "linear-gradient(180deg,#a99af0 0%,#7d5cdd 52%,#4f33a8 100%)", ...(newYear ? { ["--p" as string]: Math.max(0, Math.min(1, pct / 100)) } : {}) }}>
-      {newYear && <NewYearSky />}
+    <div className={`ls-full relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${newYear && done ? "ny-done" : ""}`} data-testid={newYear ? "loading-newyear" : undefined} style={{ background: "linear-gradient(180deg,#a99af0 0%,#7d5cdd 52%,#4f33a8 100%)" }}>
       {newYear && <NewYearVideo />}
       {!newYear && <svg aria-hidden="true" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
         {BG_STARS.map((s, i) => (
