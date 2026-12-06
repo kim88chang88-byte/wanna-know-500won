@@ -631,9 +631,16 @@ body {
 .dori-bob { animation: doriBob 3s ease-in-out infinite; }
 .dori-dot { animation: doriDot 1.2s infinite; }
 .friend-hop { animation: friendHop .7s ease-out; }
+@keyframes beltTwinkle { 0%,100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes beltSheen { 0% { transform: translateX(-140%); } 60%,100% { transform: translateX(140%); } }
+@keyframes beltGlow { 0%,100% { filter: brightness(.8); } 50% { filter: brightness(1.15); } }
+.belt-spark { position: absolute; width: 18px; height: 18px; background: #fff6c8; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); filter: drop-shadow(0 0 5px #ffd36a); animation: beltTwinkle 2.2s ease-in-out infinite; pointer-events: none; }
+.belt-sheen { position: absolute; inset: 0; background: linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%); animation: beltSheen 2.8s ease-in-out infinite; pointer-events: none; }
+.belt-glow { position: absolute; inset: -14px; border-radius: 38px; background: radial-gradient(closest-side,rgba(255,196,80,.65),rgba(255,196,80,0)); animation: beltGlow 2s ease-in-out infinite; pointer-events: none; transition: opacity .5s; }
 .sheet-up { animation: sheetUp .35s cubic-bezier(.2,.9,.3,1); }
 .sheet-fade { animation: sheetFade .3s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .dori-pop { animation: none; opacity: 1; }
-  .dori-bob, .dori-dot, .friend-hop, .sheet-up, .sheet-fade { animation: none; }
+  .dori-bob, .dori-dot, .friend-hop, .sheet-up, .sheet-fade, .belt-spark, .belt-sheen, .belt-glow { animation: none; }
+  .belt-spark { opacity: 1; }
 }

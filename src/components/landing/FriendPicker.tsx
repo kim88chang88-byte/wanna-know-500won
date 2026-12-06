@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { FREE_PRICE_LABEL, MACHINES, type MachineCard } from "./data";
 import { IMAGES } from "./images";
 import SafeImage from "./SafeImage";
+import { beltCardStyle, beltCenterIndex, beltOffset, beltTargetPos } from "./beltMath";
+import { playBeltChime, playBeltTick, unlockBeltSound } from "./beltSound";
 
 /** 카드마다 그 운을 맡은 친구의 장면 그림이에요 */
 const SCENE: Record<string, string> = {
@@ -19,50 +21,266 @@ const SCENE: Record<string, string> = {
 export type SpinHandler = (key: string, fortune: string, price: string, premium?: boolean) => void;
 
 /**
- * 운세 카드: 운마다 맡은 동물 친구가 있어요. 카드를 누르면 그 친구가 폴짝 뛰며 아래에서 말풍선 창이 올라오고,
+ * 운세 카드: 운마다 맡은 동물 친구가 있어요. 카드가 둥근 벨트처럼 돌아가고, 가운데 카드만 컬러로 반짝여요.
+ * 좌우로 밀면 "띠링" 소리가 나요. 가운데 카드를 누르면 그 친구가 폴짝 뛰며 아래에서 말풍선 창이 올라오고,
  * "물어보기"를 누르면 지금까지와 같은 뽑기 흐름(조약돌 연출 → 입력 창)으로 이어져요.
  */
 export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinHandler; lastKey?: string | null }) {
   const [picked, setPicked] = useState<MachineCard | null>(null);
   const [hop, setHop] = useState<{ key: string; n: number } | null>(null);
+  const [pos, setPos] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [sound, setSound] = useState(true);
+
+  const drag = useRef<{ x: number; pos: number; lx: number; lt: number; v: number; id: number } | null>(null);
+  const moved = useRef(false);
+  const capturing = useRef(false);
+  const changedInGesture = useRef(false);
+  const chimeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevCenter = useRef(0);
+  const soundRef = useRef(true);
+
+  const n = MACHINES.length;
+  const center = beltCenterIndex(pos, n);
+
+  // 소리 켬/끔은 기억해 둬요
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("doyu-belt-sound") === "off") {
+        setSound(false);
+        soundRef.current = false;
+      }
+    } catch {
+      /* 저장소를 못 써도 괜찮아요 */
+    }
+  }, []);
+
+  // 가운데 카드가 바뀔 때마다 "띠링", 멈추면 차임
+  useEffect(() => {
+    if (prevCenter.current === center) return;
+    prevCenter.current = center;
+    changedInGesture.current = true;
+    if (soundRef.current) playBeltTick(center);
+    if (chimeTimer.current) clearTimeout(chimeTimer.current);
+    chimeTimer.current = setTimeout(() => {
+      if (!drag.current && soundRef.current) {
+        playBeltChime();
+        changedInGesture.current = false;
+      }
+    }, 320);
+  }, [center]);
+
+  useEffect(() => () => {
+    if (chimeTimer.current) clearTimeout(chimeTimer.current);
+  }, []);
+
+  function step(by: number) {
+    unlockBeltSound();
+    setDragging(false);
+    setPos((p) => Math.round(p) + by);
+  }
+
+  function goTo(i: number) {
+    unlockBeltSound();
+    setDragging(false);
+    setPos((p) => beltTargetPos(i, p, n));
+  }
+
+  function toggleSound() {
+    const next = !sound;
+    setSound(next);
+    soundRef.current = next;
+    try {
+      localStorage.setItem("doyu-belt-sound", next ? "on" : "off");
+    } catch {
+      /* 저장소를 못 써도 괜찮아요 */
+    }
+    if (next) {
+      unlockBeltSound();
+      playBeltTick(center);
+    }
+  }
 
   function pick(m: MachineCard) {
     setHop((h) => ({ key: m.key, n: (h?.n ?? 0) + 1 }));
     setPicked(m);
   }
 
+  function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    unlockBeltSound();
+    drag.current = { x: e.clientX, pos, lx: e.clientX, lt: Date.now(), v: 0, id: e.pointerId };
+    moved.current = false;
+    capturing.current = false;
+    changedInGesture.current = false;
+  }
+
+  function onPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const s = drag.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    if (!moved.current && Math.abs(dx) > 6) {
+      moved.current = true;
+      setDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(s.id);
+        capturing.current = true;
+      } catch {
+        /* 못 잡아도 드래그는 돼요 */
+      }
+    }
+    if (!moved.current) return;
+    const now = Date.now();
+    const dt = Math.max(1, now - s.lt);
+    s.v = (e.clientX - s.lx) / dt;
+    s.lx = e.clientX;
+    s.lt = now;
+    setPos(s.pos - dx / 135);
+  }
+
+  function onPointerUp() {
+    const s = drag.current;
+    drag.current = null;
+    if (!s || !moved.current) return;
+    setDragging(false);
+    setPos((p) => Math.round(p - s.v * 1.3));
+    if (chimeTimer.current) clearTimeout(chimeTimer.current);
+    chimeTimer.current = setTimeout(() => {
+      if (soundRef.current) playBeltChime();
+    }, 340);
+    // 드래그가 끝난 직후 생기는 클릭은 무시해요
+    setTimeout(() => {
+      moved.current = false;
+    }, 80);
+  }
+
+  function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      step(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      step(1);
+    }
+  }
+
   return (
     <>
-      <div data-testid="machine-grid" className="grid grid-cols-2 gap-2.5 pt-1 lg:grid-cols-3 lg:gap-4">
-        {MACHINES.map((m) => (
-          <div key={m.key} className="relative">
-            {m.sticker === "NEW" && (
-              <span data-testid="machine-sticker" className="pointer-events-none absolute -right-1 -top-2 z-10 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10.5px] font-black tracking-wide text-hanok-ink ring-2 ring-hanok-cream">
-                NEW
-              </span>
-            )}
-            {lastKey === m.key && (
-              <span data-testid="last-drawn" className="pointer-events-none absolute -top-2 left-2.5 z-10 rounded-full border border-hanok-line bg-hanok-cream px-2 py-0.5 text-[10px] font-bold text-hanok-brown shadow-sm">
-                지난번에 봤어
-              </span>
-            )}
-            <button
-              type="button"
-              id={m.key}
-              data-testid="machine-card"
-              aria-label={`${m.name}: ${m.friend}에게 물어보기`}
-              aria-haspopup="dialog"
-              onClick={() => pick(m)}
-              className="group flex h-full w-full scroll-mt-24 flex-col items-center rounded-[28px] border border-hanok-line/80 bg-hanok-cream p-2 pb-3.5 text-center shadow-[0_6px_20px_rgba(58,36,18,0.12)] transition active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
-            >
-              <span key={hop?.key === m.key ? hop.n : 0} className={`relative block aspect-square w-full overflow-hidden rounded-[20px] bg-hanok-sand ${hop?.key === m.key ? "friend-hop" : ""}`}>
-                <SafeImage src={SCENE[m.key] ?? IMAGES[m.image]} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" fallback={m.emoji} />
-              </span>
-              <span className="mt-2.5 px-1 font-cute text-[18px] text-hanok-ink">{m.name}</span>
-              <span className="mt-0.5 px-1 text-[12.5px] leading-snug text-hanok-text [word-break:keep-all]">{m.short}</span>
-            </button>
+      <div
+        data-testid="machine-grid"
+        role="group"
+        aria-roledescription="회전 카드"
+        aria-label="운세 카드. 좌우 방향키로 돌릴 수 있어요"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        className="relative rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
+      >
+        <div
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={(e) => {
+            if (moved.current) {
+              e.stopPropagation();
+              e.preventDefault();
+            }
+          }}
+          className="relative mx-auto h-[350px] w-full max-w-[480px] cursor-grab select-none overflow-hidden [perspective-origin:50%_45%] [perspective:900px] [touch-action:pan-y] active:cursor-grabbing"
+        >
+          <div className="absolute inset-0 [transform-style:preserve-3d]">
+            {MACHINES.map((m, i) => {
+              const d = beltOffset(i, pos, n);
+              const st = beltCardStyle(d);
+              const isCenter = i === center;
+              return (
+                <div
+                  key={m.key}
+                  className="absolute left-1/2 top-[26px] -ml-[94px] h-[262px] w-[188px]"
+                  style={{
+                    transform: st.transform,
+                    filter: st.filter,
+                    opacity: st.opacity,
+                    zIndex: st.zIndex,
+                    transition: dragging ? "none" : "transform .5s cubic-bezier(.22,.9,.3,1), filter .5s, opacity .5s",
+                    pointerEvents: st.opacity < 0.05 ? "none" : "auto",
+                  }}
+                >
+                  <span aria-hidden="true" className="belt-glow" style={{ opacity: st.focus }} />
+                  <button
+                    type="button"
+                    id={m.key}
+                    data-testid="machine-card"
+                    aria-label={isCenter ? `${m.name}: ${m.friend}에게 물어보기` : `${m.name} 카드를 가운데로`}
+                    aria-haspopup={isCenter ? "dialog" : undefined}
+                    tabIndex={isCenter ? 0 : -1}
+                    onClick={() => (isCenter ? pick(m) : goTo(i))}
+                    className="relative flex h-full w-full flex-col items-center overflow-hidden rounded-[26px] border border-hanok-line/90 bg-hanok-cream p-2 text-center shadow-[0_10px_24px_rgba(58,36,18,0.28)] focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
+                  >
+                    <span key={hop?.key === m.key ? hop.n : 0} className={`relative block h-[172px] w-full shrink-0 overflow-hidden rounded-[18px] bg-hanok-sand ${hop?.key === m.key ? "friend-hop" : ""}`}>
+                      <SafeImage src={SCENE[m.key] ?? IMAGES[m.image]} alt="" className="pointer-events-none h-full w-full object-cover" fallback={m.emoji} />
+                      <span aria-hidden="true" className="belt-sheen" style={{ opacity: st.focus }} />
+                    </span>
+                    <span className="mt-2 px-1 font-cute text-[18px] leading-tight text-hanok-ink">{m.name}</span>
+                    <span className="mt-0.5 px-1 text-[11.5px] leading-snug text-hanok-muted [word-break:keep-all]">{m.short}</span>
+                  </button>
+                  {m.sticker === "NEW" && (
+                    <span data-testid="machine-sticker" className="pointer-events-none absolute -right-1 -top-2 z-10 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10.5px] font-black tracking-wide text-hanok-ink ring-2 ring-hanok-cream">
+                      NEW
+                    </span>
+                  )}
+                  {lastKey === m.key && (
+                    <span data-testid="last-drawn" className="pointer-events-none absolute -top-2 left-2.5 z-10 rounded-full border border-hanok-line bg-hanok-cream px-2 py-0.5 text-[10px] font-bold text-hanok-brown shadow-sm">
+                      지난번에 봤어
+                    </span>
+                  )}
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: st.focus }}>
+                    <i className="belt-spark" style={{ left: -8, top: 18 }} />
+                    <i className="belt-spark" style={{ right: -6, top: 6, width: 14, height: 14, animationDelay: ".5s" }} />
+                    <i className="belt-spark" style={{ left: 30, top: -10, width: 12, height: 12, animationDelay: "1.1s" }} />
+                    <i className="belt-spark" style={{ right: 20, top: 120, animationDelay: "1.5s" }} />
+                    <i className="belt-spark" style={{ left: -10, top: 150, width: 13, height: 13, animationDelay: ".8s" }} />
+                    <i className="belt-spark" style={{ right: -8, bottom: 36, width: 16, height: 16, animationDelay: "1.8s" }} />
+                  </span>
+                </div>
+              );
+            })}
           </div>
-        ))}
+        </div>
+
+        <div className="mt-0.5 flex items-center justify-center gap-3.5">
+          <button type="button" onClick={() => step(-1)} aria-label="이전 카드" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanok-line bg-hanok-sand text-hanok-brown active:scale-95">
+            <span aria-hidden="true" className="text-[26px] leading-none">‹</span>
+          </button>
+          <div className="flex items-center gap-[7px]" role="tablist" aria-label="카드 고르기">
+            {MACHINES.map((m, i) => (
+              <button
+                key={m.key}
+                type="button"
+                role="tab"
+                aria-selected={i === center}
+                aria-label={m.name}
+                onClick={() => goTo(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${i === center ? "w-[22px] bg-hanok-amber" : "w-2 bg-[#e6c887]"}`}
+              />
+            ))}
+          </div>
+          <button type="button" onClick={() => step(1)} aria-label="다음 카드" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanok-line bg-hanok-sand text-hanok-brown active:scale-95">
+            <span aria-hidden="true" className="text-[26px] leading-none">›</span>
+          </button>
+        </div>
+        <div className="mt-2 flex justify-center">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label={sound ? "효과음 끄기" : "효과음 켜기"}
+            className="flex h-9 items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-cream px-3.5 text-[12px] font-bold text-hanok-brown shadow-sm active:scale-95"
+          >
+            <span aria-hidden="true">{sound ? "♪" : "–"}</span>
+            {sound ? "소리 켬" : "소리 끔"}
+          </button>
+        </div>
       </div>
       <p className="mt-3 text-center text-[12px] text-hanok-muted">기본 조약돌 1개(500원) · 궁합 조약돌 2개(1,000원) · 매일 첫 1회 무료</p>
 
