@@ -10,5 +10,6 @@ export function doriFace(fortune: string, _premium?: boolean): string {
   if (/건강/.test(fortune)) return img("friend-fox");
   if (/성공/.test(fortune)) return img("friend-dragon");
   if (/신년/.test(fortune)) return img("friend-dori");
-  return img("animal-otter");
+  if (/프리미엄/.test(fortune)) return img("friend-dori-awakened");
+  return img("friend-dori");
 }

@@ -47,7 +47,7 @@ export function finishPct(from: number, k: number): number {
   return from + (100 - from) * e;
 }
 
-export default function LoadingBar({ done: doneProp = false, animal = "/images/animal-otter.webp", premium = false, newYear = false, label, onClose }: { done?: boolean; animal?: string; premium?: boolean; newYear?: boolean; label?: string; onClose?: () => void }) {
+export default function LoadingBar({ done: doneProp = false, animal = "/images/friend-dori.webp", premium = false, newYear = false, label, onClose }: { done?: boolean; animal?: string; premium?: boolean; newYear?: boolean; label?: string; onClose?: () => void }) {
   // 프리미엄은 응답이 일찍 와도 최소 30초는 "집필 중" 장면을 보여줘요.
   const [minPassed, setMinPassed] = useState(!premium);
   useEffect(() => {

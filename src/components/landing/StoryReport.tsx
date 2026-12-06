@@ -14,6 +14,7 @@ import type { Element } from "@/lib/saju/constants";
 import { Stars } from "./ReadingCard";
 import ElementTile from "@/components/ElementTile";
 import { firstSentence, casualHead, iya, splitBold, stripSummaryLead, tidyFold, toParagraphs, trimToLastSentence } from "@/lib/storyHelpers";
+import DoriIcon from "./DoriIcon";
 
 
 /*
@@ -398,7 +399,7 @@ export default function StoryReport({
       {/* 도유 상담실이 열려 있으면: 현실 견주기 바로 아래에서 상담실로 안내하고, 쪽지(질문 칩)는 숨겨 */}
       {chatOn && (
         <section data-testid="story-chat-cta" aria-label="도유 상담실" className="rounded-2xl border border-hanok-line bg-gradient-to-br from-hanok-sand to-hanok-cream p-4 text-center shadow-sm">
-          <p className="text-[14.5px] font-bold text-hanok-ink">🦦 읽다가 더 궁금한 게 생겼어?</p>
+          <p className="text-[14.5px] font-bold text-hanok-ink"><DoriIcon small />읽다가 더 궁금한 게 생겼어?</p>
           <p className="mt-1 text-xs text-hanok-muted">도리가 방금 본 풀이를 기억하고 있어. 편하게 이야기해 봐 ❄️</p>
           <div className="mt-3">{chat}</div>
         </section>
@@ -408,7 +409,7 @@ export default function StoryReport({
       {!chatOn && (
       <section data-testid="story-note" aria-label="도리의 쪽지" className="relative rounded-2xl border border-hanok-line bg-[#fff9e6] p-4 shadow-sm">
         <span aria-hidden="true" className="absolute -top-2.5 left-6 h-4 w-16 -rotate-2 rounded-sm bg-amber-200/80" />
-        <p className="text-[11px] font-bold text-hanok-brown">🦦 도리의 쪽지 · 더 물어보기</p>
+        <p className="text-[11px] font-bold text-hanok-brown"><DoriIcon small />도리의 쪽지 · 더 물어보기</p>
         <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-hanok-ink">읽다가 더 궁금한 게 생겼어? 도리한테 편하게 물어봐 ❄️</p>
         {closing}
       </section>
