@@ -99,18 +99,34 @@ export function roomLook(ctx: ChatCtx, day = ""): { title: string; chip: string;
   return { title: t || "사주 풀이", chip: t || "풀이", icon: "📜" };
 }
 
+export interface RoomCharacter {
+  /** 화면에 보이는 이름 (모두 받침이 없어서 "가·는·를·와"를 그대로 붙여요) */
+  name: string;
+  /** 동물 얼굴 그림 */
+  img: string;
+  /** 서버 프롬프트에 붙이는 말결 힌트 (도리가 아닐 때만) */
+  voice: string;
+}
+
+const DORI: RoomCharacter = { name: "도리", img: "/images/animal-otter.webp", voice: "" };
+
+/** 방 주제에 따라 상담해 주는 도유사주 동물 친구 (이름·얼굴·말결) */
+export function roomCharacter(ctx: ChatCtx): RoomCharacter {
+  const img = (n: string) => `/images/${n}.webp`;
+  if (ctx.kind === "daily") return DORI;
+  if (ctx.kind === "compat") return { ...DORI, img: img("friend-pair") };
+  if (ctx.premium) return { ...DORI, img: img("animal-otter-awakened") };
+  if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
+  const t = topicLine(ctx.summary);
+  if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
+  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
+  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
+  return { name: "룡이", img: img("friend-dragon"), voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+}
+
 /** 방 목록 맨 왼쪽에 보여 줄 도유사주 동물 얼굴 (주제로 정해요) */
 export function roomAnimal(ctx: ChatCtx): string {
-  const img = (n: string) => `/images/${n}.webp`;
-  if (ctx.kind === "daily") return img("animal-otter");
-  if (ctx.kind === "compat") return img("friend-pair");
-  if (ctx.premium) return img("animal-otter-awakened");
-  if (isStudyRoom(ctx)) return img("friend-dori");
-  const t = topicLine(ctx.summary);
-  if (/연애|결혼/.test(t)) return img("friend-panda");
-  if (/재물/.test(t)) return img("friend-rabbit");
-  if (/건강/.test(t)) return img("friend-fox");
-  return img("friend-dragon");
+  return roomCharacter(ctx).img;
 }
 
 /** 방 목록 카드의 주제 색 (색 띠·동물 링·이름 앞 점) */
