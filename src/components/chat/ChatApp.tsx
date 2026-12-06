@@ -233,6 +233,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [copied, setCopied] = useState<number | null>(null);
   const [typing, setTyping] = useState<{ idx: number; shown: number } | null>(null);
   const [jump, setJump] = useState(false);
+  const [histOpen, setHistOpen] = useState(false);
   const [vh, setVh] = useState<number | null>(null);
   /** 서버가 알려 주는 남은 질문 수 (아직 모르면 null) 와 내 조약돌 수 */
   const [left, setLeft] = useState<number | null>(null);
@@ -274,6 +275,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const seenAtStart = introSeen || initialMsgs.length > 0;
   const [introShown, setIntroShown] = useState(seenAtStart ? intro.length : 0);
   const scroller = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const nearBottom = useRef(true);
   /** 질문을 보낸 직후 잠깐은(키보드·입력창 높이가 바뀌는 동안) 무조건 맨 아래에 붙어 있어요 */
@@ -409,18 +411,6 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     ro.observe(el);
     return () => ro.disconnect();
   }, [toBottom, ready]);
-
-  // 말풍선이 하나씩 올라오는 효과 (shown = 지금까지 보이는 말풍선 수)
-  useEffect(() => {
-    if (!typing) return;
-    const len = chunkAnswer(splitMood(msgs[typing.idx]?.text ?? "").rest).length;
-    if (typing.shown >= len) {
-      setTyping(null);
-      return;
-    }
-    const id = setTimeout(() => setTyping((t) => (t ? { ...t, shown: Math.min(len, t.shown + 1) } : t)), 400);
-    return () => clearTimeout(id);
-  }, [typing, msgs]);
 
   // 입력창 높이 자동 조절 (최대 5줄)
   useLayoutEffect(() => {
@@ -568,14 +558,32 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     }
   }
 
+  /** 보이는 말풍선 전부를 이름 붙인 글로 모아요 (복사·공유용) */
+  function transcript(): string {
+    const lines = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text)}`);
+    return [`[도유 상담실] ${who}와의 상담`, ...lines].join("\n\n");
+  }
+
   async function copyAll() {
-    const t = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text)}`).join("\n\n");
     try {
-      await navigator.clipboard.writeText(t);
+      await navigator.clipboard.writeText(transcript());
       flash("대화를 복사했어 📋");
     } catch {
       flash("복사하지 못했어.");
     }
+  }
+
+  async function shareAll() {
+    const text = transcript();
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: `${who}와의 도유 상담`, text });
+        return;
+      } catch (e) {
+        if (e instanceof Error && e.name === "AbortError") return;
+      }
+    }
+    await copyAll();
   }
 
   const label = CTX_LABEL[ctx.kind];
@@ -589,176 +597,161 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const afterSafe = lastShown?.role === "dori" && lastShown.quiet === true;
   const showEnd = !readOnly && leftNow === 0 && !busy && !typingNow && !afterSafe;
 
+  // 장면: 마지막으로 말한 쪽의 말풍선만 보여 줘요 (상담가 → 좌측 상단, 이용자 → 우측 하단)
+  const sceneUser = lastShown?.role === "user" ? lastShown : null;
+  const sceneIdx = lastShown?.role === "dori" ? msgs.lastIndexOf(lastShown) : -1;
+  const sceneMsg = sceneIdx >= 0 ? msgs[sceneIdx] : null;
+  const m = sceneMsg;
+  const live = sceneIdx >= 0 && typing?.idx === sceneIdx;
+  const scrollBubble = () => {
+    const el = bubble.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  };
+
   return (
     <div
-      className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-gradient-to-b from-hanok-cream via-[#fdf1d8] to-[#fbe9c9]"
+      className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"
       style={{ height: vh ? `${vh}px` : "100dvh" }}
     >
-      {/* 둥둥 떠다니는 물방울(장식) */}
-      <span aria-hidden="true" className="pointer-events-none absolute -left-6 top-[38%] h-24 w-24 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#f3d9a455)]" />
-      <span aria-hidden="true" className="pointer-events-none absolute right-4 top-[26%] h-12 w-12 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffffffaa,#f3d9a455)]" />
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-[#2a1a0e]" data-testid="counselor-scene">
+        {/* 상담가 그림: 배경은 같은 그림을 흐리게 깔고, 그 위에 정사각형 그림을 그대로 보여 줘요 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={character.scene} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl" draggable={false} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={character.scene} alt={`${who} 상담가`} className="absolute bottom-0 left-0 aspect-square w-full select-none object-cover" draggable={false} />
 
-      <header className="z-20 flex items-center gap-2.5 border-b border-hanok-line/70 bg-hanok-cream/80 px-3 py-2.5 backdrop-blur">
-        <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
-          ‹
-        </button>
-        <div className="relative h-[42px] w-[42px] shrink-0">
-          <AnimalFace src={roomAnimal(ctx)} color={roomColor(ctx)} size={42} />
-          <i aria-hidden="true" className="absolute -bottom-px -right-px h-[11px] w-[11px] rounded-full border-2 border-white bg-emerald-400" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight text-hanok-ink">도유 상담실</p>
-          <p className="text-[11px] text-hanok-muted">{who}와 초승달 아래 고민 상담 중</p>
-        </div>
-        <div className="relative">
-          <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-hanok-text hover:bg-hanok-sand">
-            ⋯
+        <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
+          <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">
+            ‹
           </button>
-          {menuOpen && (
-            <div role="menu" className="absolute right-0 top-10 z-30 min-w-[180px] rounded-xl border border-hanok-line/70 bg-hanok-cream p-1 text-[13px] shadow-lg">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setMemOpen(true);
-                }}
-                className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand"
+          <p className="font-cute rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[13px] text-hanok-ink shadow">{who} 상담실</p>
+          <span className="flex-1" />
+          <button type="button" data-testid="history-open" onClick={() => setHistOpen(true)} className="rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow active:scale-95">
+            📜 기록
+          </button>
+          <div className="relative">
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl leading-none text-hanok-text shadow active:scale-95">
+              ⋯
+            </button>
+            {menuOpen && (
+              <div role="menu" className="absolute right-0 top-10 z-30 min-w-[180px] rounded-xl border border-hanok-line/70 bg-hanok-cream p-1 text-[13px] shadow-lg">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setMemOpen(true);
+                  }}
+                  className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand"
+                >
+                  🧠 도리가 기억하는 것
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        {memOpen && <MemorySheet onClose={() => setMemOpen(false)} />}
+
+        {/* 상담가 말풍선 (좌측 상단) */}
+        {(m || !lastShown) && !busy && (
+          <div
+            key={m ? `d${sceneIdx}` : "greet"}
+            ref={bubble}
+            role="log"
+            aria-live="polite"
+            aria-label={`${who}의 말`}
+            data-testid="counselor-bubble"
+            className="absolute left-3 top-[3.75rem] z-10 max-h-[52%] w-[min(86%,19rem)] animate-[fadeUp_.35s_ease_both] overflow-y-auto rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-3.5 py-3 shadow-[0_4px_0_rgba(168,100,26,0.35)]"
+          >
+            <p className="font-cute mb-1 text-[12px] text-hanok-brown">{who}</p>
+            {!m ? (
+              <>
+                <div className="text-[14px] leading-[1.62] text-hanok-ink">
+                  <TypeText text={greetingFor(ctx, who)} animate={initialMsgs.length === 0 && !prefersReducedMotion()} onTick={scrollBubble} />
+                </div>
+                {intro.length > 0 && (
+                  <button type="button" onClick={() => setHistOpen(true)} className="mt-2 rounded-full border border-hanok-amber bg-hanok-cream px-3 py-1 text-[12px] font-extrabold text-hanok-brown active:scale-95">
+                    🔮 내 사주 풀이 보기
+                  </button>
+                )}
+              </>
+            ) : (
+              <SceneAnswer
+                m={m}
+                animate={live}
+                onDone={() => setTyping(null)}
+                onTick={scrollBubble}
+                actions={
+                  m.error ? (
+                    <>
+                      <span data-testid="abnormal-sticker" className="-rotate-2 whitespace-nowrap rounded-[7px] bg-[#e8590c] px-2.5 py-[3px] text-[11px] font-extrabold text-white shadow">⚠ 비정상 답변</span>
+                      <span className="text-[11px] text-hanok-muted">질문은 쓰지 않았어요.</span>
+                      <button type="button" onClick={retry} className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 active:scale-95">
+                        ↻ 다시 보내기
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => void copy(plainAnswer(m.text), sceneIdx)} className="rounded-full border border-hanok-line/70 bg-hanok-cream/70 px-2.5 py-1 text-[11px] text-hanok-muted active:scale-95">
+                        {copied === sceneIdx ? "✓ 복사했어" : "📋 복사"}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={m.liked === true}
+                        onClick={() => setMsgs((all) => all.map((x, k) => (k === sceneIdx ? { ...x, liked: !x.liked } : x)))}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] active:scale-95 ${m.liked ? "border-hanok-line bg-hanok-line/50 font-bold text-hanok-brown" : "border-hanok-line/70 bg-hanok-cream/70 text-hanok-muted"}`}
+                      >
+                        👍 도움 됐어
+                      </button>
+                    </>
+                  )
+                }
               >
-                🧠 도리가 기억하는 것
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-      {memOpen && <MemorySheet onClose={() => setMemOpen(false)} />}
-
-      {/* 도리가 기억하고 있는 풀이 */}
-      <div className="z-10 mx-3.5 mt-2.5 overflow-hidden rounded-2xl border border-hanok-line bg-hanok-cream/70 text-xs text-hanok-brown">
-        <button
-          type="button"
-          onClick={() => summaryLines.length > 0 && setCtxOpen((o) => !o)}
-          aria-expanded={ctxOpen}
-          className="flex w-full items-center gap-2 px-3 py-2 text-left"
-        >
-          <span aria-hidden="true">{label.icon}</span>
-          <span className="flex-1">
-            <b className="font-extrabold">{label.name}</b>를 기억하고 있어
-          </span>
-          {summaryLines.length > 0 && <span aria-hidden="true" className={`text-hanok-muted transition-transform ${ctxOpen ? "rotate-180" : ""}`}>⌄</span>}
-        </button>
-        {ctxOpen && (
-          <ul className="space-y-1 border-t border-hanok-line/70 px-3 py-2 text-[11.5px] leading-relaxed text-hanok-text">
-            {summaryLines.map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div
-        ref={scroller}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          if (nearBottom.current) setJump(false);
-        }}
-        className="relative z-[1] flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3"
-        role="log"
-        aria-live="polite"
-        aria-label={`${who}와의 대화`}
-      >
-        <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · {who}의 달빛 서재에서 🌙</p>
-        <DoriRow face={face} name={who} set={character.set} text={greetingFor(ctx, who)} />
-        <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/stickers/${character.set}/hello.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
-        </div>
-        {intro.slice(0, introShown).map((b, i) => (
-          <IntroRow key={i} b={b} />
-        ))}
-        {msgs.map((m, i) => {
-          if (m.log) {
-            const t = new Date(m.at).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit", hour12: true });
-            return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-[#8a7fa8]/10 px-3 py-1 text-[11.5px] text-hanok-muted">{m.text} · {t}</p>;
-          }
-          if (m.role === "user") return <UserRow key={i} text={m.text} at={m.at} />;
-          const live = typing?.idx === i;
-          return (
-            <Fragment key={i}>
-            <DoriRow
-              face={face}
-              name={who}
-              set={character.set}
-              text={m.text}
-              count={live ? typing!.shown : undefined}
-              memo={m.memo}
-              sticker={m.quiet ? null : m.sticker}
-              error={m.error}
-              onSkip={live ? () => setTyping(null) : undefined}
-              actions={
-                m.error ? (
-                  <>
-                  <span data-testid="abnormal-sticker" className="-rotate-2 whitespace-nowrap rounded-[7px] bg-[#e8590c] px-2.5 py-[3px] text-[11px] font-extrabold text-white shadow">⚠ 비정상 답변</span>
-                  <span className="text-[11px] text-hanok-muted">질문은 쓰지 않았어요.</span>
-                  <button type="button" onClick={retry} className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 active:scale-95">
-                    ↻ 다시 보내기
-                  </button>
-                  </>
-                ) : live ? null : (
-                  <>
-                    <button type="button" onClick={() => void copy(plainAnswer(m.text), i)} className="rounded-full border border-hanok-line/70 bg-hanok-cream/70 px-2.5 py-1 text-[11px] text-hanok-muted active:scale-95">
-                      {copied === i ? "✓ 복사했어" : "📋 복사"}
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={m.liked === true}
-                      onClick={() => setMsgs((all) => all.map((x, k) => (k === i ? { ...x, liked: !x.liked } : x)))}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] active:scale-95 ${m.liked ? "border-hanok-line bg-hanok-line/50 font-bold text-hanok-brown" : "border-hanok-line/70 bg-hanok-cream/70 text-hanok-muted"}`}
-                    >
-                      👍 도움 됐어
-                    </button>
-                  </>
-                )
-              }
-              at={m.error ? undefined : m.at}
-            />
-            {m.visual && !live && !m.error && <VisualCard v={m.visual} onAsk={(q) => void send(q)} />}
-            {m.outfit && !live && !m.error && <OutfitCard pick={m.outfit} />}
-            {m.links && m.links.length > 0 && !live && !m.error && (
-              <div className="ml-11 flex flex-wrap gap-1.5" data-testid="reply-links">
-                {m.links.map((l) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-ink shadow-sm active:scale-95">
-                    📍 {l.label}
-                  </a>
-                ))}
-              </div>
+                {m.visual && !live && !m.error && <VisualCard v={m.visual} onAsk={(q) => void send(q)} />}
+                {m.outfit && !live && !m.error && <OutfitCard pick={m.outfit} />}
+                {m.links && m.links.length > 0 && !live && !m.error && (
+                  <div className="flex flex-wrap gap-1.5" data-testid="reply-links">
+                    {m.links.map((l) => (
+                      <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-ink shadow-sm active:scale-95">
+                        📍 {l.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {!live && !m.error && leftNow > 0 && m.choices && m.choices.length === 2 && (
+                  <div className="flex flex-wrap gap-1.5" aria-label={`${who} 질문에 답하기`} data-testid="reply-choices">
+                    {m.choices.map((c) => (
+                      <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-bold text-hanok-brown shadow-sm active:scale-95">
+                        {c}
+                      </button>
+                    ))}
+                    {m.clarify && <p className="basis-full text-[10.5px] text-hanok-muted" data-testid="clarify-free">골라 주면 {who}가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
+                  </div>
+                )}
+              </SceneAnswer>
             )}
-            {!live && !m.error && !busy && i === msgs.length - 1 && leftNow > 0 && m.choices && m.choices.length === 2 && (
-              <div className="ml-11 flex flex-wrap gap-1.5" aria-label={`${who} 질문에 답하기`} data-testid="reply-choices">
-                {m.choices.map((c) => (
-                  <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-bold text-hanok-brown shadow-sm active:scale-95">
-                    {c}
-                  </button>
-                ))}
-              {m.clarify && <p className="basis-full text-[10.5px] text-hanok-muted" data-testid="clarify-free">골라 주면 {who}가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
-              </div>
-            )}
-            </Fragment>
-          );
-        })}
-        {busy && (
-          <div className="flex items-start gap-2" role="status" aria-label={`${who}가 답을 쓰는 중`}>
-            <span className="w-9 shrink-0" />
-            <div className="inline-flex gap-1 rounded-[4px_18px_18px_18px] bg-hanok-cream px-4 py-3.5 shadow-[0_2px_10px_rgba(58,36,18,0.1)]">
-              {[0, 150, 300].map((d) => (
-                <i key={d} className="block h-[7px] w-[7px] rounded-full bg-hanok-amber-light motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
-              ))}
-            </div>
           </div>
         )}
+
+        {/* 상담가가 답을 쓰는 중 */}
+        {busy && (
+          <div className="absolute left-3 top-[3.75rem] z-10 inline-flex gap-1 rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-4 py-3.5" role="status" aria-label={`${who}가 답을 쓰는 중`}>
+            {[0, 150, 300].map((d) => (
+              <i key={d} className="block h-[7px] w-[7px] rounded-full bg-hanok-amber motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+            ))}
+          </div>
+        )}
+
+        {/* 이용자 말풍선 (우측 하단) */}
+        {sceneUser && (
+          <div key={`u${msgs.lastIndexOf(sceneUser)}`} data-testid="user-bubble" className="absolute bottom-3 right-3 z-10 max-h-[30%] w-[min(78%,16rem)] animate-[fadeUp_.3s_ease_both] overflow-y-auto rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8] px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)]">
+            <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
+            <p className="whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{sceneUser.text}</p>
+          </div>
+        )}
+
         {showEnd && (
-          <section className="rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
+          <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
             <p className="text-[15px] font-bold text-hanok-ink">오늘의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
               {who}가 더 들여다보고 싶은 얘기가 남았다면,
@@ -776,11 +769,52 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         )}
       </div>
 
-      {jump && (
-        <button type="button" onClick={() => toBottom()} className="absolute bottom-[8.5rem] left-1/2 z-20 -translate-x-1/2 rounded-full bg-hanok-ink px-4 py-2 text-xs font-bold text-white shadow-lg active:scale-95">
-          새 답변 ↓
-        </button>
+      {histOpen && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/45" onClick={() => setHistOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="전체 대화 기록" onClick={(e) => e.stopPropagation()} className="flex max-h-[85dvh] w-full max-w-[34rem] flex-col rounded-t-3xl bg-hanok-cream shadow-xl animate-[sheet-up_.25s_ease_both]">
+            <div className="flex items-center justify-between px-4 pb-2 pt-4">
+              <b className="font-cute text-[17px] text-hanok-ink">📜 {who}와의 전체 대화</b>
+              <button type="button" onClick={() => setHistOpen(false)} aria-label="닫기" className="grid h-8 w-8 place-items-center rounded-full text-lg text-hanok-muted active:scale-95">
+                ✕
+              </button>
+            </div>
+            <div className="flex gap-2 px-4 pb-2">
+              <button type="button" data-testid="history-copy" onClick={() => void copyAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2 text-[13px] font-extrabold text-hanok-ink shadow active:scale-95 disabled:opacity-40">
+                📋 전체 복사
+              </button>
+              <button type="button" data-testid="history-share" onClick={() => void shareAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream py-2 text-[13px] font-extrabold text-hanok-brown active:scale-95 disabled:opacity-40">
+                🔗 공유하기
+              </button>
+            </div>
+            {note && <p role="status" className="mx-4 mb-1 text-center text-[11.5px] text-hanok-brown">{note}</p>}
+            <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 pb-[max(16px,env(safe-area-inset-bottom))] pt-1">
+              {summaryLines.length > 0 && (
+                <div className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2 text-xs text-hanok-brown">
+                  <b className="font-extrabold">
+                    {label.icon} {label.name}
+                  </b>
+                  를 기억하고 있어
+                  <ul className="mt-1 space-y-1 text-[11.5px] leading-relaxed text-hanok-text">
+                    {summaryLines.map((l, i) => (
+                      <li key={i}>{l}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <DoriRow face={face} name={who} set={character.set} text={greetingFor(ctx, who)} />
+              {intro.slice(0, introShown).map((b, i) => (
+                <IntroRow key={i} b={b} />
+              ))}
+              {msgs.map((x, i) => {
+                if (x.log) return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-[#8a7fa8]/10 px-3 py-1 text-[11.5px] text-hanok-muted">{x.text} · {timeOf(x.at)}</p>;
+                if (x.role === "user") return <UserRow key={i} text={x.text} at={x.at} />;
+                return <DoriRow key={i} face={face} name={who} set={character.set} text={x.text} at={x.error ? undefined : x.at} error={x.error} memo={x.memo} />;
+              })}
+            </div>
+          </div>
+        </div>
       )}
+
       {cheer !== null && (
         <div role="status" data-testid="refill-cheer" className="absolute left-3 right-3 top-3 z-40 flex animate-[cheerIn_.45s_ease-out] items-center gap-3 rounded-2xl bg-hanok-cream px-3.5 py-3 shadow-[0_6px_24px_rgba(0,0,0,0.22)]">
           <span aria-hidden="true" className="text-[26px]">🎉</span>
@@ -843,11 +877,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         <div className="mx-1 mb-2 flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => void copyAll()}
-            disabled={msgs.length === 0}
+            onClick={() => setHistOpen(true)}
             className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow-[0_1px_4px_rgba(58,36,18,0.15)] active:scale-95 disabled:opacity-40"
           >
-            📋 대화 내용 복사
+            📜 전체 대화·공유
           </button>
           {leftNow > 0 ? (
             <button type="button" onClick={() => setPopOpen(true)} aria-label="인기질문 보기" className="-my-1 py-1 active:scale-95">
@@ -1022,6 +1055,66 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             void refreshCoins(true);
           }}
         />}
+    </div>
+  );
+}
+
+/** 왼쪽에서 오른쪽으로 글자가 생겨나는 효과. 누르면 바로 전체를 보여 줘요. */
+function TypeText({ text, animate, onDone, onTick }: { text: string; animate: boolean; onDone?: () => void; onTick?: () => void }) {
+  const [n, setN] = useState(animate ? 0 : text.length);
+  const done = n >= text.length;
+  useEffect(() => {
+    if (done) {
+      onDone?.();
+      return;
+    }
+    const step = text.length > 220 ? 3 : 2;
+    const id = setTimeout(() => setN((v) => Math.min(text.length, v + step)), 30);
+    return () => clearTimeout(id);
+  }, [n, done]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    onTick?.();
+  }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+  let t = text.slice(0, n);
+  // 덜 써진 **굵게** 표시는 다 써질 때까지 숨겨요
+  if (!done && (t.match(/\*\*/g)?.length ?? 0) % 2 === 1) t = t.slice(0, t.lastIndexOf("**"));
+  return (
+    <p className={`whitespace-pre-wrap ${done ? "" : "cursor-pointer"}`} onClick={done ? undefined : () => setN(text.length)}>
+      {rich(t)}
+      {!done && <span aria-hidden="true" className="ml-px inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-hanok-brown" />}
+    </p>
+  );
+}
+
+/** 상담가 말풍선 안의 답: 메모 카드 → 타이핑되는 글 → (다 쓰고 나면) 버튼·카드 */
+function SceneAnswer({ m, animate, onDone, onTick, actions, children }: { m: Bubble; animate: boolean; onDone: () => void; onTick: () => void; actions: ReactNode; children: ReactNode }) {
+  const mood = m.error ? { emoji: null, rest: m.text } : splitMood(m.text);
+  const [done, setDone] = useState(!animate);
+  return (
+    <div className="space-y-2">
+      {m.memo && <MemoCard memo={m.memo} />}
+      <div className={`text-[14px] leading-[1.62] ${m.error ? "text-amber-800" : "text-hanok-ink"}`}>
+        {mood.emoji && (
+          <span data-testid="mood-emoji" aria-hidden="true" className="mb-1 block text-[24px] leading-none">
+            {mood.emoji}
+          </span>
+        )}
+        <TypeText
+          text={mood.rest}
+          animate={animate}
+          onTick={onTick}
+          onDone={() => {
+            setDone(true);
+            onDone();
+          }}
+        />
+      </div>
+      {done && (
+        <>
+          <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+          {children}
+        </>
+      )}
     </div>
   );
 }

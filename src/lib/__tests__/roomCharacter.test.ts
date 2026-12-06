@@ -6,7 +6,7 @@ const reading = (topic: string): ChatCtx => ({ kind: "reading", summary: `주제
 
 describe("roomCharacter", () => {
   it("주제마다 동물 친구 이름이 달라요", () => {
-    expect(roomCharacter(reading("연애운")).name).toBe("몽글이");
+    expect(roomCharacter(reading("연애운")).name).toBe("몽실이");
     expect(roomCharacter(reading("재물운")).name).toBe("보름이");
     expect(roomCharacter(reading("건강운")).name).toBe("호야");
     expect(roomCharacter(reading("성공운")).name).toBe("룡이");
