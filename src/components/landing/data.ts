@@ -105,7 +105,7 @@ export const MACHINES: readonly MachineCard[] = [
     desc: "둘의 사주를 겹쳐 보고 잘 맞는 점과 조심할 점을 알려줘",
     short: "둘이 잘 맞는 점, 조심할 점",
     voice: "궁금한 사람이 있구나? 둘의 사주를 겹쳐서 잘 맞는 점이랑 조심할 점을 알려 줄게.",
-    friend: "판다 부부",
+    friend: "도리와 보름이",
     tag: "매일 첫 1회 무료",
     best: false,
     sticker: null,
