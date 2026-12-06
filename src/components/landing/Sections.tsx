@@ -175,26 +175,29 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
 /* ------------------------------------------------------------------ 수달 도사 소개 */
 
 export function ShowcaseSection() {
+  // 대문: 액자 없이 화면 가로 끝까지. 같은 그림을 흐리게 깔아 배경처럼 보이게 하고, 위아래는 페이지 색으로 이어요.
+  const fade = "linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)";
   return (
-    <section id="hero-showcase" className="rounded-[2.5rem] bg-gradient-to-b from-hanok-cream via-hanok-sand/50 to-hanok-cream border border-hanok-line/70 p-3 sm:p-5 mb-6 shadow-[0_12px_40px_rgba(58,36,18,0.08)] relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-16 -right-16 w-80 h-80 rounded-full bg-sky-200/35 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-indigo-100/40 blur-3xl" aria-hidden="true" />
-
-      <div className="relative w-full max-w-5xl mx-auto rounded-3xl shadow-[0_14px_34px_rgba(58,36,18,0.14)] bg-hanok-cream p-3 sm:p-5 border-2 border-hanok-line overflow-hidden z-10">
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 items-center">
-          <div className="relative w-full max-w-3xl lg:max-w-4xl mx-auto aspect-[16/9] rounded-2xl overflow-hidden bg-hanok-sand flex items-center justify-center border border-hanok-line/70 shadow-sm">
-            <SafeImage
-              src={HERO_IMAGE}
-              alt="수달 도사 도리와 오행 친구들이 말해: 궁금행? 궁금하면 500원!!"
-              className="w-full h-full object-cover"
-              fallback="🦦"
-              fallbackClass="text-8xl"
-              eager
-            />
-          </div>
-        </div>
+    <section id="hero-showcase" className="relative -mx-4 sm:-mx-6 lg:-mx-8 mb-6 overflow-hidden">
+      <SafeImage
+        src={HERO_IMAGE}
+        alt=""
+        className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl"
+        fallback=""
+        fallbackClass=""
+      />
+      <div className="relative mx-auto w-full max-w-3xl lg:max-w-4xl pt-2 pb-5" style={{ WebkitMaskImage: fade, maskImage: fade }}>
+        <SafeImage
+          src={HERO_IMAGE}
+          alt="수달 도사 도리와 오행 친구들이 말해: 궁금행? 궁금하면 500원!!"
+          className="block w-full h-auto"
+          fallback="🦦"
+          fallbackClass="text-8xl"
+          eager
+        />
       </div>
-
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-hanok-cream to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-hanok-cream to-transparent" aria-hidden="true" />
     </section>
   );
 }
