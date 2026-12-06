@@ -602,12 +602,13 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const showEnd = !readOnly && leftNow === 0 && !busy && !typingNow && !afterSafe;
 
   // 장면: 마지막으로 말한 쪽의 말풍선만 보여 줘요 (상담가 → 좌측 상단, 이용자 → 우측 하단)
-  const sceneUser = lastShown?.role === "user" ? lastShown : null;
   const sceneIdx = lastShown?.role === "dori" ? msgs.lastIndexOf(lastShown) : -1;
   const sceneMsg = sceneIdx >= 0 ? msgs[sceneIdx] : null;
   const m = sceneMsg;
   const live = sceneIdx >= 0 && typing?.idx === sceneIdx;
   const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
+  // 내 질문 박스: 다음 질문을 보낼 때까지 그대로 남겨요
+  const sceneUser = lastShown?.role === "user" ? lastShown : prevUser;
   return (
     <div
       className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"
@@ -684,7 +685,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <CounselorBubble
               key={`d${sceneIdx}`}
               who={who}
-              prevQ={prevUser?.text ?? null}
+              prevQ={null}
               text={m.error ? m.text : splitMood(m.text).rest}
               emoji={m.error ? null : splitMood(m.text).emoji}
               memo={m.memo ?? null}
@@ -783,9 +784,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
         {/* 이용자 말풍선 (우측 하단) */}
         {sceneUser && (
-          <div key={`u${msgs.lastIndexOf(sceneUser)}`} data-testid="user-bubble" className="absolute bottom-3 right-3 z-10 max-h-[30%] w-[min(78%,16rem)] animate-[fadeUp_.3s_ease_both] overflow-y-auto rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8] px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)]">
+          <div key={`u${msgs.lastIndexOf(sceneUser)}`} data-testid="user-bubble" className="absolute bottom-3 right-3 z-10 w-[min(78%,16rem)] animate-[fadeUp_.3s_ease_both] overflow-hidden rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/80 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px]">
             <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
-            <p className="whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{sceneUser.text}</p>
+            <p className="line-clamp-2 whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{sceneUser.text}</p>
           </div>
         )}
 
@@ -1219,7 +1220,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
 
   return (
     <div className="absolute left-3 top-[3.75rem] z-10 w-[min(86%,19rem)] animate-[fadeUp_.35s_ease_both]" data-testid="counselor-bubble" role="log" aria-live="polite" aria-label={`${who}의 말`}>
-      <div className={`relative flex flex-col overflow-hidden rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-3.5 pb-1.5 pt-3 shadow-[0_4px_0_rgba(168,100,26,0.35)] ${!items ? "h-[min(36dvh,15rem)]" : isCardPage ? "max-h-[62dvh]" : multi ? "h-[min(36dvh,15rem)]" : "max-h-[min(36dvh,15rem)]"}`} style={!items || (multi && !isCardPage) ? { height: "min(36dvh, 15rem)" } : undefined}>
+      <div className={`relative flex flex-col overflow-hidden rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6]/80 px-3.5 pb-1.5 pt-3 shadow-[0_4px_0_rgba(168,100,26,0.35)] backdrop-blur-[6px] ${!items ? "h-[min(36dvh,15rem)]" : isCardPage ? "max-h-[62dvh]" : multi ? "h-[min(36dvh,15rem)]" : "max-h-[min(36dvh,15rem)]"}`} style={!items || (multi && !isCardPage) ? { height: "min(36dvh, 15rem)" } : undefined}>
         <div className="flex items-center justify-between">
           <p className="font-cute text-[12px] text-hanok-brown">{who}</p>
           {multi && (
