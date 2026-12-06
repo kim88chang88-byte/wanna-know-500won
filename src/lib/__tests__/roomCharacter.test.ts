@@ -13,8 +13,15 @@ describe("roomCharacter", () => {
   });
   it("오늘의 한마디·궁합·신년운은 도리예요", () => {
     expect(roomCharacter({ kind: "daily", summary: "" }).name).toBe("도리");
-    expect(roomCharacter({ kind: "compat", summary: "" }).name).toBe("도리");
     expect(roomCharacter({ kind: "reading", summary: "", topic: "study" }).name).toBe("도리");
+  });
+  it("궁합 방은 도리와 토끼 그림, 이름은 도리&보름이예요", () => {
+    const c = roomCharacter({ kind: "compat", summary: "" });
+    expect(c.name).toBe("도리&보름이");
+    expect(c.img).toContain("friend-pair-rabbit");
+  });
+  it("성공·재물운은 룡이예요 (재물운 낱말이 들어 있어도)", () => {
+    expect(roomCharacter(reading("성공·재물운")).name).toBe("룡이");
   });
   it("도리가 아니면 말결 힌트가 있고, 이름은 받침이 없어요", () => {
     for (const t of ["연애운", "재물운", "건강운", "성공운"]) {

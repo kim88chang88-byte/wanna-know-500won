@@ -117,10 +117,12 @@ const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", v
 export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   const img = (n: string) => `/images/${n}.webp`;
   if (ctx.kind === "daily") return DORI;
-  if (ctx.kind === "compat") return { ...DORI, img: img("friend-pair") };
+  if (ctx.kind === "compat") return { ...DORI, name: "도리&보름이", img: img("friend-pair-rabbit") };
   if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened") };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   const t = topicLine(ctx.summary);
+  // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
+  if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
   if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
   if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
   if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
