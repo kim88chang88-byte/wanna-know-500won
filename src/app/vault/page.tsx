@@ -22,7 +22,7 @@ export default function VaultPage() {
       </header>
       <main className="max-w-2xl mx-auto px-4 py-8 space-y-5">
         <div>
-          <h1 className="font-serifKr font-black text-2xl sm:text-3xl text-hanok-brown">내 보관함 📚</h1>
+          <h1 className="font-cute text-[28px] text-hanok-brown">내 보관함 📚</h1>
           <p className="mt-2 text-sm text-hanok-text">봤던 풀이가 여기에 모여. 다시 열어 볼 때는 추가 비용이 없어.</p>
         </div>
         <VaultApp />

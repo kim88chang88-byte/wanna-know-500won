@@ -16,6 +16,7 @@ import SajuGuide from "@/components/landing/SajuGuide";
 import { isStoryReport } from "@/lib/storyHelpers";
 import type { VaultSnapshot } from "@/lib/vault";
 import { summarizeVault } from "@/lib/vaultStats";
+import { ALL_FOLDER, filterRows, folderByKey, folderOf, groupByMonth, listFolders } from "@/lib/vaultFolders";
 
 interface Row {
   id: string;
@@ -40,6 +41,17 @@ function stripDate(title: string): string {
   return title.replace(/ · \d+월 \d+일$/, "");
 }
 
+const PAGE = 20;
+
+/** 12월 6일 · 오후 10:50 */
+function shortDay(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso)).replace(/(\d+일) /, "$1 · ");
+  } catch {
+    return "";
+  }
+}
+
 function day(iso: string): string {
   try {
     return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso));
@@ -59,6 +71,10 @@ export default function VaultApp() {
     pingNav();
   }, []);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [folder, setFolder] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [oldest, setOldest] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
 
   const load = useCallback(async () => {
     try {
@@ -107,12 +123,21 @@ export default function VaultApp() {
     const luxe = s.premium === true;
     return (
       <div data-testid="vault-detail" data-no-click-fx="">
-        <button type="button" onClick={() => setDetail(null)} className="text-xs font-bold text-hanok-brown underline underline-offset-2">
-          ← 보관함 목록
+        <button type="button" onClick={() => setDetail(null)} aria-label="보관함 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
+          ‹
         </button>
-        <p className="mt-2 text-xs text-hanok-muted">
-          {stripDate(detail.title)} · {day(detail.created_at)}에 저장
-        </p>
+        {(() => {
+          const fm = folderOf({ topic: s.topic, title: detail.title });
+          return (
+            <div className="mt-1 flex items-center gap-3 rounded-[20px] border-[3px] bg-hanok-sand px-4 py-3" style={{ borderColor: fm.color, boxShadow: `0 4px 0 ${fm.color}55` }}>
+              <span className="text-4xl">{fm.emoji}</span>
+              <div className="min-w-0">
+                <p className="font-cute text-[22px] leading-tight text-hanok-ink">{stripDate(detail.title)}</p>
+                <p className="text-xs text-hanok-muted">{day(detail.created_at)}에 저장</p>
+              </div>
+            </div>
+          );
+        })()}
         <ShareFullButton
           className="mt-2"
           report={s.report}
@@ -199,29 +224,119 @@ export default function VaultApp() {
       </>
     );
 
+  const items = view.items;
+  const sum = summarizeVault(items, new Date());
+  const folders = listFolders(items);
+  const searching = q.trim().length > 0;
+  const inFolder = folder !== null || searching;
+  const fm = folder ? folderByKey(folder) : ALL_FOLDER;
+  const shown = inFolder ? filterRows(items, folder ?? "all", q, oldest) : [];
+  const pageRows = shown.slice(0, limit);
+
+  function pick(k: string | null) {
+    setFolder(k);
+    setLimit(PAGE);
+    setOldest(false);
+    setQ("");
+  }
+
   return (
     <div>
-      {notice && <p role="alert" className="mb-2 text-xs text-hanok-brown">{notice}</p>}
-      <VaultFollowupBubble variant="inline" />
-      <VaultSummaryBar items={view.items} />
-      <ul data-testid="vault-list" className="space-y-2.5">
-        {view.items.map((it) => (
-          <li key={it.id}>
-            <button
-              type="button"
-              onClick={() => void open(it.id)}
-              disabled={opening === it.id}
-              className="w-full text-left rounded-2xl border border-hanok-line/70 bg-hanok-cream p-4 hover:border-hanok-line transition-colors disabled:opacity-60"
-            >
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span className="text-sm font-bold text-hanok-ink">{stripDate(it.title)}</span>
-                <span className="text-[11px] text-hanok-muted">{day(it.created_at)}</span>
-              </span>
-              {it.summary && <span className="mt-1 block text-xs text-hanok-text leading-relaxed line-clamp-2">{it.summary}</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {notice && <p role="alert" className="mb-2 text-xs text-amber-800">{notice}</p>}
+      {folder !== null && (
+        <>
+          <button type="button" onClick={() => pick(null)} aria-label="폴더 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
+            ‹
+          </button>
+          <div data-testid="vault-folder-head" className="mb-3 mt-1 flex items-center gap-3 rounded-[20px] border-[3px] bg-hanok-sand px-4 py-3" style={{ borderColor: fm.color, boxShadow: `0 4px 0 ${fm.color}55` }}>
+            <span className="text-4xl">{fm.emoji}</span>
+            <div>
+              <p className="font-cute text-[22px] leading-tight text-hanok-ink">{fm.name}</p>
+              <p className="text-xs text-hanok-muted">{filterRows(items, folder, "", false).length}개</p>
+            </div>
+          </div>
+        </>
+      )}
+      <label className="mb-3 flex items-center gap-2 rounded-2xl border-[3px] border-[#a8641a] bg-[#fffdf6] px-3.5 py-2.5">
+        <span aria-hidden="true">🔍</span>
+        <input
+          data-testid="vault-search"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }}
+          placeholder={folder ? "이 폴더에서 검색" : "풀이 검색 (예: 건강, 신년)"}
+          className="min-w-0 flex-1 bg-transparent text-sm text-hanok-ink outline-none placeholder:text-hanok-muted"
+        />
+        {searching && (
+          <button type="button" aria-label="검색어 지우기" onClick={() => setQ("")} className="text-hanok-muted">✕</button>
+        )}
+      </label>
+
+      {!inFolder && (
+        <>
+          <VaultFollowupBubble variant="inline" />
+          <div className="mb-2 flex items-baseline justify-between px-1">
+            <p className="text-[13px] font-bold text-hanok-ink">주제별 폴더</p>
+            <p className="text-[11px] text-hanok-muted">이번 달 {sum.month}개 · 모두 {sum.total}개</p>
+          </div>
+          <ul data-testid="vault-folders" className="grid grid-cols-3 gap-2.5">
+            {[{ meta: ALL_FOLDER, count: sum.total, latest: "최근 순" }, ...folders].map((f) => (
+              <li key={f.meta.key}>
+                <button
+                  type="button"
+                  onClick={() => pick(f.meta.key)}
+                  className="relative w-full rounded-[18px] border-[3px] bg-[#fffdf6] px-1.5 pb-2 pt-2.5 text-center transition-transform active:translate-y-0.5"
+                  style={{ borderColor: f.meta.color, boxShadow: `0 4px 0 ${f.meta.color}`, background: f.meta.key === "all" ? "#fdefd0" : undefined }}
+                >
+                  <span className="absolute -right-1 -top-2 rounded-full px-1.5 text-[11px] font-extrabold text-white" style={{ background: f.meta.color }}>{f.count}</span>
+                  <span className="block text-3xl">{f.meta.emoji}</span>
+                  <b className="font-cute block text-[15px] leading-tight text-hanok-ink">{f.meta.name}</b>
+                  <span className="text-[11px] text-hanok-muted">{f.latest}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 px-1 text-[13px] font-bold text-hanok-ink">최근에 본 풀이</p>
+          <ul data-testid="vault-list" className="mt-2 space-y-2.5">
+            {filterRows(items, "all", "", false).slice(0, 3).map((it) => (
+              <RowCard key={it.id} it={it} opening={opening} onOpen={open} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {inFolder && (
+        <>
+          <div className="mb-3 flex gap-1.5">
+            {[{ l: "최신순", v: false }, { l: "오래된 순", v: true }].map((t) => (
+              <button key={t.l} type="button" onClick={() => setOldest(t.v)} className={`rounded-full border-2 px-3 py-1 text-xs font-bold ${oldest === t.v ? "border-hanok-brown bg-hanok-brown text-white" : "border-hanok-line bg-[#fffdf6] text-hanok-text"}`}>
+                {t.l}
+              </button>
+            ))}
+            {folder === null && <span className="ml-auto self-center text-[11px] text-hanok-muted">검색 결과 {shown.length}개</span>}
+          </div>
+          {shown.length === 0 ? (
+            <p data-testid="vault-nomatch" className="rounded-2xl border-[3px] border-hanok-line bg-[#fffdf6] p-5 text-center text-sm text-hanok-muted">맞는 풀이가 없어. 다른 말로 찾아봐.</p>
+          ) : (
+            <div data-testid="vault-list">
+              {groupByMonth(pageRows).map((g) => (
+                <section key={g.label} className="mb-3">
+                  <p className="mb-1.5 px-1 text-[13px] font-bold text-hanok-ink">{g.label}</p>
+                  <ul className="space-y-2.5">
+                    {g.rows.map((it) => (
+                      <RowCard key={it.id} it={it} opening={opening} onOpen={open} dateTitle />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {shown.length > limit && (
+                <button type="button" data-testid="vault-more" onClick={() => setLimit((n) => n + PAGE)} className="mt-1 w-full rounded-2xl border-[3px] border-dashed border-[#e0b96f] py-2.5 text-[13px] font-extrabold text-hanok-brown">
+                  더 보기 ({Math.min(PAGE, shown.length - limit)}개 더)
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
       <p className="mt-4 text-center text-[11px] text-hanok-muted">최대 300개까지 보관할 수 있어.</p>
       <div aria-hidden="true" className="h-24 lg:hidden" />
       <BottomTabs page="vault" />
@@ -229,24 +344,26 @@ export default function VaultApp() {
   );
 }
 
-/** 모은 풀이를 한눈에. 이번 달에 모은 개수와 주제별 개수를 보여 줘요. (부담 주는 목표 없이 모인 것만 알려 줘요) */
-function VaultSummaryBar({ items }: { items: Row[] }) {
-  const s = summarizeVault(items, new Date());
+function RowCard({ it, opening, onOpen, dateTitle }: { it: Row; opening: string | null; onOpen: (id: string) => Promise<void>; dateTitle?: boolean }) {
+  const f = folderOf(it);
   return (
-    <div data-testid="vault-summary" className="mb-3 rounded-2xl border border-hanok-line/70 bg-hanok-cream px-4 py-3">
-      <p className="text-sm font-bold text-hanok-ink">
-        {s.month > 0 ? `이번 달 ${s.month}개의 풀이가 모였어 🌱` : "이번 달엔 아직 새 풀이가 없어. 천천히 모아 봐 🌱"}
-        <span className="ml-2 text-[11px] font-medium text-hanok-muted">지금까지 모두 {s.total}개</span>
-      </p>
-      {s.byTopic.length > 0 && (
-        <p className="mt-1.5 flex flex-wrap gap-1.5">
-          {s.byTopic.map((t) => (
-            <span key={t.name} className="rounded-full bg-hanok-sand px-2.5 py-0.5 text-[11px] font-bold text-hanok-brown">
-              {t.name} {t.n}
-            </span>
-          ))}
-        </p>
-      )}
-    </div>
+    <li>
+      <button
+        type="button"
+        onClick={() => void onOpen(it.id)}
+        disabled={opening === it.id}
+        className="w-full rounded-[18px] border-[3px] bg-[#fffdf6] px-3.5 py-3 text-left transition-transform active:translate-y-0.5 disabled:opacity-60"
+        style={{ borderColor: f.color, boxShadow: `0 3px 0 ${f.color}` }}
+      >
+        <span className="flex items-center justify-between gap-2">
+          <span className="font-cute text-base text-hanok-ink">{dateTitle ? shortDay(it.created_at) : stripDate(it.title)}</span>
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold text-white" style={{ background: f.color }}>
+            {f.emoji} {stripDate(it.title)}
+          </span>
+        </span>
+        {it.summary && <span className="mt-1 block text-xs leading-relaxed text-hanok-text line-clamp-2">{it.summary}</span>}
+        {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{shortDay(it.created_at)}</span>}
+      </button>
+    </li>
   );
 }
