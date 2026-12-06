@@ -20,6 +20,8 @@ describe("운세 카드 벨트 계산", () => {
   it("가운데만 컬러, 멀어질수록 흑백·어두움", () => {
     const c = beltCardStyle(0);
     expect(c.filter).toBe("grayscale(0.00) brightness(1.00)");
+    expect(c.transform).toContain("scale(1.200)");
+    expect(beltCardStyle(1).transform).toContain("scale(1.000)");
     expect(c.focus).toBe(1);
     const s = beltCardStyle(1);
     expect(s.filter).toContain("grayscale(1.00)");
