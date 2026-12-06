@@ -18,29 +18,45 @@ const PTS: Array<[number, number]> = BASE.map(([x, y]) => [24 + x * 1.05, 100 + 
 const BG_STARS = Array.from({ length: 46 }, (_, k) => ({ x: (k * 53 + 23) % 360, y: (k * 37 + 69) % 500, r: 0.6 + (k % 3) * 0.4, d: (k % 7) * 0.3 }));
 const COLORS = ["#ff95c6", "#ffd98a", "#9ff3e1", "#a07df0", "#ffffff", "#34c38f", "#4c8df5", "#f0607c"];
 
-/** 2027 신년운 로딩 영상: 불러오는 동안은 아래 새벽 풍경이 보이고, 재생되면 부드럽게 덮어요. 소리 없이 반복 재생해요. */
+/**
+ * 2027 신년운 로딩 영상. 가로 영상(도리·양·오행 구슬)을 화면 비율에 맞춰 자르지 않고 통째로 보여 줘요.
+ * 영상 양옆의 빈 하늘만 살짝 덜어 냈고, 위·아래 남는 자리는 같은 장면을 흐리게 깔아 이어 붙여요.
+ * 불러오는 동안은 기존 새벽 풍경이 보이다가, 재생되면 부드럽게 덮어요. 소리 없이 반복 재생해요.
+ */
 function NewYearVideo() {
   const [ready, setReady] = useState(false);
   return (
     <>
-      <video
-        data-testid="newyear-video"
+      {/* 위·아래 빈 자리: 영상 한 장면을 흐리게 깔아요 */}
+      <div
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
-        style={{ opacity: ready ? 1 : 0 }}
-        poster="/videos/newyear-loading-poster.webp"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onPlaying={() => setReady(true)}
-      >
-        <source src="/videos/newyear-loading.mp4" type="video/mp4" />
-        <source src="/videos/newyear-loading.webm" type="video/webm" />
-      </video>
+        className="absolute inset-0 transition-opacity duration-700"
+        style={{ opacity: ready ? 1 : 0, backgroundImage: "url(/videos/newyear-loading-poster.webp)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(26px) brightness(.62) saturate(1.15)", transform: "scale(1.25)" }}
+      />
+      <div className="absolute inset-x-0 bottom-[168px] top-[52px] flex items-center justify-center transition-opacity duration-700" style={{ opacity: ready ? 1 : 0 }}>
+        <div
+          className="max-h-full w-full"
+          style={{ aspectRatio: "640 / 514", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)" }}
+        >
+          <video
+            data-testid="newyear-video"
+            aria-hidden="true"
+            className="h-full w-full object-contain"
+            poster="/videos/newyear-loading-poster.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onPlaying={() => setReady(true)}
+          >
+            <source src="/videos/newyear-loading.mp4" type="video/mp4" />
+            <source src="/videos/newyear-loading.webm" type="video/webm" />
+          </video>
+        </div>
+      </div>
       {/* 아래 글자·진행 막대가 잘 보이도록 살짝 어둡게 */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#2a1a66]/70 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#2a1a66]/85 via-[#2a1a66]/40 to-transparent" />
     </>
   );
 }
