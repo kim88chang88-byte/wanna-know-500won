@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import DoriStarMotion from "./DoriStarMotion";
 /**
  * 오늘의 도리 한마디 장면: 첫 화면 영상과 같은 한옥 장면 위에, 크림색 카드로 한마디와 작은 실천이 보여요.
  * (첫 화면·결과 화면과 같은 짙은 갈색·크림·호박색 톤)
@@ -12,8 +13,7 @@ export default function DoriScene({ line, tip, action }: { line: string; tip: st
   return (
     <div data-testid="dori-scene" role="img" aria-label={`도리가 말해: ${line} ${tip}`} className="overflow-hidden rounded-[24px] bg-[#3a2412]">
       <div className="relative aspect-[16/10] w-full overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/videos/dori-intro-end.jpg" alt="" className="h-[122%] w-full object-cover object-top" />
+        <DoriStarMotion />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#3a2412] to-transparent" />
       </div>
       <div className="relative -mt-4 flex flex-col gap-2.5 px-3 pb-3">

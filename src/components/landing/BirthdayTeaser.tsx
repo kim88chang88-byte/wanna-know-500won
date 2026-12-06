@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatDateInput, formatTimeInput } from "@/lib/intake";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
+import DoriStarMotion from "./DoriStarMotion";
 
 interface Teaser {
   line: string;
@@ -305,9 +306,10 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
       className="relative -mx-4 mb-6 mt-0 flex flex-col overflow-hidden bg-[#3a2412] pb-5 sm:-mx-6 sm:rounded-[28px] lg:mx-0"
     >
       {/* 입력 화면과 같은 장면(도리가 별을 건네는 마지막 모습)을 위에 두고, 아래는 같은 갈색 바탕으로 이어 가요 */}
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-3xl shrink-0 overflow-hidden sm:aspect-video">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/videos/dori-intro-end.jpg" alt="별을 건네며 웃는 수달 도사 도리" className="dori-pop h-[122%] w-full object-cover object-top" />
+      <div role="img" aria-label="별을 돌리며 웃는 수달 도사 도리" className="relative mx-auto aspect-[4/3] w-full max-w-3xl shrink-0 overflow-hidden sm:aspect-video">
+        <div className="dori-pop h-full w-full">
+          <DoriStarMotion />
+        </div>
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3a2412] to-transparent" />
       </div>
 
