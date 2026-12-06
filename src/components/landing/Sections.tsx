@@ -7,7 +7,8 @@ import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker from "./FriendPicker";
-import { HERO_IMAGE, IMAGES, LOGO_IMAGE } from "./images";
+import HeroMotion from "./HeroMotion";
+import { IMAGES, LOGO_IMAGE } from "./images";
 import SafeImage from "./SafeImage";
 import FreeCountdown from "./FreeCountdown";
 import WalletBar, { type WalletValues } from "./WalletBar";
@@ -174,27 +175,22 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
 
 /* ------------------------------------------------------------------ 수달 도사 소개 */
 
+const HERO_POSTER = "/images/hero-motion-poster.webp";
+
 export function ShowcaseSection() {
   // 대문: 액자 없이 화면 가로 끝까지. 같은 그림을 흐리게 깔아 배경처럼 보이게 하고, 위아래는 페이지 색으로 이어요.
   const fade = "linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)";
   return (
     <section id="hero-showcase" className="relative -mx-4 sm:-mx-6 lg:-mx-8 mb-6 overflow-hidden">
-      <SafeImage
-        src={HERO_IMAGE}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={HERO_POSTER}
         alt=""
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl"
-        fallback=""
-        fallbackClass=""
       />
       <div className="relative mx-auto w-full max-w-3xl lg:max-w-4xl pt-2 pb-5" style={{ WebkitMaskImage: fade, maskImage: fade }}>
-        <SafeImage
-          src={HERO_IMAGE}
-          alt="수달 도사 도리와 오행 친구들이 말해: 궁금행? 궁금하면 500원!!"
-          className="block w-full h-auto"
-          fallback="🦦"
-          fallbackClass="text-8xl"
-          eager
-        />
+        <HeroMotion />
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-hanok-cream to-transparent" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-hanok-cream to-transparent" aria-hidden="true" />
