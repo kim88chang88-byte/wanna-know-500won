@@ -212,7 +212,8 @@ const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
 export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen }: { initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
   const [ctx] = useState<ChatCtx>(initialCtx);
-  const who = roomCharacter(ctx).name;
+  const character = roomCharacter(ctx);
+  const who = character.name;
   const face = <AnimalFace src={roomAnimal(ctx)} color={roomColor(ctx)} size={36} />;
   const [msgs, setMsgs] = useState<Bubble[]>(initialMsgs);
   const [input, setInput] = useState("");
@@ -669,7 +670,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       >
         <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · {who}의 달빛 서재에서 🌙</p>
         <DoriRow face={face} name={who} text={greetingFor(ctx, who)} />
-        {who === "도리" && (
+        {character.otter && (
           <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
             {/* 스티커는 수달 도리 그림이라 도리 방에서만 보여요 */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -694,7 +695,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               text={m.text}
               count={live ? typing!.shown : undefined}
               memo={m.memo}
-              sticker={m.quiet || who !== "도리" ? null : m.sticker}
+              sticker={m.quiet || !character.otter ? null : m.sticker}
               error={m.error}
               onSkip={live ? () => setTyping(null) : undefined}
               actions={

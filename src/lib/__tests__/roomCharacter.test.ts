@@ -24,3 +24,16 @@ describe("roomCharacter", () => {
     }
   });
 });
+
+describe("프리미엄·오늘의 한마디 방", () => {
+  it("프리미엄 방은 프리미엄 도리와 각성한 그림을 써요", async () => {
+    const { roomLook } = await import("@/lib/chatRooms");
+    const ctx: ChatCtx = { kind: "reading", summary: "주제: 오늘의 운", premium: true };
+    expect(roomCharacter(ctx).name).toBe("프리미엄 도리");
+    expect(roomCharacter(ctx).img).toContain("friend-dori-awakened");
+    expect(roomLook(ctx).title).toBe("프리미엄 사주 분석");
+  });
+  it("오늘의 한마디는 새 도리 그림이에요", () => {
+    expect(roomCharacter({ kind: "daily", summary: "" }).img).toContain("friend-dori.webp");
+  });
+});

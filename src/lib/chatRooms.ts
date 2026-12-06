@@ -93,6 +93,7 @@ export function dayChip(day: string, now: Date = new Date()): string {
 export function roomLook(ctx: ChatCtx, day = ""): { title: string; chip: string; icon: string } {
   if (ctx.kind === "daily") return { title: mmdd(day) ? `오늘의 한마디 · ${mmdd(day)}` : "오늘의 한마디", chip: "오늘", icon: "🌙" };
   if (ctx.kind === "compat") return { title: `${ctx.partnerName?.trim() || "상대"}님과의 궁합`, chip: "궁합", icon: "💞" };
+  if (ctx.premium && !isStudyRoom(ctx)) return { title: "프리미엄 사주 분석", chip: "프리미엄", icon: "📜" };
   if (isStudyRoom(ctx)) return { title: "2027 신년운", chip: "신년운", icon: "📜" };
   // 풀이 결과에 "성공·재물운"으로 저장된 이름도 카드 이름대로 "성공운"으로 보여요 (예전에 만든 방도 같이)
   const t = topicLine(ctx.summary).replace(/^성공\s*[·⋅・]\s*재물운$/, "성공운");
@@ -106,16 +107,18 @@ export interface RoomCharacter {
   img: string;
   /** 서버 프롬프트에 붙이는 말결 힌트 (도리가 아닐 때만) */
   voice: string;
+  /** 수달 도리 계열(도리·프리미엄 도리)이면 true: 수달 스티커를 써도 돼요 */
+  otter?: boolean;
 }
 
-const DORI: RoomCharacter = { name: "도리", img: "/images/animal-otter.webp", voice: "" };
+const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", voice: "", otter: true };
 
 /** 방 주제에 따라 상담해 주는 도유사주 동물 친구 (이름·얼굴·말결) */
 export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   const img = (n: string) => `/images/${n}.webp`;
   if (ctx.kind === "daily") return DORI;
   if (ctx.kind === "compat") return { ...DORI, img: img("friend-pair") };
-  if (ctx.premium) return { ...DORI, img: img("animal-otter-awakened") };
+  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened") };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   const t = topicLine(ctx.summary);
   if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
