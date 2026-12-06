@@ -580,7 +580,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   /** 나머지 장·운명의 짝 그림을 아직 받는 중이면 true (보관함 자동 저장은 다 받은 뒤에 해요) */
   const [restPending, setRestPending] = useState(false);
   const [premiumError, setPremiumError] = useState<string | null>(null);
-  const loadingAnimal = IMAGES[MACHINES.find((m) => m.fortune === target.fortune)?.image ?? ""] ?? "/images/animal-otter.webp";
+  const loadingAnimal = IMAGES[MACHINES.find((m) => m.fortune === target.fortune)?.image ?? ""] ?? "/images/friend-dori.webp";
   const [loadDone, setLoadDone] = useState(false);
   const [birthNote, setBirthNote] = useState<string | null>(null);
   const [askInput, setAskInput] = useState<BirthInput | null>(null);
