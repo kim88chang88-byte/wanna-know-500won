@@ -15,6 +15,7 @@ import { DAY_CAP } from "@/lib/chatQuota";
 import { roomIdFor } from "@/lib/chatRooms";
 import { toChatCtx, canChat, chatServerCap, dbOrNull, parseCtx, quotaLeft, refundQuestion, sessionOf, takeQuestion, targetOf } from "@/lib/chatServer";
 import { isAdmin } from "@/lib/admin/auth";
+import { roomCharacter } from "@/lib/chatRooms";
 import { kstDay } from "@/lib/db/kst";
 import { enforceLimits, guardOrigin, refundLimit, takeLimit } from "@/lib/guard";
 import { resolveBirth } from "@/lib/saju/birthPlace";
@@ -187,6 +188,7 @@ export async function POST(request: Request) {
         partnerChart,
         memo,
         memory,
+        character: roomCharacter(toChatCtx(ctx)),
       },
       withoutCrisisTurns(history),
       { now },
