@@ -197,14 +197,19 @@ export default function ChatHome() {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-[34rem] flex-col bg-gradient-to-b from-hanok-cream to-[#fbe9c9] pb-28 lg:pb-0">
-      <header className="flex items-center gap-2.5 border-b border-hanok-line/70 bg-hanok-cream/80 px-3 py-2.5 backdrop-blur">
+      <header className="px-3 pt-2.5">
         <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </Link>
-        <SafeImage src="/images/dori-icon.webp" alt="" className="h-9 w-9 rounded-full border-2 border-hanok-line bg-hanok-cream object-contain" fallback="🦦" fallbackClass="text-2xl" />
-        <div className="min-w-0 flex-1">
-          <p className="font-cute text-[19px] leading-tight text-hanok-ink">도유 상담실</p>
-          <p className="text-[11px] text-hanok-muted">{cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
+        <div className="relative mt-1 h-[112px] overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/counselors/group.webp" alt="" className="absolute inset-y-0 right-0 h-full w-[92%] object-cover object-center" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#2a1a0e]/95 from-30% via-[#2a1a0e]/55 to-transparent" />
+          <div className="relative flex h-full flex-col justify-center px-4 text-white">
+            <p className="font-cute text-[22px] leading-tight">도유 상담실</p>
+            <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해요</p>
+            <p className="mt-1 text-[10.5px] text-white/75">🔒 {cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
+          </div>
         </div>
       </header>
 
