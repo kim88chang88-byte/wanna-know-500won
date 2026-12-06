@@ -107,11 +107,11 @@ export interface RoomCharacter {
   img: string;
   /** 서버 프롬프트에 붙이는 말결 힌트 (도리가 아닐 때만) */
   voice: string;
-  /** 수달 도리 계열(도리·프리미엄 도리)이면 true: 수달 스티커를 써도 돼요 */
-  otter?: boolean;
+  /** 이모티콘(스티커) 묶음 이름: /images/stickers/<set>/ */
+  set: "dori" | "panda" | "rabbit" | "fox" | "dragon";
 }
 
-const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", voice: "", otter: true };
+const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", voice: "", set: "dori" };
 
 /** 방 주제에 따라 상담해 주는 도유사주 동물 친구 (이름·얼굴·말결) */
 export function roomCharacter(ctx: ChatCtx): RoomCharacter {
@@ -121,10 +121,10 @@ export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened") };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   const t = topicLine(ctx.summary);
-  if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
-  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
-  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
-  return { name: "룡이", img: img("friend-dragon"), voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+  if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
+  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
+  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
+  return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
 }
 
 /** 방 목록 맨 왼쪽에 보여 줄 도유사주 동물 얼굴 (주제로 정해요) */
