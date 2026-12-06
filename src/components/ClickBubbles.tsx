@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /**
- * 화면을 톡 누르면 겨울 장난감 그림(트리, 사탕지팡이, 루돌프 …) 5개가 톡 튀어 올라요. 모든 화면에 한 번만 붙어 있어요.
+ * 화면을 톡 누르면 겨울 장난감 그림(트리, 사탕지팡이, 루돌프 …) 3개가 위쪽으로 부채꼴로 살짝 퍼져요. 모든 화면에 한 번만 붙어 있어요.
  *  - 사주 풀이를 읽는 영역(data-no-click-fx 표시가 있는 곳), 도유 상담실(/chat)과 관리자 화면에서는 터지지 않아요.
  *  - 스크롤하려고 손을 대는 것은 세지 않도록 pointerdown 이 아니라 click(탭)에만 반응해요.
  *  - 움직임 줄이기 설정이면 만들지 않아요.
@@ -25,23 +25,23 @@ export default function ClickBubbles() {
       if (t instanceof Element && t.closest("[data-no-click-fx]")) return;
       // 키보드로 누른 클릭(좌표 0,0)은 건너뛰어요
       if (e.clientX === 0 && e.clientY === 0) return;
-      const picks = [...ICONS].sort(() => Math.random() - 0.5).slice(0, 5);
+      const picks = [...ICONS].sort(() => Math.random() - 0.5).slice(0, 3);
       picks.forEach((name, i) => {
         const el = document.createElement("img");
         el.src = `/images/fx/${name}.webp`;
         el.alt = "";
         el.setAttribute("aria-hidden", "true");
         el.draggable = false;
-        const size = 34 + Math.random() * 14;
+        const size = 26 + Math.random() * 6;
         el.className = "click-fx-icon";
         el.style.width = `${size}px`;
         el.style.left = `${e.clientX - size / 2}px`;
         el.style.top = `${e.clientY - size / 2}px`;
         document.body.appendChild(el);
         const spin = (Math.random() - 0.5) * 90;
-        // 사방으로 팡 퍼지며 천천히 사라져요
-        const ang = ((i / picks.length) * 360 + Math.random() * 40 - 20) * (Math.PI / 180);
-        const dist = 52 + Math.random() * 34;
+        // 위쪽으로 부채꼴(-135°~-45°)로 살짝 퍼지며 사라져요
+        const ang = (-90 + (i - (picks.length - 1) / 2) * 45 + Math.random() * 10 - 5) * (Math.PI / 180);
+        const dist = 40 + Math.random() * 8;
         const frames: Keyframe[] = [
           { transform: "translate(0,0) scale(.2) rotate(0deg)", opacity: 0 },
           { transform: `translate(${Math.cos(ang) * dist * 0.6}px,${Math.sin(ang) * dist * 0.6}px) scale(1.1) rotate(${spin / 2}deg)`, opacity: 1, offset: 0.3 },
