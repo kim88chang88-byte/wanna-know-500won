@@ -1175,7 +1175,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
   useEffect(() => {
     if (!typing) return;
     const step = curLen > 160 ? 3 : 2;
-    const id = setTimeout(() => setN((v) => Math.min(curLen, v + step)), 30);
+    const id = setTimeout(() => setN((v) => Math.min(curLen, v + step)), 60);
     return () => clearTimeout(id);
   }, [typing, n, curLen]);
 
