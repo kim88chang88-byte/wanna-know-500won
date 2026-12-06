@@ -27,7 +27,27 @@ const FLAKES = Array.from({ length: COUNT }, () => {
     delay: -Math.round(r() * duration * 10) / 10,
     sway: Math.round(10 + r() * 38) * (r() < 0.5 ? -1 : 1), // 좌우 흔들림
     spin: Math.round((80 + r() * 300) * (r() < 0.5 ? -1 : 1)), // 도는 방향과 양
-    op: Math.round((big ? 0.95 : 0.55 + r() * 0.4) * 100) / 100, // 작은 송이일수록 살짝 흐릿
+    op: Math.round((big ? 0.7 : 0.4 + r() * 0.3) * 100) / 100, // 작은 송이일수록 살짝 흐릿
+  };
+});
+
+// 눈송이 사이사이에 크리스마스 장식(트리·지팡이사탕·루돌프 등)이 같이 흩날려요.
+// 눈보다 적게, 작게, 흐리게 (색도 살짝 빼서) 배경에서 튀지 않고 은은하게 보이게 해요.
+const ORNAMENT_IMAGES = ["tree", "candy", "rudolph", "santa", "bell", "snowman", "sock", "gift", "wreath", "ginger"];
+const ORNAMENT_COUNT = 14;
+const ro = rng(20261225);
+const ORNAMENTS = Array.from({ length: ORNAMENT_COUNT }, (_, i) => {
+  const size = 28 + ro() * 16;
+  const duration = 22 + ro() * 16; // 눈보다 더 느긋하게
+  return {
+    src: `/images/snow/${ORNAMENT_IMAGES[i % ORNAMENT_IMAGES.length]}.webp`,
+    size: Math.round(size * 10) / 10,
+    left: `${(((i + ro() * 0.8) / ORNAMENT_COUNT) * 100).toFixed(1)}%`, // 가로로 고르게 퍼뜨려요
+    duration: Math.round(duration * 10) / 10,
+    delay: -Math.round(ro() * duration * 10) / 10,
+    sway: Math.round(18 + ro() * 34) * (ro() < 0.5 ? -1 : 1),
+    spin: Math.round((20 + ro() * 50) * (ro() < 0.5 ? -1 : 1)), // 눈보다 덜 빙글빙글
+    op: Math.round((0.5 + ro() * 0.22) * 100) / 100,
   };
 });
 
@@ -48,6 +68,28 @@ export default function SnowBackground() {
               "--sway": `${f.sway}px`,
               "--spin": `${f.spin}deg`,
               "--op": f.op,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      {ORNAMENTS.map((o, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`o${i}`}
+          src={o.src}
+          alt=""
+          draggable={false}
+          className="snow-item snow-ornament"
+          style={
+            {
+              left: o.left,
+              width: o.size,
+              height: o.size,
+              animationDuration: `${o.duration}s`,
+              animationDelay: `${o.delay}s`,
+              "--sway": `${o.sway}px`,
+              "--spin": `${o.spin}deg`,
+              "--op": o.op,
             } as React.CSSProperties
           }
         />

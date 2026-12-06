@@ -95,6 +95,13 @@ body {
   will-change: transform, opacity;
 }
 
+/* 눈 사이에 같이 날리는 크리스마스 장식: 눈 모양 배경/광채를 끄고, 색을 살짝 빼서 은은하게 */
+.snow-ornament {
+  background: none;
+  object-fit: contain;
+  filter: saturate(0.7) brightness(1.03) drop-shadow(0 1px 3px rgba(120, 140, 180, 0.28));
+}
+
 /* 화면을 누르면 물방울이 톡 튀어 올랐다가 떨어지고, 누른 자리에 물결이 번져요 (JS 가 잠깐 만들었다가 지워요) */
 .click-drop {
   position: fixed;
