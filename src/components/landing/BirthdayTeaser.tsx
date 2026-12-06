@@ -19,10 +19,22 @@ interface Teaser {
 function DoriIntroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [sound, setSound] = useState(false);
+  const [ended, setEnded] = useState(false);
   useEffect(() => {
     // 움직임 줄이기 설정이면 재생하지 않고 첫 장면(poster)만 보여줘요
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ref.current?.pause();
   }, []);
+
+  // 영상이 끝나면 나오는 "다시보기": 처음부터 소리 없이 다시 재생해요 (소리는 "소리 켜기"로)
+  function replay() {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.currentTime = 0;
+    setSound(false);
+    setEnded(false);
+    void v.play().catch(() => setEnded(true));
+  }
 
   // 소리 있는 자동 재생은 브라우저가 막아서, 누르면 처음부터 소리와 함께 다시 재생해요. (다시 누르면 소리만 꺼요)
   function toggleSound() {
@@ -35,6 +47,7 @@ function DoriIntroVideo() {
     }
     v.muted = false;
     v.currentTime = 0;
+    setEnded(false);
     void v.play().catch(() => {
       v.muted = true;
       setSound(false);
@@ -57,10 +70,26 @@ function DoriIntroVideo() {
         onEnded={(e) => {
           e.currentTarget.pause();
           setSound(false);
+          setEnded(true);
         }}
       >
         <source src="/videos/dori-intro.mp4" type="video/mp4" />
       </video>
+      {ended && (
+        <button
+          type="button"
+          data-testid="dori-video-replay"
+          onClick={replay}
+          aria-label="영상 다시 보기"
+          className="dori-pop absolute left-3 top-3 flex h-9 items-center gap-1 rounded-full bg-black/45 px-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          다시보기
+        </button>
+      )}
       <button
         type="button"
         data-testid="dori-video-sound"
