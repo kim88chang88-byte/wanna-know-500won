@@ -118,7 +118,7 @@ export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   const img = (n: string) => `/images/${n}.webp`;
   if (ctx.kind === "daily") return DORI;
   if (ctx.kind === "compat") return { ...DORI, name: "도리&보름이", img: img("friend-pair-rabbit") };
-  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened") };
+  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened"), voice: "각성한 도리. 도리 말투 그대로, 한층 깊고 차분하게 흐름을 짚어 주는 말결" };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   const t = topicLine(ctx.summary);
   // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
