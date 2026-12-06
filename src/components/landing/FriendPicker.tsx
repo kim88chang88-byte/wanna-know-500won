@@ -22,7 +22,7 @@ export type SpinHandler = (key: string, fortune: string, price: string, premium?
 
 /**
  * 운세 카드: 운마다 맡은 동물 친구가 있어요. 카드가 둥근 벨트처럼 돌아가고, 가운데 카드만 컬러로 반짝여요.
- * 좌우로 밀면 "띠링" 소리가 나요. 가운데 카드를 누르면 그 친구가 폴짝 뛰며 아래에서 말풍선 창이 올라오고,
+ * 좌우로 밀면 물방울 "퐁" 소리가 나요. 가운데 카드를 누르면 그 친구가 폴짝 뛰며 아래에서 말풍선 창이 올라오고,
  * "물어보기"를 누르면 지금까지와 같은 뽑기 흐름(조약돌 연출 → 입력 창)으로 이어져요.
  */
 export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinHandler; lastKey?: string | null }) {
@@ -186,7 +186,7 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
               e.preventDefault();
             }
           }}
-          className="relative mx-auto h-[350px] w-full max-w-[480px] cursor-grab select-none overflow-hidden [perspective-origin:50%_45%] [perspective:900px] [touch-action:pan-y] active:cursor-grabbing"
+          className="relative mx-auto h-[372px] w-full max-w-[480px] cursor-grab select-none overflow-hidden [perspective-origin:50%_45%] [perspective:900px] [touch-action:pan-y] active:cursor-grabbing"
         >
           <div className="absolute inset-0 [transform-style:preserve-3d]">
             {MACHINES.map((m, i) => {
@@ -196,7 +196,7 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
               return (
                 <div
                   key={m.key}
-                  className="absolute left-1/2 top-[26px] -ml-[94px] h-[262px] w-[188px]"
+                  className="absolute left-1/2 top-[40px] -ml-[94px] h-[262px] w-[188px]"
                   style={{
                     transform: st.transform,
                     filter: st.filter,

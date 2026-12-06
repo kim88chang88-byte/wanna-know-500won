@@ -2,7 +2,7 @@
 
 export const BELT_COUNT = 6;
 const RADIUS = 270;
-const STEP_DEG = 36;
+const STEP_DEG = 38;
 
 /** pos(소수 가능)에서 i번째 카드가 가운데에서 얼마나 떨어져 있는지 (-3 이상 3 미만) */
 export function beltOffset(i: number, pos: number, n: number = BELT_COUNT): number {
@@ -38,7 +38,8 @@ export function beltCardStyle(d: number): BeltCardStyle {
   const rad = (ang * Math.PI) / 180;
   const x = RADIUS * Math.sin(rad);
   const z = RADIUS * (Math.cos(rad) - 1);
-  const scale = 1 - 0.1 * Math.min(ad, 2);
+  // 가운데 카드는 1.2배, 바로 옆은 1배, 더 먼 카드는 조금씩 작아져요
+  const scale = 1.2 - 0.2 * Math.min(ad, 1) - 0.1 * Math.max(0, Math.min(ad, 2) - 1);
   const gray = Math.min(1, ad * 1.6);
   const bright = 1 - 0.55 * Math.min(1, ad);
   return {

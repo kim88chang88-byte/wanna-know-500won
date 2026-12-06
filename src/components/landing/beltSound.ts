@@ -1,9 +1,7 @@
 /**
- * 카드를 돌릴 때 나는 깜찍한 효과음. 소리 파일 없이 브라우저에서 바로 만들어요.
+ * 카드를 돌릴 때 나는 물방울 효과음. 소리 파일 없이 브라우저에서 바로 만들어요.
  * 브라우저 정책상 화면을 한 번 만진 뒤부터 소리가 나요.
  */
-
-const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; // 도 레 미 솔 라 높은도 (5음계 느낌)
 
 let ctx: AudioContext | null = null;
 
@@ -27,15 +25,16 @@ export function unlockBeltSound(): void {
   getCtx();
 }
 
-function blip(ac: AudioContext, freq: number, when: number, dur: number, vol: number, type: OscillatorType, glide: number) {
+/** 물방울: 짧게 쭉 올라가는 사인파가 부드럽게 사라져요 */
+function drop(ac: AudioContext, f0: number, f1: number, when: number, rise: number, dur: number, vol: number) {
   const t = ac.currentTime + when;
   const o = ac.createOscillator();
   const g = ac.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq * glide, t);
-  o.frequency.exponentialRampToValueAtTime(freq, t + 0.05);
+  o.type = "sine";
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + rise);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g);
   g.connect(ac.destination);
@@ -43,20 +42,19 @@ function blip(ac: AudioContext, freq: number, when: number, dur: number, vol: nu
   o.stop(t + dur + 0.03);
 }
 
-/** 카드가 한 칸 바뀔 때: 카드마다 다른 높이의 "띠링" */
+/** 카드가 한 칸 바뀔 때: 통통 튀는 "퐁" (카드마다 살짝 다른 높이) */
 export function playBeltTick(cardIndex: number): void {
   const ac = getCtx();
   if (!ac) return;
-  const f = NOTES[((cardIndex % NOTES.length) + NOTES.length) % NOTES.length];
-  blip(ac, f, 0, 0.14, 0.16, "triangle", 0.8);
-  blip(ac, f * 2, 0.012, 0.07, 0.05, "sine", 0.9);
+  const j = 1 + ((((cardIndex * 7) % 6) + 6) % 6) * 0.045;
+  drop(ac, 330 * j, 1000 * j, 0, 0.09, 0.28, 0.24);
+  drop(ac, 660 * j, 1500 * j, 0.1, 0.06, 0.16, 0.06);
 }
 
-/** 카드가 멈출 때: 3음짜리 짧은 차임 */
+/** 카드가 멈출 때: 낮고 부드러운 물결 */
 export function playBeltChime(): void {
   const ac = getCtx();
   if (!ac) return;
-  blip(ac, 1318.5, 0, 0.32, 0.1, "sine", 0.97);
-  blip(ac, 1760, 0.09, 0.32, 0.09, "sine", 0.97);
-  blip(ac, 2093, 0.18, 0.5, 0.08, "sine", 0.97);
+  drop(ac, 260, 620, 0, 0.12, 0.45, 0.12);
+  drop(ac, 390, 800, 0.12, 0.1, 0.4, 0.07);
 }
