@@ -669,14 +669,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         aria-label={`${who}와의 대화`}
       >
         <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · {who}의 달빛 서재에서 🌙</p>
-        <DoriRow face={face} name={who} text={greetingFor(ctx, who)} />
-        {character.otter && (
-          <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
-            {/* 스티커는 수달 도리 그림이라 도리 방에서만 보여요 */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/stickers/hello.webp" alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
-          </div>
-        )}
+        <DoriRow face={face} name={who} set={character.set} text={greetingFor(ctx, who)} />
+        <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/images/stickers/${character.set}/hello.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
+        </div>
         {intro.slice(0, introShown).map((b, i) => (
           <IntroRow key={i} b={b} />
         ))}
@@ -692,10 +689,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <DoriRow
               face={face}
               name={who}
+              set={character.set}
               text={m.text}
               count={live ? typing!.shown : undefined}
               memo={m.memo}
-              sticker={m.quiet || !character.otter ? null : m.sticker}
+              sticker={m.quiet ? null : m.sticker}
               error={m.error}
               onSkip={live ? () => setTyping(null) : undefined}
               actions={
@@ -1068,7 +1066,7 @@ function MemoCard({ memo }: { memo: ChatMemo }) {
   );
 }
 
-function DoriRow({ face, name, text, at, error, actions, onSkip, count, memo, sticker }: { face: ReactNode; name: string; text: string; at?: number; error?: boolean; actions?: ReactNode; onSkip?: () => void; count?: number; memo?: ChatMemo | null; sticker?: string | null }) {
+function DoriRow({ face, name, set, text, at, error, actions, onSkip, count, memo, sticker }: { face: ReactNode; name: string; set: string; text: string; at?: number; error?: boolean; actions?: ReactNode; onSkip?: () => void; count?: number; memo?: ChatMemo | null; sticker?: string | null }) {
   const mood = error ? { emoji: null, rest: text } : splitMood(text);
   const all = error ? [mood.rest] : chunkAnswer(mood.rest);
   const chunks = count === undefined ? all : all.slice(0, Math.max(1, count));
@@ -1102,7 +1100,7 @@ function DoriRow({ face, name, text, at, error, actions, onSkip, count, memo, st
               {sticker && i === stickerAt && (
                 <div data-testid="dori-sticker" className="motion-safe:animate-[betaPop_.3s_ease_both]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/stickers/${sticker}.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
+                  <img src={`/images/stickers/${set}/${sticker}.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
                 </div>
               )}
             </Fragment>
