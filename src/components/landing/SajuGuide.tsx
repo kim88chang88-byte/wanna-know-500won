@@ -41,18 +41,16 @@ export default function SajuGuide({ dark = false }: { dark?: boolean }) {
           data-testid="saju-guide-card"
           className={`mt-2 overflow-hidden rounded-[22px] border border-hanok-line bg-hanok-cream ${dark ? "shadow-[0_0_0_1px_rgba(230,200,135,.35),0_4px_16px_rgba(0,0,0,.4)]" : "shadow-[0_6px_18px_rgba(58,36,18,0.1)]"}`}
         >
-          <div className="relative h-[150px]">
+          <div className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/saju-guide-dori.webp" alt="" aria-hidden="true" className="h-full w-full object-cover object-[50%_12%]" />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-hanok-cream" />
+            <img src="/images/saju-guide-dori.webp" alt="" aria-hidden="true" className="block aspect-[1/0.95] w-full object-cover object-[50%_25%]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-[#1e1208]/80" />
+            <p className="absolute inset-x-3.5 bottom-3 text-[16px] font-extrabold leading-snug text-hanok-cream [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">도리가 알려 줄게,<br />사주 이렇게 읽어 봐 ✨</p>
           </div>
-          <div className="relative -mt-5 px-3.5 pb-3.5">
-            <p className="text-[15px] font-extrabold leading-snug text-hanok-ink">도리가 알려 줄게,<br />사주 이렇게 읽어 봐 ✨</p>
-            <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-hanok-text">
-              {SAJU_GUIDE_LINES.map((l, i) => (
-                <p key={i}>{l}</p>
-              ))}
-            </div>
+          <div className="space-y-1.5 px-3.5 pb-3.5 pt-3 text-[13px] leading-relaxed text-hanok-text">
+            {SAJU_GUIDE_LINES.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
           </div>
         </div>
       )}
