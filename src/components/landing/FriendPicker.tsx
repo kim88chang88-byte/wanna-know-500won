@@ -18,6 +18,16 @@ const SCENE: Record<string, string> = {
   "machine-health": "/images/scene-fox.webp",
 };
 
+/** 가운데 카드가 되면 정지 그림 위에 겹쳐 보이는 움직이는 그림 (가운데가 된 카드만 불러와요) */
+const MOTION: Record<string, string> = {
+  "machine-study": "/images/motion-dori.webp",
+  "machine-success": "/images/motion-dragon.webp",
+  "machine-compat": "/images/motion-pair.webp",
+  "machine-money": "/images/motion-rabbit.webp",
+  "machine-love": "/images/motion-panda.webp",
+  "machine-health": "/images/motion-fox.webp",
+};
+
 export type SpinHandler = (key: string, fortune: string, price: string, premium?: boolean) => void;
 
 /**
@@ -31,6 +41,8 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
   const [pos, setPos] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [sound, setSound] = useState(true);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [motionOk, setMotionOk] = useState(false);
 
   const drag = useRef<{ x: number; pos: number; lx: number; lt: number; v: number; id: number } | null>(null);
   const moved = useRef(false);
@@ -42,6 +54,20 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
 
   const n = MACHINES.length;
   const center = beltCenterIndex(pos, n);
+
+  // 움직임 줄이기·데이터 절약 설정이면 움직이는 그림은 쓰지 않아요
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    setMotionOk(!reduce && !saveData);
+  }, []);
+
+  // 가운데가 된 카드의 움직이는 그림만 불러와요
+  useEffect(() => {
+    if (!motionOk) return;
+    const key = MACHINES[center].key;
+    setSeen((a) => (a.includes(key) ? a : [...a, key]));
+  }, [center, motionOk]);
 
   // 소리 켬/끔은 기억해 둬요
   useEffect(() => {
@@ -219,6 +245,18 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
                   >
                     <span key={hop?.key === m.key ? hop.n : 0} className={`relative block h-[172px] w-full shrink-0 overflow-hidden rounded-[18px] bg-hanok-sand ${hop?.key === m.key ? "friend-hop" : ""}`}>
                       <SafeImage src={SCENE[m.key] ?? IMAGES[m.image]} alt="" className="pointer-events-none h-full w-full object-cover" fallback={m.emoji} />
+                      {motionOk && MOTION[m.key] && seen.includes(m.key) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={MOTION[m.key]}
+                          alt=""
+                          draggable={false}
+                          aria-hidden="true"
+                          data-testid="card-motion"
+                          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
+                          style={{ opacity: isCenter ? 1 : 0 }}
+                        />
+                      )}
                       <span aria-hidden="true" className="belt-sheen" style={{ opacity: st.focus }} />
                     </span>
                     <span className="mt-2 px-1 font-cute text-[18px] leading-tight text-hanok-ink">{m.name}</span>
