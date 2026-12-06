@@ -93,24 +93,45 @@ export function dayChip(day: string, now: Date = new Date()): string {
 export function roomLook(ctx: ChatCtx, day = ""): { title: string; chip: string; icon: string } {
   if (ctx.kind === "daily") return { title: mmdd(day) ? `오늘의 한마디 · ${mmdd(day)}` : "오늘의 한마디", chip: "오늘", icon: "🌙" };
   if (ctx.kind === "compat") return { title: `${ctx.partnerName?.trim() || "상대"}님과의 궁합`, chip: "궁합", icon: "💞" };
+  if (ctx.premium && !isStudyRoom(ctx)) return { title: "프리미엄 사주 분석", chip: "프리미엄", icon: "📜" };
   if (isStudyRoom(ctx)) return { title: "2027 신년운", chip: "신년운", icon: "📜" };
   // 풀이 결과에 "성공·재물운"으로 저장된 이름도 카드 이름대로 "성공운"으로 보여요 (예전에 만든 방도 같이)
   const t = topicLine(ctx.summary).replace(/^성공\s*[·⋅・]\s*재물운$/, "성공운");
   return { title: t || "사주 풀이", chip: t || "풀이", icon: "📜" };
 }
 
+export interface RoomCharacter {
+  /** 화면에 보이는 이름 (모두 받침이 없어서 "가·는·를·와"를 그대로 붙여요) */
+  name: string;
+  /** 동물 얼굴 그림 */
+  img: string;
+  /** 서버 프롬프트에 붙이는 말결 힌트 (도리가 아닐 때만) */
+  voice: string;
+  /** 이모티콘(스티커) 묶음 이름: /images/stickers/<set>/ */
+  set: "dori" | "panda" | "rabbit" | "fox" | "dragon";
+}
+
+const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", voice: "", set: "dori" };
+
+/** 방 주제에 따라 상담해 주는 도유사주 동물 친구 (이름·얼굴·말결) */
+export function roomCharacter(ctx: ChatCtx): RoomCharacter {
+  const img = (n: string) => `/images/${n}.webp`;
+  if (ctx.kind === "daily") return DORI;
+  if (ctx.kind === "compat") return { ...DORI, name: "도리&보름이", img: img("friend-pair-rabbit") };
+  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened"), voice: "각성한 도리. 도리 말투 그대로, 한층 깊고 차분하게 흐름을 짚어 주는 말결" };
+  if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
+  const t = topicLine(ctx.summary);
+  // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
+  if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+  if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
+  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
+  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
+  return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+}
+
 /** 방 목록 맨 왼쪽에 보여 줄 도유사주 동물 얼굴 (주제로 정해요) */
 export function roomAnimal(ctx: ChatCtx): string {
-  const img = (n: string) => `/images/${n}.webp`;
-  if (ctx.kind === "daily") return img("animal-otter");
-  if (ctx.kind === "compat") return img("friend-pair");
-  if (ctx.premium) return img("animal-otter-awakened");
-  if (isStudyRoom(ctx)) return img("friend-dori");
-  const t = topicLine(ctx.summary);
-  if (/연애|결혼/.test(t)) return img("friend-panda");
-  if (/재물/.test(t)) return img("friend-rabbit");
-  if (/건강/.test(t)) return img("friend-fox");
-  return img("friend-dragon");
+  return roomCharacter(ctx).img;
 }
 
 /** 방 목록 카드의 주제 색 (색 띠·동물 링·이름 앞 점) */

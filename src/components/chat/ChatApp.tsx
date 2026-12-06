@@ -4,7 +4,7 @@ import { MemorySheet } from "@/components/chat/MemoryPanel";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
-import { roomAnimal, roomColor } from "@/lib/chatRooms";
+import { roomAnimal, roomCharacter, roomColor } from "@/lib/chatRooms";
 import { MSG_MAX, TURN_CAP, type ChatCtx, type ChatKind, type ChatMsg } from "@/lib/chatContext";
 import type { RoomMsg } from "@/lib/chatRooms";
 import { chunkAnswer, plainAnswer, splitElements, splitMood } from "@/lib/chatMarkup";
@@ -23,11 +23,12 @@ import TermTip from "@/components/chat/TermTip";
 import { splitTerms } from "@/lib/termGloss";
 import type { Element } from "@/lib/saju/constants";
 
-const GREETING: Record<ChatKind, string> = {
-  daily: "안녕! 오늘의 한마디 잘 받았어? 더 궁금한 거 있으면 편하게 물어봐 ❄️",
-  reading: "방금 본 풀이, 도리도 기억하고 있어! 읽다가 더 궁금했던 부분을 편하게 물어봐 ❄️",
-  compat: "두 사람 궁합, 도리가 다 기억하고 있어! 둘 사이에서 더 궁금한 거 편하게 물어봐 ❄️",
-};
+const greeting = (kind: ChatKind, who: string): string =>
+  kind === "daily"
+    ? "안녕! 오늘의 한마디 잘 받았어? 더 궁금한 거 있으면 편하게 물어봐 ❄️"
+    : kind === "reading"
+      ? `방금 본 풀이, ${who}도 기억하고 있어! 읽다가 더 궁금했던 부분을 편하게 물어봐 ❄️`
+      : `두 사람 궁합, ${who}가 다 기억하고 있어! 둘 사이에서 더 궁금한 거 편하게 물어봐 ❄️`;
 
 const CTX_LABEL: Record<ChatKind, { name: string; icon: string }> = {
   daily: { name: "오늘의 한마디", icon: "🌙" },
@@ -78,13 +79,13 @@ const STUDY_CHIPS = [
 ];
 
 /** 신년운에서 들어오면 풀이의 한 줄 결론을 넣어 "기억하고 있다"는 느낌을 줘요 */
-function greetingFor(ctx: ChatCtx): string {
+function greetingFor(ctx: ChatCtx, who: string): string {
   if (ctx.kind === "reading" && ctx.topic === "study") {
     const head = /한 줄 결론: (.+)/.exec(ctx.summary)?.[1]?.trim();
     if (head && head.length <= 40) return `2027년 신년운 보고 왔구나! "${head}"라고 나왔던 거, 더 궁금한 거 편하게 물어봐 ❄️`;
     return "2027년 신년운 보고 왔구나! 읽다가 더 궁금했던 달이나 흐름을 편하게 물어봐 ❄️";
   }
-  return GREETING[ctx.kind];
+  return greeting(ctx.kind, who);
 }
 
 interface Bubble extends ChatMsg {
@@ -211,6 +212,8 @@ const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
 export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen }: { initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
   const [ctx] = useState<ChatCtx>(initialCtx);
+  const character = roomCharacter(ctx);
+  const who = character.name;
   const face = <AnimalFace src={roomAnimal(ctx)} color={roomColor(ctx)} size={36} />;
   const [msgs, setMsgs] = useState<Bubble[]>(initialMsgs);
   const [input, setInput] = useState("");
@@ -484,7 +487,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         setAboutOpen(true);
         return;
       }
-      if (!res.ok || !data?.answer) throw new Error(data?.error ?? "도리가 잠깐 물놀이하러 갔어. 다시 보내 볼래?");
+      if (!res.ok || !data?.answer) throw new Error(data?.error ?? `${who}가 잠깐 쉬러 갔어. 다시 보내 볼래?`);
       if (typeof data.left === "number") setLeft(data.left);
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
       const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
@@ -566,7 +569,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   }
 
   async function copyAll() {
-    const t = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : "도리"}: ${plainAnswer(m.text)}`).join("\n\n");
+    const t = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text)}`).join("\n\n");
     try {
       await navigator.clipboard.writeText(t);
       flash("대화를 복사했어 📋");
@@ -605,7 +608,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-bold leading-tight text-hanok-ink">도유 상담실</p>
-          <p className="text-[11px] text-hanok-muted">초승달 아래 고민 상담 중</p>
+          <p className="text-[11px] text-hanok-muted">{who}와 초승달 아래 고민 상담 중</p>
         </div>
         <div className="relative">
           <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-hanok-text hover:bg-hanok-sand">
@@ -663,13 +666,13 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         className="relative z-[1] flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3"
         role="log"
         aria-live="polite"
-        aria-label="도리와의 대화"
+        aria-label={`${who}와의 대화`}
       >
-        <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · 도리의 달빛 서재에서 🌙</p>
-        <DoriRow face={face} text={greetingFor(ctx)} />
+        <p className="mx-auto w-fit rounded-full border border-hanok-line/70 bg-hanok-cream/60 px-3 py-1 text-[11px] text-hanok-muted">오늘 · {who}의 달빛 서재에서 🌙</p>
+        <DoriRow face={face} name={who} set={character.set} text={greetingFor(ctx, who)} />
         <div className="ml-11 flex justify-start" data-testid="greeting-sticker">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/stickers/hello.webp" alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
+          <img src={`/images/stickers/${character.set}/hello.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
         </div>
         {intro.slice(0, introShown).map((b, i) => (
           <IntroRow key={i} b={b} />
@@ -685,6 +688,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <Fragment key={i}>
             <DoriRow
               face={face}
+              name={who}
+              set={character.set}
               text={m.text}
               count={live ? typing!.shown : undefined}
               memo={m.memo}
@@ -730,20 +735,20 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               </div>
             )}
             {!live && !m.error && !busy && i === msgs.length - 1 && leftNow > 0 && m.choices && m.choices.length === 2 && (
-              <div className="ml-11 flex flex-wrap gap-1.5" aria-label="도리 질문에 답하기" data-testid="reply-choices">
+              <div className="ml-11 flex flex-wrap gap-1.5" aria-label={`${who} 질문에 답하기`} data-testid="reply-choices">
                 {m.choices.map((c) => (
                   <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-bold text-hanok-brown shadow-sm active:scale-95">
                     {c}
                   </button>
                 ))}
-              {m.clarify && <p className="basis-full text-[10.5px] text-hanok-muted" data-testid="clarify-free">골라 주면 도리가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
+              {m.clarify && <p className="basis-full text-[10.5px] text-hanok-muted" data-testid="clarify-free">골라 주면 {who}가 이어서 풀어 줄게. 이 되묻기는 질문 횟수에서 빼지 않아.</p>}
               </div>
             )}
             </Fragment>
           );
         })}
         {busy && (
-          <div className="flex items-start gap-2" role="status" aria-label="도리가 답을 쓰는 중">
+          <div className="flex items-start gap-2" role="status" aria-label={`${who}가 답을 쓰는 중`}>
             <span className="w-9 shrink-0" />
             <div className="inline-flex gap-1 rounded-[4px_18px_18px_18px] bg-hanok-cream px-4 py-3.5 shadow-[0_2px_10px_rgba(58,36,18,0.1)]">
               {[0, 150, 300].map((d) => (
@@ -756,7 +761,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <section className="rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
             <p className="text-[15px] font-bold text-hanok-ink">오늘의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
-              도리가 더 들여다보고 싶은 얘기가 남았다면,
+              {who}가 더 들여다보고 싶은 얘기가 남았다면,
               <br />
               조약돌 하나로 질문을 5번 더 할 수 있어.
             </p>
@@ -781,7 +786,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <span aria-hidden="true" className="text-[26px]">🎉</span>
           <div>
             <b className="block text-[13px] text-hanok-ink">질문 {cheer}개가 충전됐어!</b>
-            <span className="text-xs text-hanok-muted">조약돌 1개로 도리에게 {cheer}번 더 물어볼 수 있어</span>
+            <span className="text-xs text-hanok-muted">조약돌 1개로 {who}에게 {cheer}번 더 물어볼 수 있어</span>
           </div>
         </div>
       )}
@@ -910,8 +915,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               }
             }}
             rows={1}
-            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : "도리에게 고민을 적어봐…"}
-            aria-label="도리에게 보낼 질문"
+            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 고민을 적어봐…`}
+            aria-label={`${who}에게 보낼 질문`}
             className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-brand-400 disabled:bg-[#f3f0fa]"
           />
           <button
@@ -1061,7 +1066,7 @@ function MemoCard({ memo }: { memo: ChatMemo }) {
   );
 }
 
-function DoriRow({ face, text, at, error, actions, onSkip, count, memo, sticker }: { face: ReactNode; text: string; at?: number; error?: boolean; actions?: ReactNode; onSkip?: () => void; count?: number; memo?: ChatMemo | null; sticker?: string | null }) {
+function DoriRow({ face, name, set, text, at, error, actions, onSkip, count, memo, sticker }: { face: ReactNode; name: string; set: string; text: string; at?: number; error?: boolean; actions?: ReactNode; onSkip?: () => void; count?: number; memo?: ChatMemo | null; sticker?: string | null }) {
   const mood = error ? { emoji: null, rest: text } : splitMood(text);
   const all = error ? [mood.rest] : chunkAnswer(mood.rest);
   const chunks = count === undefined ? all : all.slice(0, Math.max(1, count));
@@ -1071,7 +1076,7 @@ function DoriRow({ face, text, at, error, actions, onSkip, count, memo, sticker 
     <div className="flex items-start gap-2">
       {face}
       <div className="min-w-0 max-w-[82%]">
-        <p className="mb-[3px] ml-0.5 text-[11px] font-extrabold text-[#7a6e99]">도리</p>
+        <p className="mb-[3px] ml-0.5 text-[11px] font-extrabold text-[#7a6e99]">{name}</p>
         {memo && <MemoCard memo={memo} />}
         <div className="flex flex-col items-start gap-[5px]">
           {chunks.map((c, i) => {
@@ -1095,7 +1100,7 @@ function DoriRow({ face, text, at, error, actions, onSkip, count, memo, sticker 
               {sticker && i === stickerAt && (
                 <div data-testid="dori-sticker" className="motion-safe:animate-[betaPop_.3s_ease_both]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/stickers/${sticker}.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
+                  <img src={`/images/stickers/${set}/${sticker}.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
                 </div>
               )}
             </Fragment>

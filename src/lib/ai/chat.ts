@@ -614,6 +614,8 @@ export interface ChatFactsInput {
   memo?: ChatMemo | null;
   /** 다른 상담방에서 이용자가 직접 한 큰 일을 줄인 메모(chatMemory.memoryFacts) */
   memory?: Record<string, unknown> | null;
+  /** 이 방에서 상담해 주는 동물 친구. 도리가 아니면 이름과 말결을 살짝 입혀요 */
+  character?: { name: string; voice: string } | null;
 }
 
 function chartFacts(chart: SajuChart) {
@@ -819,7 +821,8 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
   let regs = regionsIn(lastQ);
   if (regs.length === 0 && /코스|일정|짜\s?줘/.test(lastQ)) regs = regionsIn(history.slice(-4).map((m) => m.text).join(" ")).slice(0, 2);
   const travelBlock = regs.length ? `여행 코스 재료(이 안의 명소·활동만 써):\n${regs.slice(0, 3).map(travelFacts).join("\n")}\n\n` : "";
-  return `계산된 사주 정보:\n${JSON.stringify(facts, null, 2)}\n\n방금 본 풀이(요약):\n${i.summary.slice(0, SUMMARY_MAX) || "(없음)"}\n\n${earlier ? `앞서 물어본 것(오래된 대화 요약): ${earlier}\n\n` : ""}${endings ? `직전 도리 답의 끝맺음(같은 표현·문형으로 끝내지 마): ${endings}\n\n` : ""}${`지금 시점(한국 시간): ${nowContext(now)}. 직업·학교 여부는 사용자가 말하기 전까지 모름.${timeAlreadySaid(history) ? " 이미 시점을 말함: 요일·시간대·계절을 이번 답에서 다시 말하지 마." : ""}\n\n`}${travelBlock}${acts.length ? `이미 권한 행동(같은 종류를 또 권하지 마): ${acts.join(", ")}\n\n` : ""}${ideas.length ? `이번 답의 작은 행동 후보${lack ? `(앞의 두 가지는 내 사주에 가장 적은 ${LACK_LABEL[lack]} 기운을 채우는 행동이야)` : ""}(이 질문과 바로 이어지는 하나만 골라 구체적으로 써. 어울리는 게 없으면 후보를 쓰지 말고 질문에 맞는 행동을 직접 만들어. ${lack ? `${LACK_LABEL[lack]} 기운 행동을 고르면 왜 그 행동인지 한 문장으로 사주 근거와 이어 줘. ` : ""}나열 금지): ${ideas.join(" / ")}\n\n` : ""}${used.length ? `이미 말한 사주 근거(더 맞으면 다시 써도 되지만 앞 문장을 반복하지 말고 이번 질문에 맞게 새로 해석해): ${used.join(", ")}\n\n` : ""}${i.memory && !i.about ? `${memoryUseNote(askedNow)}\n\n` : ""}대화 기록(마지막 줄이 새 질문):\n${log}\n\n마지막 사용자 질문에 answer 와 followups 로 답해 줘.`;
+  const who = i.character && i.character.voice && i.character.name !== "도리" ? `이번 방의 상담 친구: 이 방에서는 "${i.character.name}"(${i.character.voice})로 답해. 스스로를 말할 때 "도리" 대신 "${i.character.name}"라고 해(이름은 한 답에 많아야 한 번). 말결은 은은하게만 입히고, 다정한 반말·분량·단계·모든 금지 규칙은 그대로 지켜. 말버릇이나 의성어를 억지로 넣지 마.\n\n` : "";
+  return `${who}계산된 사주 정보:\n${JSON.stringify(facts, null, 2)}\n\n방금 본 풀이(요약):\n${i.summary.slice(0, SUMMARY_MAX) || "(없음)"}\n\n${earlier ? `앞서 물어본 것(오래된 대화 요약): ${earlier}\n\n` : ""}${endings ? `직전 도리 답의 끝맺음(같은 표현·문형으로 끝내지 마): ${endings}\n\n` : ""}${`지금 시점(한국 시간): ${nowContext(now)}. 직업·학교 여부는 사용자가 말하기 전까지 모름.${timeAlreadySaid(history) ? " 이미 시점을 말함: 요일·시간대·계절을 이번 답에서 다시 말하지 마." : ""}\n\n`}${travelBlock}${acts.length ? `이미 권한 행동(같은 종류를 또 권하지 마): ${acts.join(", ")}\n\n` : ""}${ideas.length ? `이번 답의 작은 행동 후보${lack ? `(앞의 두 가지는 내 사주에 가장 적은 ${LACK_LABEL[lack]} 기운을 채우는 행동이야)` : ""}(이 질문과 바로 이어지는 하나만 골라 구체적으로 써. 어울리는 게 없으면 후보를 쓰지 말고 질문에 맞는 행동을 직접 만들어. ${lack ? `${LACK_LABEL[lack]} 기운 행동을 고르면 왜 그 행동인지 한 문장으로 사주 근거와 이어 줘. ` : ""}나열 금지): ${ideas.join(" / ")}\n\n` : ""}${used.length ? `이미 말한 사주 근거(더 맞으면 다시 써도 되지만 앞 문장을 반복하지 말고 이번 질문에 맞게 새로 해석해): ${used.join(", ")}\n\n` : ""}${i.memory && !i.about ? `${memoryUseNote(askedNow)}\n\n` : ""}대화 기록(마지막 줄이 새 질문):\n${log}\n\n마지막 사용자 질문에 answer 와 followups 로 답해 줘.`;
 }
 
 const REST_SENTENCE = /(창문|산책|알림을?\s?(잠시\s?)?(끄|꺼)|세수|숨을\s?(길게|깊게)|머리를\s?식)/;

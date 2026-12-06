@@ -10,7 +10,7 @@ import SafeImage from "@/components/landing/SafeImage";
 import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx } from "@/lib/chatContext";
 import type { BirthInput } from "@/lib/saju/types";
 import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } from "@/lib/chatRoomsSync";
-import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomAnimal, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
+import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomAnimal, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import MemoryFooter from "@/components/chat/MemoryPanel";
 
@@ -244,7 +244,7 @@ export default function ChatHome() {
                       <span className="truncate">{r.title}</span>
                       <span className="shrink-0 rounded-full bg-hanok-sand px-2 py-px text-[10.5px] font-bold text-hanok-brown">{r.ctx.kind === "daily" ? dayChip(r.day) : r.chip}</span>
                     </span>
-                    <span className="block truncate text-[12.5px] text-hanok-muted">{lastText(r)}</span>
+                    <span className="block truncate text-[12.5px] text-hanok-muted"><b className="font-extrabold text-hanok-brown">{roomCharacter(r.ctx).name}</b> · {lastText(r)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1 self-start pt-0.5">
                     <span className="min-h-[16px] text-[11px] text-hanok-muted">{r.msgs.length > 0 ? whenLabel(r.updatedAt) : ""}</span>

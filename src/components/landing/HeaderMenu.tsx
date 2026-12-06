@@ -12,6 +12,8 @@ export interface MenuItem {
   emoji?: string;
   /** 이모지 대신 보여 줄 작은 캐릭터 그림 (못 불러오면 이모지) */
   image?: string;
+  /** 얼굴 동그라미 배지의 파스텔 배경색 */
+  bg?: string;
 }
 
 export interface MenuGroup {
@@ -94,7 +96,9 @@ export default function HeaderMenu({
                 const content = (
                   <>
                     {item.image && item.emoji ? (
-                      <SafeImage src={item.image} alt="" className="h-7 w-7 shrink-0 object-contain" fallback={item.emoji} fallbackClass="text-lg" />
+                      <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full" style={{ backgroundColor: item.bg ?? "#fdeccb" }}>
+                        <SafeImage src={item.image} alt="" className="h-full w-full object-cover object-[50%_12%]" fallback={item.emoji} fallbackClass="text-lg" />
+                      </span>
                     ) : (
                       item.emoji && <span aria-hidden="true">{item.emoji}</span>
                     )}

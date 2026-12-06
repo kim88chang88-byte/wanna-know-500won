@@ -9,7 +9,7 @@ describe("doriFace", () => {
   });
   it("연애·결혼운은 핑크 판다, 궁합은 판다+도리, 그 밖은 수달", () => {
     expect(doriFace("연애·결혼운")).toBe("/images/friend-panda.webp");
-    expect(doriFace("둘의 궁합")).toBe("/images/friend-pair.webp");
-    expect(doriFace("프리미엄 종합 사주")).toBe("/images/animal-otter.webp");
+    expect(doriFace("둘의 궁합")).toBe("/images/friend-pair-rabbit.webp");
+    expect(doriFace("프리미엄 종합 사주")).toBe("/images/friend-dori-awakened.webp");
   });
 });

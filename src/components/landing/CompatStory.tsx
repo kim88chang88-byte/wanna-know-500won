@@ -13,6 +13,7 @@ import { track } from "@/lib/track";
 import { EL_LABEL, elementOfChar } from "@/lib/elementColor";
 import ElementTile from "@/components/ElementTile";
 import { Fold, MARK, Paras, Pillars } from "./StoryReport";
+import DoriIcon from "./DoriIcon";
 
 /*
  * 둘의 궁합 결과. 500원 풀이(StoryReport)와 같은 순서·같은 밝은 카드 틀로 보여줘요.
@@ -291,7 +292,7 @@ export default function CompatStory({ report, intro, closing, lastWord, partnerN
 
       <section data-testid="story-note" aria-label="도리의 쪽지" className="relative rounded-2xl border border-hanok-line bg-[#fff9e6] p-4 shadow-sm">
         <span aria-hidden="true" className="absolute -top-2.5 left-6 h-4 w-16 -rotate-2 rounded-sm bg-amber-200/80" />
-        <p className="text-[11px] font-bold text-hanok-brown">🦦 도리의 쪽지 · 더 물어보기</p>
+        <p className="text-[11px] font-bold text-hanok-brown"><DoriIcon small />도리의 쪽지 · 더 물어보기</p>
         <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-hanok-ink">읽다가 더 궁금한 게 생겼어? 도리한테 편하게 물어봐 ❄️</p>
         {closing}
       </section>

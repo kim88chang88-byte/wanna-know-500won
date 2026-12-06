@@ -1,6 +1,5 @@
 "use client";
 
-import NewYearSky from "./NewYearSky";
 import SafeImage from "./SafeImage";
 
 /*
@@ -16,6 +15,47 @@ const BASE: Array<[number, number]> = [[40, 126], [78, 80], [120, 113], [160, 59
 const PTS: Array<[number, number]> = BASE.map(([x, y]) => [24 + x * 1.05, 100 + y * 1.3]);
 const BG_STARS = Array.from({ length: 46 }, (_, k) => ({ x: (k * 53 + 23) % 360, y: (k * 37 + 69) % 500, r: 0.6 + (k % 3) * 0.4, d: (k % 7) * 0.3 }));
 const COLORS = ["#ff95c6", "#ffd98a", "#9ff3e1", "#a07df0", "#ffffff", "#34c38f", "#4c8df5", "#f0607c"];
+
+/**
+ * 2027 신년운 로딩 영상. 가로 영상(도리·양·오행 구슬)을 화면 비율에 맞춰 자르지 않고 통째로 보여 줘요.
+ * 영상 양옆의 빈 하늘만 살짝 덜어 냈고, 위·아래 남는 자리는 같은 장면을 흐리게 깔아 이어 붙여요.
+ * 재생 전에는 영상의 첫 장면(포스터)이 먼저 보여서 빈 화면이나 다른 그림이 비치지 않아요. 소리 없이 반복 재생해요.
+ */
+function NewYearVideo() {
+  return (
+    <>
+      {/* 위·아래 빈 자리: 영상 한 장면을 흐리게 깔아요 */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{ backgroundImage: "url(/videos/newyear-loading-poster.webp)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(26px) brightness(.62) saturate(1.15)", transform: "scale(1.25)" }}
+      />
+      <div className="absolute inset-x-0 bottom-[168px] top-[52px] flex items-center justify-center">
+        <div
+          className="max-h-full w-full"
+          style={{ aspectRatio: "640 / 514", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%)" }}
+        >
+          <video
+            data-testid="newyear-video"
+            aria-hidden="true"
+            className="h-full w-full object-contain"
+            poster="/videos/newyear-loading-poster.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          >
+            <source src="/videos/newyear-loading.mp4" type="video/mp4" />
+            <source src="/videos/newyear-loading.webm" type="video/webm" />
+          </video>
+        </div>
+      </div>
+      {/* 아래 글자·진행 막대가 잘 보이도록 살짝 어둡게 */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#2a1a66]/85 via-[#2a1a66]/40 to-transparent" />
+    </>
+  );
+}
 
 export interface Piece {
   id: number;
@@ -95,8 +135,8 @@ export default function LoadingScene({
   const shown = Math.round(pct);
 
   return (
-    <div className={`ls-full relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${newYear ? `ny-root${done ? " ny-done" : ""}` : ""}`} data-testid={newYear ? "loading-newyear" : undefined} style={{ background: "linear-gradient(180deg,#a99af0 0%,#7d5cdd 52%,#4f33a8 100%)", ...(newYear ? { ["--p" as string]: Math.max(0, Math.min(1, pct / 100)) } : {}) }}>
-      {newYear && <NewYearSky />}
+    <div className={`ls-full relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${newYear && done ? "ny-done" : ""}`} data-testid={newYear ? "loading-newyear" : undefined} style={{ background: "linear-gradient(180deg,#a99af0 0%,#7d5cdd 52%,#4f33a8 100%)" }}>
+      {newYear && <NewYearVideo />}
       {!newYear && <svg aria-hidden="true" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
         {BG_STARS.map((s, i) => (
           <circle key={i} className="ls-tw" cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity=".7" style={{ animationDelay: `${s.d}s` }} />
@@ -148,11 +188,13 @@ export default function LoadingScene({
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
       )}
-      <div aria-hidden="true" className="absolute right-4 top-14 w-16 h-16 ls-bob">
-        <SafeImage src={animal} alt="" className="w-full h-full object-contain drop-shadow-md" fallback="🦦" fallbackClass="text-5xl" />
-      </div>
+      {!newYear && (
+        <div aria-hidden="true" className="absolute right-4 top-14 w-16 h-16 ls-bob">
+          <SafeImage src={animal} alt="" className="w-full h-full object-contain drop-shadow-md" fallback="🦦" fallbackClass="text-5xl" />
+        </div>
+      )}
 
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-[150px] flex justify-center gap-2">
+      <div aria-hidden="true" className={`absolute inset-x-0 bottom-[150px] flex justify-center gap-2${newYear ? " hidden" : ""}`}>
         {CHIPS.map(([ch, color], i) => {
           const on = done || (pct / 100) * 5 * 1.05 > i;
           return (
@@ -193,9 +235,11 @@ export default function LoadingScene({
               ✦
             </span>
           ))}
-          <div className="ls-dori">
-            <SafeImage src={animal} alt="" className="w-full h-full object-contain drop-shadow-lg" fallback="🦦" fallbackClass="text-6xl" />
-          </div>
+          {!newYear && (
+            <div className="ls-dori">
+              <SafeImage src={animal} alt="" className="w-full h-full object-contain drop-shadow-lg" fallback="🦦" fallbackClass="text-6xl" />
+            </div>
+          )}
           <div className="ls-big">짜잔! 다 됐어</div>
         </div>
       )}

@@ -118,8 +118,8 @@ describe("상담실 대화방", () => {
   });
 
   it("방마다 주제에 맞는 동물 얼굴과 남은 질문 글자를 정해요", () => {
-    expect(roomAnimal({ kind: "daily", summary: "" })).toBe("/images/animal-otter.webp");
-    expect(roomAnimal({ kind: "compat", summary: "" })).toBe("/images/friend-pair.webp");
+    expect(roomAnimal({ kind: "daily", summary: "" })).toBe("/images/friend-dori.webp");
+    expect(roomAnimal({ kind: "compat", summary: "" })).toBe("/images/friend-pair-rabbit.webp");
     expect(roomAnimal({ kind: "reading", summary: "주제: 연애운" })).toBe("/images/friend-panda.webp");
     expect(roomAnimal({ kind: "reading", summary: "주제: 재물운" })).toBe("/images/friend-rabbit.webp");
     expect(roomAnimal({ kind: "reading", summary: "주제: 건강운" })).toBe("/images/friend-fox.webp");

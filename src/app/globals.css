@@ -95,6 +95,13 @@ body {
   will-change: transform, opacity;
 }
 
+/* 눈 사이에 같이 날리는 크리스마스 장식: 눈 모양 배경/광채를 끄고, 색을 살짝 빼서 은은하게 */
+.snow-ornament {
+  background: none;
+  object-fit: contain;
+  filter: saturate(0.7) brightness(1.03) drop-shadow(0 1px 3px rgba(120, 140, 180, 0.28));
+}
+
 /* 화면을 누르면 물방울이 톡 튀어 올랐다가 떨어지고, 누른 자리에 물결이 번져요 (JS 가 잠깐 만들었다가 지워요) */
 .click-drop {
   position: fixed;
@@ -594,31 +601,8 @@ body {
 @keyframes lsSpk { 0% { opacity: 0; transform: translate(0,0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), -70px); } }
 @media (prefers-reduced-motion: reduce) { .ls-shoot, .ls-spk { display: none; } .ls-dori { animation: none; } }
 
-/* 2027 신년운 로딩: 새벽 풍경 + 불꽃 + 해 + 양 (NewYearSky). 진행률은 부모의 --p(0~1) */
-@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
-.ny-root { transition: --p .3s linear; }
-.ny-night { opacity: calc(1 - var(--p) * 1.2); }
-.ny-stars { opacity: calc(1 - var(--p) * 2); }
-.ny-sun { transform: translateY(calc(var(--p) * -150px)); transform-origin: 180px 345px; }
-.ny-halo { transform-origin: 180px 345px; animation: nyPulse 2.4s ease-in-out infinite; }
-.ny-swy { transform-origin: 180px 345px; animation: nySway 3.2s ease-in-out infinite; }
-.ny-fw { opacity: calc(clamp(0, calc((var(--p) * 18 - var(--k) + 1) * 3), 1) * clamp(0, calc((.82 - var(--p)) * 4), 1)); filter: drop-shadow(0 0 3px currentColor); }
-.ny-done .ny-fw { opacity: 1; }
-.ny-bst { transform-origin: 0 0; animation: nyBurst 3.4s ease-out infinite; animation-delay: var(--d); }
-.ny-rk { animation: nyRocket 3.4s ease-in infinite; animation-delay: var(--d); }
-.ny-done .ny-bst, .ny-done .ny-rk { animation-duration: 1.5s; }
-.ny-sheep { transform-origin: 268px 360px; animation: nyBob 3s ease-in-out infinite; }
-.ny-cloud { animation: nyBob 4s ease-in-out infinite; }
-.ny-done .ny-sheep { animation: nyJump .9s ease-in-out infinite; }
-.ny-done .ls-dori { display: none; }
+/* 2027 신년운 로딩: 영상 화면 (LoadingScene 의 NewYearVideo) */
 .ny-done .ls-big { top: 17%; }
-@keyframes nyPulse { 50% { opacity: .5; transform: scale(1.08); } }
-@keyframes nySway { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.03); } }
-@keyframes nyBob { 50% { transform: translateY(-4px); } }
-@keyframes nyJump { 50% { transform: translateY(-34px) rotate(-6deg); } }
-@keyframes nyBurst { 0%, 28% { transform: scale(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
-@keyframes nyRocket { 0% { transform: translateY(0); opacity: 1; } 28% { transform: translateY(var(--up)); opacity: 1; } 29%, 100% { transform: translateY(var(--up)); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ny-halo, .ny-swy, .ny-bst, .ny-rk, .ny-sheep, .ny-cloud { animation: none; } .ny-fw { display: none; } }
 
 /* ── 오늘의 도리 한마디 "열어보기" 카드: 3초마다 도리가 재롱 → 버튼이 커지며 물결 → 빛이 지나가요 ── */
 @keyframes dlHop { 0%,55%,100% { transform: translateY(0) rotate(0); } 62% { transform: translateY(-12px) rotate(-8deg); } 70% { transform: translateY(0) rotate(0); } 78% { transform: translateY(-8px) rotate(8deg); } 86% { transform: translateY(0) rotate(0); } }
