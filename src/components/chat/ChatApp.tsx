@@ -4,7 +4,7 @@ import { MemorySheet } from "@/components/chat/MemoryPanel";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
-import { roomAnimal, roomCharacter, roomColor } from "@/lib/chatRooms";
+import { roomCharacter } from "@/lib/chatRooms";
 import { MSG_MAX, TURN_CAP, type ChatCtx, type ChatKind, type ChatMsg } from "@/lib/chatContext";
 import type { RoomMsg } from "@/lib/chatRooms";
 import { chunkAnswer, plainAnswer, splitElements, splitMood } from "@/lib/chatMarkup";
@@ -14,7 +14,7 @@ import AboutSheet from "@/components/chat/AboutSheet";
 import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
-import { STICKER_IDS, stickerAfter, stickerAllowed } from "@/lib/ai/stickers";
+import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -214,7 +214,6 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [ctx] = useState<ChatCtx>(initialCtx);
   const character = roomCharacter(ctx);
   const who = character.name;
-  const face = <AnimalFace src={roomAnimal(ctx)} color={roomColor(ctx)} size={36} />;
   const [msgs, setMsgs] = useState<Bubble[]>(initialMsgs);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -234,6 +233,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [typing, setTyping] = useState<{ idx: number; shown: number } | null>(null);
   const [jump, setJump] = useState(false);
   const [histOpen, setHistOpen] = useState(false);
+  const [histTab, setHistTab] = useState<"talk" | "saju">("talk");
   const [vh, setVh] = useState<number | null>(null);
   /** 서버가 알려 주는 남은 질문 수 (아직 모르면 null) 와 내 조약돌 수 */
   const [left, setLeft] = useState<number | null>(null);
@@ -560,7 +560,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
   /** 보이는 말풍선 전부를 이름 붙인 글로 모아요 (복사·공유용) */
   function transcript(): string {
-    const lines = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text)}`);
+    const lines = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text).replace(/\*\*/g, "")}`);
     return [`[도유 상담실] ${who}와의 상담`, ...lines].join("\n\n");
   }
 
@@ -603,6 +603,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const sceneMsg = sceneIdx >= 0 ? msgs[sceneIdx] : null;
   const m = sceneMsg;
   const live = sceneIdx >= 0 && typing?.idx === sceneIdx;
+  const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
   const scrollBubble = () => {
     const el = bubble.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -618,16 +619,26 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={character.scene} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl" draggable={false} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={character.scene} alt={`${who} 상담가`} className="absolute bottom-0 left-0 aspect-square w-full select-none object-cover" draggable={false} />
+        <img src={character.scene} alt={`${who} 상담가`} className="absolute bottom-0 left-1/2 aspect-square h-[min(calc(100%-9rem),min(100vw,34rem))] -translate-x-1/2 select-none object-cover [mask-image:linear-gradient(to_bottom,transparent_0,#000_14%)]" draggable={false} />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
           <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">
             ‹
           </button>
-          <p className="font-cute rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[13px] text-hanok-ink shadow">{who} 상담실</p>
+          <p className="font-cute whitespace-nowrap rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[13px] text-hanok-ink shadow">{who}와 상담</p>
           <span className="flex-1" />
-          <button type="button" data-testid="history-open" onClick={() => setHistOpen(true)} className="rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow active:scale-95">
-            📜 기록
+          {!readOnly && (
+            <span data-testid="quota-pill" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-hanok-cream/90 px-2.5 py-1.5 text-[11.5px] font-bold text-hanok-ink shadow">
+              ❄️ {leftNow}번 <CoinIcon /> {coins}
+              {leftNow >= 1 && leftNow <= 2 && (
+                <button type="button" data-testid="buy-more" aria-label="조약돌 하나로 질문 5번 더 하기" onClick={askBuy} className="ml-0.5 rounded-full bg-[#fff3c9] px-1.5 py-px text-[10.5px] font-extrabold text-[#8a5b00] active:scale-95">
+                  +5
+                </button>
+              )}
+            </span>
+          )}
+          <button type="button" data-testid="history-open" onClick={() => { setHistTab("talk"); setHistOpen(true); }} aria-label="기록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-[16px] shadow active:scale-95">
+            📜
           </button>
           <div className="relative">
             <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="메뉴" aria-expanded={menuOpen} className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl leading-none text-hanok-text shadow active:scale-95">
@@ -644,8 +655,16 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                   }}
                   className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand"
                 >
-                  🧠 도리가 기억하는 것
+                  🧠 {who}가 기억하는 것
                 </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setHistTab("saju"); setHistOpen(true); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
+                  🔮 내 사주 풀이
+                </button>
+                {skipBuyAsk && (
+                  <button type="button" role="menuitem" data-testid="skip-buy-off" onClick={() => { setMenuOpen(false); setSkipPref(false); }} className="w-full rounded-lg px-3 py-2 text-left text-hanok-muted hover:bg-hanok-sand">
+                    조약돌 확인창 다시 켜기
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -661,22 +680,26 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             aria-live="polite"
             aria-label={`${who}의 말`}
             data-testid="counselor-bubble"
-            className="absolute left-3 top-[3.75rem] z-10 max-h-[52%] w-[min(86%,19rem)] animate-[fadeUp_.35s_ease_both] overflow-y-auto rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-3.5 py-3 shadow-[0_4px_0_rgba(168,100,26,0.35)]"
+            className="absolute left-3 top-[3.75rem] z-10 max-h-[min(34%,12rem)] w-[min(86%,19rem)] animate-[fadeUp_.35s_ease_both] overflow-y-auto rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-3.5 py-3 shadow-[0_4px_0_rgba(168,100,26,0.35)]"
           >
             <p className="font-cute mb-1 text-[12px] text-hanok-brown">{who}</p>
+            {prevUser && <p className="mb-1 truncate text-[10.5px] text-hanok-muted" data-testid="scene-prev-q">↳ 내 질문: {prevUser.text}</p>}
             {!m ? (
               <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/stickers/${character.set}/hello.webp`} alt="" data-testid="greeting-sticker" className="float-right -mt-1 ml-1 h-[64px] w-auto select-none" draggable={false} />
                 <div className="text-[14px] leading-[1.62] text-hanok-ink">
                   <TypeText text={greetingFor(ctx, who)} animate={initialMsgs.length === 0 && !prefersReducedMotion()} onTick={scrollBubble} />
                 </div>
                 {intro.length > 0 && (
-                  <button type="button" onClick={() => setHistOpen(true)} className="mt-2 rounded-full border border-hanok-amber bg-hanok-cream px-3 py-1 text-[12px] font-extrabold text-hanok-brown active:scale-95">
+                  <button type="button" onClick={() => { setHistTab("saju"); setHistOpen(true); }} className="mt-2 rounded-full border border-hanok-amber bg-hanok-cream px-3 py-1 text-[12px] font-extrabold text-hanok-brown active:scale-95">
                     🔮 내 사주 풀이 보기
                   </button>
                 )}
               </>
             ) : (
               <SceneAnswer
+                sticker={!live && m.sticker && !m.quiet && !m.error ? `/images/stickers/${character.set}/${m.sticker}.webp` : null}
                 m={m}
                 animate={live}
                 onDone={() => setTyping(null)}
@@ -771,45 +794,62 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
       {histOpen && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/45" onClick={() => setHistOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="전체 대화 기록" onClick={(e) => e.stopPropagation()} className="flex max-h-[85dvh] w-full max-w-[34rem] flex-col rounded-t-3xl bg-hanok-cream shadow-xl animate-[sheet-up_.25s_ease_both]">
+          <div role="dialog" aria-modal="true" aria-label={`${who}와의 상담 기록`} onClick={(e) => e.stopPropagation()} className="flex max-h-[85dvh] w-full max-w-[34rem] flex-col rounded-t-3xl bg-hanok-cream shadow-xl animate-[sheet-up_.25s_ease_both]">
             <div className="flex items-center justify-between px-4 pb-2 pt-4">
-              <b className="font-cute text-[17px] text-hanok-ink">📜 {who}와의 전체 대화</b>
+              <b className="font-cute text-[17px] text-hanok-ink">{who}와의 상담</b>
               <button type="button" onClick={() => setHistOpen(false)} aria-label="닫기" className="grid h-8 w-8 place-items-center rounded-full text-lg text-hanok-muted active:scale-95">
                 ✕
               </button>
             </div>
-            <div className="flex gap-2 px-4 pb-2">
-              <button type="button" data-testid="history-copy" onClick={() => void copyAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2 text-[13px] font-extrabold text-hanok-ink shadow active:scale-95 disabled:opacity-40">
-                📋 전체 복사
-              </button>
-              <button type="button" data-testid="history-share" onClick={() => void shareAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream py-2 text-[13px] font-extrabold text-hanok-brown active:scale-95 disabled:opacity-40">
-                🔗 공유하기
-              </button>
+            <div className="flex gap-2 px-4 pb-2" role="tablist">
+              {([["talk", "💬 대화"], ["saju", "🔮 내 사주 풀이"]] as const).map(([k, t]) => (
+                <button key={k} type="button" role="tab" aria-selected={histTab === k} onClick={() => setHistTab(k)} className={`font-cute rounded-full px-3.5 py-1.5 text-[13px] active:scale-95 ${histTab === k ? "bg-hanok-amber text-white" : "border-[1.5px] border-hanok-line text-hanok-brown"}`}>
+                  {t}
+                </button>
+              ))}
             </div>
+            {histTab === "talk" && (
+              <div className="flex gap-2 px-4 pb-2">
+                <button type="button" data-testid="history-copy" onClick={() => void copyAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2 text-[13px] font-extrabold text-hanok-ink shadow active:scale-95 disabled:opacity-40">
+                  📋 전체 복사
+                </button>
+                <button type="button" data-testid="history-share" onClick={() => void shareAll()} disabled={msgs.filter((x) => !x.log && !x.error).length === 0} className="flex-1 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream py-2 text-[13px] font-extrabold text-hanok-brown active:scale-95 disabled:opacity-40">
+                  🔗 공유하기
+                </button>
+              </div>
+            )}
             {note && <p role="status" className="mx-4 mb-1 text-center text-[11.5px] text-hanok-brown">{note}</p>}
             <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 pb-[max(16px,env(safe-area-inset-bottom))] pt-1">
-              {summaryLines.length > 0 && (
-                <div className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2 text-xs text-hanok-brown">
-                  <b className="font-extrabold">
-                    {label.icon} {label.name}
-                  </b>
-                  를 기억하고 있어
-                  <ul className="mt-1 space-y-1 text-[11.5px] leading-relaxed text-hanok-text">
-                    {summaryLines.map((l, i) => (
-                      <li key={i}>{l}</li>
-                    ))}
-                  </ul>
-                </div>
+              {histTab === "saju" ? (
+                <>
+                  {summaryLines.length > 0 && (
+                    <div className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2 text-xs text-hanok-brown">
+                      <b className="font-extrabold">
+                        {label.icon} {label.name}
+                      </b>
+                      를 기억하고 있어
+                      <ul className="mt-1 space-y-1 text-[11.5px] leading-relaxed text-hanok-text">
+                        {summaryLines.map((l, i) => (
+                          <li key={i}>{l}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {intro.slice(0, introShown).map((b, i) => (
+                    <IntroRow key={i} b={b} />
+                  ))}
+                  {summaryLines.length === 0 && intro.length === 0 && <p className="py-8 text-center text-[12.5px] text-hanok-muted">보여 줄 사주 풀이가 아직 없어.</p>}
+                </>
+              ) : (
+                <>
+                  <HistBubble who={who} text={greetingFor(ctx, who)} />
+                  {msgs.map((x, i) => {
+                    if (x.log) return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-hanok-sand px-3 py-1 text-[11.5px] text-hanok-muted">{x.text} · {timeOf(x.at)}</p>;
+                    if (x.role === "user") return <HistBubble key={i} me text={x.text} at={x.at} />;
+                    return <HistBubble key={i} who={who} text={x.error ? x.text : plainAnswer(splitMood(x.text).rest).replace(/\*\*/g, "")} at={x.error ? undefined : x.at} />;
+                  })}
+                </>
               )}
-              <DoriRow face={face} name={who} set={character.set} text={greetingFor(ctx, who)} />
-              {intro.slice(0, introShown).map((b, i) => (
-                <IntroRow key={i} b={b} />
-              ))}
-              {msgs.map((x, i) => {
-                if (x.log) return <p key={i} data-testid="chat-log" className="mx-auto w-fit rounded-full bg-[#8a7fa8]/10 px-3 py-1 text-[11.5px] text-hanok-muted">{x.text} · {timeOf(x.at)}</p>;
-                if (x.role === "user") return <UserRow key={i} text={x.text} at={x.at} />;
-                return <DoriRow key={i} face={face} name={who} set={character.set} text={x.text} at={x.error ? undefined : x.at} error={x.error} memo={x.memo} />;
-              })}
             </div>
           </div>
         </div>
@@ -856,47 +896,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           void send(input);
         }}
         data-no-click-fx=""
-        className="z-20 border-t border-hanok-line/70 bg-hanok-cream/85 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur"
+        className="z-20 border-t border-hanok-line/70 bg-hanok-cream/90 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 backdrop-blur"
       >
-        <div className="mx-1 mb-1.5 flex items-center justify-between gap-2 text-[11px] text-hanok-muted">
-          <span className="min-w-0">
-            ❄️ 질문 <b className="text-hanok-ink">{leftNow}번</b> 남았어
-            <span className="ml-2 text-[#b08722]"><CoinIcon /> 조약돌 {coins}개</span>
-            {skipBuyAsk && (
-              <button type="button" data-testid="skip-buy-off" onClick={() => setSkipPref(false)} className="ml-2 text-[10.5px] text-hanok-muted underline underline-offset-2">
-                확인 다시 켜기
-              </button>
-            )}
-          </span>
-          {leftNow >= 1 && leftNow <= 2 && (
-            <button type="button" data-testid="buy-more" aria-label="조약돌 하나로 질문 5번 더 하기" onClick={askBuy} className="shrink-0 whitespace-nowrap rounded-full bg-[#fff3c9] px-2.5 py-1 text-[12px] font-extrabold text-[#8a5b00] active:scale-95">
-              <CoinIcon /> +5번 더
-            </button>
-          )}
-        </div>
-        <div className="mx-1 mb-2 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setHistOpen(true)}
-            className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow-[0_1px_4px_rgba(58,36,18,0.15)] active:scale-95 disabled:opacity-40"
-          >
-            📜 전체 대화·공유
-          </button>
-          {leftNow > 0 ? (
-            <button type="button" onClick={() => setPopOpen(true)} aria-label="인기질문 보기" className="-my-1 py-1 active:scale-95">
-              <span className="flex h-8 items-center gap-[5px] rounded-full border border-[#ef6a7d] bg-gradient-to-b from-[#e8485c] to-[#d12f45] px-[3px] text-[12.5px] font-bold text-white shadow-[0_2px_6px_rgba(209,47,69,0.3)]">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hanok-cream">
-                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 4.6 2.4 8.2 3.2 8.8.6.5 4.2 1.4 6.8 1.2-2.6.2-6.2.7-6.8 1.2-.8.6-2.4 4.2-3.2 8.8-.8-4.6-2.4-8.2-3.2-8.8-.6-.5-4.2-1-6.8-1.2 2.6-.2 6.2-.7 6.8-1.2C9.6 10.2 11.2 6.6 12 2z" fill="#d12f45" /></svg>
-                </span>
-                <span>인기질문</span>
-                <span className="rounded-full bg-[#fdecef] px-1.5 py-[2px] text-[9.5px] font-bold leading-none text-[#c42a40]">HOT</span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hanok-cream">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#d12f45" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-                </span>
-              </span>
-            </button>
-          ) : <span />}
-        </div>
         {about && !readOnly && (
           <div data-testid="about-banner" role="status" className="z-10 mx-1 mb-2 flex items-center gap-1.5 rounded-full border-2 border-hanok-amber bg-hanok-cream py-1 pl-2.5 pr-1.5 text-xs text-hanok-ink shadow-[0_2px_8px_rgba(58,36,18,0.12)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -924,19 +925,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             </button>
           </div>
         )}
-        {ctx.kind !== "compat" && !about && (
-          <button
-            type="button"
-            data-testid="about-open"
-            onClick={() => setAboutOpen(true)}
-            className="mx-1 mb-2 flex w-[calc(100%-0.5rem)] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-2 py-1.5 text-[12.5px] font-extrabold text-hanok-brown shadow-[0_1px_4px_rgba(58,36,18,0.15)] active:scale-95"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/swap-person-btn.webp" alt="" width={24} height={24} className="h-6 w-6 shrink-0 select-none" draggable={false} />
-            다른 사람 사주로 보기
-          </button>
-        )}
         <div className="flex items-end gap-2">
+          {leftNow > 0 && (
+            <button type="button" onClick={() => setPopOpen(true)} aria-label="인기질문 보기" data-testid="popular-open" className="relative grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream active:scale-95">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.8 4.6 2.4 8.2 3.2 8.8.6.5 4.2 1.4 6.8 1.2-2.6.2-6.2.7-6.8 1.2-.8.6-2.4 4.2-3.2 8.8-.8-4.6-2.4-8.2-3.2-8.8-.6-.5-4.2-1-6.8-1.2 2.6-.2 6.2-.7 6.8-1.2C9.6 10.2 11.2 6.6 12 2z" fill="#d12f45" /></svg>
+              <i className="absolute -right-1 -top-1 rounded-full bg-[#e8485c] px-1 py-px text-[8px] font-bold not-italic leading-none text-white">HOT</i>
+            </button>
+          )}
+          {ctx.kind !== "compat" && !about && (
+            <button type="button" data-testid="about-open" onClick={() => setAboutOpen(true)} aria-label="다른 사람 사주로 보기" title="다른 사람 사주로 보기" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream active:scale-95">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/swap-person-btn.webp" alt="" width={24} height={24} className="h-6 w-6 select-none" draggable={false} />
+            </button>
+          )}
           <textarea
             ref={field}
             value={input}
@@ -948,7 +949,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               }
             }}
             rows={1}
-            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 고민을 적어봐…`}
+            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 물어봐…`}
             aria-label={`${who}에게 보낼 질문`}
             className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-brand-400 disabled:bg-[#f3f0fa]"
           />
@@ -1059,6 +1060,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   );
 }
 
+/** 기록 시트의 말풍선: 장면의 말풍선과 같은 모양 (상담가는 흰색, 나는 노란색) */
+function HistBubble({ who, me = false, text, at }: { who?: string; me?: boolean; text: string; at?: number }) {
+  return (
+    <div className={`flex flex-col ${me ? "items-end" : "items-start"}`}>
+      <div className={`max-w-[86%] border-[3px] px-3 py-2 text-[13px] leading-[1.55] text-hanok-ink ${me ? "rounded-[18px_18px_5px_18px] border-hanok-amber bg-[#ffe9b8]" : "rounded-[5px_18px_18px_18px] border-hanok-brown bg-[#fffdf6]"}`}>
+        <p className="font-cute mb-0.5 text-[11px] text-hanok-brown">{me ? "나" : who}</p>
+        <p className="whitespace-pre-wrap">{text}</p>
+      </div>
+      {at !== undefined && <span className="mt-0.5 text-[10px] text-hanok-muted">{timeOf(at)}</span>}
+    </div>
+  );
+}
+
 /** 왼쪽에서 오른쪽으로 글자가 생겨나는 효과. 누르면 바로 전체를 보여 줘요. */
 function TypeText({ text, animate, onDone, onTick }: { text: string; animate: boolean; onDone?: () => void; onTick?: () => void }) {
   const [n, setN] = useState(animate ? 0 : text.length);
@@ -1087,7 +1101,7 @@ function TypeText({ text, animate, onDone, onTick }: { text: string; animate: bo
 }
 
 /** 상담가 말풍선 안의 답: 메모 카드 → 타이핑되는 글 → (다 쓰고 나면) 버튼·카드 */
-function SceneAnswer({ m, animate, onDone, onTick, actions, children }: { m: Bubble; animate: boolean; onDone: () => void; onTick: () => void; actions: ReactNode; children: ReactNode }) {
+function SceneAnswer({ m, animate, onDone, onTick, actions, children, sticker }: { sticker: string | null; m: Bubble; animate: boolean; onDone: () => void; onTick: () => void; actions: ReactNode; children: ReactNode }) {
   const mood = m.error ? { emoji: null, rest: m.text } : splitMood(m.text);
   const [done, setDone] = useState(!animate);
   return (
@@ -1111,21 +1125,15 @@ function SceneAnswer({ m, animate, onDone, onTick, actions, children }: { m: Bub
       </div>
       {done && (
         <>
+          {sticker && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={sticker} alt="" data-testid="dori-sticker" className="ml-auto block h-[72px] w-auto select-none motion-safe:animate-[betaPop_.3s_ease_both]" draggable={false} />
+          )}
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
           {children}
         </>
       )}
     </div>
-  );
-}
-
-/** 방마다 정해진 동물 얼굴 (둥글게 잘라 얼굴이 보이게 키워요) */
-function AnimalFace({ src, color, size }: { src: string; color: string; size: number }) {
-  return (
-    <span className="relative inline-block shrink-0 overflow-hidden rounded-full bg-hanok-sand" style={{ width: size, height: size, boxShadow: `0 0 0 1.5px #fff, 0 0 0 3px ${color}` }} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="h-full w-full origin-[50%_30%] scale-[1.35] object-cover object-[50%_22%]" />
-    </span>
   );
 }
 
@@ -1155,53 +1163,6 @@ function MemoCard({ memo }: { memo: ChatMemo }) {
       </div>
       <p className="mt-2.5 border-t border-[#eadfb8] pt-2 text-[12.5px] font-extrabold leading-snug text-[#4a3a1a]">{memo.line}</p>
       <p className="mt-1.5 text-[10.5px] text-[#a2956b]">※ 지수는 흐름의 높낮이를 보는 참고용이야.</p>
-    </div>
-  );
-}
-
-function DoriRow({ face, name, set, text, at, error, actions, onSkip, count, memo, sticker }: { face: ReactNode; name: string; set: string; text: string; at?: number; error?: boolean; actions?: ReactNode; onSkip?: () => void; count?: number; memo?: ChatMemo | null; sticker?: string | null }) {
-  const mood = error ? { emoji: null, rest: text } : splitMood(text);
-  const all = error ? [mood.rest] : chunkAnswer(mood.rest);
-  const chunks = count === undefined ? all : all.slice(0, Math.max(1, count));
-  const done = chunks.length === all.length;
-  const stickerAt = sticker && !error ? stickerAfter(sticker, all.length) : -1;
-  return (
-    <div className="flex items-start gap-2">
-      {face}
-      <div className="min-w-0 max-w-[82%]">
-        <p className="mb-[3px] ml-0.5 text-[11px] font-extrabold text-[#7a6e99]">{name}</p>
-        {memo && <MemoCard memo={memo} />}
-        <div className="flex flex-col items-start gap-[5px]">
-          {chunks.map((c, i) => {
-            const last = i === chunks.length - 1;
-            return (
-              <Fragment key={i}>
-              <div className="flex items-end gap-1.5 motion-safe:animate-[betaPop_.3s_ease_both]">
-                <div
-                  onClick={onSkip}
-                  className={`${i === 0 ? "rounded-[4px_18px_18px_18px]" : "rounded-[18px]"} bg-hanok-cream px-3.5 py-[10px] text-[14px] leading-[1.62] shadow-[0_2px_10px_rgba(58,36,18,0.1)] ${error ? "text-amber-800" : "text-hanok-ink"} ${onSkip ? "cursor-pointer" : ""}`}
-                >
-                  {i === 0 && mood.emoji && (
-                    <span data-testid="mood-emoji" aria-hidden="true" className="mb-1 block text-[24px] leading-none">
-                      {mood.emoji}
-                    </span>
-                  )}
-                  <p className="whitespace-pre-wrap">{rich(c)}</p>
-                </div>
-                {last && done && at !== undefined && <span className="shrink-0 whitespace-nowrap text-[10px] text-hanok-muted">{timeOf(at)}</span>}
-              </div>
-              {sticker && i === stickerAt && (
-                <div data-testid="dori-sticker" className="motion-safe:animate-[betaPop_.3s_ease_both]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/stickers/${set}/${sticker}.webp`} alt="" height={104} className="h-[104px] w-auto select-none" draggable={false} />
-                </div>
-              )}
-            </Fragment>
-            );
-          })}
-        </div>
-        {done && actions && <div className="ml-0.5 mt-1.5 flex flex-wrap gap-1.5">{actions}</div>}
-      </div>
     </div>
   );
 }
@@ -1288,15 +1249,6 @@ function IntroRow({ b }: { b: IntroBubble }) {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function UserRow({ text, at }: { text: string; at: number }) {
-  return (
-    <div className="flex items-end justify-end gap-1.5">
-      <span className="whitespace-nowrap text-[10px] text-hanok-muted">{timeOf(at)}</span>
-      <p className="max-w-[78%] whitespace-pre-wrap rounded-[18px_4px_18px_18px] bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-3.5 py-2.5 text-[14px] leading-[1.55] text-hanok-ink shadow-sm">{text}</p>
     </div>
   );
 }

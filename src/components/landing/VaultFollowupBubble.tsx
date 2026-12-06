@@ -32,6 +32,8 @@ function rememberClosed() {
 export function VaultFollowupBubble({ onShow, variant = "header" }: { onShow?: (shown: boolean) => void; variant?: "header" | "inline" | "chat" }) {
   const [pick, setPick] = useState<FollowupPick | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
+  /** 상담실에서는 처음엔 한 줄로만 보여 주고, 답하기를 누르면 펼쳐요 */
+  const [expanded, setExpanded] = useState(false);
   const [asking, setAsking] = useState<number | null>(null);
   const [open, setOpen] = useState(true);
 
@@ -89,6 +91,23 @@ export function VaultFollowupBubble({ onShow, variant = "header" }: { onShow?: (
         ? "vf-bubble mx-4 mt-3"
         : "vf-bubble mb-3";
   const box = `relative rounded-2xl border border-amber-300 bg-hanok-sand px-3.5 py-3 ${variant === "header" ? "shadow-[0_8px_22px_rgba(124,90,10,0.18)]" : "shadow-sm"}`;
+
+  if (isChat && !expanded && chosen === null) {
+    return (
+      <div className={wrap} data-testid="vault-followup" data-variant={variant} role="region" aria-label="지난 풀이 안부">
+        <div className="flex items-center gap-2 rounded-2xl border border-amber-300 bg-hanok-sand px-3 py-2 shadow-sm">
+          <DoriIcon className="!h-6 !w-6" />
+          <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-hanok-ink">{title}</p>
+          <button type="button" data-testid="vault-followup-expand" onClick={() => setExpanded(true)} className="shrink-0 rounded-full border border-amber-300 bg-hanok-cream px-2.5 py-1 text-[11.5px] font-bold text-hanok-brown active:scale-95">
+            답하기
+          </button>
+          <button type="button" onClick={close} aria-label="안부 말풍선 닫기" data-testid="vault-followup-close" className="shrink-0 px-1 text-base leading-none text-hanok-muted">
+            ✕
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={wrap} data-testid="vault-followup" data-variant={variant} role="region" aria-label="지난 풀이 안부">
