@@ -38,6 +38,7 @@ describe("프리미엄·오늘의 한마디 방", () => {
     const ctx: ChatCtx = { kind: "reading", summary: "주제: 오늘의 운", premium: true };
     expect(roomCharacter(ctx).name).toBe("프리미엄 도리");
     expect(roomCharacter(ctx).img).toContain("friend-dori-awakened");
+    expect(roomCharacter(ctx).voice).not.toBe(""); // AI 답변도 "프리미엄 도리"로 말해요
     expect(roomLook(ctx).title).toBe("프리미엄 사주 분석");
   });
   it("오늘의 한마디는 새 도리 그림이에요", () => {
