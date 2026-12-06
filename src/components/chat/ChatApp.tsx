@@ -1252,7 +1252,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
           )}
           <div ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 w-full whitespace-pre-wrap" />
         </div>
-        <div className="flex min-h-[30px] items-center justify-between gap-2 pt-1">
+        <div className={`flex items-center justify-between gap-2 pt-1 ${sticker && onLastText ? "min-h-[54px] pr-[58px]" : "min-h-[30px]"}`}>
           <div className="flex flex-wrap items-center gap-1.5">{onLastText ? actions : null}</div>
           {hint && (
             <button type="button" data-testid="bubble-next" onClick={advance} className="shrink-0 animate-pulse whitespace-nowrap text-[11px] font-bold text-hanok-brown">
@@ -1263,7 +1263,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
       </div>
       {sticker && onLastText && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={sticker} alt="" data-testid="dori-sticker" className="pointer-events-none absolute -bottom-12 right-2 h-[64px] w-auto rotate-6 select-none motion-safe:animate-[betaPop_.3s_ease_both]" draggable={false} />
+        <img src={sticker} alt="" data-testid="dori-sticker" className="pointer-events-none absolute bottom-2 right-3 h-[52px] w-auto rotate-3 select-none motion-safe:animate-[betaPop_.3s_ease_both]" draggable={false} />
       )}
     </div>
   );
