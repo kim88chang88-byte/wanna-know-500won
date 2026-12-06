@@ -2,13 +2,14 @@ import ClickBubbles from "@/components/ClickBubbles";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
+// 환경 변수가 비어 있어도 공유 미리보기 그림 주소가 항상 실제 도메인으로 만들어지게 기본값을 둬요.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://doyusaju.com";
 const TITLE = "도유사주 | 생년월일로 보는 오늘의 운세";
 const DESCRIPTION = "생일만 넣으면 오늘의 한마디가 무료! 수달 도사 도리가 풀어 주는 사주·궁합·신년운. 매일 첫 1회 무료";
 
 export const metadata: Metadata = {
   // 공유할 때 미리보기 주소를 만들 기준 주소 (배포 주소를 NEXT_PUBLIC_SITE_URL 로 넣어요)
-  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
+  metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   icons: { icon: "/images/logo.png", apple: "/images/apple-logo.png" },
