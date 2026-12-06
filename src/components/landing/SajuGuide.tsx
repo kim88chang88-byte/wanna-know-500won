@@ -25,13 +25,13 @@ export default function SajuGuide({ dark = false }: { dark?: boolean }) {
       setOpen(true);
     }
   }, []);
-  const bar = dark ? "border-[#e6c887]/30 bg-white/[0.06] text-[#f0d9a0]" : "border-brand-100 bg-white text-brand-700";
+  const bar = dark ? "border-[#e6c887]/30 bg-white/[0.06] text-[#f0d9a0]" : "border-hanok-line bg-white text-hanok-brown";
   return (
     <section data-testid="saju-guide" aria-label="사주 읽는 법" className="mb-4">
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={`flex w-full items-center gap-2 rounded-2xl border p-1.5 pr-3 text-left text-[13px] font-extrabold shadow-sm ${bar}`}>
-        <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#dcd0f7]">
+        <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-hanok-line bg-hanok-sand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/dori-face.webp" alt="" className="h-full w-full object-cover object-[50%_10%]" />
+          <img src="/images/saju-guide-dori.webp" alt="" className="h-full w-full object-cover object-[30%_22%]" />
         </span>
         <span className="whitespace-nowrap">도리가 알려 줄게, 사주 이렇게 읽어 봐</span>
         <span aria-hidden="true" className="ml-auto shrink-0 text-[12px] font-bold opacity-60">{open ? "접기 ▲" : "펼치기 ▼"}</span>
@@ -39,17 +39,20 @@ export default function SajuGuide({ dark = false }: { dark?: boolean }) {
       {open && (
         <div
           data-testid="saju-guide-card"
-          className={`mt-2 flex items-end gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#6b5bd1,#3b3a8f_60%,#2a2a6e)] p-3 ${dark ? "shadow-[0_0_0_1px_rgba(230,200,135,.35),0_4px_16px_rgba(0,0,0,.4)]" : "shadow-md"}`}
+          className={`mt-2 overflow-hidden rounded-[22px] border border-hanok-line bg-hanok-cream ${dark ? "shadow-[0_0_0_1px_rgba(230,200,135,.35),0_4px_16px_rgba(0,0,0,.4)]" : "shadow-[0_6px_18px_rgba(58,36,18,0.1)]"}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/dori/think.webp" alt="" aria-hidden="true" className="w-[26%] max-w-[112px] shrink-0 drop-shadow-[0_6px_6px_rgba(0,0,0,0.3)]" />
-          <div className="min-w-0 flex-1 rounded-2xl bg-white px-3.5 py-3 text-hanok-ink">
-            <p className="text-[15px] font-extrabold leading-snug text-[#3b2f8f]">도리가 알려 줄게,<br />사주 이렇게 읽어 봐 ✨</p>
-            <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed">
+          <div className="relative h-[150px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/saju-guide-dori.webp" alt="" aria-hidden="true" className="h-full w-full object-cover object-[50%_12%]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-hanok-cream" />
+          </div>
+          <div className="relative -mt-5 px-3.5 pb-3.5">
+            <p className="text-[15px] font-extrabold leading-snug text-hanok-ink">도리가 알려 줄게,<br />사주 이렇게 읽어 봐 ✨</p>
+            <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-hanok-text">
               {SAJU_GUIDE_LINES.map((l, i) => (
-                <li key={i}>{l}</li>
+                <p key={i}>{l}</p>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
       )}
