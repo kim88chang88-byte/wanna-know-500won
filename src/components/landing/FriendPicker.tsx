@@ -201,6 +201,16 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
         onKeyDown={onKeyDown}
         className="relative rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
       >
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-pressed={sound}
+          aria-label={sound ? "효과음 끄기" : "효과음 켜기"}
+          className="absolute right-1 top-1 z-[130] flex h-9 w-9 items-center justify-center rounded-full border border-hanok-line bg-hanok-cream text-[15px] font-bold text-hanok-brown shadow-sm active:scale-95"
+        >
+          <span aria-hidden="true">{sound ? "♪" : "–"}</span>
+        </button>
+
         <div
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -261,6 +271,9 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
                     </span>
                     <span className="mt-2 px-1 font-cute text-[18px] leading-tight text-hanok-ink">{m.name}</span>
                     <span className="mt-0.5 px-1 text-[11.5px] leading-snug text-hanok-muted [word-break:keep-all]">{m.short}</span>
+                    <span data-testid="card-price" aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-2 whitespace-nowrap rounded-full bg-hanok-sand px-2.5 py-1 text-[11px] font-bold text-hanok-brown">
+                      {m.premium ? "조약돌 2개 · 1,000원" : "조약돌 1개 · 500원 · 첫 1회 무료"}
+                    </span>
                   </button>
                   {m.sticker === "NEW" && (
                     <span data-testid="machine-sticker" className="pointer-events-none absolute -right-1 -top-2 z-10 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10.5px] font-black tracking-wide text-hanok-ink ring-2 ring-hanok-cream">
@@ -307,20 +320,7 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
             <span aria-hidden="true" className="text-[26px] leading-none">›</span>
           </button>
         </div>
-        <div className="mt-2 flex justify-center">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={sound}
-            aria-label={sound ? "효과음 끄기" : "효과음 켜기"}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-cream px-3.5 text-[12px] font-bold text-hanok-brown shadow-sm active:scale-95"
-          >
-            <span aria-hidden="true">{sound ? "♪" : "–"}</span>
-            {sound ? "소리 켬" : "소리 끔"}
-          </button>
-        </div>
       </div>
-      <p className="mt-3 text-center text-[12px] text-hanok-muted">기본 조약돌 1개(500원) · 궁합 조약돌 2개(1,000원) · 매일 첫 1회 무료</p>
 
       {picked && (
         <FriendSheet
