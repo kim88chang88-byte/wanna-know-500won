@@ -10,7 +10,7 @@ const SHOW_DEV_LINKS = process.env.NODE_ENV === "development";
 const MENU_ANIMAL: Record<string, string> = {
   "machine-study": "friend-dori",
   "machine-success": "friend-dragon",
-  "machine-compat": "friend-pair",
+  "machine-compat": "friend-pair-rabbit",
   "machine-money": "friend-rabbit",
   "machine-love": "friend-panda",
   "machine-health": "friend-fox",
