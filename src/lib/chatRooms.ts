@@ -105,28 +105,31 @@ export interface RoomCharacter {
   name: string;
   /** 동물 얼굴 그림 */
   img: string;
+  /** 상담실에서 맞이하는 전문 상담가 일러스트(정사각형) */
+  scene: string;
   /** 서버 프롬프트에 붙이는 말결 힌트 (도리가 아닐 때만) */
   voice: string;
   /** 이모티콘(스티커) 묶음 이름: /images/stickers/<set>/ */
   set: "dori" | "panda" | "rabbit" | "fox" | "dragon";
 }
 
-const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", voice: "", set: "dori" };
+const scene = (n: string) => `/images/counselors/${n}.webp`;
+const DORI: RoomCharacter = { name: "도리", img: "/images/friend-dori.webp", scene: scene("dori"), voice: "", set: "dori" };
 
 /** 방 주제에 따라 상담해 주는 도유사주 동물 친구 (이름·얼굴·말결) */
 export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   const img = (n: string) => `/images/${n}.webp`;
   if (ctx.kind === "daily") return DORI;
   if (ctx.kind === "compat") return { ...DORI, name: "도리&보름이", img: img("friend-pair-rabbit") };
-  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened"), voice: "각성한 도리. 도리 말투 그대로, 한층 깊고 차분하게 흐름을 짚어 주는 말결" };
+  if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened"), scene: scene("premium"), voice: "각성한 도리. 도리 말투 그대로, 한층 깊고 차분하게 흐름을 짚어 주는 말결" };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   const t = topicLine(ctx.summary);
   // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
-  if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
-  if (/연애|결혼/.test(t)) return { name: "몽글이", img: img("friend-panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
-  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
-  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
-  return { name: "룡이", img: img("friend-dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+  if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), scene: scene("dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
+  if (/연애|결혼/.test(t)) return { name: "몽실이", img: img("friend-panda"), scene: scene("panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
+  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), scene: scene("rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
+  if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), scene: scene("fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
+  return { name: "룡이", img: img("friend-dragon"), scene: scene("dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
 }
 
 /** 방 목록 맨 왼쪽에 보여 줄 도유사주 동물 얼굴 (주제로 정해요) */
