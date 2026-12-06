@@ -630,6 +630,7 @@ body {
 .dori-pop { opacity: 0; animation: doriPop .45s ease-out forwards; }
 .dori-bob { animation: doriBob 3s ease-in-out infinite; }
 .dori-dot { animation: doriDot 1.2s infinite; }
+.click-fx-icon { position: fixed; z-index: 140; height: auto; pointer-events: none; user-select: none; will-change: transform, opacity; filter: drop-shadow(0 3px 4px rgba(58,36,18,.25)); }
 .friend-hop { animation: friendHop .7s ease-out; }
 @keyframes beltTwinkle { 0%,100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
 @keyframes beltSheen { 0% { transform: translateX(-140%); } 60%,100% { transform: translateX(140%); } }
