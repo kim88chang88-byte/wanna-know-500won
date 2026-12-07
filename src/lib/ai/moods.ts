@@ -23,9 +23,9 @@ export function fitMood(mood: MoodId | null | undefined, risk: boolean | undefin
   return mood;
 }
 
-/** 표정 그림이 있는 상담가별 목록. (도리는 슬픈 표정이 아직 없어요) 없는 표정은 평소 그림을 써요. */
+/** 표정 그림이 있는 상담가별 목록. 없는 표정은 평소 그림을 써요. */
 export const MOOD_AVAILABLE: Record<string, MoodId[]> = {
-  dori: ["laugh", "stern", "cheer", "explain", "think"],
+  dori: ["laugh", "sad", "stern", "cheer", "explain", "think"],
   fox: ["laugh", "sad", "stern", "cheer", "explain", "think"],
   panda: ["laugh", "sad", "stern", "cheer", "explain", "think"],
   rabbit: ["laugh", "sad", "stern", "cheer", "explain", "think"],

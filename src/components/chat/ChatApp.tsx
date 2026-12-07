@@ -634,10 +634,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         }}
       >
         {/* 상담가 그림: 배경은 같은 그림을 흐리게 깔고, 그 위에 정사각형 그림을 그대로 보여 줘요 */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={`bg${sceneSrc}`} src={sceneSrc} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 animate-[moodIn_.5s_ease_both] object-cover opacity-70 blur-xl" draggable={false} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={sceneSrc} src={sceneSrc} alt={`${who} 상담가`} data-testid="scene-img" className="absolute bottom-0 left-1/2 aspect-square animate-[moodIn_.5s_ease_both] h-[min(calc(100%-9rem),min(100vw,34rem))] -translate-x-1/2 select-none object-cover [mask-image:linear-gradient(to_bottom,transparent_0,#000_14%)]" draggable={false} />
+        <SceneArt src={sceneSrc} alt={`${who} 상담가`} />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
           <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">
@@ -1392,5 +1389,56 @@ function IntroRow({ b }: { b: IntroBubble }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * 상담가 그림. 표정이 바뀌면 이전 그림은 그대로 두고, 새 그림이 그 위로 천천히 겹쳐지며(약 0.9초) 바뀌어요.
+ * (이전 그림을 먼저 지우지 않아서 깜빡이거나 어두운 배경이 비치지 않아요)
+ */
+function SceneArt({ src, alt }: { src: string; alt: string }) {
+  const [base, setBase] = useState(src);
+  const [top, setTop] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (src === base && top === null) return;
+    if (src === top) return;
+    if (src === base) {
+      setTop(null);
+      return;
+    }
+    // 바뀌는 도중에 또 바뀌면 지금 올라오던 그림을 바탕으로 삼고 새로 겹쳐요
+    if (top !== null) setBase(top);
+    setReady(false);
+    setTop(src);
+  }, [src, base, top]);
+  const done = () => {
+    if (top) setBase(top);
+    setTop(null);
+    setReady(false);
+  };
+  const bg = "absolute inset-0 h-full w-full scale-125 object-cover blur-xl";
+  const fg = "absolute bottom-0 left-1/2 aspect-square h-[min(calc(100%-9rem),min(100vw,34rem))] -translate-x-1/2 select-none object-cover [mask-image:linear-gradient(to_bottom,transparent_0,#000_14%)]";
+  const fade = (img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setReady(true);
+  };
+  const topCls = ready ? "animate-[moodIn_.9s_ease-in-out_both]" : "opacity-0";
+  return (
+    <>
+      <div aria-hidden="true" className="absolute inset-0 opacity-70">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={base} alt="" className={bg} draggable={false} />
+        {top && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={top} alt="" className={`${bg} ${topCls}`} draggable={false} />
+        )}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={base} alt={alt} data-testid="scene-img" className={fg} draggable={false} />
+      {top && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img ref={fade} src={top} alt="" aria-hidden="true" onLoad={() => setReady(true)} onAnimationEnd={done} className={`${fg} ${topCls}`} draggable={false} />
+      )}
+    </>
   );
 }
