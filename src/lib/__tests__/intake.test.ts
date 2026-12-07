@@ -139,7 +139,23 @@ describe("한 화면 입력(생년월일·성별·시간)", () => {
     const { formatTimeInput } = await import("../intake");
     expect(formatTimeInput("1430")).toBe("14:30");
     expect(formatTimeInput("14")).toBe("14");
+    expect(formatTimeInput("730")).toBe("07:30");
+    expect(formatTimeInput("93")).toBe("09:3");
+    expect(formatTimeInput("7")).toBe("7");
+    expect(formatTimeInput("07:30")).toBe("07:30");
+    expect(formatTimeInput("1")).toBe("1");
     expect(formatTimeInput("143")).toBe("14:3");
     expect(formatTimeInput("14:30:99")).toBe("14:30");
+  });
+});
+
+describe("describeTime", () => {
+  it("읽은 시각을 말로 보여 줘요", async () => {
+    const { describeTime } = await import("../intake");
+    expect(describeTime("07:30")).toBe("오전 7시 30분");
+    expect(describeTime("14:00")).toBe("오후 2시");
+    expect(describeTime("00:15")).toBe("오전 12시 15분");
+    expect(describeTime("25:00")).toBeNull();
+    expect(describeTime("07:3")).toBeNull();
   });
 });

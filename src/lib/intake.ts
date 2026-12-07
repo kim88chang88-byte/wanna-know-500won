@@ -207,10 +207,30 @@ export function formatDateInput(raw: string): string {
   return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
 }
 
-/** 숫자만 뽑아서 "14:30" 모양으로 맞춰 줘요. */
+/**
+ * 숫자만 뽑아서 "14:30" 모양으로 맞춰 줘요. 숫자 키패드에는 ":" 가 없어서,
+ * 앞 두 자리가 23 을 넘으면 첫 자리를 시로 봐요. ("730" → "07:30", "93" → "09:3")
+ */
 export function formatTimeInput(raw: string): string {
   const d = raw.replace(/\D/g, "").slice(0, 4);
+  if (d.length <= 1) return d;
+  if (Number(d.slice(0, 2)) > 23) {
+    const h = `0${d[0]}`;
+    return `${h}:${d.slice(1, 3)}`;
+  }
   return d.length <= 2 ? d : `${d.slice(0, 2)}:${d.slice(2)}`;
+}
+
+/** "07:30" → "오전 7시 30분". 아직 덜 적었거나 시각이 아니면 null. */
+export function describeTime(v: string): string | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(v);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  const ap = h < 12 ? "오전" : "오후";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${h12}시${min ? ` ${min}분` : ""}`;
 }
 
 /** 태어난 시간을 고르는 시진(2시간 단위). time 은 그 시진 한가운데 시각이에요. 자시는 자정 전·후를 나눠요. */
