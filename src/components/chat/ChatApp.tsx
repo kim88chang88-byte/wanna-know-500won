@@ -1262,7 +1262,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
         <div className={`flex items-center justify-between gap-2 pt-1 ${sticker && onLastText ? "min-h-[54px] pr-[58px]" : "min-h-[30px]"}`}>
           <div className="flex flex-wrap items-center gap-1.5">{onLastText ? actions : null}</div>
           {hint && (
-            <button type="button" data-testid="bubble-next" onClick={advance} className="shrink-0 animate-pulse whitespace-nowrap text-[11px] font-bold text-hanok-brown">
+            <button type="button" data-testid="bubble-next" onClick={advance} className="shrink-0 whitespace-nowrap rounded-full bg-hanok-brown px-3 py-1 text-[11.5px] font-extrabold text-white shadow-[0_2px_0_#7a4510] motion-safe:animate-[tapBounce_1s_ease-in-out_infinite]">
               {hint}
             </button>
           )}
