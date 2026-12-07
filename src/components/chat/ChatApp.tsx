@@ -780,22 +780,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           )
         )}
 
-        {/* 상담가가 답을 쓰는 중 */}
-        {busy && (
-          <div className="absolute left-3 top-[3.75rem] z-10 inline-flex gap-1 rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-4 py-3.5" role="status" aria-label={`${who}가 답을 쓰는 중`}>
-            {[0, 150, 300].map((d) => (
-              <i key={d} className="block h-[7px] w-[7px] rounded-full bg-hanok-amber motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
-            ))}
-          </div>
-        )}
+        {/* 상담가가 답을 쓰는 중: 상담가 머리 위에 이름표 말풍선으로 눈에 띄게 */}
+        {busy && <ThinkingBubble who={who} scene={character.scene} />}
 
-        {/* 이용자 말풍선 (우측 하단) */}
-        {sceneUser && (
-          <div key={`u${msgs.lastIndexOf(sceneUser)}`} data-testid="user-bubble" className="absolute bottom-3 right-3 z-10 w-[min(78%,16rem)] animate-[fadeUp_.3s_ease_both] overflow-hidden rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/80 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px]">
-            <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
-            <p className="line-clamp-2 whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{sceneUser.text}</p>
-          </div>
-        )}
+        {/* 이용자 말풍선 (아래, 화면 폭 가득): 길면 3줄만 보이고 "전체 보기"로 펼쳐요 */}
+        {sceneUser && <UserBubble key={`u${msgs.lastIndexOf(sceneUser)}`} text={sceneUser.text} />}
 
         {showEnd && (
           <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
@@ -1082,6 +1071,74 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             void refreshCoins(true);
           }}
         />}
+    </div>
+  );
+}
+
+/** 이름 뒤에 붙는 "가/이" (받침 있으면 "이") */
+function gaI(name: string): string {
+  const c = name.charCodeAt(name.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return "가";
+  return (c - 0xac00) % 28 === 0 ? "가" : "이";
+}
+
+/** 상담가 그림에서 머리 꼭대기 높이(그림 맨 위에서 몇 %쯤인지)와 가로 중심. 말풍선을 머리 바로 위에 놓는 데 써요. */
+const HEAD_POS: Record<string, { top: number; x: number }> = {
+  dori: { top: 0.12, x: 0.46 },
+  premium: { top: 0.09, x: 0.56 },
+  dragon: { top: 0.06, x: 0.5 },
+  fox: { top: 0.09, x: 0.53 },
+  panda: { top: 0.1, x: 0.5 },
+  rabbit: { top: 0.04, x: 0.5 },
+};
+
+/** 상담가가 답을 쓰는 중: 상담가 머리 위에 "OO가 생각 중" 이름표와 점 세 개 말풍선 */
+function ThinkingBubble({ who, scene }: { who: string; scene: string }) {
+  const key = scene.split("/").pop()?.replace(/\.webp$/, "") ?? "";
+  const head = HEAD_POS[key] ?? { top: 0.1, x: 0.5 };
+  // 그림은 아래에 붙은 정사각형(SceneArt 와 같은 크기)이에요. 그 위에서 머리 높이만큼 올라가서, 위쪽 단추 줄과는 겹치지 않게 해요.
+  const size = "min(100% - 9rem, min(100vw, 34rem))";
+  return (
+    <div
+      className="absolute z-10 -translate-x-1/2 animate-[fadeUp_.3s_ease_both]"
+      style={{ left: `calc(50% + (${head.x} - 0.5) * min(100vw, 34rem))`, top: `max(4.6rem, calc(100% - ${size} * ${1 - head.top} - 5rem))` }}
+      role="status"
+      aria-label={`${who}${gaI(who)} 답을 쓰는 중`}
+    >
+      <div className="relative rounded-[20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-4 pb-2.5 pt-2 text-center shadow-[0_4px_0_rgba(168,100,26,0.35)]">
+        <p className="font-cute whitespace-nowrap text-[12px] text-hanok-brown">{who}{gaI(who)} 생각 중</p>
+        <div className="mt-1 inline-flex gap-1.5">
+          {[0, 150, 300].map((d) => (
+            <i key={d} className="block h-[8px] w-[8px] rounded-full bg-hanok-amber motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
+          ))}
+        </div>
+        <span aria-hidden="true" className="absolute -bottom-[10px] left-1/2 h-[15px] w-[15px] -translate-x-1/2 rotate-45 rounded-br-[4px] border-b-[3px] border-r-[3px] border-hanok-brown bg-[#fffdf6]" />
+      </div>
+    </div>
+  );
+}
+
+/** 내 질문 박스: 화면 폭 가득. 긴 질문은 3줄만 보여 주고 "전체 보기"를 누르면 펼쳐서(필요하면 스크롤) 다 보여 줘요. */
+function UserBubble({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && !open) setClipped(el.scrollHeight > el.clientHeight + 1);
+  }, [text, open]);
+  return (
+    <div
+      data-testid="user-bubble"
+      className={`absolute inset-x-3 bottom-3 z-10 animate-[fadeUp_.3s_ease_both] rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/90 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px] ${open ? "max-h-[58%] overflow-y-auto" : "overflow-hidden"}`}
+    >
+      <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
+      <p ref={ref} data-testid="user-bubble-text" className={`whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink ${open ? "" : "line-clamp-3"}`}>{text}</p>
+      {(clipped || open) && (
+        <button type="button" data-testid="user-bubble-toggle" onClick={() => setOpen((v) => !v)} className="mt-1 block w-full text-right text-[12px] font-bold text-hanok-brown active:scale-95">
+          {open ? "▴ 접기" : "▾ 전체 보기"}
+        </button>
+      )}
     </div>
   );
 }
