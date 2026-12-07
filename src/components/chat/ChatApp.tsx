@@ -1120,25 +1120,13 @@ function ThinkingBubble({ who, scene }: { who: string; scene: string }) {
 
 /** 내 질문 박스: 화면 폭 가득. 긴 질문은 3줄만 보여 주고 "전체 보기"를 누르면 펼쳐서(필요하면 스크롤) 다 보여 줘요. */
 function UserBubble({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
-  const [clipped, setClipped] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && !open) setClipped(el.scrollHeight > el.clientHeight + 1);
-  }, [text, open]);
   return (
     <div
       data-testid="user-bubble"
-      className={`absolute inset-x-3 bottom-3 z-10 animate-[fadeUp_.3s_ease_both] rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/90 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px] ${open ? "max-h-[58%] overflow-y-auto" : "overflow-hidden"}`}
+      className="absolute bottom-3 left-[26%] right-3 z-10 max-h-[45%] animate-[fadeUp_.3s_ease_both] overflow-y-auto rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/90 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px]"
     >
       <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
-      <p ref={ref} data-testid="user-bubble-text" className={`whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink ${open ? "" : "line-clamp-3"}`}>{text}</p>
-      {(clipped || open) && (
-        <button type="button" data-testid="user-bubble-toggle" onClick={() => setOpen((v) => !v)} className="mt-1 block w-full text-right text-[12px] font-bold text-hanok-brown active:scale-95">
-          {open ? "▴ 접기" : "▾ 전체 보기"}
-        </button>
-      )}
+      <p data-testid="user-bubble-text" className="whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{text}</p>
     </div>
   );
 }
