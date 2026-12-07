@@ -15,7 +15,7 @@ export default function HeroMotion() {
   const alt = "수달 도사 도리와 오행 친구들이 손을 흔들며 인사해";
   if (!play) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={HERO_POSTER} alt={alt} width={640} height={300} className="block h-auto w-full" />;
+    return <img src={HERO_POSTER} alt={alt} width={640} height={360} className="block h-auto w-full" />;
   }
   return (
     <video
@@ -28,7 +28,7 @@ export default function HeroMotion() {
       aria-label={alt}
       data-testid="hero-motion"
       width={640}
-      height={300}
+      height={360}
       className="block h-auto w-full"
     >
       <source src="/images/hero-motion.webm" type="video/webm" />
