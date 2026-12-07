@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
-import { formatDateInput, formatTimeInput } from "@/lib/intake";
+import { describeTime, formatDateInput, formatTimeInput } from "@/lib/intake";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
 import DoriStarMotion from "./DoriStarMotion";
@@ -242,13 +242,18 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               autoComplete="off"
               aria-label="태어난 시간"
               data-testid="teaser-time"
-              placeholder="태어난 시간  예) 14:30 (몰라도 돼)"
+              placeholder="태어난 시간  숫자만 눌러 줘 예) 1430 (몰라도 돼)"
               maxLength={5}
               value={time}
               disabled={loading}
               onChange={(e) => setTime(formatTimeInput(e.target.value))}
               className="h-11 w-full min-w-0 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 text-[15px] text-[#3a2412] placeholder:text-[#a8875a] transition-colors focus:border-[#e0a43c] focus:bg-white focus:outline-none"
             />
+          )}
+          {showTime && time.trim() !== "" && (
+            <p data-testid="teaser-time-preview" className={`px-1 text-[12px] font-bold ${describeTime(time) ? "text-[#a8641a]" : "text-[#a8875a]"}`}>
+              {describeTime(time) ? `→ ${describeTime(time)}으로 볼게` : time.length >= 5 ? "시각이 맞는지 다시 확인해 줘 (예: 07:30)" : "숫자를 더 눌러 줘 (예: 730 → 07:30)"}
+            </p>
           )}
           <div className="flex items-center justify-between gap-2 px-1">
             <button
