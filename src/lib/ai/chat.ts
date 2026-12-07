@@ -1,5 +1,6 @@
 import { PALETTE, SPOTS } from "@/lib/visualPalette";
 import { STICKERS, STICKER_IDS, cleanSticker, type StickerId } from "./stickers";
+import { MOODS, MOOD_IDS, cleanMood, type MoodId } from "./moods";
 import { SCENTS } from "@/lib/scents";
 import { HEALTH_Q, healthFacts } from "@/lib/ai/healthFacts";
 import { PROPS, PROP_TAGS, placeInQuestion, propCatalog, propFitsPlace } from "@/lib/props";
@@ -57,6 +58,7 @@ export const CHAT_SCHEMA = {
     newTopic: { type: "boolean", description: "이번 질문이 바로 앞 이야기를 이어 묻거나 파고드는 질문이면 false, 같은 큰 분야여도 다른 상황·대상·고민으로 넘어간 새 이야기이거나 대화의 첫 질문이면 true." },
     clarify: { type: "boolean", description: "사용자의 말이 두 가지로 읽혀 해답이 갈릴 때, 풀이 대신 공감 한 문장과 되묻는 한 문장만 썼으면 true(이때 choices 에 두 해석 2개). 그 밖에는 항상 false" },
     sticker: { type: "string", enum: ["none", ...STICKER_IDS], description: "답 끝에 붙이는 도리 스티커 이름. 어울릴 때만 하나 고르고 보통은 none(전체 답의 3분의 1 이하)." },
+    mood: { type: "string", enum: ["none", ...MOOD_IDS], description: `이번 답을 말하는 도리의 표정. 답의 분위기에 맞게 하나 고르고, 평소 말투면 none. ${MOODS.map((m) => `${m.id}=${m.hint}`).join(" / ")}. 위기·위험한 말에는 sad 나 none 만.` },
     visual: {
       type: "object",
       description: "답에 붙이는 큰 그림 카드. 필요 없으면 kind 를 none 으로 하고 나머지는 비워요.",
@@ -82,7 +84,7 @@ export const CHAT_SCHEMA = {
       additionalProperties: false,
     },
   },
-  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker", "clarify", "newTopic"],
+  required: ["answer", "followups", "choices", "unable", "risk", "visual", "sticker", "mood", "clarify", "newTopic"],
   additionalProperties: false,
 } as const;
 
@@ -119,6 +121,8 @@ export interface ChatReply {
   visual: ChatVisual | null;
   /** 답 끝에 붙는 도리 스티커 (없으면 생략) */
   sticker?: StickerId;
+  /** 답을 말하는 상담가의 표정 (없으면 평소 표정) */
+  mood?: MoodId;
   /** 도리가 "정확하게 답할 수 없는 질문"이라고 스스로 표시했는지 (true 면 사과 답이고 질문은 돌려줘요) */
   unable?: boolean;
   /** 갈림길 되묻기 답인지: true 면 풀이 없이 되묻기만 한 짧은 답이고 질문 횟수는 돌려줘요 */
@@ -463,11 +467,12 @@ const CAREER_OFFTOPIC_CHIP = /세운|십성|지출|소비|차\s?(마시|한\s?�
 export function parseChatReply(value: unknown): ChatReply | null {
   const answer = parseChatAnswer(value);
   if (answer === null) return null;
-  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown; clarify?: unknown; newTopic?: unknown } | null;
+  const o = value as { followups?: unknown; choices?: unknown; visual?: unknown; unable?: unknown; risk?: unknown; sticker?: unknown; mood?: unknown; clarify?: unknown; newTopic?: unknown } | null;
   const choices = cleanChoices(o?.choices);
   const sticker = cleanSticker(o?.sticker);
+  const mood = cleanMood(o?.mood);
   // 되묻는 답(선택지 2개)에서는 후속 질문 칩을 함께 보여 주지 않아요.
-  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(o?.clarify === true ? { clarify: true } : {}), ...(o?.newTopic === true ? { newTopic: true } : {}), ...(sticker ? { sticker } : {}) };
+  return { answer, followups: choices.length ? [] : cleanFollowups(o?.followups), choices, visual: cleanVisual(o?.visual), unable: o?.unable === true, risk: o?.risk === true, ...(o?.clarify === true ? { clarify: true } : {}), ...(o?.newTopic === true ? { newTopic: true } : {}), ...(sticker ? { sticker } : {}), ...(mood ? { mood } : {}) };
 }
 
 const YES_NO_CHOICE = /^(응|네|예|아니|아니요|아니야|맞아|맞아요|그래|그래요|좋아|싫어|글쎄|몰라)[.!?~ ]*$/;

@@ -15,6 +15,7 @@ import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
 import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
+import { cleanMood, moodScene } from "@/lib/ai/moods";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -106,6 +107,8 @@ interface Bubble extends ChatMsg {
   clarify?: boolean;
   /** 답 끝에 붙는 도리 스티커 이름 */
   sticker?: string | null;
+  /** 답을 말하는 상담가의 표정 (없으면 평소 표정) */
+  mood?: string | null;
   /** 도리가 되물은 질문에 눌러서 답하는 선택지 */
   choices?: string[];
   /** 답 아래 바로가기 버튼 (예: 지도에서 찾기) */
@@ -463,7 +466,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ctx, ...(useAbout ? { about: useAbout } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
       });
-      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; newTopic?: boolean; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
+      const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; mood?: unknown; newTopic?: boolean; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
       if (res.status === 402 && data?.code === "quota") {
         // 질문을 다 쓴 경우: 방금 보낸 말은 입력창으로 돌려놓고 "조약돌로 더하기" 카드를 보여 줘요
         setLeft(0);
@@ -483,7 +486,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       if (!res.ok || !data?.answer) throw new Error(data?.error ?? `${who}가 잠깐 쉬러 갔어. 다시 보내 볼래?`);
       if (typeof data.left === "number") setLeft(data.left);
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
-      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
+      const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(cleanMood(data.mood) ? { mood: cleanMood(data.mood) } : typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
       setFreshIdx(all.length - 1);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
@@ -609,6 +612,13 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
   // 내 질문 박스: 다음 질문을 보낼 때까지 그대로 남겨요
   const sceneUser = lastShown?.role === "user" ? lastShown : prevUser;
+  // 표정 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요
+  const lastMood = msgs[msgs.length - 1]?.mood;
+  useEffect(() => {
+    if (lastMood) new window.Image().src = moodScene(character.scene, lastMood);
+  }, [lastMood, character.scene]);
+  // 답이 시작될 때 상담가 표정이 한 번 바뀌어요. (위기 답·오류 답은 평소 표정)
+  const sceneSrc = moodScene(character.scene, m && !m.quiet && !m.error ? m.mood : null);
   return (
     <div
       className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"
@@ -625,9 +635,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       >
         {/* 상담가 그림: 배경은 같은 그림을 흐리게 깔고, 그 위에 정사각형 그림을 그대로 보여 줘요 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={character.scene} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-xl" draggable={false} />
+        <img key={`bg${sceneSrc}`} src={sceneSrc} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 animate-[moodIn_.5s_ease_both] object-cover opacity-70 blur-xl" draggable={false} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={character.scene} alt={`${who} 상담가`} className="absolute bottom-0 left-1/2 aspect-square h-[min(calc(100%-9rem),min(100vw,34rem))] -translate-x-1/2 select-none object-cover [mask-image:linear-gradient(to_bottom,transparent_0,#000_14%)]" draggable={false} />
+        <img key={sceneSrc} src={sceneSrc} alt={`${who} 상담가`} data-testid="scene-img" className="absolute bottom-0 left-1/2 aspect-square animate-[moodIn_.5s_ease_both] h-[min(calc(100%-9rem),min(100vw,34rem))] -translate-x-1/2 select-none object-cover [mask-image:linear-gradient(to_bottom,transparent_0,#000_14%)]" draggable={false} />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
           <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">

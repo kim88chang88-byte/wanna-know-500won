@@ -645,3 +645,5 @@ body {
   .dori-bob, .dori-dot, .friend-hop, .sheet-up, .sheet-fade, .belt-spark, .belt-sheen, .belt-glow { animation: none; }
   .belt-spark { opacity: 1; }
 }
+
+@keyframes moodIn { from { opacity: 0; } to { opacity: 1; } }
