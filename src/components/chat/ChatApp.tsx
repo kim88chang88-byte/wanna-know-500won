@@ -236,6 +236,12 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [typing, setTyping] = useState<{ idx: number; shown: number } | null>(null);
   const [jump, setJump] = useState(false);
   const [histOpen, setHistOpen] = useState(false);
+  // "내 사주" 버튼: 처음엔 글자를 펼쳐 보여 주고 3초 뒤 아이콘만 남겨요
+  const [sajuWide, setSajuWide] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSajuWide(false), 3000);
+    return () => window.clearTimeout(t);
+  }, []);
   /** 장면을 탭한 횟수 (말풍선이 다음 장으로 넘겨요) */
   const [tap, setTap] = useState(0);
   /** 방금 받은 답의 번호: 이 답은 첫 장부터 보여 줘요 */
@@ -685,6 +691,23 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           </div>
         </div>
         {memOpen && <MemorySheet onClose={() => setMemOpen(false)} />}
+
+        {!menuOpen && (
+          <button
+            type="button"
+            data-testid="saju-open"
+            onClick={() => { setHistTab("saju"); setHistOpen(true); }}
+            aria-label="내 사주 풀이 보기"
+            className="absolute right-3 top-14 z-20 flex flex-col items-center gap-0.5 active:scale-95"
+          >
+            <span className={`flex items-center gap-1 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber p-1 shadow-[0_2px_0_#a8641a] transition-all duration-300 ${sajuWide ? "pr-3" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/saju-orb.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
+              {sajuWide && <span className="font-cute text-[13px] text-white">내 사주</span>}
+            </span>
+            {!sajuWide && <span className="font-cute rounded-full bg-hanok-cream/90 px-1.5 py-px text-[10px] text-hanok-ink shadow">내 사주</span>}
+          </button>
+        )}
 
         {/* 상담가 말풍선 (좌측 상단) */}
         {(m || !lastShown) && !busy && (
