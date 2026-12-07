@@ -15,7 +15,8 @@ describe("moods", () => {
   });
   it("그림 경로", () => {
     expect(moodScene("/images/counselors/fox.webp", "sad")).toBe("/images/counselors/mood/fox-sad.webp");
-    expect(moodScene("/images/counselors/dori.webp", "sad")).toBe("/images/counselors/dori.webp");
+    expect(moodScene("/images/counselors/dori.webp", "sad")).toBe("/images/counselors/mood/dori-sad.webp");
+    expect(moodScene("/images/counselors/dori.webp", "none")).toBe("/images/counselors/dori.webp");
     expect(moodScene("/images/counselors/fox.webp", null)).toBe("/images/counselors/fox.webp");
   });
 });
