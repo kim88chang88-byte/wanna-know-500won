@@ -130,12 +130,20 @@ export interface BookChart {
   axis?: { high: string; mid: string; low: string };
 }
 /** 재물운 장의 돈 팔자 유형과 돈그릇 */
+/** 돈 팔자 한 축의 한쪽: 글자(B)·한글 이름·영어 단어(Brook)·짧은 뜻 */
+export interface WealthAxisSide {
+  letter: string;
+  label: string;
+  word?: string;
+  desc?: string;
+}
+
 export interface WealthProfile {
   name: string;
   /** 4축 4글자 (예: BAGE) */
   code: string;
   tagline: string;
-  axes: Array<{ a: { letter: string; label: string }; b: { letter: string; label: string }; pick: "a" | "b" }>;
+  axes: Array<{ a: WealthAxisSide; b: WealthAxisSide; pick: "a" | "b" }>;
   /** 그릇 크기(평생 재물 기운)와 물높이(지금 대운), 둘 다 0~100 상대 지수 */
   bowl: { tier: string; size: number; fill: number; note: string };
   /** 일간 오행과 재물 오행(한글 한 글자: 목·화·토·금·수). "내 재물 오행" 그림에 써요 */

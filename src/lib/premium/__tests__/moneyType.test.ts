@@ -19,6 +19,7 @@ describe("재물운 돈 팔자 유형·돈그릇", () => {
       const w = p.wealth!;
       expect(w.code).toMatch(/^[BT][AO][GC][EH]$/);
       expect(w.axes.length).toBe(4);
+      for (const ax of w.axes) for (const side of [ax.a, ax.b]) expect(side.word && side.desc).toBeTruthy();
       expect(w.name.length).toBeGreaterThan(4);
       expect(w.tagline).toMatch(/세/);
       expect(w.bowl.size).toBeGreaterThanOrEqual(8);

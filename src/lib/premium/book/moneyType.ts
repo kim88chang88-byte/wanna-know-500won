@@ -22,10 +22,10 @@ const WILD = ["편재", "편관", "편인", "상관", "겁재"];
  *  때: 재물 그래프의 가장 높은 시기가 30세 이전에 시작하면 E 일찍 / 아니면 H 늦은 수확
  */
 const AXES = [
-  { a: { letter: "B", label: "꾸준히" }, b: { letter: "T", label: "몰아서" } },
-  { a: { letter: "A", label: "재능" }, b: { letter: "O", label: "조직" } },
-  { a: { letter: "G", label: "큰 판" }, b: { letter: "C", label: "알뜰" } },
-  { a: { letter: "E", label: "일찍" }, b: { letter: "H", label: "늦은 수확" } },
+  { a: { letter: "B", label: "꾸준히", word: "Brook", desc: "돈이 개울처럼 꾸준히 흘러드는 쪽" }, b: { letter: "T", label: "몰아서", word: "Torrent", desc: "돈이 소나기처럼 몰려드는 쪽" } },
+  { a: { letter: "A", label: "재능", word: "Ability", desc: "재능과 아이디어가 돈이 되는 쪽" }, b: { letter: "O", label: "조직", word: "Organization", desc: "자리와 신뢰가 돈이 되는 쪽" } },
+  { a: { letter: "G", label: "큰 판", word: "Grand", desc: "판을 크게 벌려도 버티는 쪽" }, b: { letter: "C", label: "알뜰", word: "Careful", desc: "알뜰하게 키울수록 탈이 없는 쪽" } },
+  { a: { letter: "E", label: "일찍", word: "Early", desc: "재물 기운이 일찍 올라오는 쪽" }, b: { letter: "H", label: "늦은 수확", word: "Harvest", desc: "뒤로 갈수록 크게 올라오는 쪽" } },
 ] as const;
 
 const NOUN: Record<string, string> = { BA: "솜씨 샘물 장인", BO: "든든한 샘터 주인", TA: "한 방 재주꾼", TO: "큰 물 승부사" };

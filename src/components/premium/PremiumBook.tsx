@@ -1044,10 +1044,26 @@ function WealthCard({ w }: { w: NonNullable<BookPage["wealth"]> }) {
         {w.axes.map((ax) => (
           <div key={ax.a.letter} className="flex overflow-hidden rounded-xl border border-white/10 text-[13px]">
             {(["a", "b"] as const).map((k) => (
-              <span key={k} className={`flex-1 py-1.5 ${ax.pick === k ? "bg-[#e6c887]/20 font-bold text-[#f6dfa8]" : "text-[#e8dfca]/45"}`}>{ax[k].label}</span>
+              <span key={k} className={`flex-1 py-1.5 ${ax.pick === k ? "bg-[#e6c887]/20 font-bold text-[#f6dfa8]" : "text-[#e8dfca]/45"}`}><i aria-hidden="true" className="mr-1 inline-grid h-[17px] w-[17px] place-items-center rounded-[4px] border-[1.3px] border-current text-[11px] font-extrabold not-italic leading-none align-[-3px]">{ax[k].letter}</i>{ax[k].label}</span>
             ))}
           </div>
         ))}
+      </div>
+      <div data-testid="wealth-letters" className="mt-3.5 grid gap-2 border-t border-dashed border-white/15 pt-3 text-left">
+        <p className={`text-[12px] tracking-[0.12em] ${GOLD}`}>{w.code} 글자 풀이</p>
+        {w.axes.map((ax) => {
+          const mine = ax[ax.pick];
+          const other = ax[ax.pick === "a" ? "b" : "a"];
+          return (
+            <div key={mine.letter} className="grid grid-cols-[auto_1fr] items-start gap-2.5 text-[13.5px] text-[#e8dfca]">
+              <span aria-hidden="true" className="grid h-[26px] w-[26px] place-items-center rounded-md border-[1.6px] border-[#f6dfa8] text-[15px] font-extrabold leading-none text-[#f6dfa8]">{mine.letter}</span>
+              <span>
+                <b className="text-[#f6dfa8]">{mine.word} · {mine.label}</b>{mine.desc ? ` — ${mine.desc}` : ""}
+                {other.word && <span className="block text-[12px] text-[#c9bde6]">(반대: {other.letter} {other.word} · {other.desc})</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <svg viewBox="0 0 600 520" role="img" aria-label={`돈그릇 그림, ${w.bowl.tier}, 지금 물높이 ${w.bowl.fill}`} className="mx-auto mt-4 w-full max-w-[360px] rounded-2xl">
         <defs>
