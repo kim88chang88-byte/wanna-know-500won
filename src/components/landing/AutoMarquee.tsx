@@ -50,6 +50,9 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
     let pos = 0;
     let lastIdle = 0; // 마지막으로 직접 만진 시각
     let hovering = false;
+    let visible = true; // 화면 밖에서는 흐르지 않아요
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); }, { threshold: 0 }) : null;
+    io?.observe(el);
     let dragging = false;
     let dragMoved = 0;
     let startX = 0;
@@ -79,7 +82,7 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const idle = now - lastIdle > IDLE_MS;
-      if (!hovering && !dragging && idle && !document.hidden) {
+      if (visible && !hovering && !dragging && idle && !document.hidden) {
         pos = wrap(pos + speed * dt); // 내용이 왼쪽으로 흐르려면 스크롤 위치는 늘어나요
         el.scrollLeft = pos;
       }
@@ -149,6 +152,7 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
     el.addEventListener("click", onClickCapture, true);
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
       window.clearTimeout(initTimer);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("wheel", touch);

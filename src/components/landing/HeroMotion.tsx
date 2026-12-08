@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePauseOffscreen } from "./usePauseOffscreen";
 
 const HERO_POSTER = "/images/hero-motion-poster.webp";
 
 /** 대문: 도리와 친구들이 인사하는 짧은 영상(소리 없음, 반복). 영상이 오기 전과 "움직임 줄이기" 설정에서는 첫 장면 그림만 보여요. */
 export default function HeroMotion() {
   const [play, setPlay] = useState(false);
+  const vid = useRef<HTMLVideoElement>(null);
+  usePauseOffscreen(vid, play);
   useEffect(() => {
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -19,6 +22,7 @@ export default function HeroMotion() {
   }
   return (
     <video
+      ref={vid}
       autoPlay
       muted
       loop
