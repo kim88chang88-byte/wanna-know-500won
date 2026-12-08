@@ -131,7 +131,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
       aria-label="하단 메뉴"
       className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[34rem] px-3 pb-[max(6px,env(safe-area-inset-bottom,0px))] lg:hidden"
     >
-      <div className="relative flex items-stretch rounded-[20px] border border-hanok-line/80 bg-hanok-cream/95 px-1 pb-1.5 pt-2 shadow-[0_6px_24px_rgba(58,36,18,0.22)] backdrop-blur-xl">
+      <div className="relative flex items-stretch rounded-[20px] border border-hanok-line/80 bg-hanok-cream/[0.98] px-1 pb-1.5 pt-2 shadow-[0_6px_24px_rgba(58,36,18,0.22)] backdrop-blur-sm">
         {page ? (
           <Link href="/" className={`${base} ${off}`}>
             <HomeIcon />홈

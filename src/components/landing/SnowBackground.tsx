@@ -1,8 +1,12 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 /** 화면 전체에 하늘에서 눈꽃송이가 천천히 내리는 배경이에요. (움직임 줄이기 설정이면 CSS 가 숨겨요) */
 // delay 가 음수라서, 화면을 열자마자 눈이 이미 여기저기 내리는 중이에요.
-// 96송이를 송이마다 크기·속도·흔들림·회전·진하기를 다르게 해서 진짜 눈처럼 흩날려요.
+// 48송이를 송이마다 크기·속도·흔들림·회전·진하기를 다르게 해서 진짜 눈처럼 흩날려요.
 // (Math.random 을 쓰면 서버/브라우저 화면이 어긋나서, 같은 값이 나오는 간단한 난수를 써요)
-const COUNT = 96;
+const COUNT = 48;
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -52,8 +56,23 @@ const ORNAMENTS = Array.from({ length: ORNAMENT_COUNT }, (_, i) => {
 });
 
 export default function SnowBackground() {
+  const box = useRef<HTMLDivElement>(null);
+  // 스크롤하는 동안에는 눈을 잠깐 멈춰서 스크롤이 매끄럽게 해요 (멈추면 다시 내려요)
+  useEffect(() => {
+    let timer = 0;
+    const onScroll = () => {
+      box.current?.setAttribute("data-scrolling", "true");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => box.current?.removeAttribute("data-scrolling"), 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
   return (
-    <div aria-hidden="true" data-testid="snow-background" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div ref={box} aria-hidden="true" data-testid="snow-background" className="snow-box fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {FLAKES.map((f, i) => (
         <div
           key={i}
