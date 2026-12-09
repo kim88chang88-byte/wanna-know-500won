@@ -55,7 +55,10 @@ export default function TossCheckout() {
         failUrl: `${location.origin}/pay/toss/fail`,
       });
     } catch (e) {
-      setMsg(e instanceof Error && e.message ? e.message : "결제창을 열지 못했어요.");
+      const err = e as { code?: string; message?: string };
+      console.error("[toss]", err);
+      if (err?.code === "USER_CANCEL") setMsg("결제를 취소했어요.");
+      else setMsg(`${err?.message || "결제창을 열지 못했어요."}${err?.code ? ` (오류 코드: ${err.code})` : ""}`);
       setBusy(null);
     }
   }
