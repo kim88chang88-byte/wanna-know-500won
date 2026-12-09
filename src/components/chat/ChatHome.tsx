@@ -201,15 +201,15 @@ export default function ChatHome() {
         <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </Link>
-        <div className="mt-1 overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
-          <div className="px-4 pb-2.5 pt-3 text-white">
+        <div className="relative mt-1 overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/counselors/group.webp" alt="" className="block h-auto w-full" />
+          {/* 5명 얼굴은 그대로 두고, 글씨는 아래 나무 탁자 쪽에만 어둡게 깔아 가독성 확보 */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2a1a0e]/95 from-20% to-transparent px-4 pb-2.5 pt-7 text-white">
             <p className="font-cute text-[22px] leading-tight">도유 상담실</p>
             <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해요</p>
             <p className="mt-1 text-[10.5px] text-white/75">🔒 {cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
           </div>
-          {/* 5명 모두 가리지 않도록 그림은 글씨 아래에 전체 폭으로 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/counselors/group.webp" alt="" className="block h-auto w-full" />
         </div>
       </header>
 
