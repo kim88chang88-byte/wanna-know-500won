@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CONTACT_EMAILS, LEGAL_EFFECTIVE_DATE } from "@/lib/siteInfo";
+import BusinessInfo from "./BusinessInfo";
 
 export function H2({ children }: { children: ReactNode }) {
   return <h2 className="font-serifKr font-bold text-lg text-hanok-ink mt-8 mb-2">{children}</h2>;
@@ -30,6 +31,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
       <h1 className="font-serifKr font-black text-2xl text-hanok-ink mt-3">{title}</h1>
       <p className="text-xs text-hanok-muted mt-1">시행일: {LEGAL_EFFECTIVE_DATE}</p>
       {children}
+      <BusinessInfo className="mt-10 border-t border-hanok-line pt-4" />
     </main>
   );
 }
