@@ -2,6 +2,7 @@ import Link from "next/link";
 import HideOnScrollHeader from "./HideOnScrollHeader";
 import type React from "react";
 import { SERVICE_NAME } from "@/lib/siteInfo";
+import BusinessInfo from "@/components/legal/BusinessInfo";
 import type { AuthUser } from "./useAuth";
 import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
@@ -374,6 +375,7 @@ export function Footer() {
             환불 안내
           </Link>
         </div>
+        <BusinessInfo className="mt-2 max-w-[30rem] lg:max-w-3xl" />
         <div className="text-[11px] text-hanok-muted mt-1">
           © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {SERVICE_NAME}. All rights reserved.
         </div>

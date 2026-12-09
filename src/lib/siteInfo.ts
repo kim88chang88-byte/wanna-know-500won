@@ -14,3 +14,34 @@ export const LEGAL_REVISIONS = [
 ] as const;
 /** 동의 문구가 바뀌면 올려요. profiles / concern_logs 에 동의 당시 버전이 함께 남아요. */
 export const CONSENT_VERSION = "2026-11-22";
+
+/**
+ * 전자상거래법에 따라 사이트에 항상 보여줘야 하는 사업자 정보예요. (사업자등록증 기준)
+ * 바뀌면 여기만 고치면 푸터와 약관·환불 안내에 모두 반영돼요.
+ * - mailOrderNo: 통신판매업 신고를 마치면 신고번호로 바꿔요. 비어 있으면 "신고 준비 중"으로 보여요.
+ * - phone: 고객센터 전화번호가 정해지면 넣어요. 비어 있으면 표시하지 않아요.
+ * - 사업장 주소가 바뀌면(이사 등) 사업자등록 정정과 함께 여기도 고쳐요.
+ */
+export const BUSINESS_INFO = {
+  tradeName: "이르름",
+  representative: "신주영",
+  registrationNo: "328-33-01808",
+  mailOrderNo: "",
+  address: "서울특별시 강남구 일원로14길 25, 101동 609호",
+  phone: "",
+  hosting: "Vercel Inc.",
+} as const;
+
+/** 사업자 정보를 "이름: 값" 목록으로 만들어요. (푸터·약관·환불 안내에서 같이 써요) */
+export function businessInfoLines(info: { tradeName: string; representative: string; registrationNo: string; mailOrderNo: string; address: string; phone: string; hosting: string } = BUSINESS_INFO, email: string = CONTACT_EMAILS[0]): Array<[string, string]> {
+  const lines: Array<[string, string]> = [
+    ["상호", info.tradeName],
+    ["대표자", info.representative],
+    ["사업자등록번호", info.registrationNo],
+    ["통신판매업 신고번호", info.mailOrderNo || "신고 준비 중"],
+    ["사업장 주소", info.address],
+  ];
+  if (info.phone) lines.push(["전화", info.phone]);
+  lines.push(["이메일", email], ["호스팅 서비스 제공", info.hosting]);
+  return lines;
+}
