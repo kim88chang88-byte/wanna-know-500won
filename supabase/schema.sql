@@ -392,6 +392,44 @@ begin
 end;
 $$;
 
+-- 토스 결제 취소(환불) 시 조약돌 회수: 주문 번호(p_order) 하나당 한 번만. (12-09)
+-- 그 주문으로 지급된 조약돌(kind toss_pay, ref = 주문 번호 / 주문번호_1 ...)을 합쳐서, 지금 남은 만큼만 빼요. 잔액은 0 아래로 안 내려가요.
+-- 돌려주는 값: 그 주문으로 지급됐던 총 개수와 실제로 뺀 개수를 "총개수*1000+뺀개수" 로 합친 정수. 이미 처리했거나 그 주문의 지급 기록이 없으면 -1.
+create unique index if not exists coin_log_toss_revoke_once on public.coin_log (user_id, kind, ref) where kind = 'toss_revoke';
+create or replace function public.coin_revoke_order(p_order text)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid text;
+  total int;
+  old_bal int;
+  taken int;
+  n int;
+begin
+  select user_id into uid from public.coin_log
+    where kind = 'toss_pay' and delta > 0 and (ref = left(p_order, 80) or ref like left(p_order, 70) || '\_%')
+    limit 1;
+  if uid is null then
+    return -1;
+  end if;
+  select coalesce(sum(delta), 0) into total from public.coin_log
+    where user_id = uid and kind = 'toss_pay' and delta > 0 and (ref = left(p_order, 80) or ref like left(p_order, 70) || '\_%');
+  select balance into old_bal from public.user_coins where user_id = uid for update;
+  taken := least(coalesce(old_bal, 0), total);
+  insert into public.coin_log (user_id, kind, ref, delta) values (uid, 'toss_revoke', left(p_order, 80), -taken)
+    on conflict (user_id, kind, ref) where kind = 'toss_revoke' do nothing;
+  get diagnostics n = row_count;
+  if n = 0 then
+    return -1;
+  end if;
+  update public.user_coins set balance = balance - taken, updated_at = now() where user_id = uid;
+  return total * 1000 + taken;
+end;
+$$;
+
 -- 오늘 무료 뽑기 자리 잡기: 사람별로 잠가서 세고, 한도(p_limit, 비우면 한도 없음)가 차 있으면 -1, 아니면 기록을 남기고 그 번호를 돌려줘요.
 create or replace function public.draw_take(p_user text, p_day date, p_topic text, p_limit int)
 returns bigint
@@ -425,6 +463,8 @@ $$;
 
 revoke all on function public.coin_spend_n(text, int, text) from public, anon, authenticated;
 grant execute on function public.coin_spend_n(text, int, text) to service_role;
+revoke all on function public.coin_revoke_order(text) from public, anon, authenticated;
+grant execute on function public.coin_revoke_order(text) to service_role;
 revoke all on function public.coin_refund(text, text) from public, anon, authenticated;
 grant execute on function public.coin_refund(text, text) to service_role;
 revoke all on function public.draw_take(text, date, text, int) from public, anon, authenticated;

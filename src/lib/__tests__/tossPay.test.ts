@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmPayment, customerKeyFor, grantChunks, grantRef, newOrderId, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig } from "../tossPay";
+import { canceledEventFrom, paymentCanceled, confirmPayment, customerKeyFor, grantChunks, grantRef, newOrderId, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig } from "../tossPay";
 
 const OK_ENV = { TOSS_PAYMENTS_ENABLED: "true", NEXT_PUBLIC_TOSS_CLIENT_KEY: "test_ck_x", TOSS_PAYMENTS_SECRET_KEY: "test_sk_x" };
 
@@ -65,5 +65,28 @@ describe("승인 결과 확인", () => {
     const f = (async () => new Response(JSON.stringify({ code: "ALREADY_PROCESSED_PAYMENT", message: "이미 처리됨" }), { status: 400 })) as unknown as typeof fetch;
     const r = await confirmPayment(f, "k", { paymentKey: "pk", orderId: id, amount: 3000 });
     expect(r).toEqual({ ok: false, code: "ALREADY_PROCESSED_PAYMENT", message: "이미 처리됨", status: 400 });
+  });
+});
+
+describe("웹훅: 결제 취소 알림", () => {
+  const orderId = `pack2_${"a".repeat(32)}`;
+  const ev = (over: Record<string, unknown> = {}) => ({ eventType: "PAYMENT_STATUS_CHANGED", data: { status: "CANCELED", orderId, paymentKey: "pk_123", ...over } });
+  it("전체 취소 알림만 골라요", () => {
+    expect(canceledEventFrom(ev())).toEqual({ orderId, paymentKey: "pk_123" });
+    expect(canceledEventFrom(ev({ status: "PARTIAL_CANCELED" }))).toBeNull();
+    expect(canceledEventFrom(ev({ status: "DONE" }))).toBeNull();
+    expect(canceledEventFrom({ eventType: "DEPOSIT_CALLBACK", data: ev().data })).toBeNull();
+  });
+  it("우리 주문 번호 형식이 아니거나 결제 키가 이상하면 무시해요", () => {
+    expect(canceledEventFrom(ev({ orderId: "other_1" }))).toBeNull();
+    expect(canceledEventFrom(ev({ paymentKey: "bad key!" }))).toBeNull();
+    expect(canceledEventFrom(null)).toBeNull();
+    expect(canceledEventFrom("x")).toBeNull();
+  });
+  it("다시 조회한 결제가 이 주문의 전체 취소일 때만 회수해요", () => {
+    expect(paymentCanceled({ status: "CANCELED", orderId }, orderId)).toBe(true);
+    expect(paymentCanceled({ status: "DONE", orderId }, orderId)).toBe(false);
+    expect(paymentCanceled({ status: "CANCELED", orderId: "x" }, orderId)).toBe(false);
+    expect(paymentCanceled(null, orderId)).toBe(false);
   });
 });

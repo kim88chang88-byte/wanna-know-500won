@@ -403,6 +403,14 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return typeof n === "number" && Number.isInteger(n) ? n : -1;
     },
 
+    /** 토스 결제 취소 시 그 주문으로 지급한 조약돌을 한 번만 회수해요. 처리했으면 {granted, taken}, 이미 처리했거나 기록이 없으면 null. DB 함수(coin_revoke_order) */
+    async revokeOrderCoins(orderId: string): Promise<{ granted: number; taken: number } | null> {
+      const res = await call("rpc/coin_revoke_order", { method: "POST", headers: headers(), body: JSON.stringify({ p_order: orderId.slice(0, 80) }) });
+      const n = await res.json().catch(() => -1);
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 0) return null;
+      return { granted: Math.floor(n / 1000), taken: n % 1000 };
+    },
+
     /** 오늘 뽑기 자리를 잡고 기록 번호를 돌려줘요. 한도(limit)가 차 있으면 -1, limit 이 null 이면 한도 없이 기록만. DB 함수(draw_take) */
     async takeDraw(userId: string, topic: string, limit: number | null, now: Date = new Date()): Promise<number> {
       const res = await call("rpc/draw_take", { method: "POST", headers: headers(), body: JSON.stringify({ p_user: safeId(userId), p_day: kstDay(now), p_topic: topic.slice(0, 40), p_limit: limit }) });

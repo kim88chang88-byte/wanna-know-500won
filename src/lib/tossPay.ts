@@ -107,3 +107,21 @@ export async function fetchPayment(fetchImpl: typeof fetch, secretKey: string, p
   const res = await fetchImpl(`${TOSS_API}/${encodeURIComponent(paymentKey)}`, { method: "GET", headers: { Authorization: basicAuth(secretKey) } });
   return parse(res);
 }
+
+/**
+ * 웹훅 본문에서 "전체 취소된 결제"만 골라 주문 번호와 결제 키를 꺼내요. 그 밖의 알림은 null.
+ * 웹훅은 서명이 없어서 이 값을 그대로 믿지 않고, 꼭 토스에 다시 조회해서(verifyCanceled) 확인해요.
+ */
+export function canceledEventFrom(body: unknown): { orderId: string; paymentKey: string } | null {
+  const b = body as { eventType?: unknown; data?: { status?: unknown; orderId?: unknown; paymentKey?: unknown } } | null;
+  if (!b || b.eventType !== "PAYMENT_STATUS_CHANGED" || !b.data || b.data.status !== "CANCELED") return null;
+  const { orderId, paymentKey } = b.data;
+  if (productFromOrderId(orderId) === null || typeof orderId !== "string") return null;
+  if (typeof paymentKey !== "string" || !/^[A-Za-z0-9_-]{1,200}$/.test(paymentKey)) return null;
+  return { orderId, paymentKey };
+}
+
+/** 다시 조회한 결제가 "이 주문 · 전체 취소 완료"인지 확인해요. (일부 취소 PARTIAL_CANCELED 는 자동 회수하지 않아요) */
+export function paymentCanceled(payment: TossPayment | null, orderId: string): boolean {
+  return !!payment && payment.status === "CANCELED" && payment.orderId === orderId;
+}
