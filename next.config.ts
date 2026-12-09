@@ -20,6 +20,13 @@ const CSP = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+// 토스페이먼츠 결제 테스트 화면(/pay/toss)에서만 토스 스크립트·통신·결제창을 허용해요. 다른 화면의 정책은 그대로예요.
+const TOSS = "https://*.tosspayments.com";
+const TOSS_CSP = CSP.replace("script-src 'self'", `script-src 'self' ${TOSS}`)
+  .replace("connect-src 'self'", `connect-src 'self' ${TOSS}`)
+  .replace("form-action 'self'", `form-action 'self' ${TOSS}`)
+  .replace("object-src 'none'", `object-src 'none'; frame-src ${TOSS}`);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // 이 배포를 빌드한 시각 (관리자 점검 화면의 "배포 버전" 표시용)
@@ -37,6 +44,11 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      // 같은 헤더 이름이면 뒤에 오는 것이 이겨요. 그래서 토스 화면용은 맨 뒤에 둬요.
+      {
+        source: "/pay/toss/:path*",
+        headers: [{ key: "Content-Security-Policy", value: TOSS_CSP }],
       },
     ];
   },
