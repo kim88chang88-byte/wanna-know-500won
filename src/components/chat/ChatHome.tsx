@@ -201,11 +201,11 @@ export default function ChatHome() {
         <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </Link>
-        <div className="relative mt-1 h-[112px] overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
+        <div className="relative mt-1 overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/counselors/group.webp" alt="" className="absolute inset-y-0 right-0 h-full w-[92%] object-cover object-center" />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#2a1a0e]/95 from-30% via-[#2a1a0e]/55 to-transparent" />
-          <div className="relative flex h-full flex-col justify-center px-4 text-white">
+          <img src="/images/counselors/group.webp" alt="" className="block h-auto w-full" />
+          {/* 5명 얼굴은 그대로 두고, 글씨는 아래 나무 탁자 쪽에만 어둡게 깔아 가독성 확보 */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2a1a0e]/95 from-20% to-transparent px-4 pb-2.5 pt-7 text-white">
             <p className="font-cute text-[22px] leading-tight">도유 상담실</p>
             <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해요</p>
             <p className="mt-1 text-[10.5px] text-white/75">🔒 {cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
