@@ -175,7 +175,7 @@ export default function PrivacyPage() {
       </ul>
 
       <p className="mt-3 font-bold text-hanok-ink">관계 법령에 따라 보관하는 정보 (유료 결제가 시작된 뒤 적용)</p>
-      <p className="mt-1">현재는 베타 기간으로 결제가 없어 아래 정보를 보관하지 않아. 결제가 시작되면 법령이 정한 기간 동안 다른 정보와 분리해 보관하고, 그 목적으로만 쓰며, 기간이 끝나면 지체 없이 파기해.</p>
+      <p className="mt-1">현재는 베타 기간으로 실제 결제가 없어 아래 정보를 보관하지 않아. 유료 결제(결제는 결제대행사 토스페이먼츠가 처리해)가 시작되면 법령이 정한 기간 동안 다른 정보와 분리해 보관하고, 그 목적으로만 쓰며, 기간이 끝나면 지체 없이 파기해.</p>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-xs border border-hanok-line/70">
           <thead className="bg-hanok-sand text-left">
