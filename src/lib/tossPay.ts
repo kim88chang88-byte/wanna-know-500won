@@ -1,5 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import { DEMO_COINS, parseDemoProduct, type DemoProduct } from "@/lib/demoBuy";
+import { DEMO_COINS, parseDemoProduct, type DemoProduct as BetaProduct } from "@/lib/demoBuy";
+
+/** 토스 결제 상품. 베타 체험 상품에 더해 "조약돌 1개(500원)" 맛보기 상품이 있어요. */
+export type DemoProduct = BetaProduct | "pack1";
+export function parseTossProduct(v: unknown): DemoProduct | null {
+  return v === "pack1" ? "pack1" : parseDemoProduct(v);
+}
 
 /*
  * 토스페이먼츠 결제 연동(테스트 단계)에서 쓰는 순수 함수 모음이에요.
@@ -13,8 +19,9 @@ export const TOSS_API = "https://api.tosspayments.com/v1/payments";
 const MAX_GRANT = 10;
 
 /** 상품별 판매 가격(원). PurchaseModal 의 가격표와 같아야 해요. */
-export const PAY_PRICES: Record<DemoProduct, number> = { pack2: 1000, pack7: 3000, pack22: 9000 };
+export const PAY_PRICES: Record<DemoProduct, number> = { pack1: 500, pack2: 1000, pack7: 3000, pack22: 9000 };
 export const PAY_NAMES: Record<DemoProduct, string> = {
+  pack1: "조약돌 1개",
   pack2: "조약돌 2개",
   pack7: "진주 1개 + 보너스 조약돌 1개",
   pack22: "진주 3개 + 보너스 조약돌 4개",
@@ -39,12 +46,12 @@ export function newOrderId(product: DemoProduct, rand: string = randomUUID().rep
   return `${product}_${rand}`;
 }
 
-const ORDER_RE = /^(pack2|pack7|pack22)_[0-9a-f]{32}$/;
+const ORDER_RE = /^(pack1|pack2|pack7|pack22)_[0-9a-f]{32}$/;
 
 /** 주문 번호에서 상품을 꺼내요. 형식이 다르면 null. */
 export function productFromOrderId(orderId: unknown): DemoProduct | null {
   if (typeof orderId !== "string" || !ORDER_RE.test(orderId)) return null;
-  return parseDemoProduct(orderId.split("_")[0]);
+  return parseTossProduct(orderId.split("_")[0]);
 }
 
 /** 토스에 넘기는 회원 식별 값. 회원 번호를 그대로 쓰지 않고 해시해서 써요. */
@@ -65,7 +72,7 @@ export function grantRef(orderId: string, index: number): string {
 }
 
 export function coinsFor(product: DemoProduct): number {
-  return DEMO_COINS[product];
+  return product === "pack1" ? 1 : DEMO_COINS[product];
 }
 
 export interface TossPayment {
