@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
-import { parseDemoProduct } from "@/lib/demoBuy";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
-import { customerKeyFor, newOrderId, PAY_NAMES, PAY_PRICES, tossConfig } from "@/lib/tossPay";
+import { customerKeyFor, newOrderId, PAY_NAMES, parseTossProduct, PAY_PRICES, tossConfig } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
 
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
   if (!session) return NextResponse.json({ error: "login" }, { status: 401, headers });
 
   const body = (await request.json().catch(() => null)) as { product?: unknown } | null;
-  const product = parseDemoProduct(body?.product);
+  const product = parseTossProduct(body?.product);
   if (!product) return NextResponse.json({ error: "bad" }, { status: 400, headers });
 
   return NextResponse.json(

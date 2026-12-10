@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canceledEventFrom, paymentCanceled, confirmPayment, customerKeyFor, grantChunks, grantRef, newOrderId, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig } from "../tossPay";
+import { coinsFor, canceledEventFrom, paymentCanceled, confirmPayment, customerKeyFor, grantChunks, grantRef, newOrderId, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig } from "../tossPay";
 
 const OK_ENV = { TOSS_PAYMENTS_ENABLED: "true", NEXT_PUBLIC_TOSS_CLIENT_KEY: "test_ck_x", TOSS_PAYMENTS_SECRET_KEY: "test_sk_x" };
 
@@ -15,7 +15,7 @@ describe("토스페이먼츠 설정", () => {
 
 describe("주문 번호", () => {
   it("상품을 담고 있고 다시 꺼낼 수 있어요", () => {
-    for (const p of ["pack2", "pack7", "pack22"] as const) {
+    for (const p of ["pack1", "pack2", "pack7", "pack22"] as const) {
       const id = newOrderId(p);
       expect(id).toMatch(/^[A-Za-z0-9_-]{6,64}$/);
       expect(productFromOrderId(id)).toBe(p);
@@ -88,5 +88,16 @@ describe("웹훅: 결제 취소 알림", () => {
     expect(paymentCanceled({ status: "DONE", orderId }, orderId)).toBe(false);
     expect(paymentCanceled({ status: "CANCELED", orderId: "x" }, orderId)).toBe(false);
     expect(paymentCanceled(null, orderId)).toBe(false);
+  });
+});
+
+describe("조약돌 1개(500원) 상품", () => {
+  it("가격 500원, 조약돌 1개로 지급돼요", () => {
+    expect(PAY_PRICES.pack1).toBe(500);
+    expect(coinsFor("pack1")).toBe(1);
+    const id = newOrderId("pack1");
+    expect(productFromOrderId(id)).toBe("pack1");
+    expect(paymentMatches({ status: "DONE", orderId: id, totalAmount: 500, currency: "KRW" }, id, "pack1")).toBe(true);
+    expect(paymentMatches({ status: "DONE", orderId: id, totalAmount: 1000 }, id, "pack1")).toBe(false);
   });
 });
