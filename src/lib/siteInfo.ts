@@ -27,8 +27,8 @@ export const BUSINESS_INFO = {
   representative: "신주영",
   registrationNo: "328-33-01808",
   mailOrderNo: "",
-  address: "서울특별시 강남구 일원로14길 25",
-  phone: "",
+  address: "서울특별시 강남구 일원로14길 25, 101동 609호",
+  phone: "010-9444-0516",
   hosting: "Vercel Inc.",
 } as const;
 
