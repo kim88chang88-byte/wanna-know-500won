@@ -6,11 +6,11 @@
 export const DEMO_KIND = "demo_buy";
 export const DEMO_MONTH_CAP = 3;
 
-export type DemoProduct = "pack2" | "pack7" | "pack22";
+export type DemoProduct = "pack1" | "pack2" | "pack7" | "pack22";
 
 /** 상품별로 들어오는 조약돌 수 (11-08 개편: 1,000원=2개, 3,000원=6개+보너스 1개=7개, 9,000원=18개+보너스 4개=22개) */
-export const DEMO_COINS: Record<DemoProduct, number> = { pack2: 2, pack7: 7, pack22: 22 };
+export const DEMO_COINS: Record<DemoProduct, number> = { pack1: 1, pack2: 2, pack7: 7, pack22: 22 };
 
 export function parseDemoProduct(v: unknown): DemoProduct | null {
-  return v === "pack2" || v === "pack7" || v === "pack22" ? v : null;
+  return v === "pack1" || v === "pack2" || v === "pack7" || v === "pack22" ? v : null;
 }

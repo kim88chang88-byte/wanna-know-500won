@@ -11,7 +11,7 @@ import { pebbleText } from "@/lib/currency";
  * 모든 단계에 "베타 체험 · 실제 결제 없음"을 적어서, 진짜로 결제된 것처럼 보이지 않게 해요.
  * 한도(3번)를 다 쓰면 "오픈 알림 받기"로 이어지고, 알림 신청은 이름·연락처 없이 "눌렀다"는 사실만 익명으로 세요.
  */
-export type ProductId = "pack2" | "pack7" | "pack22";
+export type ProductId = "pack1" | "pack2" | "pack7" | "pack22";
 
 interface Product {
   id: ProductId;
@@ -25,6 +25,7 @@ interface Product {
 }
 
 export const PRODUCTS: Product[] = [
+  { id: "pack1", name: "조약돌 1개", price: 500, line: "", use: "일반 풀이 1회 (또는 상담실 질문 5번)" },
   { id: "pack2", name: "조약돌 2개", price: 1000, line: "", use: "일반 풀이 2회 · 궁합 1회 (또는 상담실 질문 10번)" },
   { id: "pack7", name: "진주 1개", price: 3000, line: "", bonus: "+ 보너스 조약돌 1개", use: "조약돌 7개 분량 · 일반 풀이 7회 또는 궁합 3회 + 풀이 1회", hot: true },
   { id: "pack22", name: "진주 3개", price: 9000, line: "", bonus: "+ 보너스 조약돌 4개", use: "조약돌 22개 분량 · 프리미엄 종합 사주 1회(진주 3개 + 조약돌 1개) + 조약돌 3개", best: true },
@@ -94,7 +95,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                   className={`flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-3.5 text-left ${sel === p.id ? "bg-hanok-sand shadow-[inset_3px_0_0_#7c3aed]" : "bg-hanok-cream"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.id === "pack2" ? "/images/pack-pebble2.webp" : p.id === "pack7" ? "/images/pack-pearl1.webp" : "/images/pack-pearl3.webp"} alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 object-contain drop-shadow-sm" />
+                  <img src={p.id === "pack1" || p.id === "pack2" ? "/images/pack-pebble2.webp" : p.id === "pack7" ? "/images/pack-pearl1.webp" : "/images/pack-pearl3.webp"} alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 object-contain drop-shadow-sm" />
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-1.5 text-[15px] font-extrabold text-hanok-ink">
                       {p.name}

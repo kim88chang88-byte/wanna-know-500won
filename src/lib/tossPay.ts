@@ -1,11 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { DEMO_COINS, parseDemoProduct, type DemoProduct as BetaProduct } from "@/lib/demoBuy";
+import { DEMO_COINS, parseDemoProduct, type DemoProduct } from "@/lib/demoBuy";
 
-/** 토스 결제 상품. 베타 체험 상품에 더해 "조약돌 1개(500원)" 맛보기 상품이 있어요. */
-export type DemoProduct = BetaProduct | "pack1";
-export function parseTossProduct(v: unknown): DemoProduct | null {
-  return v === "pack1" ? "pack1" : parseDemoProduct(v);
-}
+export const parseTossProduct = parseDemoProduct;
 
 /*
  * 토스페이먼츠 결제 연동(테스트 단계)에서 쓰는 순수 함수 모음이에요.
@@ -72,7 +68,7 @@ export function grantRef(orderId: string, index: number): string {
 }
 
 export function coinsFor(product: DemoProduct): number {
-  return product === "pack1" ? 1 : DEMO_COINS[product];
+  return DEMO_COINS[product];
 }
 
 export interface TossPayment {
