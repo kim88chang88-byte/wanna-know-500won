@@ -344,10 +344,10 @@ export default function VaultApp() {
   );
 }
 
-/** 폴더 타일의 동그란 얼굴 그림 */
-function FolderFace({ face }: { face: { src: string; pos: string; zoom: number } }) {
+/** 폴더의 동그란 얼굴 그림 (폴더 타일·풀이 카드에서 같이 써요) */
+function FolderFace({ face, size = 66 }: { face: { src: string; pos: string; zoom: number }; size?: number }) {
   return (
-    <span aria-hidden="true" className="mx-auto mb-1 block h-[66px] w-[66px] overflow-hidden rounded-full border border-[#f0dcae]">
+    <span aria-hidden="true" className={`block shrink-0 overflow-hidden rounded-full border border-[#f0dcae] ${size === 66 ? "mx-auto mb-1" : ""}`} style={{ width: size, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={face.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: face.pos, transform: `scale(${face.zoom})`, transformOrigin: face.pos }} />
     </span>
@@ -362,17 +362,22 @@ function RowCard({ it, opening, onOpen, dateTitle }: { it: Row; opening: string 
         type="button"
         onClick={() => void onOpen(it.id)}
         disabled={opening === it.id}
-        className="w-full rounded-[18px] border-[3px] bg-[#fffdf6] px-3.5 py-3 text-left transition-transform active:translate-y-0.5 disabled:opacity-60"
-        style={{ borderColor: f.color, boxShadow: `0 3px 0 ${f.color}` }}
+        className="flex w-full items-center gap-3 rounded-[18px] border border-[#f0dcae] bg-[#fffdf6] px-3.5 py-3 text-left shadow-[0_2px_8px_rgba(120,80,20,0.08)] transition-transform active:translate-y-0.5 disabled:opacity-60"
       >
-        <span className="flex items-center justify-between gap-2">
-          <span className="font-cute text-base text-hanok-ink">{dateTitle ? shortDay(it.created_at) : stripDate(it.title)}</span>
-          <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold text-white" style={{ background: f.color }}>
-            {f.emoji} {stripDate(it.title)}
+        <FolderFace face={f.face} size={44} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center justify-between gap-2">
+            <span className="font-cute text-base text-hanok-ink">{dateTitle ? shortDay(it.created_at) : stripDate(it.title)}</span>
+            <span
+              className="shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-extrabold"
+              style={{ color: f.color, background: `color-mix(in srgb, ${f.color} 13%, #fff)`, borderColor: `color-mix(in srgb, ${f.color} 35%, #fff)` }}
+            >
+              {f.emoji} {stripDate(it.title)}
+            </span>
           </span>
+          {it.summary && <span className="mt-1 block text-xs leading-relaxed text-hanok-text line-clamp-2">{it.summary}</span>}
+          {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{shortDay(it.created_at)}</span>}
         </span>
-        {it.summary && <span className="mt-1 block text-xs leading-relaxed text-hanok-text line-clamp-2">{it.summary}</span>}
-        {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{shortDay(it.created_at)}</span>}
       </button>
     </li>
   );
