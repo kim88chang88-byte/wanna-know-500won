@@ -13,7 +13,7 @@ export default function RefundPage() {
   return (
     <LegalPage title="환불 안내">
       <p className="mt-4">
-        조약돌은 신용·체크카드와 간편결제(카카오페이·토스페이·네이버페이 등, 토스페이먼츠)로 구매할 수 있어. 구매한 조약돌은 결제가 끝나는 즉시 내 지갑에 들어와. 일부 기간에는 실제 결제 없이 조약돌을 받아 보는 베타 체험도 함께 운영해.
+        조약돌은 신용·체크카드와 간편결제(카카오페이·토스페이·네이버페이 등, 토스페이먼츠)로 구매할 수 있어. 구매한 조약돌은 결제가 끝나는 즉시 내 지갑에 들어와. 일부 기간에는 실제 결제 없이 조약돌을 받아 보는 구매 체험도 함께 운영해.
       </p>
       <p className="mt-3 rounded-xl border border-hanok-line bg-hanok-sand px-4 py-3 font-semibold text-hanok-ink">
         사용하지 않은 조약돌은 구매 후 7일 이내에 환불을 요청할 수 있어.

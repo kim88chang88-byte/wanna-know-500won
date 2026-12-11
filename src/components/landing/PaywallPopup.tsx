@@ -54,7 +54,7 @@ export default function PaywallPopup({ info, onClose, onCharge }: { info: Paywal
             조약돌 충전하기
           </button>
         </div>
-        <p className="mt-2.5 text-[10.5px] text-hanok-muted">* 베타 기간이라 실제 결제는 발생하지 않아.</p>
+        <p className="mt-2.5 text-[10.5px] text-hanok-muted">* 체험 구매라 실제 결제는 발생하지 않아.</p>
       </div>
     </div>
   );

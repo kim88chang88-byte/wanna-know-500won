@@ -6,9 +6,9 @@ import { DEMO_COINS, DEMO_MONTH_CAP } from "@/lib/demoBuy";
 import { pebbleText } from "@/lib/currency";
 
 /*
- * 도리 메뉴판(구매 화면). 지금은 결제창이 없어서 "베타 구매 체험"으로 이어져요.
+ * 도리 메뉴판(구매 화면). 지금은 결제창이 없어서 "체험 구매"으로 이어져요.
  * 체험은 실제로 결제되지 않고, 상품에 맞는 조약돌만 들어와요. (한 계정 한 달 3번)
- * 모든 단계에 "베타 체험 · 실제 결제 없음"을 적어서, 진짜로 결제된 것처럼 보이지 않게 해요.
+ * 모든 단계에 "체험 구매 · 실제 결제 없음"을 적어서, 진짜로 결제된 것처럼 보이지 않게 해요.
  * 한도(3번)를 다 쓰면 "오픈 알림 받기"로 이어지고, 알림 신청은 이름·연락처 없이 "눌렀다"는 사실만 익명으로 세요.
  */
 export type ProductId = "pack1" | "pack2" | "pack7" | "pack22";
@@ -32,7 +32,7 @@ export const PRODUCTS: Product[] = [
 ];
 
 const DemoNote = ({ className = "" }: { className?: string }) => (
-  <p data-testid="demo-note" className={`rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-xs font-bold leading-relaxed text-orange-800 ${className}`}>🧪 베타 체험 · 실제 결제는 없어</p>
+  <p data-testid="demo-note" className={`rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-xs font-bold leading-relaxed text-orange-800 ${className}`}>🧪 체험 구매 · 실제 결제는 없어</p>
 );
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
@@ -82,7 +82,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
-            <p className="border-b border-orange-200 bg-orange-50 px-4 py-2 text-center text-xs font-bold text-orange-800">🧪 베타 체험 · 실제 결제는 없어</p>
+            <p className="border-b border-orange-200 bg-orange-50 px-4 py-2 text-center text-xs font-bold text-orange-800">🧪 체험 구매 · 실제 결제는 없어</p>
             <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
@@ -144,7 +144,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
           <div className="space-y-3 p-5">
             <h2 className="text-base font-extrabold text-hanok-ink">체험 결제 확인</h2>
             <DemoNote />
-            <p className="text-sm leading-relaxed text-hanok-text">돈이 나가지 않고, 카드·계좌 정보도 받지 않아. 구매 흐름을 미리 써 보는 베타 체험이야.</p>
+            <p className="text-sm leading-relaxed text-hanok-text">돈이 나가지 않고, 카드·계좌 정보도 받지 않아. 구매 흐름을 미리 써 보는 체험이야.</p>
             <dl className="space-y-2 text-[13px]">
               <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">상품</dt><dd className="font-bold">{picked.name}</dd></div>
               <div className="flex justify-between border-t border-slate-100 pt-2"><dt className="text-hanok-muted">받게 되는 것</dt><dd className="font-bold">{pebbleText(DEMO_COINS[picked.id])}</dd></div>
@@ -162,7 +162,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
           <div className="space-y-3 p-5">
             <h2 className="text-base font-extrabold text-hanok-ink">구매 완료 (체험)</h2>
             <p className="text-center text-xl font-black text-hanok-ink">🎉 {pebbleText(gotCoins)} 분량이 들어왔어</p>
-            <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-center text-sm font-bold text-emerald-700">베타 체험으로 받은 조약돌이야. 실제 결제는 없었어.</p>
+            <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-center text-sm font-bold text-emerald-700">체험 구매로 받은 조약돌이야. 실제 결제는 없었어.</p>
             <DemoNote />
             {balance > 0 && <p className="text-center text-[13px] text-hanok-text">내 잔액 <b>{pebbleText(balance)}</b> · 풀이 뽑기나 상담실 질문에 쓸 수 있어</p>}
             <button type="button" data-testid={onContinue ? "pay-continue" : undefined} onClick={onContinue ?? onClose} className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink">
