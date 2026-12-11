@@ -7,20 +7,22 @@ export interface FolderMeta {
   name: string;
   emoji: string;
   color: string;
+  /** 폴더 타일에 보여 줄 동그란 얼굴 그림 (랜딩 카드 그림에서 얼굴 부분을 확대해요) */
+  face: { src: string; pos: string; zoom: number };
 }
 
 export const FOLDERS: FolderMeta[] = [
-  { key: "study", name: "2027 신년운", emoji: "🎍", color: "#d97a1e" },
-  { key: "general", name: "종합운", emoji: "🔮", color: "#a8641a" },
-  { key: "love", name: "연애운", emoji: "💗", color: "#e0587a" },
-  { key: "marriage", name: "결혼운", emoji: "💍", color: "#d6577a" },
-  { key: "money", name: "재물운", emoji: "💰", color: "#c9961a" },
-  { key: "success", name: "성공운", emoji: "🏆", color: "#6a5acd" },
-  { key: "health", name: "건강운", emoji: "🌿", color: "#2f9e6e" },
-  { key: "compat", name: "둘의 궁합", emoji: "💞", color: "#c2569a" },
+  { key: "study", name: "2027 신년운", emoji: "🎍", color: "#d97a1e", face: { src: "/images/scene-dori.webp", pos: "50% 38%", zoom: 1.9 } },
+  { key: "general", name: "종합운", emoji: "🔮", color: "#a8641a", face: { src: "/images/counselors/mood/dori-explain.webp", pos: "50% 40%", zoom: 1.1 } },
+  { key: "love", name: "연애운", emoji: "💗", color: "#e0587a", face: { src: "/images/scene-panda.webp", pos: "50% 45%", zoom: 1.8 } },
+  { key: "marriage", name: "결혼운", emoji: "💍", color: "#d6577a", face: { src: "/images/counselors/mood/panda-cheer.webp", pos: "50% 40%", zoom: 1.1 } },
+  { key: "money", name: "재물운", emoji: "💰", color: "#c9961a", face: { src: "/images/scene-rabbit.webp", pos: "50% 38%", zoom: 1.9 } },
+  { key: "success", name: "성공운", emoji: "🏆", color: "#6a5acd", face: { src: "/images/scene-dragon.webp", pos: "47% 22%", zoom: 2.1 } },
+  { key: "health", name: "건강운", emoji: "🌿", color: "#2f9e6e", face: { src: "/images/scene-fox.webp", pos: "50% 30%", zoom: 2.0 } },
+  { key: "compat", name: "둘의 궁합", emoji: "💞", color: "#c2569a", face: { src: "/images/scene-pair.webp", pos: "50% 40%", zoom: 1.5 } },
 ];
 
-export const ALL_FOLDER: FolderMeta = { key: "all", name: "전체", emoji: "🗂️", color: "#a8641a" };
+export const ALL_FOLDER: FolderMeta = { key: "all", name: "전체", emoji: "🗂️", color: "#a8641a", face: { src: "/images/counselors/group.webp", pos: "50% 40%", zoom: 1 } };
 
 export interface FolderRow {
   topic: string;
