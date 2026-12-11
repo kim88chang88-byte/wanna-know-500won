@@ -13,8 +13,45 @@ export default function RefundPage() {
   return (
     <LegalPage title="환불 안내">
       <p className="mt-4">
-        현재는 베타 테스트 기간이라 실제 결제 없이 체험으로만 제공하고 있어. 신용·체크카드와 간편결제(토스페이먼츠) 유료 결제는 준비가 끝나는 대로 시작하며, 아래는 유료 결제가 시작된 뒤 적용되는 기준이야.
+        조약돌은 신용·체크카드와 간편결제(카카오페이·토스페이·네이버페이 등, 토스페이먼츠)로 구매할 수 있어. 구매한 조약돌은 결제가 끝나는 즉시 내 지갑에 들어와. 일부 기간에는 실제 결제 없이 조약돌을 받아 보는 베타 체험도 함께 운영해.
       </p>
+      <p className="mt-3 rounded-xl border border-hanok-line bg-hanok-sand px-4 py-3 font-semibold text-hanok-ink">
+        사용하지 않은 조약돌은 구매 후 7일 이내에 환불을 요청할 수 있어.
+      </p>
+
+      <H2>상품 및 가격</H2>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-hanok-line text-hanok-muted">
+              <th className="py-1.5 pr-3 font-semibold">상품</th>
+              <th className="py-1.5 pr-3 font-semibold">가격</th>
+              <th className="py-1.5 font-semibold">받는 것</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ["조약돌 1개", "500원", "일반 풀이 1회 또는 상담실 질문 5번"],
+              ["조약돌 2개", "1,000원", "일반 풀이 2회 · 궁합 1회"],
+              ["진주 1개 + 보너스 조약돌 1개", "3,000원", "조약돌 7개 분량"],
+              ["진주 3개 + 보너스 조약돌 4개", "9,000원", "조약돌 22개 분량 (프리미엄 종합 사주 1회 가능)"],
+            ].map(([name, price, use]) => (
+              <tr key={name} className="border-b border-hanok-line/60">
+                <td className="py-1.5 pr-3 font-semibold text-hanok-ink">{name}</td>
+                <td className="py-1.5 pr-3 whitespace-nowrap">{price}</td>
+                <td className="py-1.5">{use}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <H2>서비스 제공 시기·기간</H2>
+      <ul className="list-disc pl-5 space-y-1">
+        <li>결제가 끝나면 조약돌이 즉시 지급돼.</li>
+        <li>구매한 조약돌은 구매일로부터 5년 동안 쓸 수 있어. (이용약관 제9조)</li>
+        <li>풀이 결과는 조약돌을 쓰는 즉시 화면에 제공해.</li>
+      </ul>
 
       <H2>1. 환불하는 경우</H2>
       <ul className="list-disc pl-5 space-y-1">
