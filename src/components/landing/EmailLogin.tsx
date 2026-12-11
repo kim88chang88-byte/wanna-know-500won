@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
  * 로그인에 성공하면 소셜 로그인과 똑같이 "/?login=success" 로 돌아가 로그인 상태를 새로 읽어요.
  */
 
-type Step = "email" | "code" | "nick";
+type Step = "email" | "code" | "nick" | "pw";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -19,6 +19,7 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [nick, setNick] = useState("");
+  const [pw, setPw] = useState("");
 
   // 재전송 대기 시간(초)을 1초씩 줄여요.
   useEffect(() => {
@@ -76,6 +77,30 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
         return;
       }
       setError(data?.error ?? "로그인에 실패했어. 잠시 뒤에 다시 시도해 줘.");
+    } catch {
+      setError("로그인에 실패했어. 잠시 뒤에 다시 시도해 줘.");
+    }
+    setBusy(false);
+  }
+
+  // 비밀번호로 로그인: 지금은 심사용으로 정해 둔 계정만 들어올 수 있어요. (서버가 한 계정만 허용)
+  async function loginWithPassword() {
+    const v = email.trim();
+    if (v.length < 4 || pw.length < 1) {
+      setError("이메일(아이디)과 비밀번호를 입력해 줘.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: v, password: pw }) });
+      if (res.ok) {
+        window.location.href = "/?login=success";
+        return;
+      }
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (res.status === 404) setError("비밀번호 로그인은 아직 열리지 않았어. 인증번호로 로그인해 줘.");
+      else setError(data?.error ?? "로그인에 실패했어. 잠시 뒤에 다시 시도해 줘.");
     } catch {
       setError("로그인에 실패했어. 잠시 뒤에 다시 시도해 줘.");
     }
@@ -148,7 +173,46 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
 
   return (
     <div data-testid="email-login-form" className="flex flex-col gap-2.5">
-      {step === "email" ? (
+      {step === "pw" ? (
+        <>
+          <p className="text-center text-sm font-extrabold text-hanok-ink">비밀번호로 로그인</p>
+          <label htmlFor="email-pw-id" className="text-xs font-bold text-hanok-text">
+            이메일(아이디)
+          </label>
+          <input
+            id="email-pw-id"
+            type="text"
+            autoComplete="username"
+            autoFocus
+            value={email}
+            maxLength={254}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError(null);
+            }}
+            className="w-full rounded-xl border-[1.5px] border-hanok-line px-3 py-2.5 text-sm"
+          />
+          <label htmlFor="email-pw-input" className="text-xs font-bold text-hanok-text">
+            비밀번호
+          </label>
+          <input
+            id="email-pw-input"
+            type="password"
+            autoComplete="current-password"
+            value={pw}
+            maxLength={200}
+            onChange={(e) => {
+              setPw(e.target.value);
+              setError(null);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && !busy && loginWithPassword()}
+            className="w-full rounded-xl border-[1.5px] border-hanok-line px-3 py-2.5 text-sm"
+          />
+          <button type="button" onClick={loginWithPassword} disabled={busy} className="w-full rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-2.5 text-xs font-bold text-hanok-ink disabled:opacity-50">
+            {busy ? "확인하는 중…" : "로그인하기"}
+          </button>
+        </>
+      ) : step === "email" ? (
         <>
           <p className="text-center text-sm font-extrabold text-hanok-ink">이메일로 로그인</p>
           <p className="text-center text-[11px] text-hanok-muted">가입 여부와 상관없이 이 주소로 바로 시작해.</p>
@@ -175,6 +239,17 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
             {busy ? "보내는 중…" : "인증번호 받기"}
           </button>
           <p className="text-center text-[11px] leading-relaxed text-hanok-muted">입력한 주소로 6자리 인증번호를 보내. 메일이 안 보이면 스팸함도 확인해 줘.</p>
+          <button
+            type="button"
+            data-testid="email-use-password"
+            onClick={() => {
+              setStep("pw");
+              setError(null);
+            }}
+            className="text-center text-[11px] font-bold text-hanok-brown underline underline-offset-2"
+          >
+            비밀번호로 로그인
+          </button>
         </>
       ) : (
         <>
@@ -215,7 +290,7 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
       <button
         type="button"
         onClick={() => {
-          if (step === "code") {
+          if (step === "code" || step === "pw") {
             setStep("email");
             setError(null);
           } else {
@@ -224,7 +299,7 @@ export default function EmailLogin({ onBack }: { onBack: () => void }) {
         }}
         className="text-center text-[11px] text-hanok-muted underline underline-offset-2"
       >
-        {step === "code" ? "← 이메일 다시 입력" : "← 다른 방법으로 로그인"}
+        {step === "code" ? "← 이메일 다시 입력" : step === "pw" ? "← 인증번호로 로그인" : "← 다른 방법으로 로그인"}
       </button>
       <p className="text-center text-[10px] leading-relaxed text-hanok-muted">이메일 주소는 인증번호를 보내는 데만 쓰고, 원문은 저장하지 않아.</p>
     </div>
