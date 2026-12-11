@@ -1785,7 +1785,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           {unlock}
           {unlockMsg && (
             <p role="status" data-testid="unlock-message" className="mt-2 text-center text-[13px] font-bold text-[#f6dfa8]">
-              지금은 베타 테스트 중이라 결제를 받지 않아. 정식 오픈하면 여기서 전체 사주서를 열 수 있어 ❄️
+              전체 사주서는 아직 열리지 않았어. 정식 오픈하면 여기서 열 수 있어 ❄️
             </p>
           )}
         </div>

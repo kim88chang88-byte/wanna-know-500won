@@ -193,7 +193,7 @@ export default function PrivacyPage() {
       </ul>
 
       <p className="mt-3 font-bold text-hanok-ink">관계 법령에 따라 보관하는 정보 (유료 결제가 시작된 뒤 적용)</p>
-      <p className="mt-1">조약돌을 결제로 살 때의 결제는 결제대행사 토스페이먼츠가 처리해. 결제가 이뤄지면 아래 정보는 법령이 정한 기간 동안 다른 정보와 분리해 보관하고, 그 목적으로만 쓰며, 기간이 끝나면 지체 없이 파기해. 결제 없이 조약돌만 지급하는 베타 구매 체험에서는 이 정보가 생기지 않아.</p>
+      <p className="mt-1">조약돌을 결제로 살 때의 결제는 결제대행사 토스페이먼츠가 처리해. 결제가 이뤄지면 아래 정보는 법령이 정한 기간 동안 다른 정보와 분리해 보관하고, 그 목적으로만 쓰며, 기간이 끝나면 지체 없이 파기해. 결제 없이 조약돌만 지급하는 구매 체험에서는 이 정보가 생기지 않아.</p>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-xs border border-hanok-line/70">
           <thead className="bg-hanok-sand text-left">

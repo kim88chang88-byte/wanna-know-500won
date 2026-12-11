@@ -19,7 +19,7 @@ describe("지갑 내역 묶기", () => {
       { kind: "demo_buy", delta: 10, created_at: t(3) },
     ]);
     expect(g).toHaveLength(1);
-    expect(g[0]).toMatchObject({ label: "베타 체험 구매", delta: 22 });
+    expect(g[0]).toMatchObject({ label: "체험 구매", delta: 22 });
   });
   it("delta 0 과 이상한 줄은 건너뛰고, 종류별 이름이 붙어요", () => {
     const g = groupCoinLog([

@@ -56,7 +56,7 @@ export default function OpenNoticePopup() {
           </p>
         </div>
         <p data-testid="open-notice-warning" className="mx-3.5 mb-3 rounded-xl border border-dashed border-hanok-line bg-hanok-sand px-2.5 py-2 text-[12px] leading-normal text-hanok-muted">
-          ※ 오픈 베타 기간 동안 보유하신 재화(진주, 조약돌)는 정식 오픈 시 모두 초기화됩니다.
+          ※ 정식 오픈 전에 보유하신 재화(진주, 조약돌)는 정식 오픈 시 모두 초기화됩니다.
         </p>
         <div className="flex items-stretch border-t border-hanok-line">
           <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 py-3 text-[14px] text-hanok-muted">

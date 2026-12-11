@@ -19,7 +19,7 @@ const GROUP_MS = 20_000;
 export const HISTORY_LIMIT = 20;
 
 function kindLabel(kind: string, delta: number): string {
-  if (kind === DEMO_KIND || kind === `${DEMO_KIND}_more`) return "베타 체험 구매";
+  if (kind === DEMO_KIND || kind === `${DEMO_KIND}_more`) return "체험 구매";
   if (kind === REWARD_KIND) return "정성 후기";
   if (kind === "referral_join") return "친구 초대 (초대받음)";
   if (kind === "referral_invite") return "친구 초대";
