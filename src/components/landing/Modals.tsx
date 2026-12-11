@@ -436,12 +436,9 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
 
       {!user && (
         <p className="text-center text-[10px] text-hanok-muted mb-1">
-          로그인하면 카카오·구글·네이버 계정의 고유번호와 닉네임(이름)만 받아. 자세한 내용은 개인정보처리방침을 확인해 줘.
+          로그인하면 카카오·구글·네이버 계정의 고유번호와 닉네임(이름)만 받아. 이메일 로그인은 이메일 주소 원문 없이 암호화 값만 저장해. 자세한 내용은 개인정보처리방침을 확인해 줘.
         </p>
       )}
-      <div className="text-center text-[10px] text-hanok-muted mt-3">
-        * 지금은 베타 테스트 중이라 별도 결제 없이 무료로 체험할 수 있어요.
-      </div>
     </ModalShell>
   );
 }
