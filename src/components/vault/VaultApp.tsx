@@ -284,11 +284,11 @@ export default function VaultApp() {
                 <button
                   type="button"
                   onClick={() => pick(f.meta.key)}
-                  className="relative w-full rounded-[18px] border-[3px] bg-[#fffdf6] px-1.5 pb-2 pt-2.5 text-center transition-transform active:translate-y-0.5"
-                  style={{ borderColor: f.meta.color, boxShadow: `0 4px 0 ${f.meta.color}`, background: f.meta.key === "all" ? "#fdefd0" : undefined }}
+                  className="relative w-full rounded-[18px] border border-[#f0dcae] bg-[#fffdf6] px-1.5 pb-2 pt-2.5 text-center shadow-[0_2px_8px_rgba(120,80,20,0.08)] transition-transform active:translate-y-0.5"
+                  style={{ background: f.meta.key === "all" ? "#fdefd0" : undefined }}
                 >
                   <span className="absolute -right-1 -top-2 rounded-full px-1.5 text-[11px] font-extrabold text-white" style={{ background: f.meta.color }}>{f.count}</span>
-                  <span className="block text-3xl">{f.meta.emoji}</span>
+                  <FolderFace face={f.meta.face} />
                   <b className="font-cute block text-[15px] leading-tight text-hanok-ink">{f.meta.name}</b>
                   <span className="text-[11px] text-hanok-muted">{f.latest}</span>
                 </button>
@@ -341,6 +341,16 @@ export default function VaultApp() {
       <div aria-hidden="true" className="h-24 lg:hidden" />
       <BottomTabs page="vault" />
     </div>
+  );
+}
+
+/** 폴더 타일의 동그란 얼굴 그림 */
+function FolderFace({ face }: { face: { src: string; pos: string; zoom: number } }) {
+  return (
+    <span aria-hidden="true" className="mx-auto mb-1 block h-[66px] w-[66px] overflow-hidden rounded-full border border-[#f0dcae]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={face.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: face.pos, transform: `scale(${face.zoom})`, transformOrigin: face.pos }} />
+    </span>
   );
 }
 
