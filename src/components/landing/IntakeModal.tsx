@@ -1425,7 +1425,6 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {isLast ? "풀이 보기 ✧" : step === "concern" && form.concernTags.length === 0 && !form.concernText.trim() ? "건너뛰기" : step === "mbti" && !form.mbti ? "건너뛰기" : "다음"}
             </button>}
           </div>
-          <p className="mt-3 text-center text-[10px] text-hanok-muted">* 체험 구매라 실제 결제는 발생하지 않아.</p>
         </form>
       )}
       {/* 창이 길어서 아래에 더 볼 내용이 있을 때만 보이는 안내(프리미엄 책에서는 보이지 않아요) */}
