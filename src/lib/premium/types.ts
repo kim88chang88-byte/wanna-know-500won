@@ -113,8 +113,6 @@ export interface BookChartPoint {
   locked?: boolean;
   /** 점 아래에 붙이는 짧은 표시(예: 아래 카드와 같은 번호 ①) */
   tag?: string;
-  /** 연애운 그래프에서만: 1년 간격으로 자세히 보는 점(age = endAge, ganzhi = 그해 세운 간지) */
-  fine?: boolean;
 }
 /** 나이별 재물·인연·일 흐름 그래프 */
 export interface BookChart {
