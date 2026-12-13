@@ -23,7 +23,7 @@ import { MORE_LABELS, SENTENCE_LABELS } from "@/lib/premium/partnerProfile";
 import { DAYMASTER_BRIEF, MBTI_BRIEF, cleanMbti } from "@/lib/mbtiBrief";
 import { fillLetterMbti, mbtiDecadeLine } from "@/lib/mbtiLine";
 import { MBTI_MARK } from "@/lib/premium/book/lifeFlow";
-import { formatWon } from "@/lib/premium/book/charts";
+import { flattenFineChart, formatWon } from "@/lib/premium/book/charts";
 import { callName } from "@/lib/ai/nameRepair";
 import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
@@ -442,7 +442,8 @@ function smoothPath(pts: Array<[number, number]>): string {
   return d;
 }
 
-function LifeChart({ chart }: { chart: BookChart }) {
+function LifeChart({ chart: rawChart }: { chart: BookChart }) {
+  const chart = flattenFineChart(rawChart);
   const love = chart.tone === "love";
   const P = love
     ? { a: "#f2a7c3", guide: "#f9c9dc", glow: "#ee6fa0", line: "#f58bb8", peakDot: "#ffd9e8", star: "#ff8fbb", star2: "#ffc2d9", ink: "#3d0f26" }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { BirthInput } from "@/lib/saju/types";
 import { buildPremiumReport } from "../report";
 import { previewBlank } from "../book/lock";
-import { formatWon } from "../book/charts";
+import { flattenFineChart, formatWon } from "../book/charts";
+import type { BookChart } from "../types";
 
 const NOW = new Date("2026-10-18T00:00:00+09:00");
 const base: BirthInput = { year: 1990, month: 7, day: 13, hour: 8, minute: 30, calendar: "solar", isLeapMonth: false, gender: "female" };
@@ -82,5 +83,21 @@ describe("formatWon", () => {
     expect(formatWon(32000)).toBe("3.2억");
     expect(formatWon(120000)).toBe("12억");
     expect(formatWon(30000)).toBe("3억");
+  });
+
+  it("옛 1년 간격 연애운 그래프는 10년 단위 점으로 다시 묶인다", () => {
+    const fine = Array.from({ length: 31 }, (_, i) => ({ age: 10 + i, endAge: 10 + i, ganzhi: "갑자", value: 40 + (i % 7), fine: true as const, ...(10 + i === 35 ? { current: true as const } : {}) }));
+    const old: BookChart = {
+      tone: "love", title: "나이별 인연 기운 흐름", caption: "옛 설명", mode: "index",
+      points: [{ age: 1, endAge: 9, ganzhi: "갑자", value: 45 }, ...fine, { age: 41, endAge: 60, ganzhi: "갑자", value: 50 }, { age: 61, endAge: 80, ganzhi: "갑자", value: 60 }],
+      callouts: [{ label: "지금 시기", text: "35세" }, { label: "평생으로 보면 가장 짙은 시기", text: "61~80세" }],
+    };
+    const flat = flattenFineChart(old);
+    expect(flat.points.some((p) => p.fine)).toBe(false);
+    expect(flat.points.length).toBe(6);
+    expect(flat.points.every((p) => p.endAge > p.age)).toBe(true);
+    expect(flat.points.filter((p) => p.current).length).toBe(1);
+    expect(flat.points.filter((p) => p.peak === 1).length).toBe(1);
+    expect(flat.caption).not.toBe("옛 설명");
   });
 });

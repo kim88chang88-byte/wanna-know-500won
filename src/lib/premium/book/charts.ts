@@ -127,6 +127,58 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
   return { mode: hasAsset ? "asset" : "index", ...(kind === "love" ? { tone: "love" as const } : {}), title: hasAsset ? "나이별 재물 흐름과 예상 자산" : t.title, caption: hasAsset ? ASSET_CAPTION : t.caption, points, callouts };
 }
 
+/**
+ * 예전에 1년 간격(fine)으로 저장된 연애운 그래프를 10년 단위 점으로 다시 묶어요(보관함에 남아 있는 옛 풀이용).
+ * 값은 묶음 평균, 별(★☆)은 묶은 점 기준으로 다시 정해요. fine 점이 없으면 그대로 돌려줘요.
+ */
+const FINE_FROM = 10;
+export function flattenFineChart(chart: BookChart): BookChart {
+  if (!chart.points.some((p) => p.fine)) return chart;
+  const out: BookChartPoint[] = [];
+  const buckets = new Map<number, BookChartPoint[]>();
+  const flush = (list: BookChartPoint[]) => {
+    const first = list[0];
+    const last = list[list.length - 1];
+    const open = list.filter((p) => !p.locked);
+    if (open.length === 0) {
+      out.push({ age: first.age, endAge: last.age, ganzhi: "●●", value: 0, amount: 0, locked: true });
+      return;
+    }
+    const value = Math.round(open.reduce((a, p) => a + p.value, 0) / open.length);
+    out.push({ age: first.age, endAge: last.age, ganzhi: first.ganzhi, value, ...(list.some((p) => p.current) ? { current: true } : {}) });
+  };
+  for (const p of chart.points) {
+    if (!p.fine) {
+      out.push({ ...p, peak: undefined });
+      continue;
+    }
+    const key = Math.min(Math.floor(p.age / 10), 3);
+    const list = buckets.get(key) ?? [];
+    list.push(p);
+    buckets.set(key, list);
+  }
+  const head = out.filter((p) => p.age < FINE_FROM);
+  const tail = out.filter((p) => p.age >= FINE_FROM);
+  out.length = 0;
+  out.push(...head);
+  for (const key of [...buckets.keys()].sort((a, b) => a - b)) flush(buckets.get(key) ?? []);
+  out.push(...tail);
+  const points = out.map((p) => ({ ...p }));
+  points.forEach((p) => delete p.peak);
+  const ranked = points.map((p, i) => ({ p, i })).filter((q) => !q.p.locked).sort((a, b) => b.p.value - a.p.value || a.i - b.i);
+  if (ranked.length > 0) {
+    const first = ranked[0];
+    const second = ranked.find((q) => q.p.value >= first.p.value - 25 && Math.abs(q.i - first.i) >= 2);
+    points[first.i].peak = 1;
+    if (second) points[second.i].peak = 2;
+    const range = (p: BookChartPoint) => `${p.age}~${p.endAge}세 (${p.ganzhi} 대운)`;
+    const keep = chart.callouts.filter((c) => c.label.includes("지금") || c.label.includes("평생"));
+    const callouts = [{ label: TEXT.love.peak1, text: range(first.p) }, ...(second ? [{ label: TEXT.love.peak2, text: range(second.p) }] : []), ...keep];
+    return { ...chart, points, callouts, caption: TEXT.love.caption };
+  }
+  return { ...chart, points, caption: TEXT.love.caption };
+}
+
 /** 잠금 상태: 현재 대운 이후 칸과 풀이 문구는 가려요. */
 export function lockChart(chart: BookChart): BookChart {
   const ci = chart.points.findIndex((p) => p.current);
