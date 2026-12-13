@@ -8,7 +8,7 @@ export function UpsellTeaser({ fortune, onGo }: { fortune: string; onGo: () => v
   const u = upsellFor(fortune);
   if (!u) return null;
   return (
-    <section data-testid="upsell-teaser" aria-label="이어지는 이야기" className="mt-6 rounded-2xl border border-hanok-line bg-gradient-to-b from-hanok-cream to-brand-50/60 px-4 py-4">
+    <section data-testid="upsell-teaser" aria-label="이어지는 이야기" className="mt-6 rounded-2xl border border-hanok-line bg-gradient-to-b from-hanok-cream to-hanok-sand/60 px-4 py-4">
       <p className="text-sm font-bold text-hanok-ink"><DoriIcon small />이 이야기, 더 이어서 들려줄 수 있어</p>
       <p className="mt-1 text-xs text-hanok-muted">오늘 풀이는 여기까지로 충분해. 더 궁금해지셨다면, {u.title}에는 이런 이야기가 있어.</p>
       <ul className="mt-2.5 space-y-1.5 text-[13px] text-hanok-ink">

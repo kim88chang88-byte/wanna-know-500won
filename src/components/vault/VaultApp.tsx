@@ -184,7 +184,7 @@ export default function VaultApp() {
             이 풀이 보관함에서 지우기
           </button>
         ) : (
-          <div role="group" aria-label="풀이 삭제 확인" className="mt-6 rounded-2xl border border-hanok-line bg-sky-50 p-3 text-center">
+          <div role="group" aria-label="풀이 삭제 확인" className="mt-6 rounded-2xl border border-hanok-line bg-hanok-sand p-3 text-center">
             <p className="text-xs font-bold text-hanok-ink">이 풀이를 보관함에서 지울까?</p>
             <p className="mt-1 text-[11px] leading-relaxed text-hanok-text">지우면 되돌릴 수 없어.</p>
             <div className="mt-2.5 flex justify-center gap-2 text-xs font-bold">
