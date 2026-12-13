@@ -201,7 +201,7 @@ export default function ChatHome() {
         <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full text-xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </Link>
-        <div className="relative mt-1 overflow-hidden rounded-[20px] border-[3px] border-[#a8641a] bg-[#2a1a0e] shadow-[0_4px_0_#a8641a55]">
+        <div className="relative mt-1 overflow-hidden rounded-[20px] border border-[#f0dcae] bg-[#2a1a0e] shadow-[0_2px_8px_rgba(120,80,20,0.12)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/counselors/group.webp" alt="" className="block h-auto w-full" />
           {/* 5명 얼굴은 그대로 두고, 글씨는 아래 나무 탁자 쪽에만 어둡게 깔아 가독성 확보 */}
@@ -236,7 +236,7 @@ export default function ChatHome() {
         <div className="mt-3 flex-1">
           <ul className="grid grid-cols-3 gap-2 px-3">
             {rooms.map((r) => (
-              <li key={r.id} data-testid="room-card" className="relative flex flex-col overflow-hidden rounded-[14px] border-[2.5px] bg-hanok-sand shadow-[0_2px_0_rgba(168,100,26,0.18)]" style={{ borderColor: roomColor(r.ctx) }}>
+              <li key={r.id} data-testid="room-card" className="relative flex flex-col overflow-hidden rounded-[14px] border border-[#f0dcae] bg-[#fffdf6] shadow-[0_2px_8px_rgba(120,80,20,0.08)]">
                 <button type="button" onClick={() => setOpen(r.id)} className="flex min-w-0 flex-1 flex-col text-left active:scale-[0.98]">
                   <span className="relative block aspect-square w-full overflow-hidden bg-hanok-sand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

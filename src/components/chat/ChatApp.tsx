@@ -1128,7 +1128,7 @@ function ThinkingBubble({ who, scene }: { who: string; scene: string }) {
       role="status"
       aria-label={`${who}${gaI(who)} 답을 쓰는 중`}
     >
-      <div className="relative rounded-[20px] border-[3px] border-hanok-brown bg-[#fffdf6] px-4 pb-2.5 pt-2 text-center shadow-[0_4px_0_rgba(168,100,26,0.35)]">
+      <div className="relative rounded-[20px] border border-[#f0dcae] bg-[#fffdf6] px-4 pb-2.5 pt-2 text-center shadow-[0_2px_10px_rgba(120,80,20,0.15)]">
         <p className="font-cute whitespace-nowrap text-[12px] text-hanok-brown">{who}{gaI(who)} 생각 중</p>
         <div className="mt-1 inline-flex gap-1.5">
           {[0, 150, 300].map((d) => (
@@ -1146,7 +1146,7 @@ function UserBubble({ text }: { text: string }) {
   return (
     <div
       data-testid="user-bubble"
-      className="absolute bottom-3 left-[26%] right-3 z-10 max-h-[45%] animate-[fadeUp_.3s_ease_both] overflow-y-auto rounded-[20px_20px_6px_20px] border-[3px] border-hanok-amber bg-[#ffe9b8]/90 px-3.5 py-3 shadow-[0_4px_0_rgba(240,154,43,0.35)] backdrop-blur-[6px]"
+      className="absolute bottom-3 left-[26%] right-3 z-10 max-h-[45%] animate-[fadeUp_.3s_ease_both] overflow-y-auto rounded-[20px_20px_6px_20px] border border-[#f0cf85] bg-[#ffe9b8]/90 px-3.5 py-3 shadow-[0_2px_10px_rgba(120,80,20,0.15)] backdrop-blur-[6px]"
     >
       <p className="font-cute mb-1 text-[12px] text-hanok-brown">나</p>
       <p data-testid="user-bubble-text" className="whitespace-pre-wrap text-[14px] leading-[1.55] text-hanok-ink">{text}</p>
@@ -1158,7 +1158,7 @@ function UserBubble({ text }: { text: string }) {
 function HistBubble({ who, me = false, text, at }: { who?: string; me?: boolean; text: string; at?: number }) {
   return (
     <div className={`flex flex-col ${me ? "items-end" : "items-start"}`}>
-      <div className={`max-w-[86%] border-[3px] px-3 py-2 text-[13px] leading-[1.55] text-hanok-ink ${me ? "rounded-[18px_18px_5px_18px] border-hanok-amber bg-[#ffe9b8]" : "rounded-[5px_18px_18px_18px] border-hanok-brown bg-[#fffdf6]"}`}>
+      <div className={`max-w-[86%] border px-3 py-2 shadow-[0_1px_4px_rgba(120,80,20,0.08)] text-[13px] leading-[1.55] text-hanok-ink ${me ? "rounded-[18px_18px_5px_18px] border-[#f0cf85] bg-[#ffe9b8]" : "rounded-[5px_18px_18px_18px] border-[#f0dcae] bg-[#fffdf6]"}`}>
         <p className="font-cute mb-0.5 text-[11px] text-hanok-brown">{me ? "나" : who}</p>
         <p className="whitespace-pre-wrap">{text}</p>
       </div>
@@ -1295,7 +1295,7 @@ function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, 
 
   return (
     <div className="absolute left-3 top-[3.75rem] z-10 w-[min(86%,19rem)] animate-[fadeUp_.35s_ease_both]" data-testid="counselor-bubble" role="log" aria-live="polite" aria-label={`${who}의 말`}>
-      <div className={`relative flex flex-col overflow-hidden rounded-[6px_20px_20px_20px] border-[3px] border-hanok-brown bg-[#fffdf6]/80 px-3.5 pb-1.5 pt-3 shadow-[0_4px_0_rgba(168,100,26,0.35)] backdrop-blur-[6px] ${!items ? "h-[min(36dvh,15rem)]" : isCardPage ? "max-h-[62dvh]" : multi ? "h-[min(36dvh,15rem)]" : "max-h-[min(36dvh,15rem)]"}`} style={!items || (multi && !isCardPage) ? { height: "min(36dvh, 15rem)" } : undefined}>
+      <div className={`relative flex flex-col overflow-hidden rounded-[6px_20px_20px_20px] border border-[#f0dcae] bg-[#fffdf6]/80 px-3.5 pb-1.5 pt-3 shadow-[0_2px_10px_rgba(120,80,20,0.15)] backdrop-blur-[6px] ${!items ? "h-[min(36dvh,15rem)]" : isCardPage ? "max-h-[62dvh]" : multi ? "h-[min(36dvh,15rem)]" : "max-h-[min(36dvh,15rem)]"}`} style={!items || (multi && !isCardPage) ? { height: "min(36dvh, 15rem)" } : undefined}>
         <div className="flex items-center justify-between">
           <p className="font-cute text-[12px] text-hanok-brown">{who}</p>
           {multi && (
