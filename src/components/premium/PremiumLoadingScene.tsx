@@ -73,7 +73,7 @@ export default function PremiumLoadingScene({
       <div
         data-testid="premium-loading-scene"
         className={`relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${done ? "pf-done" : ""}`}
-        style={{ background: "linear-gradient(180deg,#4a3a8a 0%,#2a2058 40%,#15121e 100%)" }}
+        style={{ background: "linear-gradient(180deg,#5a3a1e 0%,#3a2412 40%,#1f130a 100%)" }}
       >
         <svg aria-hidden="true" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
           {FULL_STARS.map((q, i) => (
@@ -96,7 +96,7 @@ export default function PremiumLoadingScene({
             const cur = !done && i === n;
             return (
               <div key={c} className={`flex items-center gap-2.5 text-[13px] text-left transition-colors ${ok ? "text-[#e6c887]" : cur ? "text-[#fbf3de]" : "text-[#b9ad93]"}`}>
-                <i className={`not-italic flex-none w-5 h-5 rounded-full grid place-items-center text-[11px] border-[1.5px] ${ok ? "bg-[#e6c887] border-[#e6c887] text-[#1b1824]" : cur ? "border-[#e6c887] ls-ping" : "border-[#e6c887]/30"}`}>{ok ? "✓" : i + 1}</i>
+                <i className={`not-italic flex-none w-5 h-5 rounded-full grid place-items-center text-[11px] border-[1.5px] ${ok ? "bg-[#e6c887] border-[#e6c887] text-[#2a1a0e]" : cur ? "border-[#e6c887] ls-ping" : "border-[#e6c887]/30"}`}>{ok ? "✓" : i + 1}</i>
                 <span className="truncate">{c}</span>
                 <span className="ml-auto flex-none text-[11px] opacity-75">{ok ? "완료" : cur ? "집필 중 ✍️" : ""}</span>
               </div>
@@ -143,7 +143,7 @@ export default function PremiumLoadingScene({
       aria-hidden="true"
       data-testid="premium-loading-scene"
       className={`relative mx-auto w-full max-w-[340px] rounded-2xl overflow-hidden border border-[#e6c887]/30 ${done ? "ls-shake" : ""}`}
-      style={{ background: "radial-gradient(circle at 50% 20%,#2a2340,#15121e 75%)", height: 236 }}
+      style={{ background: "radial-gradient(circle at 50% 20%,#3a2412,#1f130a 75%)", height: 236 }}
     >
       <div className="absolute inset-x-4 top-3.5 bottom-3 grid content-between">
         {BOOK_CHAPTERS.map((c, i) => {
@@ -152,7 +152,7 @@ export default function PremiumLoadingScene({
           return (
             <div key={c} className={`flex items-center gap-2 text-xs transition-colors ${ok ? "text-[#e6c887]" : cur ? "text-[#fbf3de]" : "text-[#b9ad93]"}`}>
               <i
-                className={`not-italic flex-none w-[18px] h-[18px] rounded-full grid place-items-center text-[10px] border-[1.5px] ${ok ? "bg-[#e6c887] border-[#e6c887] text-[#1b1824]" : cur ? "border-[#e6c887] ls-ping" : "border-[#e6c887]/30"}`}
+                className={`not-italic flex-none w-[18px] h-[18px] rounded-full grid place-items-center text-[10px] border-[1.5px] ${ok ? "bg-[#e6c887] border-[#e6c887] text-[#2a1a0e]" : cur ? "border-[#e6c887] ls-ping" : "border-[#e6c887]/30"}`}
               >
                 {ok ? "✓" : i + 1}
               </i>

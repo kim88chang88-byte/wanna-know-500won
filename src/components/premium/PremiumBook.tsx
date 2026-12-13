@@ -263,7 +263,7 @@ function RichBlocks({ text, plain }: { text: string; plain: boolean }) {
 function RichBody({ text, plain = false }: { text: string; plain?: boolean }) {
   // 십성 장처럼 [더 깊이] 표시가 있는 글은 접지 않고, 표시만 빼서 한 흐름으로 이어 보여 줘요.
   return (
-    <div className="mt-1.5 space-y-3 text-[15px] leading-[1.85] text-[#322f47] [word-break:normal]">
+    <div className="mt-1.5 space-y-3 text-[15px] leading-[1.85] text-[#4a3018] [word-break:normal]">
       <RichBlocks text={flattenDeep(text)} plain={plain} />
     </div>
   );
@@ -282,12 +282,12 @@ function CheckList({ items }: { items: string[] }) {
           aria-pressed={on[i]}
           onClick={() => setOn((p) => p.map((v, j) => (j === i ? !v : v)))}
           className={`flex w-full items-start gap-2.5 rounded-xl border px-3.5 py-3 text-left text-[15px] leading-relaxed transition-colors ${
-            on[i] ? "border-[#b98a2f] bg-[#f1d98e]/50 text-[#1d1a30]" : "border-[#9a93b0]/50 bg-white/60 text-[#322f47] hover:border-[#b98a2f]"
+            on[i] ? "border-[#b98a2f] bg-[#f1d98e]/50 text-[#1d1a30]" : "border-[#b8a584]/50 bg-white/60 text-[#4a3018] hover:border-[#b98a2f]"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[13px] font-black ${on[i] ? "border-[#b98a2f] bg-[#b98a2f] text-white" : "border-[#9a93b0] text-transparent"}`}
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[13px] font-black ${on[i] ? "border-[#b98a2f] bg-[#b98a2f] text-white" : "border-[#b8a584] text-transparent"}`}
           >
             ✓
           </span>
@@ -311,9 +311,9 @@ function RealityPick({ rc }: { rc: RealityCheck }) {
     if (saved !== null) setPick(saved);
   }, [rc.question, rc.options.length]);
   return (
-    <div data-testid="book-reality" className="mt-4 rounded-xl border border-[#9a93b0]/50 bg-white/60 px-4 py-3.5">
+    <div data-testid="book-reality" className="mt-4 rounded-xl border border-[#b8a584]/50 bg-white/60 px-4 py-3.5">
       <p className="text-[15px] font-bold text-[#8a5f12]">🔎 지금 내 현실과 견줘 보기</p>
-      <p className="mt-1 text-[15px] leading-relaxed text-[#322f47]">{rc.question}</p>
+      <p className="mt-1 text-[15px] leading-relaxed text-[#4a3018]">{rc.question}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {rc.options.map((o, i) => (
           <button
@@ -323,7 +323,7 @@ function RealityPick({ rc }: { rc: RealityCheck }) {
             disabled={pick !== null}
             onClick={() => setAsking(i)}
             className={`rounded-full border px-3.5 py-1.5 text-[14.5px] font-bold transition-colors ${
-              pick === i ? "border-[#b98a2f] bg-[#b98a2f] text-white" : "border-[#9a93b0] text-[#322f47] hover:border-[#b98a2f] disabled:opacity-50 disabled:hover:border-[#9a93b0]"
+              pick === i ? "border-[#b98a2f] bg-[#b98a2f] text-white" : "border-[#b8a584] text-[#4a3018] hover:border-[#b98a2f] disabled:opacity-50 disabled:hover:border-[#b8a584]"
             }`}
           >
             {o.label}
@@ -667,16 +667,16 @@ function YearStrip({ table }: { table: BookTable }) {
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>{table.title}</p>
       <ol className="mt-3 grid grid-cols-5 gap-1.5">
         {rows.map((r, i) => (
-          <li key={r.label} aria-current={r.current ? "true" : undefined} className={`rounded-xl border px-0.5 py-2 text-center ${r.current ? "border-[#e6c887] bg-[#e6c887] text-[#1b1824]" : `${HAIR} bg-white/[0.04] text-[#f5efe0]`}`}>
+          <li key={r.label} aria-current={r.current ? "true" : undefined} className={`rounded-xl border px-0.5 py-2 text-center ${r.current ? "border-[#e6c887] bg-[#e6c887] text-[#2a1a0e]" : `${HAIR} bg-white/[0.04] text-[#f5efe0]`}`}>
             <div className="text-[13px] font-bold">{r.label.replace("년", "")}</div>
             <div className="my-0.5 font-serifKr text-[15px] font-bold">{r.locked ? "●●" : r.value}</div>
-            <div className={`text-[11.5px] ${r.current ? "text-[#1b1824]/75" : "text-[#e8dfca]/70"}`}>{tag(i)}{!r.locked && top > 0 && r.bar === top ? " ★" : ""}</div>
+            <div className={`text-[11.5px] ${r.current ? "text-[#2a1a0e]/75" : "text-[#e8dfca]/70"}`}>{tag(i)}{!r.locked && top > 0 && r.bar === top ? " ★" : ""}</div>
             {r.locked ? (
               <span className="mt-1 block text-[11.5px]">🔒</span>
             ) : (
               <i
                 aria-hidden="true"
-                className={`mx-auto mt-1.5 block rounded-full ${r.current ? "bg-[#1b1824]" : "bg-[#e6c887]"}`}
+                className={`mx-auto mt-1.5 block rounded-full ${r.current ? "bg-[#2a1a0e]" : "bg-[#e6c887]"}`}
                 style={{ width: 6 + ((r.bar ?? 40) / 100) * 10, height: 6 + ((r.bar ?? 40) / 100) * 10, opacity: 0.35 + ((r.bar ?? 40) / 100) * 0.65 }}
               />
             )}
@@ -799,7 +799,7 @@ function MonthCalendar({ report, states }: { report: PremiumReportView; states: 
             onClick={() => setSel(i)}
             className={`relative rounded-2xl border px-1 py-2 text-center ${i === at ? "border-[#e6c887] bg-[#e6c887]/15" : `${HAIR} bg-white/[0.04]`}`}
           >
-            {c.current && <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#e6c887] px-2 text-[9.5px] font-extrabold text-[#1b1824]">지금</span>}
+            {c.current && <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#e6c887] px-2 text-[9.5px] font-extrabold text-[#2a1a0e]">지금</span>}
             <span className="block text-[13px] text-[#e8dfca]/70">{c.label}</span>
             <i
               aria-hidden="true"
@@ -1119,7 +1119,7 @@ function ElementStones({ report }: { report: PremiumReportView }) {
   const summary = list.map((e) => `${STONE_EASY[e.name]} ${e.count}개`).join(", ");
   return (
     <div className="mb-6">
-      <div data-testid="element-stones" role="img" aria-label={summary} className="flex items-end justify-between rounded-[20px] border border-[#2c3366] bg-[#1a1f40] px-2.5 pb-4 pt-4">
+      <div data-testid="element-stones" role="img" aria-label={summary} className="flex items-end justify-between rounded-[20px] border border-[#2c3366] bg-[#2a1a0e] px-2.5 pb-4 pt-4">
         {list.map((e) => {
           const isCenter = focus.center === e.name;
           const isNeed = focus.need === e.name;
@@ -1293,7 +1293,7 @@ function Visual({ page, report, laterAtEnd = false }: { page: BookPage; report: 
     case "nature":
       return (
         <div data-testid="strength-box" className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#e6c887] text-[#1b1824] font-bold text-[15px] px-4 py-1.5">{report.strength.grade}</span>
+          <span className="rounded-full bg-[#e6c887] text-[#2a1a0e] font-bold text-[15px] px-4 py-1.5">{report.strength.grade}</span>
           {(() => {
             const mbti = cleanMbti(report.mbti);
             const stem = report.pillars.find((p) => p.key === "day")?.full?.[0] ?? null;
@@ -1360,9 +1360,9 @@ function Visual({ page, report, laterAtEnd = false }: { page: BookPage; report: 
           </p>
           <ol className="grid grid-cols-5 gap-2">
             {report.daeun.list.map((d) => (
-              <li key={d.age} data-testid="daeun-item" aria-current={d.current ? "true" : undefined} className={`rounded-xl border py-2 text-center ${d.current ? "bg-[#e6c887] border-[#e6c887] text-[#1b1824]" : `${HAIR} bg-white/[0.04] text-[#f5efe0]`}`}>
+              <li key={d.age} data-testid="daeun-item" aria-current={d.current ? "true" : undefined} className={`rounded-xl border py-2 text-center ${d.current ? "bg-[#e6c887] border-[#e6c887] text-[#2a1a0e]" : `${HAIR} bg-white/[0.04] text-[#f5efe0]`}`}>
                 <div className="font-serifKr font-bold text-base">{d.ganzhi}</div>
-                <div className={`text-[13px] ${d.current ? "text-[#1b1824]/70" : "text-[#e8dfca]/60"}`}>{d.age}세~</div>
+                <div className={`text-[13px] ${d.current ? "text-[#2a1a0e]/70" : "text-[#e8dfca]/60"}`}>{d.age}세~</div>
               </li>
             ))}
           </ol>
@@ -1431,7 +1431,7 @@ export const openingBubble = (name?: string | null) => `${name ? `${callName(nam
 const OPENING_BODY = "여기까지 사주가 뭔지, 네 사주가 어떻게 생겼는지 한눈에 봤어. 이제 네 고민부터 얘기해 볼게. 먼저 결론부터 말하고, 그다음에 분야별로 하나씩 깊게 들어가 보자. 자, 렛츠 시작! 🚀";
 
 const BUBBLE =
-  "relative max-w-[78%] rounded-[22px] border-2 border-[#20203a] bg-[#fffdf7] px-4 py-3.5 text-[15px] font-medium leading-[1.55] text-[#26233a] after:absolute after:bottom-3.5 after:h-3.5 after:w-3.5 after:bg-[#fffdf7] after:content-['']";
+  "relative max-w-[78%] rounded-[22px] border-2 border-[#33200f] bg-[#fffdf7] px-4 py-3.5 text-[15px] font-medium leading-[1.55] text-[#3a2412] after:absolute after:bottom-3.5 after:h-3.5 after:w-3.5 after:bg-[#fffdf7] after:content-['']";
 
 /** 도리와 친구의 말풍선 한 줄. right 면 오른쪽에 그림이 와요. */
 /** 도리 한 줄의 "가볍게"는 프리미엄 분위기와 맞지 않아 "깊이 있게"로 바꿉니다. 이미 만들어진 리포트에도 적용돼요. */
@@ -1445,8 +1445,8 @@ function BubbleRow({ text, img, right = false }: { text: string; img: string; ri
       <p
         className={`${BUBBLE} ${
           right
-            ? "after:-right-[9px] after:rotate-[-135deg] after:border-b-2 after:border-l-2 after:border-[#20203a]"
-            : "after:-left-[9px] after:rotate-45 after:border-b-2 after:border-l-2 after:border-[#20203a]"
+            ? "after:-right-[9px] after:rotate-[-135deg] after:border-b-2 after:border-l-2 after:border-[#33200f]"
+            : "after:-left-[9px] after:rotate-45 after:border-b-2 after:border-l-2 after:border-[#33200f]"
         }`}
       >
         {withElements(quoteTerms(text), 0)}
@@ -1459,14 +1459,14 @@ function BubbleRow({ text, img, right = false }: { text: string; img: string; ri
 function ChapterCover({ page }: { page: BookPage }) {
   const t = titleParts(page.title);
   return (
-    <section data-testid="chapter-cover" aria-label={`${page.title} 표지`} className="relative flex aspect-[3/4] md:aspect-[16/9] flex-col justify-start overflow-hidden rounded-[14px] bg-gradient-to-b from-[#0b0e22] to-[#1d2350] px-5 pt-7">
+    <section data-testid="chapter-cover" aria-label={`${page.title} 표지`} className="relative flex aspect-[3/4] md:aspect-[16/9] flex-col justify-start overflow-hidden rounded-[14px] bg-gradient-to-b from-[#150c05] to-[#1d2350] px-5 pt-7">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={COVER_SCENE} alt="" className="absolute inset-0 h-full w-full object-cover opacity-90" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e22]/80 via-transparent to-[#0b0e22]/55" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#150c05]/80 via-transparent to-[#150c05]/55" />
       <div className="relative z-[1] text-center">
         <small className="block text-[15px] tracking-[0.3em] text-[#e6c887]">{t.small}</small>
         <b className="cover-title mt-2 block text-[30px] leading-tight text-[#fbf3de]">{t.main}</b>
-        {t.sub && <span className="mx-auto mt-3 block w-fit max-w-[94%] rounded-2xl bg-[#0b0e22]/65 px-3.5 py-1.5 text-[15px] font-semibold leading-snug text-[#fff7e0] [text-shadow:0_1px_5px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">{t.sub}</span>}
+        {t.sub && <span className="mx-auto mt-3 block w-fit max-w-[94%] rounded-2xl bg-[#150c05]/65 px-3.5 py-1.5 text-[15px] font-semibold leading-snug text-[#fff7e0] [text-shadow:0_1px_5px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">{t.sub}</span>}
         <i className="mx-auto mt-2.5 block h-px w-24 bg-[#e6c887]/70" />
       </div>
     </section>
@@ -1487,7 +1487,7 @@ function ChapterEnd({ cur, next }: { cur: BookPage; next?: BookPage }) {
   const bridge = cur.key in BRIDGES && !cur.key.startsWith("compat") ? BRIDGES[cur.key] : null;
   return (
     <div className="mt-9 flex flex-col items-center gap-4">
-      <div data-testid="next-teaser" className="border-2 border-[#20203a] bg-[#fffdf7] px-[18px] py-3 text-center text-[15px] font-bold leading-[1.5] text-[#26233a] shadow-[4px_4px_0_#b98a2f]">
+      <div data-testid="next-teaser" className="border-2 border-[#33200f] bg-[#fffdf7] px-[18px] py-3 text-center text-[15px] font-bold leading-[1.5] text-[#3a2412] shadow-[4px_4px_0_#b98a2f]">
         {bridge ? (
           <>
             {bridge[0]}
@@ -1514,7 +1514,7 @@ export function NextProductBanner({ report }: { report: PremiumReportView }) {
     <a
       href={prod.h}
       data-testid="next-product-banner"
-      className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] px-4 py-3.5 text-[#1b1824] transition-transform active:scale-[0.99]"
+      className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] px-4 py-3.5 text-[#2a1a0e] transition-transform active:scale-[0.99]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={avatarOf(mascot)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 object-contain" />
@@ -1576,7 +1576,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
       type="button"
       data-testid="unlock-button"
       onClick={() => setUnlockMsg(true)}
-      className="mt-3 w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-2.5 text-[15px] font-bold text-[#1b1824] active:scale-95 transition-transform"
+      className="mt-3 w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-2.5 text-[15px] font-bold text-[#2a1a0e] active:scale-95 transition-transform"
     >
       {previewBlur ? `전체 사주서 열기 (정식 오픈 후 ${won})` : `${won}으로 전체 열기`}
     </button>
@@ -1608,7 +1608,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const mascot = mascotOf(report);
   const pic = avatarOf(mascot);
   const sceneBlock = sceneAfterFirst ? (
-    <div className="rounded-[14px] border border-[#2c3260] bg-[#1a1f40] p-4">
+    <div className="rounded-[14px] border border-[#4a3018] bg-[#2a1a0e] p-4">
       <DayMasterScene stem={Array.from(report.pillars.find((p) => p.key === "day")?.full ?? "")[0]} name={report.viewerName} />
     </div>
   ) : null;
@@ -1622,7 +1622,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         ]
       : null;
   const visualBlock = (
-    <div className="rounded-[14px] border border-[#2c3260] bg-[#1a1f40] p-4 empty:hidden">
+    <div className="rounded-[14px] border border-[#4a3018] bg-[#2a1a0e] p-4 empty:hidden">
       <Visual page={page} report={report} laterAtEnd={sceneAfterFirst} />
     </div>
   );
@@ -1820,7 +1820,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         {!blurred && page.key !== "preface" && visualBlock}
 
         {page.key === "topic:love" && !blurred && report.partnerImage && (
-          <figure data-testid="partner-image" className="mx-auto w-full max-w-[340px] rounded-[14px] border border-[#2c3260] bg-[#1a1f40] p-4 text-center">
+          <figure data-testid="partner-image" className="mx-auto w-full max-w-[340px] rounded-[14px] border border-[#4a3018] bg-[#2a1a0e] p-4 text-center">
             <p className={`mb-3 text-[15px] font-bold tracking-[0.04em] ${GOLD}`}>{report.partnerImage.title}</p>
             {report.partnerImage.src && (
               <>
@@ -1856,15 +1856,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           <div key={`${gi}-${g[0]?.heading}`} className="flex flex-col gap-[18px]">
             {gi > 0 && !(sceneNotes && gi === 1) && g[0].heading !== "" && <BubbleRow text={sectionLink(g[0].heading, gi)} img={pic} right={gi % 2 === 1} />}
             <div className="hanji-wrap">
-            <div className="hanji-page px-5 pb-[18px] pt-[22px] text-[#26233a]">
+            <div className="hanji-page px-5 pb-[18px] pt-[22px] text-[#3a2412]">
               <span aria-hidden="true" className="hanji-tex" />
               <i aria-hidden="true" className="hanji-curl bl" />
               <i aria-hidden="true" className="hanji-curl br" />
               {gi === 0 && page.no === 1 && (
-                <div data-testid="book-preface" className="mb-5 border-b border-dotted border-[#9a93b0] px-0.5 pb-3.5">
+                <div data-testid="book-preface" className="mb-5 border-b border-dotted border-[#b8a584] px-0.5 pb-3.5">
                   <p className="mb-1.5 text-[12px] tracking-[0.14em] text-[#8a5f12]">도리의 머리말</p>
                   {BOOK_PREFACE.map((l) => (
-                    <p key={l} className="mb-2 text-[14.5px] leading-[1.85] text-[#322f47] last:mb-0">{l}</p>
+                    <p key={l} className="mb-2 text-[14.5px] leading-[1.85] text-[#4a3018] last:mb-0">{l}</p>
                   ))}
                 </div>
               )}
@@ -1872,7 +1872,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                 {g.map((s, n) => (
                   <section key={`${n}-${s.heading}`} data-testid={s.locked ? "book-section-locked" : "book-section"}>
                     {s.heading !== "" && (
-                      <h4 className="border-b border-dotted border-[#9a93b0] pb-1.5 text-[15px] font-bold text-[#26233a]">
+                      <h4 className="border-b border-dotted border-[#b8a584] pb-1.5 text-[15px] font-bold text-[#3a2412]">
                         <span aria-hidden="true" className="mr-1.5">{s.locked ? "🔒" : ""}</span>
                         {s.heading}
                       </h4>
@@ -1880,7 +1880,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                     {!s.locked && page.wealth?.element && s.heading.startsWith("내 재물 오행") && <WealthElementPair el={page.wealth.element} />}
                     {s.locked ? (
                       <div className="relative mt-2">
-                        <p aria-hidden="true" className="select-none text-[15px] leading-[1.85] text-[#322f47] blur-[6px]">
+                        <p aria-hidden="true" className="select-none text-[15px] leading-[1.85] text-[#4a3018] blur-[6px]">
                           {s.body}
                         </p>
                         <span className="sr-only">잠긴 풀이야. 전체 열기를 누르면 볼 수 있어.</span>
@@ -1908,7 +1908,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         {!blurred && page.key === "preface" && !sceneAfterFirst && visualBlock}
 
         {page.tables.filter((t) => t.title !== "재물 달력" && !(page.key === "pillars" && t.title === "사주 원국") && !(page.key === "elements" && t.title === "오행 분포") && !(page.key === "stage12" && t.title === "대운별 십이운성" && page.chart)).map((t) => (
-          <div key={t.title} aria-hidden={blurred ? "true" : undefined} className={`rounded-[14px] border border-[#2c3260] bg-[#1a1f40] px-4 pb-4 ${blurred ? BLUR : ""}`}>
+          <div key={t.title} aria-hidden={blurred ? "true" : undefined} className={`rounded-[14px] border border-[#4a3018] bg-[#2a1a0e] px-4 pb-4 ${blurred ? BLUR : ""}`}>
             <Table t={t} />
           </div>
         ))}
@@ -1929,7 +1929,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
 
         {/* [참고사항](왜 해마다 운세를 다시 보는지 + 매일 곁에 있는 친구 안내)은 첫 쪽이 아니라 책의 맨 끝에서 보여 줘요. */}
         {!blurred && !report.compat && i === pages.length - 1 && pages.some((p) => p.key === "preface" && p.sections.length > 1) && (
-          <div className="rounded-[14px] border border-[#2c3260] bg-[#1a1f40] p-4">
+          <div className="rounded-[14px] border border-[#4a3018] bg-[#2a1a0e] p-4">
             <PrefaceLater bare />
           </div>
         )}
@@ -1979,7 +1979,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           data-testid="book-next"
           onClick={() => go(i + 1)}
           disabled={i === pages.length - 1}
-          className="flex-1 rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3 text-[15px] font-bold text-[#1b1824] disabled:opacity-30 active:scale-95 transition-transform"
+          className="flex-1 rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3 text-[15px] font-bold text-[#2a1a0e] disabled:opacity-30 active:scale-95 transition-transform"
         >
           다음 ›
         </button>
@@ -2052,7 +2052,7 @@ function PillarsPeek({ report, rootRef, pageKey, afterChapter1 }: { report: Prem
     <div data-testid="pillars-peek" className="pointer-events-none sticky bottom-20 z-20 flex h-0 justify-end pr-1">
       <div ref={wrap} className="pointer-events-auto relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         {open && (
-          <div data-testid="pillars-peek-card" role="dialog" aria-label="내 사주팔자" className="absolute bottom-full right-0 mb-2 w-[min(340px,calc(100vw-2.5rem))] rounded-[18px] border border-[#2c3366] bg-[#1a1f40] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
+          <div data-testid="pillars-peek-card" role="dialog" aria-label="내 사주팔자" className="absolute bottom-full right-0 mb-2 w-[min(340px,calc(100vw-2.5rem))] rounded-[18px] border border-[#2c3366] bg-[#2a1a0e] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
             <p className="mb-2 text-center text-[12px] text-[#b9b4d4]">내 사주팔자</p>
             <div className="grid grid-cols-4 gap-1.5">
               {report.pillars.map((p) => {
@@ -2141,7 +2141,7 @@ function SinsalReveal({ card, body }: { card: { title: string; share: string }; 
       g.fillText(`“${card.title}”`, W / 2, 300, W - 160);
       g.fillStyle = "#e9e4f7";
       wrap(card.share, W - 200, 36).slice(0, 12).forEach((l, i) => g.fillText(l, W / 2, 440 + i * 58));
-      g.fillStyle = "#9a93b0"; g.font = "28px sans-serif";
+      g.fillStyle = "#b8a584"; g.font = "28px sans-serif";
       g.fillText("도유사주 · 재미로 보는 참고예요", W / 2, H - 90);
       c.toBlob((b) => {
         if (!b) return;
@@ -2155,14 +2155,14 @@ function SinsalReveal({ card, body }: { card: { title: string; share: string }; 
     return (
       <button type="button" data-testid="sinsal-card-open" onClick={() => setOpen(true)} className="mt-2 w-full rounded-2xl border border-[#e6c887]/60 bg-[#e6c887]/10 px-4 py-6 text-center">
         <span className="block text-[13px] text-[#5b5670]">🔍 발견된 기운</span>
-        <span className="mt-1 block font-serifKr text-[16px] font-bold text-[#26233a]">카드를 눌러 내용을 확인해 봐</span>
+        <span className="mt-1 block font-serifKr text-[16px] font-bold text-[#3a2412]">카드를 눌러 내용을 확인해 봐</span>
       </button>
     );
   }
   return (
     <div data-testid="sinsal-card">
       <RichBody text={body} />
-      <button type="button" onClick={save} className="mt-3 rounded-full border border-[#9a93b0] px-4 py-2 text-[13px] font-bold text-[#26233a]">📷 한 장 카드로 저장</button>
+      <button type="button" onClick={save} className="mt-3 rounded-full border border-[#b8a584] px-4 py-2 text-[13px] font-bold text-[#3a2412]">📷 한 장 카드로 저장</button>
       {msg && <p className="mt-1 text-[12px] text-[#5b5670]">{msg}</p>}
     </div>
   );

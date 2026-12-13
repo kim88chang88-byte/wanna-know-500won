@@ -30,7 +30,7 @@ function Sticker({ text, testId }: { text: string; testId?: string }) {
   return (
     <div
       data-testid={testId}
-      className={`absolute -top-2.5 -right-2 flex items-center gap-0.5 px-2 sm:px-2.5 py-0.5 rounded-full text-white font-sans font-black tracking-wide text-[11px] sm:text-xs leading-tight ${isNew ? "bg-gradient-to-r from-sky-500 to-indigo-500 shadow-[0_2px_6px_rgba(59,130,246,0.4)]" : "bg-gradient-to-r from-rose-500 to-orange-400 shadow-[0_2px_6px_rgba(244,63,94,0.4)]"} ring-2 ring-white z-10 whitespace-nowrap pointer-events-none`}
+      className={`absolute -top-2.5 -right-2 flex items-center gap-0.5 px-2 sm:px-2.5 py-0.5 rounded-full text-white font-sans font-black tracking-wide text-[11px] sm:text-xs leading-tight ${isNew ? "bg-gradient-to-r from-hanok-amber to-hanok-brown shadow-[0_2px_6px_rgba(168,100,26,0.4)]" : "bg-gradient-to-r from-hanok-err to-hanok-brown shadow-[0_2px_6px_rgba(168,65,42,0.4)]"} ring-2 ring-white z-10 whitespace-nowrap pointer-events-none`}
     >
       <span aria-hidden="true">{isNew ? "✨" : "🔥"}</span>
       {text}
@@ -221,13 +221,12 @@ export function PremiumSection({ onSpin }: SpinProps) {
       <div className="flex items-end justify-between gap-2 px-1 mb-2">
         <div>
           <h3 className="font-cute text-[22px] font-normal leading-tight text-hanok-ink">신통방통 프리미엄 종합 사주</h3>
-          <p className="mt-0.5 text-[13px] text-hanok-muted">나만을 위한 한 권, 밤하늘 서재에서 열어 봐.</p>
+          <p className="mt-0.5 text-[13px] text-hanok-muted">나만을 위한 한 권, 먹빛 서재에서 열어 봐.</p>
         </div>
         <span className="shrink-0 hanok-chip">심층 리포트</span>
       </div>
       <div
-        className="card-water-glow rounded-[2.5rem] p-2.5 sm:p-4 bg-[#2a1a5e] border-2 border-brand-300 shadow-[0_12px_36px_rgba(80,40,160,0.35)] relative overflow-hidden"
-        style={{ backgroundImage: "url(/images/premium-bg.webp)", backgroundSize: "cover", backgroundPosition: "80% top" }}
+        className="rounded-[2rem] p-2.5 sm:p-4 bg-[#fffdf6] border border-[#f0dcae] shadow-[0_2px_8px_rgba(120,80,20,0.08)] relative overflow-hidden"
       >
         <div className="relative z-10 pt-1 pb-1">
           {PREMIUM_CARDS.map((p) => (
@@ -241,7 +240,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
               aria-label={`${p.title} 보기`}
               onClick={() => onSpin(p.key, p.fortune, "진주 3개 + 조약돌 1개", true)}
               onKeyDown={(e) => activateOnKey(e, () => onSpin(p.key, p.fortune, "진주 3개 + 조약돌 1개", true))}
-              className={`scroll-mt-24 card-water-glow relative flex flex-col justify-between rounded-3xl p-3.5 h-full bg-white cursor-pointer select-none hover:shadow-lg transition-shadow group focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 ${p.card}`}
+              className={`scroll-mt-24 card-water-glow relative flex flex-col justify-between rounded-3xl p-3.5 h-full bg-white cursor-pointer select-none hover:shadow-lg transition-shadow group focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber ${p.card}`}
             >
               <div>
                 <div className={`w-full aspect-[16/9] rounded-2xl flex items-center justify-center overflow-hidden mb-3.5 border ${p.imageBox}`}>
@@ -254,9 +253,9 @@ export function PremiumSection({ onSpin }: SpinProps) {
                 </div>
 
                 <p className="text-center text-[10.5px] font-bold tracking-[0.32em] text-[#a07d2c]">THE PREMIUM EDITION</p>
-                <h4 className="mt-1.5 text-center font-serifKr text-[20px] font-bold text-gray-900">나만을 위한 한 권의 사주서</h4>
+                <h4 className="mt-1.5 text-center font-serifKr text-[20px] font-bold text-hanok-ink">나만을 위한 한 권의 사주서</h4>
                 <div aria-hidden="true" className="mx-auto my-2.5 h-px w-3/5 bg-gradient-to-r from-transparent via-[#d9b765] to-transparent" />
-                <p className="whitespace-pre-line text-center text-[13px] leading-relaxed text-slate-500">{p.desc}</p>
+                <p className="whitespace-pre-line text-center text-[13px] leading-relaxed text-hanok-muted">{p.desc}</p>
                 <p className="mt-2 text-center">
                   <span className="inline-block rounded-full border border-[#e6c887] px-2.5 py-0.5 text-[11.5px] text-[#a07d2c]">20page 분량</span>
                 </p>
@@ -276,7 +275,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
           ))}
         </div>
         <div className="relative z-10 mt-3 text-center">
-          <Link href="/premium" data-testid="premium-report-link" className="text-sm font-bold text-pink-200 hover:text-white underline underline-offset-4">
+          <Link href="/premium" data-testid="premium-report-link" className="text-sm font-bold text-hanok-brown hover:text-hanok-ink underline underline-offset-4">
             프리미엄 사주 체험 미리보기 →
           </Link>
         </div>
