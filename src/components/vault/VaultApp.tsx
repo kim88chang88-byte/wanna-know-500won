@@ -129,8 +129,8 @@ export default function VaultApp() {
         {(() => {
           const fm = folderOf({ topic: s.topic, title: detail.title });
           return (
-            <div className="mt-1 flex items-center gap-3 rounded-[20px] border-[3px] bg-hanok-sand px-4 py-3" style={{ borderColor: fm.color, boxShadow: `0 4px 0 ${fm.color}55` }}>
-              <span className="text-4xl">{fm.emoji}</span>
+            <div className="mt-1 flex items-center gap-3 rounded-[20px] border border-[#f0dcae] bg-hanok-sand px-4 py-3 shadow-[0_2px_8px_rgba(120,80,20,0.08)]">
+              <FolderFace face={fm.face} size={52} />
               <div className="min-w-0">
                 <p className="font-cute text-[22px] leading-tight text-hanok-ink">{stripDate(detail.title)}</p>
                 <p className="text-xs text-hanok-muted">{day(detail.created_at)}에 저장</p>
@@ -248,8 +248,8 @@ export default function VaultApp() {
           <button type="button" onClick={() => pick(null)} aria-label="폴더 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
             ‹
           </button>
-          <div data-testid="vault-folder-head" className="mb-3 mt-1 flex items-center gap-3 rounded-[20px] border-[3px] bg-hanok-sand px-4 py-3" style={{ borderColor: fm.color, boxShadow: `0 4px 0 ${fm.color}55` }}>
-            <span className="text-4xl">{fm.emoji}</span>
+          <div data-testid="vault-folder-head" className="mb-3 mt-1 flex items-center gap-3 rounded-[20px] border border-[#f0dcae] bg-hanok-sand px-4 py-3 shadow-[0_2px_8px_rgba(120,80,20,0.08)]">
+            <FolderFace face={fm.face} size={52} />
             <div>
               <p className="font-cute text-[22px] leading-tight text-hanok-ink">{fm.name}</p>
               <p className="text-xs text-hanok-muted">{filterRows(items, folder, "", false).length}개</p>
@@ -257,7 +257,7 @@ export default function VaultApp() {
           </div>
         </>
       )}
-      <label className="mb-3 flex items-center gap-2 rounded-2xl border-[3px] border-[#a8641a] bg-[#fffdf6] px-3.5 py-2.5">
+      <label className="mb-3 flex items-center gap-2 rounded-2xl border border-[#f0dcae] bg-[#fffdf6] px-3.5 py-2.5 shadow-[0_2px_8px_rgba(120,80,20,0.08)]">
         <span aria-hidden="true">🔍</span>
         <input
           data-testid="vault-search"
@@ -308,14 +308,14 @@ export default function VaultApp() {
         <>
           <div className="mb-3 flex gap-1.5">
             {[{ l: "최신순", v: false }, { l: "오래된 순", v: true }].map((t) => (
-              <button key={t.l} type="button" onClick={() => setOldest(t.v)} className={`rounded-full border-2 px-3 py-1 text-xs font-bold ${oldest === t.v ? "border-hanok-brown bg-hanok-brown text-white" : "border-hanok-line bg-[#fffdf6] text-hanok-text"}`}>
+              <button key={t.l} type="button" onClick={() => setOldest(t.v)} className={`rounded-full border px-3 py-1 text-xs font-bold ${oldest === t.v ? "border-hanok-brown bg-hanok-brown text-white" : "border-hanok-line bg-[#fffdf6] text-hanok-text"}`}>
                 {t.l}
               </button>
             ))}
             {folder === null && <span className="ml-auto self-center text-[11px] text-hanok-muted">검색 결과 {shown.length}개</span>}
           </div>
           {shown.length === 0 ? (
-            <p data-testid="vault-nomatch" className="rounded-2xl border-[3px] border-hanok-line bg-[#fffdf6] p-5 text-center text-sm text-hanok-muted">맞는 풀이가 없어. 다른 말로 찾아봐.</p>
+            <p data-testid="vault-nomatch" className="rounded-2xl border border-[#f0dcae] bg-[#fffdf6] p-5 text-center text-sm text-hanok-muted">맞는 풀이가 없어. 다른 말로 찾아봐.</p>
           ) : (
             <div data-testid="vault-list">
               {groupByMonth(pageRows).map((g) => (
@@ -329,7 +329,7 @@ export default function VaultApp() {
                 </section>
               ))}
               {shown.length > limit && (
-                <button type="button" data-testid="vault-more" onClick={() => setLimit((n) => n + PAGE)} className="mt-1 w-full rounded-2xl border-[3px] border-dashed border-[#e0b96f] py-2.5 text-[13px] font-extrabold text-hanok-brown">
+                <button type="button" data-testid="vault-more" onClick={() => setLimit((n) => n + PAGE)} className="mt-1 w-full rounded-2xl border border-dashed border-[#e0b96f] py-2.5 text-[13px] font-extrabold text-hanok-brown">
                   더 보기 ({Math.min(PAGE, shown.length - limit)}개 더)
                 </button>
               )}
