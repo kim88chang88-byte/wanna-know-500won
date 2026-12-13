@@ -20,8 +20,8 @@ const TABS = [
   { id: "content", label: "콘텐츠" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
-const CARD = "rounded-2xl bg-white border border-brand-100 p-4 sm:p-5 shadow-[0_4px_20px_rgba(128,87,224,0.06)]";
-const H2 = "font-serifKr font-bold text-base text-brand-700 mb-3";
+const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
+const H2 = "font-serifKr font-bold text-base text-hanok-ink mb-3";
 
 function Bars({ rows, testId }: { rows: Array<{ label: string; count: number }>; testId: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
@@ -33,8 +33,8 @@ function Bars({ rows, testId }: { rows: Array<{ label: string; count: number }>;
           <span className="w-32 sm:w-44 shrink-0 truncate text-gray-700" title={r.label}>
             {r.label}
           </span>
-          <span className="flex-1 h-3 rounded-full bg-brand-50 overflow-hidden" aria-hidden="true">
-            <span className="block h-full rounded-full bg-brand-500" style={{ width: `${(r.count / max) * 100}%` }} />
+          <span className="flex-1 h-3 rounded-full bg-hanok-sand overflow-hidden" aria-hidden="true">
+            <span className="block h-full rounded-full bg-hanok-sand0" style={{ width: `${(r.count / max) * 100}%` }} />
           </span>
           <span className="w-8 text-right tabular-nums font-bold text-gray-800">{r.count}</span>
         </li>
@@ -54,7 +54,7 @@ function DayChart({ rows, testId, label }: { rows: Array<{ day: string; count: n
       </p>
       <div role="img" aria-label={`${label}: 날짜별 막대 그래프`} className="flex items-end gap-[2px] h-24">
         {rows.map((r) => (
-          <div key={r.day} title={`${r.day}: ${r.count}`} className="flex-1 min-w-[2px] bg-brand-400 rounded-t-sm" style={{ height: `${Math.max(2, (r.count / max) * 100)}%`, opacity: r.count === 0 ? 0.25 : 1 }} />
+          <div key={r.day} title={`${r.day}: ${r.count}`} className="flex-1 min-w-[2px] bg-hanok-amber rounded-t-sm" style={{ height: `${Math.max(2, (r.count / max) * 100)}%`, opacity: r.count === 0 ? 0.25 : 1 }} />
         ))}
       </div>
       <div className="mt-1 flex justify-between text-[10px] text-gray-400">
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
             <h1 className="font-serifKr font-black text-xl text-gray-900">🫧 도유 관리자</h1>
             <p className="text-[11px] text-gray-500">개인 식별 정보(회원번호·생년월일)는 이 화면에 나오지 않아.</p>
           </div>
-          <a href="/" className="text-xs font-bold text-brand-600 underline underline-offset-2">
+          <a href="/" className="text-xs font-bold text-hanok-brown underline underline-offset-2">
             사이트로 돌아가기
           </a>
         </header>
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
           <div data-testid="admin-login" className={`${CARD} text-center`}>
             <p className="font-bold text-gray-800">로그인이 필요해</p>
             <p className="mt-1 text-xs text-gray-500">사이트에서 평소처럼 로그인한 뒤 이 주소로 다시 들어와 줘.</p>
-            <a href="/" className="mt-3 inline-block px-4 py-2 rounded-full bg-brand-600 text-white text-xs font-bold">
+            <a href="/" className="mt-3 inline-block px-4 py-2 rounded-full bg-hanok-brown text-white text-xs font-bold">
               사이트에서 로그인하기
             </a>
           </div>
@@ -158,7 +158,7 @@ export default function AdminDashboard() {
             {state.yourId ? (
               <div className="mt-3 text-xs text-gray-600 leading-relaxed">
                 {state.configured ? "이 계정은 관리자 목록에 없어." : "관리자 목록(ADMIN_USER_IDS)이 아직 설정되지 않았어."} 내 계정으로 관리자가 되려면 Vercel 환경변수{" "}
-                <code className="px-1 rounded bg-brand-50">ADMIN_USER_IDS</code> 에 아래 값을 넣고 다시 배포해 줘. (여러 명이면 쉼표로 구분)
+                <code className="px-1 rounded bg-hanok-sand">ADMIN_USER_IDS</code> 에 아래 값을 넣고 다시 배포해 줘. (여러 명이면 쉼표로 구분)
                 <p data-testid="admin-your-id" className="mt-2 select-all rounded-lg bg-gray-100 px-3 py-2 font-mono text-[13px] text-gray-800 break-all">
                   {state.yourId}
                 </p>
@@ -185,13 +185,13 @@ export default function AdminDashboard() {
                     data-testid={`period-${p}`}
                     aria-pressed={days === p}
                     onClick={() => setDays(p)}
-                    className={`px-3 py-1.5 rounded-full border text-xs font-bold ${days === p ? "bg-brand-600 text-white border-brand-600" : "bg-white text-gray-700 border-brand-200"}`}
+                    className={`px-3 py-1.5 rounded-full border text-xs font-bold ${days === p ? "bg-hanok-brown text-white border-hanok-brown" : "bg-white text-gray-700 border-hanok-line"}`}
                   >
                     최근 {p}일
                   </button>
                 ))}
               </div>
-              <a data-testid="csv-link" href={`/api/admin/concerns?days=${days}`} className="text-xs font-bold text-brand-600 underline underline-offset-2">
+              <a data-testid="csv-link" href={`/api/admin/concerns?days=${days}`} className="text-xs font-bold text-hanok-brown underline underline-offset-2">
                 고민 통계 CSV 내려받기
               </a>
             </div>
@@ -205,7 +205,7 @@ export default function AdminDashboard() {
                   data-testid={`tab-${t.id}`}
                   aria-selected={tab === t.id}
                   onClick={() => setTab(t.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold ${tab === t.id ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-white text-gray-700"}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold ${tab === t.id ? "border-hanok-brown bg-hanok-brown text-white" : "border-hanok-line bg-white text-gray-700"}`}
                 >
                   {t.label}
                 </button>
@@ -222,19 +222,19 @@ export default function AdminDashboard() {
             <>
             <section className={CARD} data-testid="reviews-section">
               <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-                <h2 className="font-serifKr font-bold text-base text-brand-700">사용후기 (최근 {state.stats.days}일)</h2>
-                <a data-testid="reviews-csv-link" href={`/api/admin/reviews?days=${days}`} className="text-xs font-bold text-brand-600 underline underline-offset-2">
+                <h2 className="font-serifKr font-bold text-base text-hanok-ink">사용후기 (최근 {state.stats.days}일)</h2>
+                <a data-testid="reviews-csv-link" href={`/api/admin/reviews?days=${days}`} className="text-xs font-bold text-hanok-brown underline underline-offset-2">
                   후기 CSV 내려받기
                 </a>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-brand-50 px-3 py-2" data-testid="review-average">
+                <div className="rounded-xl bg-hanok-sand px-3 py-2" data-testid="review-average">
                   <div className="text-[11px] font-bold text-gray-500">평균 별점</div>
                   <div className="font-serifKr text-2xl font-black text-amber-500 tabular-nums">{state.stats.reviews.average === null ? "-" : `★ ${state.stats.reviews.average.toFixed(1)}`}</div>
                 </div>
-                <div className="rounded-xl bg-brand-50 px-3 py-2" data-testid="review-count">
+                <div className="rounded-xl bg-hanok-sand px-3 py-2" data-testid="review-count">
                   <div className="text-[11px] font-bold text-gray-500">후기 수 (숨김 제외)</div>
-                  <div className="font-serifKr text-2xl font-black text-brand-700 tabular-nums">{state.stats.reviews.count}</div>
+                  <div className="font-serifKr text-2xl font-black text-hanok-ink tabular-nums">{state.stats.reviews.count}</div>
                 </div>
               </div>
               <div className="mt-3">
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
               {state.stats.reviews.list.length === 0 ? (
                 <p className="mt-3 text-xs text-gray-400">아직 후기가 없어.</p>
               ) : (
-                <ul data-testid="review-list" className="mt-3 divide-y divide-brand-100">
+                <ul data-testid="review-list" className="mt-3 divide-y divide-hanok-line">
                   {state.stats.reviews.list.map((r) => (
                     <li key={r.id} data-testid="review-item" data-hidden={r.hidden ? "true" : "false"} className={`py-2 text-xs ${r.hidden ? "opacity-50" : ""}`}>
                       <div className="flex items-start justify-between gap-2">
@@ -326,7 +326,7 @@ export default function AdminDashboard() {
                         </div>
                         <div className="mt-1 flex flex-wrap gap-1">
                           {a.tags.map((t) => (
-                            <span key={t.id} className="px-2 py-0.5 rounded-full bg-brand-50 text-[11px] text-brand-700">
+                            <span key={t.id} className="px-2 py-0.5 rounded-full bg-hanok-sand text-[11px] text-hanok-ink">
                               {t.label} · {t.count}
                             </span>
                           ))}
@@ -349,7 +349,7 @@ export default function AdminDashboard() {
               {state.stats.recentTexts.length === 0 ? (
                 <p className="text-xs text-gray-400">아직 직접 쓴 글이 없어.</p>
               ) : (
-                <ul data-testid="text-list" className="divide-y divide-brand-100">
+                <ul data-testid="text-list" className="divide-y divide-hanok-line">
                   {state.stats.recentTexts.map((t, i) => (
                     <li key={`${t.day}-${i}`} className="py-2 text-xs">
                       <div className="text-[10px] text-gray-400">

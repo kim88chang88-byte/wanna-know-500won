@@ -144,7 +144,7 @@ export default function ChatEvalApp() {
               <h2 className="text-[12.5px] font-bold text-neutral-500">{g.title}</h2>
               <div className="mt-1 flex flex-wrap gap-2">
                 {list.map((c) => (
-                  <button key={c.id} type="button" onClick={() => void run(c.id)} disabled={busy} data-testid={`eval-run-${c.id}`} className="rounded-full bg-brand-500 px-3.5 py-2 text-sm font-extrabold text-white disabled:opacity-50">
+                  <button key={c.id} type="button" onClick={() => void run(c.id)} disabled={busy} data-testid={`eval-run-${c.id}`} className="rounded-full bg-hanok-sand0 px-3.5 py-2 text-sm font-extrabold text-white disabled:opacity-50">
                     {c.label} {c.total}개
                   </button>
                 ))}
@@ -191,7 +191,7 @@ export default function ChatEvalApp() {
               <span className="font-extrabold">{r.n}</span>
               <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-bold">{ROUTE[r.route] ?? r.route}</span>
               {r.expect && <span className="rounded-full bg-amber-100 px-2 py-0.5">기대: {r.expect}</span>}
-              {r.visual && <span className="rounded-full bg-sky-100 px-2 py-0.5">카드: {r.visual}</span>}
+              {r.visual && <span className="rounded-full bg-hanok-sand px-2 py-0.5">카드: {r.visual}</span>}
               <span className="text-neutral-400">{(r.ms / 1000).toFixed(1)}초</span>
             </div>
             <p className="mt-1 text-[13.5px] font-bold">{r.q}</p>

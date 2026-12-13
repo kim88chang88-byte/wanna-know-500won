@@ -5,8 +5,8 @@ import type { Overview, Pair } from "@/lib/admin/overview";
 import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 
-const CARD = "rounded-2xl bg-white border border-brand-100 p-4 sm:p-5 shadow-[0_4px_20px_rgba(128,87,224,0.06)]";
-const H2 = "font-serifKr font-bold text-base text-brand-700";
+const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
+const H2 = "font-serifKr font-bold text-base text-hanok-ink";
 const n0 = (n: number) => Math.round(n).toLocaleString("ko-KR");
 const won = (n: number) => `₩${n0(n)}`;
 const pct = (n: number, base: number) => (base > 0 ? `${Math.round((n / base) * 100)}%` : "-");
@@ -27,10 +27,10 @@ function Delta({ p, money = false, invert = false }: { p: Pair; money?: boolean;
 
 function Kpi({ label, p, money = false, invert = false, testId }: { label: string; p: Pair; money?: boolean; invert?: boolean; testId: string }) {
   return (
-    <div className="rounded-2xl border border-brand-100 bg-white px-3.5 py-3" data-testid={testId}>
+    <div className="rounded-2xl border border-hanok-line bg-white px-3.5 py-3" data-testid={testId}>
       <div className="text-[11px] font-bold text-gray-500">{label}</div>
       <div className="mt-0.5 flex items-baseline">
-        <span className="font-serifKr text-2xl font-black tabular-nums text-brand-700">{money ? won(p.today) : n0(p.today)}</span>
+        <span className="font-serifKr text-2xl font-black tabular-nums text-hanok-ink">{money ? won(p.today) : n0(p.today)}</span>
         <Delta p={p} money={money} invert={invert} />
       </div>
     </div>
@@ -39,9 +39,9 @@ function Kpi({ label, p, money = false, invert = false, testId }: { label: strin
 
 function Stat({ label, value, sub, testId }: { label: string; value: ReactNode; sub?: ReactNode; testId?: string }) {
   return (
-    <div className="rounded-2xl border border-brand-100 bg-white px-3.5 py-3" data-testid={testId}>
+    <div className="rounded-2xl border border-hanok-line bg-white px-3.5 py-3" data-testid={testId}>
       <div className="text-[11px] font-bold text-gray-500">{label}</div>
-      <div className="mt-0.5 font-serifKr text-2xl font-black tabular-nums text-brand-700">{value}</div>
+      <div className="mt-0.5 font-serifKr text-2xl font-black tabular-nums text-hanok-ink">{value}</div>
       {sub && <div className="text-[11px] text-gray-400">{sub}</div>}
     </div>
   );
@@ -53,7 +53,7 @@ function Spark({ rows, label }: { rows: Array<{ day: string; v: number }>; label
     <div>
       <div role="img" aria-label={label} className="flex h-14 items-end gap-[3px]">
         {rows.map((r) => (
-          <div key={r.day} title={`${r.day}: ${n0(r.v)}`} className="min-w-[2px] flex-1 rounded-t-sm bg-brand-400" style={{ height: `${Math.max(3, (r.v / max) * 100)}%`, opacity: r.v === 0 ? 0.25 : 1 }} />
+          <div key={r.day} title={`${r.day}: ${n0(r.v)}`} className="min-w-[2px] flex-1 rounded-t-sm bg-hanok-amber" style={{ height: `${Math.max(3, (r.v / max) * 100)}%`, opacity: r.v === 0 ? 0.25 : 1 }} />
         ))}
       </div>
       <div className="mt-1 flex justify-between text-[10px] text-gray-400">
@@ -67,7 +67,7 @@ function Spark({ rows, label }: { rows: Array<{ day: string; v: number }>; label
 function Rate({ label, n, base, bad = 0.1 }: { label: string; n: number; base: number; bad?: number }) {
   const r = base > 0 ? n / base : 0;
   return (
-    <tr className="border-t border-brand-100">
+    <tr className="border-t border-hanok-line">
       <td className="py-1.5 pr-2 text-gray-700">{label}</td>
       <td className="py-1.5 pr-2 text-right tabular-nums">{n0(n)}건</td>
       <td className="py-1.5 pr-2 text-right tabular-nums">{pct(n, base)}</td>
@@ -102,7 +102,7 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
 
       <section className={CARD} data-testid="alerts">
         <h2 className={H2}>이상 신호</h2>
-        <ul className="mt-2 divide-y divide-brand-100">
+        <ul className="mt-2 divide-y divide-hanok-line">
           {o.alerts.map((a, i) => (
             <li key={i} className="flex gap-2 py-2 text-[13px]">
               <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.level === "bad" ? "bg-red-500" : a.level === "warn" ? "bg-amber-500" : "bg-emerald-500"}`} />
@@ -123,8 +123,8 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
             return (
               <li key={s.key} className="flex items-center gap-2 text-xs">
                 <span className="w-20 shrink-0 text-gray-600">{s.label}</span>
-                <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-brand-50">
-                  <span className="absolute inset-y-0 left-0 rounded-full bg-brand-400/70" style={{ width: `${visit > 0 ? Math.min(100, (s.n / visit) * 100) : 0}%` }} />
+                <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-hanok-sand">
+                  <span className="absolute inset-y-0 left-0 rounded-full bg-hanok-amber/70" style={{ width: `${visit > 0 ? Math.min(100, (s.n / visit) * 100) : 0}%` }} />
                 </span>
                 <span className={`w-20 shrink-0 text-right tabular-nums text-gray-800 ${s.n < SMALL && i > 0 ? "opacity-50" : ""}`}>
                   {n0(s.n)} {i > 0 && <span className="text-gray-400">({pct(s.n, prev)})</span>}
@@ -161,7 +161,7 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
               <thead><tr className="text-left text-gray-400"><th className="py-1 pr-2 font-normal">경로</th><th className="py-1 pr-2 text-right font-normal">방문</th><th className="py-1 pr-2 text-right font-normal">뽑기 완료</th><th className="py-1 text-right font-normal">전환</th></tr></thead>
               <tbody>
                 {o.sources.map((s) => (
-                  <tr key={s.src} className={`border-t border-brand-100 ${s.visit < SMALL ? "text-gray-400" : "text-gray-700"}`}>
+                  <tr key={s.src} className={`border-t border-hanok-line ${s.visit < SMALL ? "text-gray-400" : "text-gray-700"}`}>
                     <td className="py-1 pr-2 break-all">{s.src}</td><td className="py-1 pr-2 text-right">{n0(s.visit)}</td><td className="py-1 pr-2 text-right">{n0(s.drawDone)}</td><td className="py-1 text-right">{pct(s.drawDone, s.visit)}</td>
                   </tr>
                 ))}
@@ -240,12 +240,12 @@ export function PremiumTab({ o }: { o: Overview }) {
       <section className={CARD} data-testid="ai-budget">
         <h2 className={H2}>AI 비용 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 14일 · 추정)</span></h2>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span className="font-serifKr text-2xl font-black tabular-nums text-brand-700">오늘 {won(a.todayKrw)}</span>
+          <span className="font-serifKr text-2xl font-black tabular-nums text-hanok-ink">오늘 {won(a.todayKrw)}</span>
           <span className="text-xs text-gray-500">14일 합계 {won(a.periodKrw)}</span>
         </div>
         {a.budgetKrw && (
           <div className="mt-2">
-            <div className="h-2.5 overflow-hidden rounded-full bg-brand-50"><div className={`h-full rounded-full ${a.todayKrw >= a.budgetKrw ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, (a.todayKrw / a.budgetKrw) * 100)}%` }} /></div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-hanok-sand"><div className={`h-full rounded-full ${a.todayKrw >= a.budgetKrw ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, (a.todayKrw / a.budgetKrw) * 100)}%` }} /></div>
             <p className="mt-1 text-[11px] text-gray-500">하루 알림 기준 {won(a.budgetKrw)} 대비 {pct(a.todayKrw, a.budgetKrw)}</p>
           </div>
         )}
@@ -258,9 +258,9 @@ export function PremiumTab({ o }: { o: Overview }) {
         <h2 className={H2}>조약돌 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일, 관리자 제외)</span></h2>
         <table className="mt-2 w-full text-xs">
           <tbody>
-            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">지급(체험 구매·후기·초대 등)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsGranted)}개</td></tr>
-            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">사용(뽑기·질문·프리미엄)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsUsed)}개</td></tr>
-            <tr className="border-t border-brand-100"><td className="py-1.5 text-gray-700">사용 ÷ 지급</td><td className="py-1.5 text-right tabular-nums">{pct(p.coinsUsed, p.coinsGranted)}</td></tr>
+            <tr className="border-t border-hanok-line"><td className="py-1.5 text-gray-700">지급(체험 구매·후기·초대 등)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsGranted)}개</td></tr>
+            <tr className="border-t border-hanok-line"><td className="py-1.5 text-gray-700">사용(뽑기·질문·프리미엄)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsUsed)}개</td></tr>
+            <tr className="border-t border-hanok-line"><td className="py-1.5 text-gray-700">사용 ÷ 지급</td><td className="py-1.5 text-right tabular-nums">{pct(p.coinsUsed, p.coinsGranted)}</td></tr>
           </tbody>
         </table>
       </section>

@@ -7,7 +7,7 @@ import { FUNNEL_STEPS } from "@/lib/visitTrack";
 interface Row { src: string; event: string; n: number }
 interface Daily { day: string; visitors: number; fresh: number }
 
-const CARD = "rounded-2xl bg-white border border-brand-100 p-4 sm:p-5 shadow-[0_4px_20px_rgba(128,87,224,0.06)]";
+const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
 const pct = (n: number, base: number) => (base > 0 ? `${Math.round((n / base) * 100)}%` : "-");
 
 /** 관리자 화면: 방문→행동 퍼널과 유입 경로별 숫자 (사람 수, 익명 ID 기준) */
@@ -54,7 +54,7 @@ export default function FunnelSection({ days }: { days: number }) {
   const visits = total.get("visit") ?? 0;
   return (
     <section className={CARD} data-testid="funnel-section">
-      <h2 className="font-serifKr font-bold text-base text-brand-700 mb-1">방문 → 행동 퍼널 (최근 {days}일)</h2>
+      <h2 className="font-serifKr font-bold text-base text-hanok-ink mb-1">방문 → 행동 퍼널 (최근 {days}일)</h2>
       <p className="text-[11px] text-gray-400 mb-3">익명 ID 기준 사람 수야. 같은 사람이 같은 날 여러 번 해도 한 번으로 세고, 회원 번호와는 연결하지 않아.</p>
       {err && <p className="text-xs text-gray-500">{err}</p>}
       {!err && rows === null && <p className="text-xs text-gray-400">불러오는 중…</p>}
@@ -66,8 +66,8 @@ export default function FunnelSection({ days }: { days: number }) {
               return (
                 <li key={s.key} className="flex items-center gap-2 text-xs">
                   <span className="w-24 shrink-0 text-gray-600">{s.label}</span>
-                  <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-brand-50">
-                    <span className="absolute inset-y-0 left-0 rounded-full bg-brand-400/70" style={{ width: `${visits > 0 ? Math.min(100, (n / visits) * 100) : 0}%` }} />
+                  <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-hanok-sand">
+                    <span className="absolute inset-y-0 left-0 rounded-full bg-hanok-amber/70" style={{ width: `${visits > 0 ? Math.min(100, (n / visits) * 100) : 0}%` }} />
                   </span>
                   <span className="w-20 shrink-0 text-right tabular-nums text-gray-800">
                     {n.toLocaleString("ko-KR")} <span className="text-gray-400">({pct(n, visits)})</span>
@@ -87,9 +87,9 @@ export default function FunnelSection({ days }: { days: number }) {
                   return (
                     <li key={d.day} className="flex items-center gap-2 text-[11px]">
                       <span className="w-12 shrink-0 text-gray-400 tabular-nums">{d.day.slice(5)}</span>
-                      <span className="flex h-3 flex-1 overflow-hidden rounded-full bg-brand-50">
-                        <span className="h-full bg-brand-500" style={{ width: `${(d.fresh / max) * 100}%` }} />
-                        <span className="h-full bg-brand-300/70" style={{ width: `${((d.visitors - d.fresh) / max) * 100}%` }} />
+                      <span className="flex h-3 flex-1 overflow-hidden rounded-full bg-hanok-sand">
+                        <span className="h-full bg-hanok-sand0" style={{ width: `${(d.fresh / max) * 100}%` }} />
+                        <span className="h-full bg-hanok-amber-light/70" style={{ width: `${((d.visitors - d.fresh) / max) * 100}%` }} />
                       </span>
                       <span className="w-14 shrink-0 text-right tabular-nums text-gray-700">
                         {d.visitors} <span className="text-gray-400">(+{d.fresh})</span>
@@ -121,7 +121,7 @@ export default function FunnelSection({ days }: { days: number }) {
                     const v = m.get("visit") ?? 0;
                     const cell = (k: string) => `${m.get(k) ?? 0} (${pct(m.get(k) ?? 0, v)})`;
                     return (
-                      <tr key={src} className="border-t border-brand-100">
+                      <tr key={src} className="border-t border-hanok-line">
                         <td className="py-1 pr-2 text-gray-700 break-all">{src}</td>
                         <td className="py-1 pr-2 text-right">{v}</td>
                         <td className="py-1 pr-2 text-right">{cell("bday_read")}</td>
@@ -135,7 +135,7 @@ export default function FunnelSection({ days }: { days: number }) {
               </table>
             </div>
           )}
-          <div className="mt-4 rounded-xl bg-brand-50/60 p-3" data-testid="utm-maker">
+          <div className="mt-4 rounded-xl bg-hanok-sand/60 p-3" data-testid="utm-maker">
             <h3 className="mb-1 text-xs font-bold text-gray-600">홍보 링크 만들기</h3>
             <p className="mb-2 text-[10px] text-gray-400">인스타·블로그·카톡 등에 올릴 링크에 이름표를 붙여. 영문·숫자만 써. (예: insta, blog1, kakao)</p>
             <div className="flex gap-2">
@@ -145,7 +145,7 @@ export default function FunnelSection({ days }: { days: number }) {
                   setUtm(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30));
                   setCopied(false);
                 }}
-                className="min-w-0 flex-1 rounded-lg border border-brand-200 bg-white px-2 py-1.5 text-xs"
+                className="min-w-0 flex-1 rounded-lg border border-hanok-line bg-white px-2 py-1.5 text-xs"
                 aria-label="링크 이름표"
               />
               <button
@@ -155,7 +155,7 @@ export default function FunnelSection({ days }: { days: number }) {
                   const link = `${siteOrigin()}/?utm_source=${utm}`;
                   void navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => undefined);
                 }}
-                className="shrink-0 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                className="shrink-0 rounded-lg bg-hanok-sand0 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
               >
                 {copied ? "복사됨!" : "링크 복사"}
               </button>
