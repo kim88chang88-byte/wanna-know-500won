@@ -43,7 +43,7 @@ export function ChatEntry({ ctx, luxe = false, className = "", inScene = false, 
         router.push("/chat");
       }}
       style={inScene ? { fontSize: "3cqw", padding: "2cqw 0", width: "100%" } : undefined}
-      className={`rounded-full font-bold shadow-sm active:scale-95 ${inScene ? "" : warm ? "h-[48px] w-full text-[15px]" : "px-4 py-2 text-xs"} ${luxe ? "bg-[#e6c887] text-[#1b1824]" : warm ? "bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)]" : "bg-brand-500 text-white"} ${className}`}
+      className={`rounded-full font-bold shadow-sm active:scale-95 ${inScene ? "" : warm ? "h-[48px] w-full text-[15px]" : "px-4 py-2 text-xs"} ${luxe ? "bg-[#e6c887] text-[#1b1824]" : warm ? "bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)]" : "bg-hanok-brown text-white"} ${className}`}
     >
       💬 도유 상담실에서 이어 묻기
     </button>

@@ -810,7 +810,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         {sceneUser && <UserBubble key={`u${msgs.lastIndexOf(sceneUser)}`} text={sceneUser.text} />}
 
         {showEnd && (
-          <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border-[1.5px] border-sky-200 bg-gradient-to-br from-[#fff7e0] to-[#ffeaf5] p-4 text-center" aria-label="질문을 모두 사용했어">
+          <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border border-[#f0dcae] bg-gradient-to-br from-[#fff7e0] to-[#fdefd0] p-4 text-center" aria-label="질문을 모두 사용했어">
             <p className="text-[15px] font-bold text-hanok-ink">오늘의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
               {who}가 더 들여다보고 싶은 얘기가 남았다면,
@@ -989,7 +989,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             rows={1}
             placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 물어봐…`}
             aria-label={`${who}에게 보낼 질문`}
-            className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-brand-400 disabled:bg-[#f3f0fa]"
+            className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-hanok-amber disabled:bg-hanok-sand"
           />
           <button
             type="submit"

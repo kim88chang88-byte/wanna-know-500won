@@ -28,7 +28,7 @@ export default function ScrollHint({ label, luxe = false }: { label: string; lux
         {more && (
           <span
             data-testid="scroll-hint"
-            className={`-translate-y-full inline-flex h-9 w-9 items-center justify-center rounded-full ${luxe ? "bg-[#e6c887] text-[#1b1824]" : "bg-brand-600/90 text-white"} text-[11px] font-bold shadow-lg motion-safe:animate-bounce`}
+            className={`-translate-y-full inline-flex h-9 w-9 items-center justify-center rounded-full ${luxe ? "bg-[#e6c887] text-[#1b1824]" : "bg-hanok-brown/90 text-white"} text-[11px] font-bold shadow-lg motion-safe:animate-bounce`}
           >
             <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
               keyboard_arrow_down

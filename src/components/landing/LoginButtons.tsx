@@ -56,7 +56,7 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
             <span>또는</span>
             <i className="h-px flex-1 bg-gray-200" />
           </div>
-          <button type="button" data-testid="email-login" onClick={() => setEmailOpen(true)} className={`${base} border-[1.5px] border-brand-400 bg-hanok-cream text-hanok-brown`}>
+          <button type="button" data-testid="email-login" onClick={() => setEmailOpen(true)} className={`${base} border border-hanok-amber bg-hanok-cream text-hanok-brown`}>
             <span aria-hidden="true">✉️</span>
             <span>이메일로 로그인</span>
           </button>

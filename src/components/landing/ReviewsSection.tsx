@@ -21,7 +21,7 @@ const TAGS = [
   "bg-amber-100 text-amber-800",
   "bg-emerald-100 text-emerald-800",
   "bg-hanok-sand text-hanok-brown",
-  "bg-hanok-sand text-sky-800",
+  "bg-hanok-sand text-hanok-text",
 ];
 
 function Stars({ n }: { n: number }) {
