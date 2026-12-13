@@ -48,6 +48,16 @@ const config: Config = {
           line: "#f3d9a4", // 금빛 테두리
           amber: "#f09a2b", // 포인트(버튼 아래쪽 색)
           "amber-light": "#ffc65a", // 버튼 위쪽 색
+          // 상태 색(2026-12 확정): 크림 바탕에 어울리게 채도를 낮추고 갈색 기운을 섞었어요.
+          err: "#a8412a", // 에러 글씨 (벽돌색)
+          "err-bg": "#fdf0ec",
+          "err-line": "#f0c4b8",
+          ok: "#4a6b25", // 성공 글씨 (올리브 그린)
+          "ok-bg": "#f1f5e4",
+          "ok-line": "#cddca8",
+          warn: "#8a5a10", // 경고 글씨 (호박 갈색)
+          "warn-bg": "#fff3d6",
+          "warn-line": "#f0d08a",
         },
         gold: {
           50: "#fdfbf2",

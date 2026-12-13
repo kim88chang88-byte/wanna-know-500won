@@ -141,7 +141,7 @@ export default function InviteFill({ token }: { token: string }) {
           <p className="mt-2 text-sm leading-relaxed text-hanok-text">
             {who}이 확인하면 둘의 궁합 풀이를 볼 수 있어. 보낸 정보는 {who}이 확인한 뒤 24시간 안에, 확인하지 않으면 7일 뒤에 지워져.
           </p>
-          <div className="mt-4 rounded-xl bg-hanok-sand px-3 py-3 text-left text-[13px] leading-relaxed text-brand-800">
+          <div className="mt-4 rounded-xl bg-hanok-sand px-3 py-3 text-left text-[13px] leading-relaxed text-hanok-text">
             나도 내 사주가 궁금하다면? 도리가 하루 한 번 무료로 한마디 풀이해 줘. 가입하고 첫 풀이를 마치면 친구 초대 혜택으로 조약돌을 받을 수 있어.
           </div>
           <Link href="/" className="mt-4 inline-block rounded-xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-2.5 text-sm font-bold text-hanok-ink" data-testid="invite-home">
@@ -174,7 +174,7 @@ export default function InviteFill({ token }: { token: string }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="예) 별명, 이름 (실명은 안 적어도 돼)"
-              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2.5 text-sm text-hanok-ink focus:outline-none focus:ring-2 focus:ring-brand-300"
+              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2.5 text-sm text-hanok-ink focus:outline-none focus:ring-2 focus:ring-hanok-amber"
             />
           </div>
 
@@ -195,7 +195,7 @@ export default function InviteFill({ token }: { token: string }) {
           </div>
 
           {error && (
-            <p role="alert" data-testid="invite-error" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+            <p role="alert" data-testid="invite-error" className="rounded-xl bg-hanok-err-bg px-3 py-2 text-xs font-bold text-hanok-err">
               {error}
             </p>
           )}

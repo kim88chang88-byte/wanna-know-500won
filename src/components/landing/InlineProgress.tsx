@@ -20,11 +20,11 @@ export default function InlineProgress({ label = "도리가 물결을 읽는 중
   return (
     <div
       data-testid="ask-loading"
-      className={`p-4 rounded-2xl border ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#e8dfca]/80" : "bg-brand-50/60 border-brand-100 text-gray-600"}`}
+      className={`p-4 rounded-2xl border ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#e8dfca]/80" : "bg-hanok-sand/60 border-hanok-line text-hanok-text"}`}
     >
       <p className="flex items-center justify-between gap-3 text-sm">
         <span>{label} ❄️</span>
-        <span data-testid="ask-loading-pct" className={`tabular-nums font-bold ${luxe ? "text-[#e6c887]" : "text-brand-600"}`}>{shown}%</span>
+        <span data-testid="ask-loading-pct" className={`tabular-nums font-bold ${luxe ? "text-[#e6c887]" : "text-hanok-brown"}`}>{shown}%</span>
       </p>
       <div
         role="progressbar"
@@ -32,9 +32,9 @@ export default function InlineProgress({ label = "도리가 물결을 읽는 중
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={shown}
-        className={`mt-2.5 h-2 overflow-hidden rounded-full ${luxe ? "bg-white/10" : "bg-brand-100"}`}
+        className={`mt-2.5 h-2 overflow-hidden rounded-full ${luxe ? "bg-white/10" : "bg-hanok-sand"}`}
       >
-        <div className={`h-full rounded-full transition-[width] ease-out ${done ? "duration-300" : "duration-150"} ${luxe ? "bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62]" : "bg-brand-500"}`} style={{ width: `${shown}%` }} />
+        <div className={`h-full rounded-full transition-[width] ease-out ${done ? "duration-300" : "duration-150"} ${luxe ? "bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62]" : "bg-gradient-to-r from-hanok-amber-light to-hanok-amber"}`} style={{ width: `${shown}%` }} />
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ export function RealityLight({ rc }: { rc: RealityCheck }) {
   return (
     <div data-testid="topic-reality" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3.5">
       <p className="text-xs font-bold text-amber-800">🔎 지금 내 현실과 견줘 보기</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-slate-700">{rc.question}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-hanok-text">{rc.question}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {rc.options.map((o, i) => (
           <button
@@ -46,7 +46,7 @@ export function RealityLight({ rc }: { rc: RealityCheck }) {
           }}
         />
       )}
-      <p role="status" data-testid="topic-reality-result" className="min-h-[1.25rem] pt-2.5 text-[13px] leading-relaxed text-slate-800">
+      <p role="status" data-testid="topic-reality-result" className="min-h-[1.25rem] pt-2.5 text-[13px] leading-relaxed text-hanok-ink">
         {pick !== null ? rc.options[pick].message : ""}
       </p>
     </div>

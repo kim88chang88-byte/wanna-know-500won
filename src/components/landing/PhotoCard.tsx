@@ -69,27 +69,27 @@ export function ResultHero({ report, aiQuote, luxe = false, hideLucky = false }:
   }
   return (
     <div ref={rootRef} data-testid="result-hero" className="reveal-hidden px-1 pt-1 pb-2 text-center">
-      <p className="text-xs font-bold tracking-wide text-brand-500">{data.tier === "premium" ? "✨ 프리미엄 · " : ""}{data.topicLabel}</p>
-      <h4 data-testid="result-hero-headline" className="mt-2 font-cute text-[23px] sm:text-[26px] font-normal leading-snug text-brand-700 break-keep">
+      <p className="text-xs font-bold tracking-wide text-hanok-brown">{data.tier === "premium" ? "✨ 프리미엄 · " : ""}{data.topicLabel}</p>
+      <h4 data-testid="result-hero-headline" className="mt-2 font-cute text-[23px] sm:text-[26px] font-normal leading-snug text-hanok-ink break-keep">
         {data.headline}
       </h4>
-      <p data-testid="result-hero-quote" className="mt-3 text-[15px] leading-relaxed text-gray-700 break-keep">
+      <p data-testid="result-hero-quote" className="mt-3 text-[15px] leading-relaxed text-hanok-text break-keep">
         &ldquo;{data.quote}&rdquo;
       </p>
       {data.tags.length > 0 && (
         <p className="mt-3 flex flex-wrap justify-center gap-1.5">
           {data.tags.map((t) => (
-            <span key={t} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-600">
+            <span key={t} className="rounded-full bg-hanok-sand px-2.5 py-0.5 text-[11px] font-bold text-hanok-brown">
               {t}
             </span>
           ))}
         </p>
       )}
-      {!hideLucky && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-50 px-3.5 py-1.5 text-xs text-gray-600">
+      {!hideLucky && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-hanok-sand px-3.5 py-1.5 text-xs text-hanok-text">
         <span aria-hidden="true" className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: data.lucky.hex }} />
-        행운 컬러 <b className="font-bold text-gray-800">{data.lucky.color}</b>
-        <span aria-hidden="true" className="text-gray-300">|</span>
-        행운 방향 <b className="font-bold text-gray-800">{data.lucky.direction}</b>
+        행운 컬러 <b className="font-bold text-hanok-ink">{data.lucky.color}</b>
+        <span aria-hidden="true" className="text-hanok-line">|</span>
+        행운 방향 <b className="font-bold text-hanok-ink">{data.lucky.direction}</b>
       </p>}
     </div>
   );

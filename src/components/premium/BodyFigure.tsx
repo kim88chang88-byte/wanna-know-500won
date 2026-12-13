@@ -87,7 +87,7 @@ export default function BodyFigure({ states, focus, compact = false, fill = fals
                 className="absolute -translate-y-1/2 rounded-xl border-2 bg-white px-1.5 py-1 leading-tight"
                 style={{ top: `${py(g.y)}%`, [g.side === "L" ? "left" : "right"]: "1.5%", width: "25%", borderColor: COLOR[g.el] }}
               >
-                <p className="flex items-center gap-1 text-[12px] font-extrabold text-gray-900">
+                <p className="flex items-center gap-1 text-[12px] font-extrabold text-hanok-ink">
                   <i className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: COLOR[g.el] }} />
                   <span className="truncate">{g.label}</span>
                 </p>
@@ -101,15 +101,15 @@ export default function BodyFigure({ states, focus, compact = false, fill = fals
   );
 }
 
-const CHIP: Record<BodyState, string> = { fill: "bg-blue-50 text-blue-700", rest: "bg-rose-50 text-rose-700", ok: "bg-gray-100 text-gray-600" };
+const CHIP: Record<BodyState, string> = { fill: "bg-hanok-ok-bg text-hanok-ok", rest: "bg-hanok-err-bg text-hanok-err", ok: "bg-hanok-sand text-hanok-muted" };
 
 /** 500원 건강운 결과서용 작은 요약: 작은 인체 그림 + 챙길 곳 3가지 */
 export function BodyPicks({ states, elements }: { states: Partial<Record<BodyEl, BodyState>>; elements?: ElementView[] }) {
   const picks = topBodyPicks(states);
   if (picks.length === 0) return null;
   return (
-    <section data-testid="story-body" aria-label="내 몸 기운 지도" className="rounded-2xl border border-brand-100 bg-white p-4">
-      <p className="text-xs font-bold text-brand-700">내 몸 기운 지도</p>
+    <section data-testid="story-body" aria-label="내 몸 기운 지도" className="rounded-2xl border border-hanok-line bg-white p-4">
+      <p className="text-xs font-bold text-hanok-brown">내 몸 기운 지도</p>
       <div className="mt-2.5 flex items-stretch gap-3.5">
         <div className="flex w-[128px] shrink-0 flex-col">
           <BodyFigure states={states} compact fill />
@@ -119,18 +119,18 @@ export function BodyPicks({ states, elements }: { states: Partial<Record<BodyEl,
             <li key={g.el} className="flex items-start gap-2">
               <i className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR[g.el] }} aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-[13.5px] font-extrabold text-gray-900">
+                <p className="text-[13.5px] font-extrabold text-hanok-ink">
                   {g.area}
                   <span className={`ml-1.5 rounded-full px-2 py-px align-[1px] text-[10.5px] font-bold ${CHIP[state]}`}>{STATE_TEXT[state]}</span>
                 </p>
-                {elements && elements.length > 0 && <p data-testid="body-why" className="text-[11.5px] leading-relaxed text-gray-500">{bodyWhy(g.el, state, elements)}</p>}
-                <p className="text-[12.5px] leading-relaxed text-gray-600">{g.habit}</p>
+                {elements && elements.length > 0 && <p data-testid="body-why" className="text-[11.5px] leading-relaxed text-hanok-muted">{bodyWhy(g.el, state, elements)}</p>}
+                <p className="text-[12.5px] leading-relaxed text-hanok-text">{g.habit}</p>
               </div>
             </li>
           ))}
         </ul>
       </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-gray-400">병이나 증상을 알려 주는 그림이 아니야. 생활 습관을 정할 때 참고하는 전통 오행 대응이고, 몸이 불편하면 꼭 전문가와 상담해 줘.</p>
+      <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">병이나 증상을 알려 주는 그림이 아니야. 생활 습관을 정할 때 참고하는 전통 오행 대응이고, 몸이 불편하면 꼭 전문가와 상담해 줘.</p>
     </section>
   );
 }

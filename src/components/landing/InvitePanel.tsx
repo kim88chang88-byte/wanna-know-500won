@@ -114,7 +114,7 @@ export default function InvitePanel({ loggedIn, onRequestLogin, onTaken }: { log
   return (
     <div data-testid="invite-panel" className="mb-3 rounded-xl border border-hanok-line bg-hanok-sand/60 px-3 py-2.5">
       <button type="button" data-testid="invite-toggle" onClick={() => void toggle()} aria-expanded={open} className="flex w-full items-center justify-between text-left">
-        <span className="text-[12px] font-bold text-brand-800">💌 상대 생년월일을 몰라? 링크로 물어봐</span>
+        <span className="text-[12px] font-bold text-hanok-text">💌 상대 생년월일을 몰라? 링크로 물어봐</span>
         <span aria-hidden="true" className="text-[11px] text-hanok-brown">{open ? "접기" : "열기"}</span>
       </button>
 
@@ -142,7 +142,7 @@ export default function InvitePanel({ loggedIn, onRequestLogin, onTaken }: { log
                 data-testid={`invite-rel-${r}`}
                 aria-pressed={relation === r}
                 onClick={() => setRelation(r)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${relation === r ? "border-brand-600 bg-brand-600 text-white" : "border-hanok-line bg-hanok-cream text-hanok-text"}`}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${relation === r ? "border-hanok-brown bg-hanok-brown text-white" : "border-hanok-line bg-hanok-cream text-hanok-text"}`}
               >
                 {RELATION_LABEL[r]}
               </button>
@@ -181,7 +181,7 @@ export default function InvitePanel({ loggedIn, onRequestLogin, onTaken }: { log
             </ul>
           )}
           {msg && (
-            <p role="status" data-testid="invite-msg" className="rounded-lg bg-hanok-cream px-2.5 py-2 text-[11px] font-bold text-brand-800">
+            <p role="status" data-testid="invite-msg" className="rounded-lg bg-hanok-cream px-2.5 py-2 text-[11px] font-bold text-hanok-text">
               {msg}
             </p>
           )}

@@ -163,7 +163,7 @@ async function fetchPremiumReport(input: BirthInput, level: "basic" | "full", to
 function PillarCell({ pillar }: { pillar: Pillar | null }) {
   if (!pillar) {
     return (
-      <td className="p-2 border border-hanok-line/70 text-gray-300 text-2xl">
+      <td className="p-2 border border-hanok-line/70 text-hanok-line text-2xl">
         <div>?</div>
         <div>?</div>
       </td>
@@ -882,13 +882,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       {askInput && (
         <p
           data-testid="result-title-birth"
-          className={`relative mx-auto mt-2.5 inline-block rounded-full px-3.5 py-1 text-[14px] font-bold tracking-tight ${luxe ? "border border-[#e6c887]/50 text-[#f6dfa8]" : "bg-hanok-cream text-hanok-brown ring-1 ring-brand-200"}`}
+          className={`relative mx-auto mt-2.5 inline-block rounded-full px-3.5 py-1 text-[14px] font-bold tracking-tight ${luxe ? "border border-[#e6c887]/50 text-[#f6dfa8]" : "bg-hanok-cream text-hanok-brown ring-1 ring-hanok-amber"}`}
         >
           {compat && resultPartner ? `나 ${birthSummary(askInput)}` : birthSummary(askInput)}
         </p>
       )}
       {compat && resultPartner && (
-        <p data-testid="result-title-partner" className="mx-auto mt-1.5 block w-fit rounded-full bg-hanok-cream px-3.5 py-1 text-[14px] font-bold tracking-tight text-hanok-brown ring-1 ring-brand-200">
+        <p data-testid="result-title-partner" className="mx-auto mt-1.5 block w-fit rounded-full bg-hanok-cream px-3.5 py-1 text-[14px] font-bold tracking-tight text-hanok-brown ring-1 ring-hanok-amber">
           {`${resultPartner.name} ${birthSummary(resultPartner.birth)}`}
         </p>
       )}
@@ -1023,7 +1023,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           )}
 
           {!premiumReport && (
-          <details className="mt-4 rounded-2xl border border-gray-100 p-3">
+          <details className="mt-4 rounded-2xl border border-hanok-line p-3">
             <summary className="cursor-pointer text-xs font-bold text-hanok-text">내 사주 네 기둥 보기</summary>
             <p className="text-[11px] text-hanok-muted text-center mt-2">
               양력 {chart.solarDate.year}.{chart.solarDate.month}.{chart.solarDate.day}
@@ -1351,7 +1351,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           )}
 
           {error && (
-            <p role="alert" className="mt-3 text-xs font-bold text-red-600">
+            <p role="alert" className="mt-3 text-xs font-bold text-hanok-err">
               {error}
             </p>
           )}
