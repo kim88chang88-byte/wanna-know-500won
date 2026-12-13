@@ -491,7 +491,7 @@ export default function Landing() {
           recordVisit(getBrowserStorage(), dayKey(new Date()));
           syncReward();
         }} />}
-        <MachinesSection onSpin={handleSpin} lastKey={lastKey} />
+        <MachinesSection onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />
         <TrustSection />
