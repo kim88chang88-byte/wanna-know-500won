@@ -1,5 +1,6 @@
 "use client";
 
+import { loadingVideoSrc, type LoadingVideo } from "@/lib/loadingVideos";
 import SafeImage from "./SafeImage";
 
 /*
@@ -22,22 +23,23 @@ const COLORS = ["#ff95c6", "#ffd98a", "#9ff3e1", "#a07df0", "#ffffff", "#34c38f"
  * (제목은 위쪽에 있어서 남고, 막대는 아래쪽이라 잘려 나가요.) 실제 진행 막대는 앱이 그 위에 따로 올려요.
  * 재생 전에는 영상의 첫 장면(포스터)이 먼저 보이고, 소리 없이 반복 재생해요.
  */
-function NewYearVideo() {
+function NewYearVideo({ video }: { video: LoadingVideo }) {
+  const src = loadingVideoSrc(video);
   return (
     <>
       <video
         data-testid="newyear-video"
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover object-top"
-        poster="/videos/newyear-loading-poster.webp"
+        poster={src.poster}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
       >
-        <source src="/videos/newyear-loading.mp4" type="video/mp4" />
-        <source src="/videos/newyear-loading.webm" type="video/webm" />
+        <source src={src.mp4} type="video/mp4" />
+        <source src={src.webm} type="video/webm" />
       </video>
       {/* 아래 글자·진행 막대가 잘 보이도록 살짝 어둡게 */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#2a1a66]/85 via-[#2a1a66]/40 to-transparent" />
@@ -102,6 +104,7 @@ export default function LoadingScene({
   onClose,
   stageText,
   newYear = false,
+  video = "newyear",
 }: {
   pct: number;
   done: boolean;
@@ -112,6 +115,8 @@ export default function LoadingScene({
   stageText: string;
   /** 2027 신년운이면 밤하늘 대신 새벽 풍경(불꽃 → 해돋이 + 양)을 보여줘요 */
   newYear?: boolean;
+  /** 보여 줄 영상 (newYear 일 때만 써요) */
+  video?: LoadingVideo;
 }) {
   const E = PTS.length - 1;
   const f = (pct / 100) * E * 1.02;
@@ -124,7 +129,7 @@ export default function LoadingScene({
 
   return (
     <div className={`ls-full relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${newYear && done ? "ny-done" : ""}`} data-testid={newYear ? "loading-newyear" : undefined} style={{ background: "linear-gradient(180deg,#a99af0 0%,#7d5cdd 52%,#4f33a8 100%)" }}>
-      {newYear && <NewYearVideo />}
+      {newYear && <NewYearVideo video={video} />}
       {!newYear && <svg aria-hidden="true" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
         {BG_STARS.map((s, i) => (
           <circle key={i} className="ls-tw" cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity=".7" style={{ animationDelay: `${s.d}s` }} />
@@ -170,7 +175,7 @@ export default function LoadingScene({
         )}
       </svg>}
 
-      {label && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full bg-hanok-cream/90 px-3 py-1 text-xs font-bold text-hanok-brown">{label}</span>}
+      {label && !(newYear && video === "success") && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full bg-hanok-cream/90 px-3 py-1 text-xs font-bold text-hanok-brown">{label}</span>}
       {onClose && (
         <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-hanok-cream/25 text-white hover:bg-hanok-cream/40">
           <span className="material-symbols-outlined text-[20px]">close</span>

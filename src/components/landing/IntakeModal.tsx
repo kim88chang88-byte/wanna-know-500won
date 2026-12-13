@@ -64,6 +64,7 @@ import PurchaseModal from "@/components/pay/PurchaseModal";
 import type { PremiumReportView } from "@/lib/premium/types";
 import type { BirthInput } from "@/lib/saju/types";
 import SpendConfirm from "./SpendConfirm";
+import { loadingVideoFor } from "@/lib/loadingVideos";
 import { readingCoinCost, spendPlan, type SpendWallet } from "@/lib/spendPlan";
 
 export interface IntakeTarget {
@@ -924,7 +925,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
 
       {phase === "loading" && (
         <div role="status" className={fullLoading ? "text-center" : "py-10 text-center"}>
-          <LoadingBar done={loadDone} animal={loadingAnimal} premium={target.premium === true && !compat} newYear label={`${target.fortune} · ${target.price}`} onClose={onClose} />
+          <LoadingBar done={loadDone} animal={loadingAnimal} premium={target.premium === true && !compat} newYear video={loadingVideoFor(target.fortune)} label={`${target.fortune} · ${target.price}`} onClose={onClose} />
         </div>
       )}
 
