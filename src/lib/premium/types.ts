@@ -113,6 +113,8 @@ export interface BookChartPoint {
   locked?: boolean;
   /** 점 아래에 붙이는 짧은 표시(예: 아래 카드와 같은 번호 ①) */
   tag?: string;
+  /** 예전에 1년 간격으로 저장된 연애운 그래프의 점(보관함 옛 풀이용). 지금은 새로 만들지 않고, 화면에서 10년 단위로 다시 묶어요. */
+  fine?: boolean;
 }
 /** 나이별 재물·인연·일 흐름 그래프 */
 export interface BookChart {
