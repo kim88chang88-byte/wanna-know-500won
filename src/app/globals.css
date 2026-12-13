@@ -565,7 +565,7 @@ body {
 .premium-cute .hanji-page, .premium-cute .hanji-page .font-serifKr { font-family: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-synthesis: none; }
 
 /* 프리미엄 시작 버튼: 흑금 + 보랏빛 달무리, 금테 이중선, 지나가는 빛 */
-.prem-btn { background: radial-gradient(circle at 50% 0%, #4a3a8a, #15121e 75%); box-shadow: 0 8px 24px rgba(74,58,138,.55), inset 0 0 18px rgba(230,200,135,.15); }
+.prem-btn { background: radial-gradient(circle at 50% 0%, #5a3a1e, #2a1a0e 75%); box-shadow: 0 8px 24px rgba(58,36,18,.45), inset 0 0 18px rgba(230,200,135,.15); }
 .prem-btn::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(230,200,135,.35); border-radius: 13px; pointer-events: none; }
 .prem-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg); animation: premShine 3.2s ease-in-out infinite; }
 @keyframes premShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
@@ -581,11 +581,11 @@ body {
 .pf-dust { position: absolute; bottom: -10px; border-radius: 50%; background: #f6e3a1; opacity: 0; animation: pfUp var(--d) ease-out forwards; }
 .pf-big { box-shadow: 0 0 8px 2px rgba(246,227,161,.7); }
 @keyframes pfUp { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 85% { opacity: .8; } 100% { opacity: 0; transform: translateY(var(--h, -440px)) translateX(var(--x)) scale(1); } }
-.pf-cover { position: absolute; left: 50%; top: 50%; width: 170px; height: 230px; margin: -115px -85px; border: 1.5px solid #e6c887; border-radius: 8px; background: linear-gradient(160deg, #2a2058, #15121e); box-shadow: 0 14px 40px rgba(0,0,0,.6), inset 0 0 0 5px #15121e, inset 0 0 0 6px rgba(230,200,135,.5); display: grid; place-items: center; text-align: center; font-family: "Noto Serif KR", serif; color: #f6dfa8; opacity: 0; animation: pfCover 1.3s .9s ease forwards, pfGlow 2.4s 2.2s ease-in-out infinite; }
+.pf-cover { position: absolute; left: 50%; top: 50%; width: 170px; height: 230px; margin: -115px -85px; border: 1.5px solid #e6c887; border-radius: 8px; background: linear-gradient(160deg, #3a2412, #1f130a); box-shadow: 0 14px 40px rgba(0,0,0,.6), inset 0 0 0 5px #1f130a, inset 0 0 0 6px rgba(230,200,135,.5); display: grid; place-items: center; text-align: center; font-family: "Noto Serif KR", serif; color: #f6dfa8; opacity: 0; animation: pfCover 1.3s .9s ease forwards, pfGlow 2.4s 2.2s ease-in-out infinite; }
 .pf-cover b { font-size: 16px; line-height: 1.6; }
 .pf-cover small { display: block; font-size: 9.5px; letter-spacing: .3em; color: #e6c887; margin-bottom: 8px; }
 @keyframes pfCover { from { opacity: 0; transform: scale(.8) rotateY(-30deg); } to { opacity: 1; transform: none; } }
-@keyframes pfGlow { 50% { box-shadow: 0 14px 50px rgba(246,227,161,.45), inset 0 0 0 5px #15121e, inset 0 0 0 6px rgba(230,200,135,.8); } }
+@keyframes pfGlow { 50% { box-shadow: 0 14px 50px rgba(246,227,161,.45), inset 0 0 0 5px #1f130a, inset 0 0 0 6px rgba(230,200,135,.8); } }
 .pf-cap { position: absolute; left: 0; right: 0; top: 77%; margin: 0; text-align: center; font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 15px; color: #f6dfa8; opacity: 0; text-shadow: 0 0 14px rgba(230,200,135,.6); animation: pfCap 1.6s 3.1s ease forwards; }
 @keyframes pfCap { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-sweep, .pf-dust { display: none; } .pf-cover, .pf-cap { animation: none; opacity: 1; } }

@@ -12,7 +12,7 @@ import { conclusionOf, fetchPartnerImage, fetchRestChapters, mergeChapters } fro
 
 const field = "w-full rounded-2xl border border-[#e6c887]/30 bg-white/[0.05] px-4 py-3 text-base text-[#fbf3de] [color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[#e6c887]/50";
 const seg = (active: boolean) =>
-  `flex-1 rounded-full py-2.5 text-sm font-bold border transition-colors ${active ? "bg-[#e6c887] text-[#1b1824] border-[#e6c887]" : "bg-transparent text-[#e6c887] border-[#e6c887]/40"}`;
+  `flex-1 rounded-full py-2.5 text-sm font-bold border transition-colors ${active ? "bg-[#e6c887] text-[#2a1a0e] border-[#e6c887]" : "bg-transparent text-[#e6c887] border-[#e6c887]/40"}`;
 
 const STAGES = [
   { at: 0, text: "내 사주 여덟 글자를 세우는 중" },
@@ -269,7 +269,7 @@ export default function PremiumReportApp() {
         </p>
       )}
 
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3.5 font-serifKr font-bold text-[#1b1824] shadow-md disabled:opacity-60 active:scale-95 transition-transform">
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3.5 font-serifKr font-bold text-[#2a1a0e] shadow-md disabled:opacity-60 active:scale-95 transition-transform">
         {busy ? "미리보기를 만드는 중…" : "내 사주 리포트 보기"}
       </button>
       {busy && <div ref={progressRef}><PremiumProgress /></div>}

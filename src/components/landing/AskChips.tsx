@@ -56,7 +56,7 @@ export function AskChips({ input, luxe = false, topic, hideTitle = false }: { in
             className={`px-3 py-1.5 rounded-full text-xs border transition ${
               luxe
                 ? active === q.id
-                  ? "bg-[#e6c887] border-[#e6c887] text-[#1b1824] font-bold"
+                  ? "bg-[#e6c887] border-[#e6c887] text-[#2a1a0e] font-bold"
                   : "border-[#e6c887]/40 text-[#efe7d3] hover:border-[#e6c887]"
                 : active === q.id
                   ? "bg-hanok-sand0 border-hanok-amber text-white"

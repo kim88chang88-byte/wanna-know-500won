@@ -16,11 +16,11 @@ const ELEMENT_STYLE: Record<ElementKind, { bar: string; chip: string }> = {
   earth: { bar: "bg-amber-500", chip: "bg-amber-50 text-amber-700" },
   metal: { bar: "bg-slate-400", chip: "bg-slate-100 text-slate-700" },
   water: { bar: "bg-blue-500", chip: "bg-blue-50 text-blue-700" },
-  unknown: { bar: "bg-brand-500", chip: "bg-brand-50 text-brand-700" },
+  unknown: { bar: "bg-hanok-sand0", chip: "bg-hanok-sand text-hanok-ink" },
 };
 
-const CARD = "rounded-3xl bg-white border border-brand-100 p-5 sm:p-6 shadow-[0_8px_30px_rgba(128,87,224,0.08)]";
-const H2 = "font-serifKr font-bold text-lg text-brand-700 mb-4";
+const CARD = "rounded-3xl bg-white border border-hanok-line p-5 sm:p-6 shadow-[0_2px_8px_rgba(120,80,20,0.08)]";
+const H2 = "font-serifKr font-bold text-lg text-hanok-ink mb-4";
 
 /** hideHeadline: 위에 이미 같은 한 줄 결론을 보여 줄 때 분석 카드 안의 같은 문장을 빼요. */
 export default function ManseReport({ report, hideHeadline = false, flush = false, parts = "all", finale, previewBlur = false, onRetry }: { /** 프리미엄 책의 비정상(간단 풀이) 장을 무료로 다시 받는 동작. 없으면 다시 받기 버튼을 숨겨요 */ onRetry?: (pageNos: number[]) => Promise<{ ok: boolean; msg?: string }>; report: PremiumReportView; hideHeadline?: boolean; flush?: boolean; /** 프리미엄 책 마지막 쪽 끝에 붙일 마무리 */ finale?: ReactNode; /** 프리미엄 미리 보기 화면에서만 true */ previewBlur?: boolean; /** "base": 주제 분석 없이 사주 원국·오행·신강신약·운의 흐름만 */ parts?: "all" | "base" }) {
@@ -33,8 +33,8 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
     <div data-testid="manse-report" data-no-click-fx="" className="space-y-6">
       {parts === "all" && report.compat && <CompatCard compat={report.compat} />}
       {parts === "all" && report.concern && <ConcernCard concern={report.concern} />}
-      {parts === "all" && <section aria-labelledby="topic-h" data-testid="topic-card" className="rounded-3xl bg-gradient-to-br from-violet-50 via-white to-sky-50 border border-violet-100 p-5 sm:p-6 shadow-[0_8px_30px_rgba(120,100,220,0.10)]">
-        <h2 id="topic-h" className="font-serifKr font-bold text-lg text-brand-700">
+      {parts === "all" && <section aria-labelledby="topic-h" data-testid="topic-card" className="rounded-3xl bg-gradient-to-br from-violet-50 via-white to-hanok-cream border border-violet-100 p-5 sm:p-6 shadow-[0_8px_30px_rgba(120,100,220,0.10)]">
+        <h2 id="topic-h" className="font-serifKr font-bold text-lg text-hanok-ink">
           <span aria-hidden="true">{report.topic.emoji}</span> {report.topic.label} 분석
         </h2>
         {!hideHeadline && (
@@ -53,11 +53,11 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
         {report.topic.reality && <RealityLight rc={report.topic.reality} />}
         {report.topic.timing.length > 0 && (
           <div data-testid="topic-timing" className="mt-4">
-            <div className="text-xs font-bold text-brand-600 mb-2">올해와 지금의 흐름</div>
+            <div className="text-xs font-bold text-hanok-brown mb-2">올해와 지금의 흐름</div>
             <ul className="space-y-2">
               {report.topic.timing.map((t) => (
-                <li key={t.title} className="rounded-2xl bg-brand-50 border border-brand-100 px-4 py-3">
-                  <div className="text-xs font-bold text-brand-700">{t.title}</div>
+                <li key={t.title} className="rounded-2xl bg-hanok-sand border border-hanok-line px-4 py-3">
+                  <div className="text-xs font-bold text-hanok-ink">{t.title}</div>
                   <p className="mt-1 text-sm leading-relaxed text-slate-700">{t.body}</p>
                 </li>
               ))}
@@ -78,8 +78,8 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
           {[...report.pillars].sort((x, y) => ["hour", "day", "month", "year"].indexOf(x.key) - ["hour", "day", "month", "year"].indexOf(y.key)).map((p) => {
             const [stem, branch] = p.full ? Array.from(p.full) : [null, null];
             return (
-              <div key={p.key} data-testid="pillar-card" className="rounded-2xl border border-brand-100 bg-brand-50/60 py-3 text-center">
-                <div className="text-[11px] sm:text-xs font-bold text-brand-500">{p.label}</div>
+              <div key={p.key} data-testid="pillar-card" className="rounded-2xl border border-hanok-line bg-hanok-sand/60 py-3 text-center">
+                <div className="text-[11px] sm:text-xs font-bold text-hanok-brown">{p.label}</div>
                 {p.full ? (
                   <>
                     <div className="mt-1.5 space-y-1 px-0.5" aria-label={`${p.label} ${p.full}`}>
@@ -128,33 +128,33 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
         })()}
       </section>
 
-      <section aria-labelledby="strength-h" className="rounded-3xl bg-gradient-to-br from-brand-50 to-white border border-brand-100 p-5 sm:p-6">
+      <section aria-labelledby="strength-h" className="rounded-3xl bg-gradient-to-br from-hanok-sand to-white border border-hanok-line p-5 sm:p-6">
         <h2 id="strength-h" className={H2}>
           신강 · 신약
         </h2>
         <div data-testid="strength-box">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-500 text-white font-bold text-sm px-4 py-1.5">{report.strength.grade}</span>
+            <span className="rounded-full bg-hanok-sand0 text-white font-bold text-sm px-4 py-1.5">{report.strength.grade}</span>
           </div>
           {report.level === "full" && (
           <dl className="mt-4 grid grid-cols-[4.5rem_1fr] gap-y-2 text-sm">
-            <dt className="font-bold text-brand-600">격국</dt>
+            <dt className="font-bold text-hanok-brown">격국</dt>
             <dd data-testid="geukguk" className="text-slate-700">
               {report.geukguk}
             </dd>
-            <dt className="font-bold text-brand-600">용신</dt>
+            <dt className="font-bold text-hanok-brown">용신</dt>
             <dd data-testid="yongsin" className="text-slate-700">
               {report.yongsin.length ? report.yongsin.join(" · ") : "-"}
             </dd>
             {report.gilsin.length > 0 && (
               <>
-                <dt className="font-bold text-brand-600">길신</dt>
+                <dt className="font-bold text-hanok-brown">길신</dt>
                 <dd className="text-slate-700">{report.gilsin.join(", ")}</dd>
               </>
             )}
             {report.hyungsin.length > 0 && (
               <>
-                <dt className="font-bold text-brand-600">주의 신살</dt>
+                <dt className="font-bold text-hanok-brown">주의 신살</dt>
                 <dd className="text-slate-700">{report.hyungsin.join(", ")}</dd>
               </>
             )}
@@ -180,8 +180,8 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
             운의 흐름
           </h2>
           {report.seyun && (
-            <p data-testid="seyun" className="mb-4 rounded-2xl bg-brand-50 border border-brand-100 px-4 py-3 text-sm text-slate-700">
-              <span className="font-bold text-brand-700">{report.seyun.year}년</span> 세운 {report.seyun.ganzhi}
+            <p data-testid="seyun" className="mb-4 rounded-2xl bg-hanok-sand border border-hanok-line px-4 py-3 text-sm text-slate-700">
+              <span className="font-bold text-hanok-ink">{report.seyun.year}년</span> 세운 {report.seyun.ganzhi}
               <span className="text-slate-500"> ({report.seyun.tenGodStem} · {report.seyun.tenGodBranch})</span>
             </p>
           )}
@@ -196,7 +196,7 @@ export default function ManseReport({ report, hideHeadline = false, flush = fals
                     key={d.age}
                     data-testid="daeun-item"
                     aria-current={d.current ? "true" : undefined}
-                    className={`rounded-xl border py-2 text-center ${d.current ? "bg-brand-500 border-brand-500 text-white" : "bg-white border-brand-100 text-slate-700"}`}
+                    className={`rounded-xl border py-2 text-center ${d.current ? "bg-hanok-sand0 border-hanok-brown text-white" : "bg-white border-hanok-line text-slate-700"}`}
                   >
                     <div className="font-serifKr font-bold text-base">{d.ganzhi}</div>
                     <div className={`text-[11px] ${d.current ? "text-white/80" : "text-slate-400"}`}>{d.age}세~</div>
