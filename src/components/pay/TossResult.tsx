@@ -41,7 +41,7 @@ export default function TossResult({ mode }: { mode: "success" | "fail" }) {
 
   return (
     <div className="space-y-4">
-      <p role="status" className={`font-bold ${state === "error" ? "text-red-600" : "text-hanok-text"}`}>{state === "working" ? "결제를 확인하고 있어요…" : text}</p>
+      <p role="status" className={`font-bold ${state === "error" ? "text-hanok-err" : "text-hanok-text"}`}>{state === "working" ? "결제를 확인하고 있어요…" : text}</p>
       <Link href="/wallet" className="inline-block rounded-full bg-hanok-brown px-5 py-2.5 text-sm font-bold text-white">내 지갑 보기</Link>
     </div>
   );

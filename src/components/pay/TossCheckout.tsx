@@ -66,13 +66,13 @@ export default function TossCheckout() {
 
   return (
     <div className="space-y-3">
-      <p className="rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-xs font-bold leading-relaxed text-orange-800">🧪 결제 연동 테스트 화면이에요. 테스트 키를 쓰면 실제로 결제되지 않아요.</p>
+      <p className="rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn">🧪 결제 연동 테스트 화면이에요. 테스트 키를 쓰면 실제로 결제되지 않아요.</p>
       {ITEMS.map((it) => (
         <button key={it.id} type="button" disabled={busy !== null} onClick={() => pay(it.id)} className="w-full rounded-2xl border border-hanok-line bg-white px-4 py-3 text-left font-bold text-hanok-text disabled:opacity-50">
           <span>{it.label}</span> <span className="float-right text-hanok-brown">{busy === it.id ? "여는 중…" : it.price}</span>
         </button>
       ))}
-      {msg && <p role="alert" className="text-sm font-bold text-red-600">{msg}</p>}
+      {msg && <p role="alert" className="text-sm font-bold text-hanok-err">{msg}</p>}
     </div>
   );
 }

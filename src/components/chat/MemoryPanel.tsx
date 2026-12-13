@@ -74,7 +74,7 @@ export function MemorySheet({ onClose, onChange }: { onClose: () => void; onChan
             </ul>
             {confirmAll ? (
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => void remove({ all: true })} className="rounded-full bg-red-500 px-3 py-1 text-[12px] font-bold text-white active:scale-95">
+                <button type="button" onClick={() => void remove({ all: true })} className="rounded-full bg-hanok-err px-3 py-1 text-[12px] font-bold text-white active:scale-95">
                   전부 지우기
                 </button>
                 <button type="button" onClick={() => setConfirmAll(false)} className="text-[12px] text-hanok-muted">
@@ -89,7 +89,7 @@ export function MemorySheet({ onClose, onChange }: { onClose: () => void; onChan
           </div>
         )}
         {err && (
-          <p role="alert" className="mt-2 text-red-600">
+          <p role="alert" className="mt-2 text-hanok-err">
             {err}
           </p>
         )}

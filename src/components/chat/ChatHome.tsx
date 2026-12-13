@@ -273,7 +273,7 @@ export default function ChatHome() {
                       setDelId(null);
                     } else setDelId(r.id);
                   }}
-                  className={`flex items-center justify-center gap-0.5 border-t border-hanok-line/70 py-1 text-[10px] ${delId === r.id ? "bg-red-50 font-bold text-red-600" : "text-hanok-muted"}`}
+                  className={`flex items-center justify-center gap-0.5 border-t border-hanok-line/70 py-1 text-[10px] ${delId === r.id ? "bg-hanok-err-bg font-bold text-hanok-err" : "text-hanok-muted"}`}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -286,7 +286,7 @@ export default function ChatHome() {
             ))}
           </ul>
           {delId && (
-            <p data-testid="room-leave-note" role="status" className="mx-3.5 mt-2 text-center text-[11.5px] leading-snug text-red-600">
+            <p data-testid="room-leave-note" role="status" className="mx-3.5 mt-2 text-center text-[11.5px] leading-snug text-hanok-err">
               한 번 더 누르면 이 방의 대화만 지워져. 남은 질문과 조약돌은 그대로야.
             </p>
           )}

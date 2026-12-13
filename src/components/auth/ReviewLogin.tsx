@@ -32,7 +32,7 @@ export default function ReviewLogin() {
       <input value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="아이디" className="w-full rounded-xl border border-hanok-line bg-white px-3 py-2" />
       <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" placeholder="비밀번호" className="w-full rounded-xl border border-hanok-line bg-white px-3 py-2" />
       <button disabled={busy || !id || !password} className="w-full rounded-xl bg-hanok-brown px-3 py-2 font-bold text-white disabled:opacity-50">{busy ? "확인 중…" : "로그인"}</button>
-      {msg && <p role="alert" className="text-sm font-bold text-red-600">{msg}</p>}
+      {msg && <p role="alert" className="text-sm font-bold text-hanok-err">{msg}</p>}
     </form>
   );
 }
