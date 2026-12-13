@@ -224,7 +224,7 @@ export default function ChatHome() {
           <SafeImage src="/images/dori/think.webp" alt="" className="h-[150px] w-auto object-contain drop-shadow-[0_8px_8px_rgba(58,36,18,0.15)]" fallback="🦦" fallbackClass="text-6xl" />
           <b className="text-hanok-ink">아직 나눈 대화가 없어</b>
           <span className="leading-relaxed">
-            풀이를 본 뒤 &ldquo;도유 상담실에서 이어 묻기&rdquo;를 누르거나,
+            풀이를 본 뒤 &ldquo;도리에게 이어서 묻기&rdquo;를 누르거나,
             <br />
             오늘의 한마디로 가볍게 시작해 봐.
           </span>
