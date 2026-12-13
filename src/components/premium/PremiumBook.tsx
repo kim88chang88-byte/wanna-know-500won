@@ -738,7 +738,7 @@ function BodyMap({ report }: { report: PremiumReportView }) {
   const states = bodyStates(els);
   const focus = yearFocus(report.seyun?.ganzhi);
   const focusGroup = focus ? BODY_GROUPS.find((g) => g.el === focus) : undefined;
-  const chip = (st: BodyState | undefined) => (st === "fill" ? { t: STATE_TEXT.fill, c: "bg-sky-300/20 text-sky-100" } : st === "rest" ? { t: STATE_TEXT.rest, c: "bg-rose-300/20 text-rose-100" } : { t: STATE_TEXT.ok, c: "bg-white/10 text-[#e8dfca]" });
+  const chip = (st: BodyState | undefined) => (st === "fill" ? { t: STATE_TEXT.fill, c: "bg-hanok-amber/20 text-[#ffe9b8]" } : st === "rest" ? { t: STATE_TEXT.rest, c: "bg-rose-300/20 text-rose-100" } : { t: STATE_TEXT.ok, c: "bg-white/10 text-[#e8dfca]" });
   return (
     <div data-testid="body-map" className="mb-6">
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>기운별로 챙기면 좋은 곳</p>
@@ -807,7 +807,7 @@ function MonthCalendar({ report, states }: { report: PremiumReportView; states: 
               style={{ background: BODY_DOT[c.el], outline: c.state === "fill" ? "2px dashed rgba(255,255,255,0.5)" : undefined, outlineOffset: 2, boxShadow: c.state === "rest" ? "0 0 0 3px rgba(253,164,175,0.5)" : undefined }}
             />
             <span className="block text-[14px] font-bold text-[#f5efe0]">{c.group.label}</span>
-            <span className={`block text-[11.5px] ${c.state === "fill" ? "text-sky-200" : c.state === "rest" ? "text-rose-200" : "text-[#e8dfca]/60"}`}>{STATE_SHORT[c.state]}</span>
+            <span className={`block text-[11.5px] ${c.state === "fill" ? "text-[#ffd9a0]" : c.state === "rest" ? "text-rose-200" : "text-[#e8dfca]/60"}`}>{STATE_SHORT[c.state]}</span>
           </button>
         ))}
       </div>

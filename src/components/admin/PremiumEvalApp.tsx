@@ -170,7 +170,7 @@ export default function PremiumEvalApp() {
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="직접 적은 고민 (선택)" className="rounded-lg border px-2 py-1" />
         <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} placeholder="이번에 무엇을 바꿨는지 한 줄 (예: 회의 낱말 줄이는 지시 추가)" className="rounded-lg border px-2 py-1" />
         <div className="flex items-center gap-2">
-          <button type="submit" disabled={busy || admin !== true} className="rounded-full bg-brand-500 px-4 py-2 font-extrabold text-white disabled:opacity-50">{busy ? "만드는 중…" : "프리미엄 만들고 점검하기"}</button>
+          <button type="submit" disabled={busy || admin !== true} className="rounded-full bg-hanok-sand0 px-4 py-2 font-extrabold text-white disabled:opacity-50">{busy ? "만드는 중…" : "프리미엄 만들고 점검하기"}</button>
           <span className="text-[12.5px] text-neutral-600" role="status">{msg}</span>
         </div>
       </form>

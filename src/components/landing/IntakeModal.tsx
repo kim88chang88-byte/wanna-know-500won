@@ -867,7 +867,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     <div
       data-testid="result-title"
       data-no-click-fx=""
-      className={`relative mb-4 overflow-hidden rounded-2xl px-4 py-4 text-center ${nyTitle ? "pb-14 pt-5" : ""} ${luxe ? "border border-[#e6c887]/50 bg-gradient-to-b from-[#e6c887]/15 to-transparent" : "border-2 border-hanok-line bg-gradient-to-br from-hanok-sand via-hanok-cream to-amber-50 shadow-[0_6px_20px_rgba(128,87,224,0.12)]"}`}
+      className={`relative mb-4 overflow-hidden rounded-2xl px-4 py-4 text-center ${nyTitle ? "pb-14 pt-5" : ""} ${luxe ? "border border-[#e6c887]/50 bg-gradient-to-b from-[#e6c887]/15 to-transparent" : "border-2 border-hanok-line bg-gradient-to-br from-hanok-sand via-hanok-cream to-amber-50 shadow-[0_6px_20px_rgba(120,80,20,0.08)]"}`}
     >
       {nyTitle && (
         <>

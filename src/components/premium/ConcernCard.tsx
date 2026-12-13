@@ -6,7 +6,7 @@ export default function ConcernCard({ concern, dark = false }: { concern: Concer
   const wrap = dark
     ? "rounded-2xl border border-[#e6c887]/30 bg-white/[0.04] p-4 text-[#f5efe0]"
     : "rounded-3xl bg-gradient-to-br from-rose-50 via-white to-amber-50 border border-rose-100 p-5 sm:p-6 shadow-[0_8px_30px_rgba(244,114,182,0.10)]";
-  const h = dark ? "font-serifKr font-bold text-base text-[#f6dfa8]" : "font-serifKr font-bold text-lg text-brand-700";
+  const h = dark ? "font-serifKr font-bold text-base text-[#f6dfa8]" : "font-serifKr font-bold text-lg text-hanok-ink";
   const item = dark ? "rounded-xl bg-white/[0.05] border border-[#e6c887]/15 px-4 py-3" : "rounded-2xl bg-white/80 border border-rose-100 px-4 py-3";
   const t = dark ? "text-[13px] font-bold text-[#fbf3de]" : "text-sm font-bold text-gray-800";
   const b = dark ? "mt-1 text-[13px] leading-relaxed text-[#e8dfca]" : "mt-1 text-[13px] leading-relaxed text-gray-600";
