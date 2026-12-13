@@ -30,12 +30,26 @@ export const LOGIN_RESULT_MESSAGE: Record<LoginResult, string> = {
 };
 
 /** 서버에 로그인 상태를 물어보고(쿠키는 서버만 읽어요), 로그아웃을 요청해요. */
+const LOGGED_IN_HINT_KEY = "wanna500:logged-in-hint:v1";
+
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [result, setResult] = useState<LoginResult | null>(null);
   const [justLoggedIn, setJustLoggedIn] = useState(false);
   const [serverCounts, setServerCounts] = useState<ServerCounts | null>(null);
   const [profile, setProfile] = useState<SavedProfile | null>(null);
+  /** 서버에 로그인 여부를 물어본 일이 끝났는지 (성공·실패 모두) */
+  const [authReady, setAuthReady] = useState(false);
+  /** 이 기기에서 지난번에 로그인했었는지. 확인이 끝나기 전까지 화면이 로그아웃으로 깜빡이지 않게 쓰는 힌트예요. */
+  const [likelyLoggedIn, setLikelyLoggedIn] = useState(false);
+
+  useEffect(() => {
+    try {
+      setLikelyLoggedIn(localStorage.getItem(LOGGED_IN_HINT_KEY) === "1");
+    } catch {
+      /* 무시 */
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -55,13 +69,23 @@ export function useAuth() {
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { loggedIn?: boolean; nickname?: string | null; tag?: string | null; counts?: ServerCounts | null; profile?: SavedProfile | null } | null) => {
-        if (!alive || !data?.loggedIn) return;
+        if (!alive) return;
+        try {
+          if (data?.loggedIn) localStorage.setItem(LOGGED_IN_HINT_KEY, "1");
+          else localStorage.removeItem(LOGGED_IN_HINT_KEY);
+        } catch {
+          /* 무시 */
+        }
+        if (!data?.loggedIn) return;
         setUser({ nickname: data.nickname ?? null, tag: data.tag ?? null });
         setServerCounts(data.counts ?? null);
         setProfile(data.profile ?? null);
       })
       .catch(() => {
         /* 로그인 상태를 못 읽어도 비로그인으로 동작해요 */
+      })
+      .finally(() => {
+        if (alive) setAuthReady(true);
       });
     return () => {
       alive = false;
@@ -76,6 +100,11 @@ export function useAuth() {
     }
     clearRooms(getBrowserStorage()); // 이 기기에 저장된 상담실 대화는 지워요 (서버의 사본은 30일 보관, 다시 로그인하면 불러와요)
     resetSync();
+    try {
+      localStorage.removeItem(LOGGED_IN_HINT_KEY);
+    } catch {
+      /* 무시 */
+    }
     setUser(null);
     setServerCounts(null);
     setProfile(null);
@@ -90,6 +119,11 @@ export function useAuth() {
       return false;
     }
     clearRooms(getBrowserStorage()); // 이 기기에 저장된 상담실 대화도 함께 지워요
+    try {
+      localStorage.removeItem(LOGGED_IN_HINT_KEY);
+    } catch {
+      /* 무시 */
+    }
     setUser(null);
     setServerCounts(null);
     setProfile(null);
@@ -111,5 +145,5 @@ export function useAuth() {
   const clearResult = useCallback(() => setResult(null), []);
   const clearWelcome = useCallback(() => setJustLoggedIn(false), []);
 
-  return { user, profile, setProfile, deleteProfile, serverCounts, setServerCounts, result, clearResult, justLoggedIn, clearWelcome, logout, withdraw };
+  return { authReady, likelyLoggedIn, user, profile, setProfile, deleteProfile, serverCounts, setServerCounts, result, clearResult, justLoggedIn, clearWelcome, logout, withdraw };
 }

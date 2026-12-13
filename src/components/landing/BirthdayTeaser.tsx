@@ -377,6 +377,9 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                 다른 생일로 보기
               </button>
             </div>
+            {onOpenLogin && (
+              <p data-testid="teaser-login-note" className="text-center text-[11.5px] text-[#e8dfca]">결과를 저장하고 이어서 물어볼 수 있어요</p>
+            )}
           </div>
         </>
       )}

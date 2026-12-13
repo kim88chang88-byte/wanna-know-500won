@@ -53,7 +53,7 @@ const LAST_KEY = "wanna500:last:v1";
 
 export default function Landing() {
   const router = useRouter();
-  const { user, profile, setProfile, deleteProfile, serverCounts, setServerCounts, result: loginResult, clearResult, justLoggedIn, clearWelcome, logout, withdraw } = useAuth();
+  const { authReady, likelyLoggedIn, user, profile, setProfile, deleteProfile, serverCounts, setServerCounts, result: loginResult, clearResult, justLoggedIn, clearWelcome, logout, withdraw } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   // 비회원이 뽑기를 누르면 로그인 창을 열면서, 왜 열렸는지 한 줄로 알려줘요.
   const [loginReason, setLoginReason] = useState<string | null>(null);
@@ -310,7 +310,11 @@ export default function Landing() {
       fetch("/api/chat", { cache: "no-store" })
         .then((r) => r.json() as Promise<{ enabled?: boolean }>)
         .then((d) => {
-          if (d.enabled !== true) return;
+          // 상담실이 아직 안 열린 계정이면 아무 말 없이 홈에 남지 않게 안내해요.
+          if (d.enabled !== true) {
+            setNotice("도유 상담실은 곧 열려 ❄️");
+            return;
+          }
           saveChatCtx(chatCtx);
           router.push("/chat");
         })
@@ -355,6 +359,7 @@ export default function Landing() {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요
     saveAfterLoginChat(getBrowserStorage(), chat);
+    setLoginReason("결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어요");
     setLoginOpen(true);
   }, []);
   // 로그인 완료(방문자 ID 와 회원 번호는 연결하지 않고, '완료했다'는 표시만 남겨요)
@@ -485,7 +490,7 @@ export default function Landing() {
       <main className="relative z-10 max-w-[34rem] lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 pb-20 sm:pb-24">
         <HeroSection tickets={tickets} onRefill={onFreeElapsed} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
-        {user ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} />}
+        {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}
         {user && profile && <DailyLineCard birth={profile} onOpened={() => {
           recordVisit(getBrowserStorage(), dayKey(new Date()));
