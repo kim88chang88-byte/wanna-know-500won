@@ -24,10 +24,10 @@ export function ConfirmChoice({ label, onYes, onNo }: { label: string; onYes: ()
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[320px] rounded-2xl bg-white px-5 py-5 text-center shadow-xl"
       >
-        <p className="text-[15px] font-bold leading-relaxed text-gray-900">‘{label}’ 이 맞나?</p>
-        <p className="mt-1 text-xs text-slate-500">한 번 고르면 바꿀 수 없어.</p>
+        <p className="text-[15px] font-bold leading-relaxed text-hanok-ink">‘{label}’ 이 맞나?</p>
+        <p className="mt-1 text-xs text-hanok-muted">한 번 고르면 바꿀 수 없어.</p>
         <div className="mt-4 flex gap-2">
-          <button type="button" data-testid="confirm-choice-no" onClick={onNo} className="flex-1 rounded-full border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-600">
+          <button type="button" data-testid="confirm-choice-no" onClick={onNo} className="flex-1 rounded-full border border-hanok-line bg-white py-2.5 text-sm font-bold text-hanok-text">
             아니
           </button>
           <button type="button" data-testid="confirm-choice-yes" ref={yesRef} onClick={onYes} className="flex-1 rounded-full bg-amber-500 py-2.5 text-sm font-bold text-white">

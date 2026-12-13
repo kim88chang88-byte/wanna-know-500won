@@ -41,8 +41,8 @@ function PersonCard({ p, name }: { p: CompatPerson; name: string }) {
 
 
 const REL_STYLE: Record<string, string> = {
-  합: "bg-emerald-100 text-emerald-800",
-  충: "bg-orange-100 text-orange-800",
+  합: "bg-hanok-ok-bg text-hanok-ok",
+  충: "bg-hanok-warn-bg text-hanok-warn",
   해: "bg-amber-100 text-hanok-brown",
 };
 
@@ -56,7 +56,7 @@ function LinkStrip({ links, partnerName }: { links: CompatLink[]; partnerName: s
           <li key={l.place} className="flex items-center gap-2 rounded-xl bg-hanok-sand/60 px-3 py-2 text-[12.5px]">
             <span className="w-[8.5rem] shrink-0 font-bold text-hanok-text">{l.place}</span>
             <span className="font-serifKr text-[17px] font-black text-hanok-ink" aria-label="나">{l.me}</span>
-            <span aria-hidden="true" className="text-gray-300">—</span>
+            <span aria-hidden="true" className="text-hanok-line">—</span>
             <span className="font-serifKr text-[17px] font-black text-hanok-ink" aria-label={partnerName}>{l.partner}</span>
             <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${l.rel ? REL_STYLE[l.rel] : "bg-hanok-sand text-hanok-muted"}`}>{l.rel ?? "무난"}</span>
           </li>
@@ -66,7 +66,7 @@ function LinkStrip({ links, partnerName }: { links: CompatLink[]; partnerName: s
   );
 }
 
-const EL_BAR: Record<string, string> = { wood: "bg-emerald-500", fire: "bg-rose-500", earth: "bg-hanok-sand0", metal: "bg-slate-400", water: "bg-blue-500", unknown: "bg-hanok-sand0" };
+const EL_BAR: Record<string, string> = { wood: "bg-emerald-500", fire: "bg-rose-500", earth: "bg-[#c9961a]", metal: "bg-slate-400", water: "bg-blue-500", unknown: "bg-[#c9961a]" };
 
 /** 한 사람의 오행을 한 줄 비율 막대로 보여요. */
 function ElementStack({ person, label, tone }: { person: CompatPerson; label: string; tone: string }) {
@@ -102,7 +102,7 @@ function ElementBars({ me, partner, partnerName }: { me: CompatPerson; partner: 
             <li key={e.name} className={`rounded-xl bg-hanok-sand/60 px-0.5 py-1.5 ${zero ? "opacity-45" : ""}`}>
               <span aria-hidden="true" className={`mx-auto mb-0.5 block h-2 w-2 rounded-full ${EL_BAR[e.kind] ?? EL_BAR.unknown}`} />
               <span className="font-bold text-hanok-text">{el.name}</span>
-              <span className={`block text-[10.5px] ${maxGap >= 2 && gaps[i] === maxGap ? "font-bold text-orange-600" : "text-hanok-muted"}`}>{e.count} · {o?.count ?? 0}</span>
+              <span className={`block text-[10.5px] ${maxGap >= 2 && gaps[i] === maxGap ? "font-bold text-hanok-warn" : "text-hanok-muted"}`}>{e.count} · {o?.count ?? 0}</span>
             </li>
           );
         })}
@@ -220,7 +220,7 @@ export default function CompatStory({ report, intro, closing, lastWord, partnerN
           <span className="flex items-center gap-1.5 text-xs">
             <span className="whitespace-nowrap text-amber-400" aria-label={`5점 만점에 ${stars}점`}>
               {"★".repeat(stars)}
-              <span className="text-gray-200">{"★".repeat(5 - stars)}</span>
+              <span className="text-hanok-line">{"★".repeat(5 - stars)}</span>
             </span>
             <span data-testid="compat-score" className="rounded-full border border-hanok-line/70 bg-hanok-cream px-2 py-0.5 text-[11px] font-bold text-hanok-brown">{c.score}점</span>
           </span>

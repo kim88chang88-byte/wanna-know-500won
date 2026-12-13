@@ -50,9 +50,9 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
 
   if (phase === "done") {
     return (
-      <div data-testid="review-done" role="status" className="mt-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-4 text-center">
-        <p className="font-bold text-emerald-800 text-sm">{reward === "granted" ? "후기 고마워! 🎁" : "후기 고마워 ❄️"}</p>
-        <p data-testid="review-reward-msg" className="mt-1 text-[11px] text-emerald-700">
+      <div data-testid="review-done" role="status" className="mt-5 rounded-2xl bg-hanok-ok-bg border border-hanok-ok-line px-4 py-4 text-center">
+        <p className="font-bold text-hanok-ok text-sm">{reward === "granted" ? "후기 고마워! 🎁" : "후기 고마워 ❄️"}</p>
+        <p data-testid="review-reward-msg" className="mt-1 text-[11px] text-hanok-ok">
           {reward === "granted"
             ? "정성 후기 선물로 500원 뽑기 1회를 드렸어. 위쪽 주머니에서 확인해 봐."
             : reward === "cap"
@@ -89,7 +89,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
               setRating(next);
               (e.currentTarget.parentElement?.querySelector(`[data-testid="star-${next}"]`) as HTMLElement | null)?.focus();
             }}
-            className={`text-3xl leading-none px-0.5 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded ${n <= rating ? "text-amber-400" : "text-gray-300"}`}
+            className={`text-3xl leading-none px-0.5 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-hanok-amber rounded ${n <= rating ? "text-amber-400" : "text-hanok-line"}`}
           >
             <span aria-hidden="true">★</span>
           </button>
@@ -114,7 +114,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
                       aria-pressed={on}
                       data-testid={`reason-${r.id}`}
                       onClick={() => toggleReason(r.id)}
-                      className={`px-2.5 py-1.5 rounded-full border text-[11px] font-bold ${on ? "bg-brand-600 text-white border-brand-600" : "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand"}`}
+                      className={`px-2.5 py-1.5 rounded-full border text-[11px] font-bold ${on ? "bg-hanok-brown text-white border-hanok-brown" : "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand"}`}
                     >
                       {r.label}
                     </button>
@@ -135,13 +135,13 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="예) 내 얘기 같아서 놀랐어"
-              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm text-hanok-ink resize-none focus:outline-none focus:ring-2 focus:ring-brand-300"
+              className="w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-sm text-hanok-ink resize-none focus:outline-none focus:ring-2 focus:ring-hanok-amber"
             />
             <p className="mt-1 text-[10px] text-hanok-muted">
               {text.length}/{MAX_REVIEW_TEXT} · 이름·연락처 같은 개인정보는 적지 말아 줘. 후기는 서비스 개선에 써.
             </p>
           </div>
-          <p data-testid="review-reward-hint" className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${loggedIn && isRewardableText(text) ? "bg-emerald-50 text-emerald-800" : "bg-hanok-sand text-hanok-brown"}`}>
+          <p data-testid="review-reward-hint" className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${loggedIn && isRewardableText(text) ? "bg-hanok-ok-bg text-hanok-ok" : "bg-hanok-sand text-hanok-brown"}`}>
             {loggedIn
               ? isRewardableText(text)
                 ? "🎁 선물 조건을 채웠어! 후기를 남기면 500원 뽑기 1회를 바로 줘."
@@ -155,7 +155,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
             </label>
           )}
           {error && (
-            <p role="alert" className="text-[11px] font-bold text-red-600">
+            <p role="alert" className="text-[11px] font-bold text-hanok-err">
               {error}
             </p>
           )}
@@ -164,7 +164,7 @@ export default function ReviewBox({ topic, premium, loggedIn = false }: { topic:
             data-testid="review-submit"
             disabled={phase === "sending"}
             onClick={submit}
-            className="w-full py-2.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink font-cute font-normal text-sm shadow-md hover:bg-brand-700 disabled:opacity-60"
+            className="w-full py-2.5 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber text-hanok-ink font-cute font-normal text-sm shadow-md hover:bg-hanok-brown disabled:opacity-60"
           >
             {phase === "sending" ? "보내는 중…" : "후기 남기기"}
           </button>

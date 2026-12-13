@@ -13,9 +13,9 @@ export default function BirthTimeSelect({
   known,
   onChange,
   selectClassName,
-  labelClassName = "text-xs font-semibold text-gray-600",
-  noteClassName = "text-[11px] text-gray-500",
-  checkClassName = "text-xs text-gray-600",
+  labelClassName = "text-xs font-semibold text-hanok-text",
+  noteClassName = "text-[11px] text-hanok-muted",
+  checkClassName = "text-xs text-hanok-text",
 }: {
   time: string;
   known: boolean;

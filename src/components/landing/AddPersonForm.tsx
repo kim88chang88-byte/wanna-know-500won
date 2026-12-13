@@ -6,8 +6,8 @@ import { buildBirthFields, dateTextToFields, EMPTY_BIRTH, formatDateInput, type 
 import { MAX_LABEL, type SavedPerson } from "@/lib/people";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
 
-const INPUT = "w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-xs text-hanok-ink focus:outline-none focus:ring-2 focus:ring-brand-300";
-const ON = "bg-brand-600 text-white border-brand-600";
+const INPUT = "w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-xs text-hanok-ink focus:outline-none focus:ring-2 focus:ring-hanok-amber";
+const ON = "bg-hanok-brown text-white border-hanok-brown";
 const OFF = "bg-hanok-cream text-hanok-text border-hanok-line hover:bg-hanok-sand";
 
 function Pill({ on, onClick, children, testId }: { on: boolean; onClick: () => void; children: React.ReactNode; testId?: string }) {
