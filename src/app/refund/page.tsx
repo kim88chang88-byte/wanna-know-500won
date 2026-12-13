@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactList, H2, LegalPage } from "@/components/legal/Legal";
 import { SERVICE_NAME } from "@/lib/siteInfo";
+import { TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 export const metadata: Metadata = {
   title: `환불 안내 · ${SERVICE_NAME}`,
@@ -12,6 +13,11 @@ export const metadata: Metadata = {
 export default function RefundPage() {
   return (
     <LegalPage title="환불 안내">
+      {TRIAL_PERIOD && (
+        <p data-testid="trial-notice" className="mt-4 rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-4 py-3 text-sm font-bold text-hanok-warn">
+          {TRIAL_NOTICE}
+        </p>
+      )}
       <p className="mt-4">
         조약돌은 신용·체크카드와 간편결제(카카오페이·토스페이·네이버페이 등, 토스페이먼츠)로 구매할 수 있어. 구매한 조약돌은 결제가 끝나는 즉시 내 지갑에 들어와. 일부 기간에는 실제 결제 없이 조약돌을 받아 보는 구매 체험도 함께 운영해.
       </p>

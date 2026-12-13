@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { kstToday } from "@/lib/betaPopup";
-import { OPEN_NOTICE_KEY, shouldShowOpenNotice } from "@/lib/openNotice";
+import { OPEN_NOTICE_KEY, OPEN_NOTICE_VERSION, shouldShowOpenNotice } from "@/lib/openNotice";
+import { TRIAL_NOTICE } from "@/lib/trialNotice";
 
-/** 첫 화면 팝업: 새해 인사 + 정식 오픈 예고 + 오픈 베타 재화 초기화 안내. "오늘 하루 보지 않기 | 닫기" 줄이 있어요. */
+/** 첫 화면 팝업: 새해 인사 + 정식 오픈 예고 + 체험 기간 안내. 닫기만 눌러도 다시 뜨지 않아요. */
 export default function OpenNoticePopup() {
   const [open, setOpen] = useState(false);
-  const [hideToday, setHideToday] = useState(false);
 
   useEffect(() => {
     let stored: string | null = null;
@@ -22,12 +22,10 @@ export default function OpenNoticePopup() {
   if (!open) return null;
 
   const close = () => {
-    if (hideToday) {
-      try {
-        localStorage.setItem(OPEN_NOTICE_KEY, kstToday());
-      } catch {
-        /* 저장 실패는 무시 */
-      }
+    try {
+      localStorage.setItem(OPEN_NOTICE_KEY, OPEN_NOTICE_VERSION);
+    } catch {
+      /* 저장 실패는 무시 */
     }
     setOpen(false);
   };
@@ -56,14 +54,9 @@ export default function OpenNoticePopup() {
           </p>
         </div>
         <p data-testid="open-notice-warning" className="mx-3.5 mb-3 rounded-xl border border-dashed border-hanok-line bg-hanok-sand px-2.5 py-2 text-[12px] leading-normal text-hanok-muted">
-          ※ 정식 오픈 전에 보유하신 재화(진주, 조약돌)는 정식 오픈 시 모두 초기화됩니다.
+          {TRIAL_NOTICE}
         </p>
         <div className="flex items-stretch border-t border-hanok-line">
-          <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 py-3 text-[14px] text-hanok-muted">
-            <input type="checkbox" checked={hideToday} onChange={(e) => setHideToday(e.target.checked)} className="h-4 w-4 accent-[#f09a2b]" data-testid="open-notice-hide-today" />
-            오늘 하루 보지 않기
-          </label>
-          <span className="my-2.5 w-px bg-hanok-line" aria-hidden="true" />
           <button type="button" onClick={close} data-testid="open-notice-close" className="flex-1 py-3 text-[14px] text-hanok-brown active:scale-95">
             닫기
           </button>

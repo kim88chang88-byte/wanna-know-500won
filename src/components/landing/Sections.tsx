@@ -16,6 +16,7 @@ import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
 import DoriIcon from "./DoriIcon";
 import ReviewsSection from "./ReviewsSection";
+import { PREMIUM_PRICE_LABEL, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import ShareSiteBar from "./ShareSiteBar";
 
 export type SpinHandler = (key: string, fortune: string, price: string, premium?: boolean) => void;
@@ -270,6 +271,10 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   진주 3
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
                   조약돌 1
+                </span>
+                <span className="text-[11px] font-bold text-[#e8dfca]">
+                  {PREMIUM_PRICE_LABEL}
+                  {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
                 </span>
               </span>
             </div>

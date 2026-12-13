@@ -6,6 +6,7 @@ import { FREE_PRICE_LABEL, MACHINES, type MachineCard } from "./data";
 import { IMAGES } from "./images";
 import SafeImage from "./SafeImage";
 import { beltCardStyle, beltCenterIndex, beltOffset, beltTargetPos } from "./beltMath";
+import { TRIAL_NOTICE, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import { playBeltChime, playBeltTick, unlockBeltSound } from "./beltSound";
 
 /** 카드마다 그 운을 맡은 친구의 장면 그림이에요 */
@@ -281,6 +282,11 @@ export default function FriendPicker({ onSpin, lastKey = null, access }: { onSpi
                     <span data-testid="card-price" aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-2 whitespace-nowrap rounded-full bg-hanok-sand px-2.5 py-1 text-[11px] font-bold text-hanok-brown">
                       {m.premium ? "조약돌 2개 · 1,000원" : "조약돌 1개 · 500원"}
                     </span>
+                    {TRIAL_PERIOD && (
+                      <span aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-1 whitespace-nowrap text-[10px] text-hanok-muted">
+                        ({TRIAL_PRICE_NOTE})
+                      </span>
+                    )}
                   </button>
                   {m.sticker === "NEW" && (
                     <span data-testid="machine-sticker" className="pointer-events-none absolute -right-1 -top-2 z-10 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10.5px] font-black tracking-wide text-hanok-ink ring-2 ring-hanok-cream">
@@ -399,6 +405,13 @@ function FriendSheet({ m, access, onClose, onAsk }: { m: MachineCard; access?: P
           </span>
           <span className="text-[12.5px] font-semibold text-hanok-brown">{compat ? "상대 생일도 필요해" : access?.loggedIn && access.freeLeft > 0 ? "오늘 1회 무료" : ""}</span>
         </div>
+
+        {TRIAL_PERIOD && (
+          <p data-testid="friend-trial-notice" className="mt-2 text-center text-[11.5px] leading-relaxed text-hanok-muted">
+            ({TRIAL_PRICE_NOTE}){" "}
+            {TRIAL_NOTICE}
+          </p>
+        )}
 
         <button
           ref={askRef}
