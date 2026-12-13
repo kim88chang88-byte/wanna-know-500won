@@ -368,9 +368,9 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                   type="button"
                   data-testid="teaser-chat-login"
                   onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
-                  className="h-11 flex-1 rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] text-[13.5px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
+                  className="h-11 flex-[1.5] rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[13px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
                 >
-                  도리한테 이어서 묻기
+                  로그인하고 도리한테 이어서 묻기
                 </button>
               )}
               <button type="button" onClick={again} className="h-11 flex-1 rounded-2xl border border-[#f3d9a4]/50 bg-white/10 text-[13.5px] font-semibold text-[#fff3d6] transition active:scale-[0.98]">

@@ -35,7 +35,14 @@ export type SpinHandler = (key: string, fortune: string, price: string, premium?
  * 좌우로 밀면 물방울 "퐁" 소리가 나요. 가운데 카드를 누르면 그 친구가 폴짝 뛰며 아래에서 말풍선 창이 올라오고,
  * "물어보기"를 누르면 지금까지와 같은 뽑기 흐름(조약돌 연출 → 입력 창)으로 이어져요.
  */
-export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinHandler; lastKey?: string | null }) {
+/** 로그인 여부와 오늘 남은 무료·뽑기권. 모달 버튼 문구를 이 값으로 정해요. (모르면 비로그인으로 봐요) */
+export interface PickerAccess {
+  loggedIn: boolean;
+  freeLeft: number;
+  tickets: number;
+}
+
+export default function FriendPicker({ onSpin, lastKey = null, access }: { onSpin: SpinHandler; lastKey?: string | null; access?: PickerAccess }) {
   const [picked, setPicked] = useState<MachineCard | null>(null);
   const [hop, setHop] = useState<{ key: string; n: number } | null>(null);
   const [pos, setPos] = useState(0);
@@ -272,7 +279,7 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
                     <span className="mt-2 px-1 font-cute text-[18px] leading-tight text-hanok-ink">{m.name}</span>
                     <span className="mt-0.5 px-1 text-[11.5px] leading-snug text-hanok-muted [word-break:keep-all]">{m.short}</span>
                     <span data-testid="card-price" aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-2 whitespace-nowrap rounded-full bg-hanok-sand px-2.5 py-1 text-[11px] font-bold text-hanok-brown">
-                      {m.premium ? "조약돌 2개 · 1,000원" : "조약돌 1개 · 500원 · 첫 1회 무료"}
+                      {m.premium ? "조약돌 2개 · 1,000원" : "조약돌 1개 · 500원"}
                     </span>
                   </button>
                   {m.sticker === "NEW" && (
@@ -325,6 +332,7 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
       {picked && (
         <FriendSheet
           m={picked}
+          access={access}
           onClose={() => setPicked(null)}
           onAsk={() => {
             const m = picked;
@@ -337,9 +345,14 @@ export default function FriendPicker({ onSpin, lastKey = null }: { onSpin: SpinH
   );
 }
 
-function FriendSheet({ m, onClose, onAsk }: { m: MachineCard; onClose: () => void; onAsk: () => void }) {
+function FriendSheet({ m, access, onClose, onAsk }: { m: MachineCard; access?: PickerAccess; onClose: () => void; onAsk: () => void }) {
   const askRef = useRef<HTMLButtonElement>(null);
   const compat = m.premium === true;
+  // 버튼 문구: 비로그인은 로그인이 필요하다는 걸 눌러 보기 전에 알려 주고, 로그인했으면 오늘 무료·뽑기권·조약돌 중 무엇이 쓰일지 보여 줘요.
+  const loggedIn = access?.loggedIn === true;
+  const askLabel = !loggedIn
+    ? compat ? "로그인하고 둘이 보러 가기" : "로그인하고 매일 첫 1회 무료로 보기"
+    : compat ? "둘이 보러 가기" : (access?.freeLeft ?? 0) > 0 ? "무료로 물어보기" : (access?.tickets ?? 0) > 0 ? "뽑기권으로 물어보기" : "조약돌 1개로 보기";
 
   useEffect(() => {
     askRef.current?.focus();
@@ -384,7 +397,7 @@ function FriendSheet({ m, onClose, onAsk }: { m: MachineCard; onClose: () => voi
             <img src="/images/coin-500.webp" alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
             {compat ? "조약돌 2개 · 1,000원" : "조약돌 1개 · 500원"}
           </span>
-          <span className="text-[12.5px] font-semibold text-hanok-brown">{compat ? "상대 생일도 필요해" : "매일 첫 1회는 무료"}</span>
+          <span className="text-[12.5px] font-semibold text-hanok-brown">{compat ? "상대 생일도 필요해" : access?.loggedIn && access.freeLeft > 0 ? "오늘 1회 무료" : ""}</span>
         </div>
 
         <button
@@ -394,8 +407,11 @@ function FriendSheet({ m, onClose, onAsk }: { m: MachineCard; onClose: () => voi
           onClick={onAsk}
           className="mt-3.5 h-[54px] w-full rounded-[18px] bg-gradient-to-b from-hanok-amber-light to-hanok-amber font-cute text-[19px] text-hanok-ink shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
         >
-          {compat ? "둘이 보러 가기" : "물어보기"}
+          {askLabel}
         </button>
+        {!loggedIn && (
+          <p data-testid="friend-login-note" className="mt-2 text-center text-[12px] text-hanok-muted">3초면 시작 · 결과는 계정에 저장돼요</p>
+        )}
       </div>
     </div>,
     document.body,

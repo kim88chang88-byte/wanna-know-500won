@@ -7,7 +7,7 @@ import type { AuthUser } from "./useAuth";
 import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
-import FriendPicker from "./FriendPicker";
+import FriendPicker, { type PickerAccess } from "./FriendPicker";
 import HeroMotion from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import SafeImage from "./SafeImage";
@@ -201,14 +201,14 @@ export function ShowcaseSection() {
 
 /* ------------------------------------------------------------------ 동물 친구 운세 카드 */
 
-export function MachinesSection({ onSpin, lastKey = null }: SpinProps & { lastKey?: string | null }) {
+export function MachinesSection({ onSpin, lastKey = null, access }: SpinProps & { lastKey?: string | null; access?: PickerAccess }) {
   return (
     <section id="machines" className="mb-8 relative z-10 scroll-mt-20">
       <div className="mb-3 px-1">
         <h3 className="font-cute text-[24px] font-normal leading-tight text-hanok-ink">누구한테 물어볼까?</h3>
         <p className="mt-1 text-[13.5px] text-hanok-muted">운세마다 맡은 친구가 있어. 좌우로 밀어서 돌려 보고, 가운데 친구를 눌러 봐.</p>
       </div>
-      <FriendPicker onSpin={onSpin} lastKey={lastKey} />
+      <FriendPicker onSpin={onSpin} lastKey={lastKey} access={access} />
     </section>
   );
 }
