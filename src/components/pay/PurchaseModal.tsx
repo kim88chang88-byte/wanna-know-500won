@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TRIAL_NOTICE } from "@/lib/trialNotice";
 import { track } from "@/lib/track";
 import { DEMO_COINS, DEMO_MONTH_CAP } from "@/lib/demoBuy";
 import { pebbleText } from "@/lib/currency";
@@ -32,7 +33,7 @@ export const PRODUCTS: Product[] = [
 ];
 
 const DemoNote = ({ className = "" }: { className?: string }) => (
-  <p data-testid="demo-note" className={`rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn ${className}`}>🧪 체험 구매 · 실제 결제는 없어</p>
+  <p data-testid="demo-note" className={`rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn ${className}`}>🧪 {TRIAL_NOTICE}</p>
 );
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
@@ -82,7 +83,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
-            <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold text-hanok-warn">🧪 체험 구매 · 실제 결제는 없어</p>
+            <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>
             <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
@@ -92,7 +93,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                   role="radio"
                   aria-checked={sel === p.id}
                   onClick={() => setSel(p.id)}
-                  className={`flex w-full items-center justify-between gap-3 border-t border-hanok-line/60 px-4 py-3.5 text-left ${sel === p.id ? "bg-hanok-sand shadow-[inset_3px_0_0_#7c3aed]" : "bg-hanok-cream"}`}
+                  className={`flex w-full items-center justify-between gap-3 border-t border-hanok-line/60 px-4 py-3.5 text-left ${sel === p.id ? "bg-hanok-sand shadow-[inset_3px_0_0_#a8641a]" : "bg-hanok-cream"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.id === "pack1" ? "/images/coin-500.webp" : p.id === "pack2" ? "/images/pack-pebble2.webp" : p.id === "pack7" ? "/images/pack-pearl1.webp" : "/images/pack-pearl3.webp"} alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 object-contain drop-shadow-sm" />
