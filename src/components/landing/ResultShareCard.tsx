@@ -20,7 +20,7 @@ function shareOrigin(): string {
 }
 
 /** 같은 사이트 안의 도리 로고. 다른 사이트 그림은 저장용 캔버스를 막아서 쓰지 않아요. */
-const CARD_LOGO = "/images/dori-icon.webp";
+const CARD_LOGO = "/images/dori-face.webp";
 
 const ART: Partial<Record<TopicKey, string>> = {
   love: "machineLove",

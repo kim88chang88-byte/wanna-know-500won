@@ -1407,9 +1407,9 @@ function mascotOf(_report: PremiumReportView): Mascot {
   // 책 안에서는 말하는 캐릭터를 도리(수달)로 통일해요. (주제별 동물은 자판기 카드·상담실에서 그대로 써요)
   return "otter";
 }
-const avatarOf = (m: Mascot) => `/images/animal-${m}.webp`;
+const avatarOf = (_m: Mascot) => "/images/dori-face.webp";
 /** 장 표지 그림은 프리미엄 대문 그림 한 장을 모든 장이 같이 써요. */
-const COVER_SCENE = "/images/premium-main.webp";
+const COVER_SCENE = "/images/counselors/premium.webp";
 
 /** "제7장 · 재물운" → 작은 글씨 "제 7 장", 큰 제목 "재물운", 부제 */
 function titleParts(title: string): { small: string; main: string; sub: string } {
