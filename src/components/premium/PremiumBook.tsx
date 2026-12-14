@@ -29,6 +29,7 @@ import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
 import DoriIcon from "@/components/landing/DoriIcon";
 import { BODY_GROUPS, STATE_SHORT, STATE_TEXT, bodyElName, bodyStates, bodyWhy, dailyRoutine, monthlyCondition, monthlySummary, yearFocus, type BodyEl, type BodyState } from "@/lib/premium/bodyMap";
+import { PREMIUM_PRICE_LABEL, TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 /*
  * 프리미엄 20페이지 리포트 리더. 한 번에 한 페이지씩 넘겨 보는 고급스러운 책 형태예요.
@@ -1532,7 +1533,6 @@ export function NextProductBanner({ report }: { report: PremiumReportView }) {
 export default function PremiumBook({ report, flush = false, finale, previewBlur = false, onRetry }: { report: PremiumReportView; /** 비정상 풀이 장을 다시 받는 함수(무료). 없으면 버튼을 숨겨요. */ onRetry?: (pageNos: number[]) => Promise<{ ok: boolean; msg?: string }>; flush?: boolean; /** 프리미엄 "미리 보기" 화면에서만 true: 5쪽부터 핵심 풀이를 흐리게 가려 */ previewBlur?: boolean; /** 마지막 쪽 끝에 붙는 마무리(한 줄 결론 등) */ finale?: ReactNode }) {
   const pages = report.book;
   const [i, setI] = useState(0);
-  const [unlockMsg, setUnlockMsg] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [retryMsg, setRetryMsg] = useState<string | null>(null);
@@ -1570,15 +1570,24 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "조약돌 2개" : "진주 3개 + 조약돌 1개";
+  const won = report.compat ? "조약돌 2개 (1,000원)" : `진주 3개 + 조약돌 1개 (${PREMIUM_PRICE_LABEL})`;
   const unlock = (
     <button
       type="button"
       data-testid="unlock-button"
-      onClick={() => setUnlockMsg(true)}
-      className="mt-3 w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-2.5 text-[15px] font-bold text-[#2a1a0e] active:scale-95 transition-transform"
+      onClick={() => {
+        window.location.href = report.compat ? "/#machines" : "/#premium";
+      }}
+      className="mt-3 w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-2.5 text-[15px] font-bold leading-tight text-[#2a1a0e] active:scale-95 transition-transform"
     >
-      {previewBlur ? `전체 사주서 열기 (정식 오픈 후 ${won})` : `${won}으로 전체 열기`}
+      {previewBlur ? (
+        <>
+          전체 사주서 열기
+          <span className="mt-0.5 block text-[13px] font-semibold opacity-80 [word-break:keep-all]">{won}</span>
+        </>
+      ) : (
+        `${won}으로 전체 열기`
+      )}
     </button>
   );
 
@@ -1754,7 +1763,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                     [`${volume.figures}개+`, "표·그림"],
                   ].map(([v, l]) => (
                     <span key={l} className="block">
-                      <b className={`block text-[15px] ${GOLD}`}>{v}</b>
+                      <b className={`block whitespace-nowrap text-[14px] ${GOLD}`}>{v}</b>
                       <span className="block text-[11.5px] text-[#e8dfca]/70">{l}</span>
                     </span>
                   ))}
@@ -1768,11 +1777,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
             )}
           </p>
           {unlock}
-          {unlockMsg && (
-            <p role="status" data-testid="unlock-message" className="mt-2 text-center text-[13px] font-bold text-[#f6dfa8]">
-              전체 사주서는 아직 열리지 않았어. 정식 오픈하면 여기서 열 수 있어 ❄️
-            </p>
-          )}
+          {TRIAL_PERIOD && <p data-testid="unlock-trial-note" className="mt-2 text-center text-[12px] leading-relaxed text-[#e8dfca]/65 [word-break:keep-all]">{TRIAL_NOTICE}</p>}
         </div>
       )}
 

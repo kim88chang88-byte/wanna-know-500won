@@ -408,7 +408,6 @@ function FriendSheet({ m, access, onClose, onAsk }: { m: MachineCard; access?: P
 
         {TRIAL_PERIOD && (
           <p data-testid="friend-trial-notice" className="mt-2 text-center text-[11.5px] leading-relaxed text-hanok-muted">
-            ({TRIAL_PRICE_NOTE}){" "}
             {TRIAL_NOTICE}
           </p>
         )}
