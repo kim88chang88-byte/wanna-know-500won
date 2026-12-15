@@ -411,6 +411,27 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return { granted: Math.floor(n / 1000), taken: n % 1000 };
     },
 
+    /**
+     * 결제 보관 기록(법령상 5년). 회원이 탈퇴해도 남도록 회원 테이블과 연결하지 않고, 회원 번호는 되돌릴 수 없는 값(userRef)으로만 적어요.
+     * 같은 주문 번호는 한 번만 들어가요. (pay_records 테이블이 없으면 오류가 나니, 부르는 쪽에서 결제 자체는 막지 않게 처리해요)
+     */
+    async recordPayment(orderId: string, userRef: string, product: string, amount: number): Promise<void> {
+      await call("pay_records?on_conflict=order_id", {
+        method: "POST",
+        headers: headers({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
+        body: JSON.stringify({ order_id: orderId.slice(0, 80), user_ref: userRef.slice(0, 80), product: product.slice(0, 40), amount }),
+      });
+    },
+
+    /** 결제 취소(환불)가 확인되면 보관 기록에 취소 시각을 남겨요. */
+    async markPaymentCanceled(orderId: string): Promise<void> {
+      await call(`pay_records?order_id=eq.${encodeURIComponent(orderId.slice(0, 80))}&canceled_at=is.null`, {
+        method: "PATCH",
+        headers: headers({ Prefer: "return=minimal" }),
+        body: JSON.stringify({ canceled_at: new Date().toISOString() }),
+      });
+    },
+
     /** 오늘 뽑기 자리를 잡고 기록 번호를 돌려줘요. 한도(limit)가 차 있으면 -1, limit 이 null 이면 한도 없이 기록만. DB 함수(draw_take) */
     async takeDraw(userId: string, topic: string, limit: number | null, now: Date = new Date()): Promise<number> {
       const res = await call("rpc/draw_take", { method: "POST", headers: headers(), body: JSON.stringify({ p_user: safeId(userId), p_day: kstDay(now), p_topic: topic.slice(0, 40), p_limit: limit }) });

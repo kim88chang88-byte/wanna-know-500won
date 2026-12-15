@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
-import { coinsFor, confirmPayment, fetchPayment, grantChunks, grantRef, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig, TOSS_KIND } from "@/lib/tossPay";
+import { coinsFor, confirmPayment, customerKeyFor, fetchPayment, grantChunks, grantRef, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig, TOSS_KIND } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
 
@@ -50,6 +50,12 @@ export async function POST(request: Request) {
     }
 
     await db.ensureUser(session.sub, session.nick);
+    // 법령상 보관해야 하는 결제 기록. 탈퇴해도 남고, 기록에 실패해도 결제와 지급은 막지 않아요.
+    try {
+      await db.recordPayment(orderId, customerKeyFor(session.sub, process.env.AUTH_SECRET ?? ""), product, PAY_PRICES[product]);
+    } catch (e) {
+      console.error("pay-record failed:", orderId, e instanceof Error ? e.message : "unknown");
+    }
     let balance = 0;
     const chunks = grantChunks(coinsFor(product));
     for (let i = 0; i < chunks.length; i++) {

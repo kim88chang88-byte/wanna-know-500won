@@ -23,8 +23,34 @@ function loadSdk(): Promise<TossFactory> {
   });
 }
 
+const RETURN_KEY = "wanna500:payReturn";
+
+/** 돌아올 주소로 써도 안전한지: 같은 사이트 안의 주소만, 결제 화면 자신은 빼요. */
+export function safeReturnPath(p: unknown): string {
+  if (typeof p !== "string" || !p.startsWith("/") || p.startsWith("//") || p.startsWith("/pay/") || p.length > 300) return "/";
+  return p;
+}
+
+function rememberReturn() {
+  try {
+    sessionStorage.setItem(RETURN_KEY, safeReturnPath(location.pathname + location.search));
+  } catch {
+    /* 저장이 막혀 있으면 그냥 첫 화면으로 돌아가요 */
+  }
+}
+
+/** 결제 전에 있던 화면 주소를 돌려줘요. (없거나 이상하면 첫 화면) */
+export function readReturnPath(): string {
+  try {
+    return safeReturnPath(sessionStorage.getItem(RETURN_KEY));
+  } catch {
+    return "/";
+  }
+}
+
 /** 결제창을 열어요. 실패하면 사용자에게 보여줄 문장이 든 Error(+code)를 던져요. */
 export async function startTossPayment(product: TossProductId): Promise<void> {
+  rememberReturn();
   const res = await fetch("/api/pay/toss/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product }) });
   if (res.status === 401) throw new Error("로그인 후 이용해 주세요.");
   if (!res.ok) throw new Error("결제를 시작하지 못했어요. 잠시 뒤에 다시 시도해 주세요.");

@@ -958,3 +958,18 @@ $$;
 revoke all on function public.chat_stat_add(date, text) from public, anon, authenticated;
 grant execute on function public.chat_stat_add(date, text) to service_role;
 
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 결제 보관 기록(전자상거래법: 대금 결제 기록 5년). 회원이 탈퇴해도 남도록 users 와 연결하지 않아요.
+-- 회원 번호는 되돌릴 수 없는 값(user_ref)으로만 적고, 이름·연락처·카드 정보는 넣지 않아요.
+-- 이 부분만 따로 Run 해도 안전해요.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.pay_records (
+  order_id text primary key,
+  user_ref text not null,
+  product text not null,
+  amount int not null,
+  paid_at timestamptz not null default now(),
+  canceled_at timestamptz,
+  keep_until date not null default ((now() + interval '5 years')::date)
+);
+alter table public.pay_records enable row level security;

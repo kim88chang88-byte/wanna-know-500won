@@ -204,6 +204,18 @@ describe("createDb", () => {
     expect((await createDb(cfg, cap.f).grantCoinCapped("4242", "review", "abcd", 2)).reason).toBe("cap");
   });
 
+  it("결제 보관 기록: 주문 번호 중복은 무시하고, 취소 시각만 한 번 남겨요", async () => {
+    const r = recorder(() => new Response("", { status: 201 }));
+    await createDb(cfg, r.f).recordPayment("pack1_abc", "c_hash", "pack1", 500);
+    expect(r.calls[0].url).toBe("https://x.supabase.co/rest/v1/pay_records?on_conflict=order_id");
+    expect(JSON.parse(String(r.calls[0].init?.body))).toEqual({ order_id: "pack1_abc", user_ref: "c_hash", product: "pack1", amount: 500 });
+    expect(String((r.calls[0].init?.headers as Record<string, string>).Prefer)).toContain("ignore-duplicates");
+    const c = recorder(() => new Response(null, { status: 204 }));
+    await createDb(cfg, c.f).markPaymentCanceled("pack1_abc");
+    expect(c.calls[0].url).toBe("https://x.supabase.co/rest/v1/pay_records?order_id=eq.pack1_abc&canceled_at=is.null");
+    expect(c.calls[0].init?.method).toBe("PATCH");
+  });
+
   it("getCoins: 행이 없으면 0, spendCoin: 잔액 없으면 -1", async () => {
     expect(await createDb(cfg, recorder(() => new Response("[]", { status: 200 })).f).getCoins("4242")).toBe(0);
     expect(await createDb(cfg, recorder(() => new Response('[{"balance":2}]', { status: 200 })).f).getCoins("4242")).toBe(2);
