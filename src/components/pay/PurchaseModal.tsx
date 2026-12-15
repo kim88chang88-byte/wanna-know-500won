@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TRIAL_NOTICE } from "@/lib/trialNotice";
 import { track } from "@/lib/track";
 import { DEMO_COINS, DEMO_MONTH_CAP } from "@/lib/demoBuy";
 import { pebbleText } from "@/lib/currency";
+import { startTossPayment, tossErrorMessage } from "@/lib/tossClient";
 
 /*
  * 도리 메뉴판(구매 화면). 지금은 결제창이 없어서 "체험 구매"으로 이어져요.
@@ -48,6 +49,36 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
   const [agree, setAgree] = useState(false);
   const [notified, setNotified] = useState(false);
   const picked = PRODUCTS.find((p) => p.id === sel) ?? null;
+  /** 심사용 계정으로 로그인했고 토스가 켜져 있으면 true: 이때만 결제 버튼이 토스 결제창으로 이어져요 */
+  const [toss, setToss] = useState(false);
+  const [tossMsg, setTossMsg] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/pay/toss/eligible", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { eligible?: boolean } | null) => {
+        if (live && d?.eligible === true) setToss(true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function payToss() {
+    if (!picked || busy) return;
+    setBusy(true);
+    setTossMsg("");
+    try {
+      await startTossPayment(picked.id);
+    } catch (e) {
+      console.error("[toss]", e);
+      setTossMsg(tossErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function buyDemo() {
     if (!picked || busy) return;
@@ -83,7 +114,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
-            <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>
+            {!toss && <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
             <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
@@ -119,7 +150,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <label className="flex items-start gap-2 text-[11.5px] leading-relaxed text-hanok-muted">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  <a href="/terms" target="_blank" rel="noreferrer" className="underline">이용약관</a>·<a href="/refund" target="_blank" rel="noreferrer" className="underline">환불 안내</a>에 동의해. 지금은 체험이라 환불할 돈이 없어.
+                  <a href="/terms" target="_blank" rel="noreferrer" className="underline">이용약관</a>·<a href="/refund" target="_blank" rel="noreferrer" className="underline">환불 안내</a>에 동의해.{!toss && " 지금은 체험이라 환불할 돈이 없어."}
                 </span>
               </label>
               <button
@@ -128,12 +159,14 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
                 onClick={() => {
                   track("pay_open");
                   setErr("");
-                  setStep("confirm");
+                  if (toss) void payToss();
+                  else setStep("confirm");
                 }}
                 className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink disabled:opacity-50"
               >
-                {picked ? `${won(picked.price)} 체험 결제하기` : "상품을 골라 줘"}
+                {picked ? (toss ? (busy ? "결제창 여는 중…" : `${won(picked.price)} 결제하기`) : `${won(picked.price)} 체험 결제하기`) : "상품을 골라 줘"}
               </button>
+              {toss && tossMsg && <p role="alert" className="text-xs font-bold text-hanok-err">{tossMsg}</p>}
               <p className="rounded-xl border border-dashed border-hanok-line px-3 py-2 text-xs leading-relaxed text-hanok-muted">
                 <b className="text-hanok-text">무료로 받는 방법</b>
                 <br />

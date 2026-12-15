@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { startTossPayment, tossErrorMessage } from "@/lib/tossClient";
 
 /*
  * 토스페이먼츠 결제창 테스트 화면. 서버에서 TOSS_PAYMENTS_ENABLED=true 일 때만 보이고,
@@ -14,25 +15,6 @@ const ITEMS: Array<{ id: ProductId; label: string; price: string }> = [
   { id: "pack22", label: "진주 3개 + 보너스 조약돌 4개", price: "9,000원" },
 ];
 
-interface TossPaymentInstance {
-  requestPayment(args: Record<string, unknown>): Promise<void>;
-}
-type TossFactory = (clientKey: string) => { payment(args: { customerKey: string }): TossPaymentInstance };
-
-const SDK_URL = "https://js.tosspayments.com/v2/standard";
-
-function loadSdk(): Promise<TossFactory> {
-  const w = window as unknown as { TossPayments?: TossFactory };
-  if (w.TossPayments) return Promise.resolve(w.TossPayments);
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = SDK_URL;
-    s.onload = () => (w.TossPayments ? resolve(w.TossPayments) : reject(new Error("sdk")));
-    s.onerror = () => reject(new Error("sdk"));
-    document.head.appendChild(s);
-  });
-}
-
 export default function TossCheckout() {
   const [busy, setBusy] = useState<ProductId | null>(null);
   const [msg, setMsg] = useState("");
@@ -41,25 +23,10 @@ export default function TossCheckout() {
     setBusy(product);
     setMsg("");
     try {
-      const res = await fetch("/api/pay/toss/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ product }) });
-      if (res.status === 401) throw new Error("로그인 후 이용해 주세요.");
-      if (!res.ok) throw new Error("결제를 시작하지 못했어요. 잠시 뒤에 다시 시도해 주세요.");
-      const o = (await res.json()) as { clientKey: string; customerKey: string; orderId: string; orderName: string; amount: number };
-      const TossPayments = await loadSdk();
-      const payment = TossPayments(o.clientKey).payment({ customerKey: o.customerKey });
-      await payment.requestPayment({
-        method: "CARD",
-        amount: { currency: "KRW", value: o.amount },
-        orderId: o.orderId,
-        orderName: o.orderName,
-        successUrl: `${location.origin}/pay/toss/success`,
-        failUrl: `${location.origin}/pay/toss/fail`,
-      });
+      await startTossPayment(product);
     } catch (e) {
-      const err = e as { code?: string; message?: string };
-      console.error("[toss]", err);
-      if (err?.code === "USER_CANCEL") setMsg("결제를 취소했어요.");
-      else setMsg(`${err?.message || "결제창을 열지 못했어요."}${err?.code ? ` (오류 코드: ${err.code})` : ""}`);
+      console.error("[toss]", e);
+      setMsg(tossErrorMessage(e));
       setBusy(null);
     }
   }
