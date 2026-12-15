@@ -1,7 +1,7 @@
 "use client";
 
 import { pebbleText } from "@/lib/currency";
-import { TRIAL_NOTICE } from "@/lib/trialNotice";
+import { TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 /*
  * 프리미엄 종합 사주·둘의 궁합 카드를 눌렀는데 조약돌이 모자랄 때, 생년월일을 묻기 전에 먼저 보여주는 안내창.
@@ -55,7 +55,7 @@ export default function PaywallPopup({ info, onClose, onCharge }: { info: Paywal
             조약돌 충전하기
           </button>
         </div>
-        <p className="mt-2.5 text-[10.5px] leading-relaxed text-hanok-muted">* {TRIAL_NOTICE}</p>
+        {TRIAL_PERIOD && <p className="mt-2.5 text-[10.5px] leading-relaxed text-hanok-muted">* {TRIAL_NOTICE}</p>}
       </div>
     </div>
   );

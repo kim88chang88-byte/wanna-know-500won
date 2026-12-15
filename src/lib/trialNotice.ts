@@ -1,8 +1,10 @@
+import { payLive } from "@/lib/payMode";
+
 /*
  * 체험 결제 기간 안내: 사이트 전체에서 이 한 문장만 써요. (팝업·결제 화면·부족 안내창·FAQ·환불 안내·운세 모달)
  * 정식 결제가 열리면 TRIAL_PERIOD 를 false 로 바꾸면 이 안내가 모두 사라져요.
  */
-export const TRIAL_PERIOD = true;
+export const TRIAL_PERIOD = !payLive();
 
 /** 사이트 전체에서 쓰는 단일 정책 문장 */
 export const TRIAL_NOTICE = "지금은 체험 기간이라 실제로 결제되지 않아요. 정식 오픈 때 조약돌·진주는 초기화돼요.";

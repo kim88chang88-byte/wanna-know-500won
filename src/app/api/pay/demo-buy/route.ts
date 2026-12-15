@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { DEMO_COINS, DEMO_KIND, DEMO_MONTH_CAP, parseDemoProduct } from "@/lib/demoBuy";
+import { payLive } from "@/lib/payMode";
 import { isAdmin } from "@/lib/admin/auth";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
   const denied = guardOrigin(request) ?? (await enforceLimits(request, { name: "demo-buy", windowMs: 60_000, ip: 10, user: 5 }));
   if (denied) return denied;
   const headers = { "Cache-Control": "no-store" };
+  // 정식 결제가 열리면 체험 구매는 막아요. (무료 조약돌이 새지 않게)
+  if (payLive()) return NextResponse.json({ error: "closed" }, { status: 410, headers });
 
   const session = verifySessionToken(readCookie(request.headers.get("cookie"), SESSION_COOKIE), process.env.AUTH_SECRET);
   if (!session) return NextResponse.json({ error: "login" }, { status: 401, headers });

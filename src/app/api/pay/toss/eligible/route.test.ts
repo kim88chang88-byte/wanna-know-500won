@@ -32,6 +32,18 @@ describe("GET /api/pay/toss/eligible", () => {
     enableToss();
     expect(await (await GET(req())).json()).toEqual({ eligible: false });
   });
+  it("정식 결제 스위치가 켜지면 일반 회원도 true", async () => {
+    enableToss();
+    vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "true");
+    expect(await (await GET(req("e_abc"))).json()).toEqual({ eligible: true });
+    expect(await (await GET(req())).json()).toEqual({ eligible: true });
+  });
+  it("정식 결제 스위치가 켜져도 토스가 꺼져 있으면 false", async () => {
+    vi.stubEnv("AUTH_SECRET", SECRET);
+    vi.stubEnv("TOSS_PAYMENTS_ENABLED", "");
+    vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "true");
+    expect(await (await GET(req("e_abc"))).json()).toEqual({ eligible: false });
+  });
   it("토스가 꺼져 있으면 심사용 계정도 false", async () => {
     vi.stubEnv("AUTH_SECRET", SECRET);
     vi.stubEnv("TOSS_PAYMENTS_ENABLED", "");
