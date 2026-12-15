@@ -55,7 +55,7 @@ export default function RefundPage() {
       <H2>서비스 제공 시기·기간</H2>
       <ul className="list-disc pl-5 space-y-1">
         <li>결제가 끝나면 조약돌이 즉시 지급돼.</li>
-        <li>구매한 조약돌은 구매일로부터 5년 동안 쓸 수 있어. (이용약관 제9조)</li>
+        <li>구매한 조약돌은 구매일로부터 1년 동안 쓸 수 있어. (이용약관 제9조)</li>
         <li>풀이 결과는 조약돌을 쓰는 즉시 화면에 제공해.</li>
       </ul>
 
