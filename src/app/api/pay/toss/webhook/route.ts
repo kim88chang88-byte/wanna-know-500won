@@ -27,7 +27,13 @@ export async function POST(request: Request) {
     if (!result.ok) return NextResponse.json({ error: "lookup" }, { status: result.status >= 500 ? 502 : 400, headers });
     if (!paymentCanceled(result.payment, ev.orderId)) return NextResponse.json({ ok: true, ignored: true }, { headers });
 
-    const r = await createDb(dbConfig).revokeOrderCoins(ev.orderId);
+    const db = createDb(dbConfig);
+    try {
+      await db.markPaymentCanceled(ev.orderId);
+    } catch (e) {
+      console.error("pay-record cancel mark failed:", ev.orderId, e instanceof Error ? e.message : "unknown");
+    }
+    const r = await db.revokeOrderCoins(ev.orderId);
     // 잔액이 모자라 다 못 뺀 경우는 사람이 확인할 수 있게 주문 번호를 남겨요.
     if (r && r.taken < r.granted) console.error("toss-webhook shortfall:", ev.orderId, `granted=${r.granted} taken=${r.taken}`);
     return NextResponse.json({ ok: true, revoked: r?.taken ?? 0 }, { headers });
