@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { kstToday } from "@/lib/betaPopup";
 import { OPEN_NOTICE_KEY, OPEN_NOTICE_VERSION, shouldShowOpenNotice } from "@/lib/openNotice";
-import { TRIAL_NOTICE } from "@/lib/trialNotice";
+import { TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 /** 첫 화면 팝업: 새해 인사 + 정식 오픈 예고 + 체험 기간 안내. 닫기만 눌러도 다시 뜨지 않아요. */
 export default function OpenNoticePopup() {
@@ -53,9 +53,11 @@ export default function OpenNoticePopup() {
             많은 사랑 부탁드려요 💛
           </p>
         </div>
-        <p data-testid="open-notice-warning" className="mx-3.5 mb-3 rounded-xl border border-dashed border-hanok-line bg-hanok-sand px-2.5 py-2 text-[12px] leading-normal text-hanok-muted">
-          {TRIAL_NOTICE}
-        </p>
+        {TRIAL_PERIOD && (
+          <p data-testid="open-notice-warning" className="mx-3.5 mb-3 rounded-xl border border-dashed border-hanok-line bg-hanok-sand px-2.5 py-2 text-[12px] leading-normal text-hanok-muted">
+            {TRIAL_NOTICE}
+          </p>
+        )}
         <div className="flex items-stretch border-t border-hanok-line">
           <button type="button" onClick={close} data-testid="open-notice-close" className="flex-1 py-3 text-[14px] text-hanok-brown active:scale-95">
             닫기

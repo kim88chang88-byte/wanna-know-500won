@@ -5,6 +5,7 @@ import { TRIAL_NOTICE } from "@/lib/trialNotice";
 import { track } from "@/lib/track";
 import { DEMO_COINS, DEMO_MONTH_CAP } from "@/lib/demoBuy";
 import { pebbleText } from "@/lib/currency";
+import { payLive } from "@/lib/payMode";
 import { startTossPayment, tossErrorMessage } from "@/lib/tossClient";
 
 /*
@@ -50,10 +51,11 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
   const [notified, setNotified] = useState(false);
   const picked = PRODUCTS.find((p) => p.id === sel) ?? null;
   /** 심사용 계정으로 로그인했고 토스가 켜져 있으면 true: 이때만 결제 버튼이 토스 결제창으로 이어져요 */
-  const [toss, setToss] = useState(false);
+  const [toss, setToss] = useState(payLive());
   const [tossMsg, setTossMsg] = useState("");
 
   useEffect(() => {
+    if (payLive()) return;
     let live = true;
     fetch("/api/pay/toss/eligible", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
