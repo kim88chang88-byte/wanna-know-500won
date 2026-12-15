@@ -12,6 +12,10 @@ describe("지갑 내역 묶기", () => {
     const g = groupCoinLog(rows);
     expect(g.map((x) => [x.label, x.delta])).toEqual([["프리미엄 종합 사주", -19], ["일반 풀이", -1]]);
   });
+  it("체험 조약돌 초기화 줄에는 이름이 붙어요", () => {
+    const g = groupCoinLog([{ kind: "trial_reset", delta: -7, created_at: t(1) }]);
+    expect(g[0]).toMatchObject({ label: "정식 오픈 전 체험 조약돌 초기화", delta: -7 });
+  });
   it("체험 구매는 10+10+2 로 나뉘어도 한 줄(22)이에요", () => {
     const g = groupCoinLog([
       { kind: "demo_buy_more", delta: 2, created_at: t(5) },

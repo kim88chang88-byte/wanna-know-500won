@@ -26,6 +26,7 @@ function kindLabel(kind: string, delta: number): string {
   if (kind === "referral_bonus") return "친구 초대 보너스 (진주 1개)";
   if (kind === "toss_pay") return "조약돌 구매 (카드)";
   if (kind === "toss_revoke") return "결제 취소로 조약돌 회수";
+  if (kind === "trial_reset") return "정식 오픈 전 체험 조약돌 초기화";
   if (kind === "chat_buy") return "도유 상담실 질문 더하기";
   if (kind === "spend") {
     const n = Math.abs(delta);
