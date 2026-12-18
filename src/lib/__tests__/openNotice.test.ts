@@ -9,3 +9,19 @@ describe("정식 오픈 안내 팝업", () => {
     expect(shouldShowOpenNotice(OPEN_NOTICE_VERSION, "2027-01-01")).toBe(false);
   });
 });
+
+describe("모드별 팝업 버전", () => {
+  it("체험 모드와 정식 모드의 버전이 서로 달라요", async () => {
+    const { vi } = await import("vitest");
+    vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "true");
+    vi.resetModules();
+    const live = await import("../openNotice");
+    expect(live.OPEN_NOTICE_VERSION).toBe("2026-12-open");
+    vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "false");
+    vi.resetModules();
+    const trial = await import("../openNotice");
+    expect(trial.OPEN_NOTICE_VERSION).toBe("2026-12-14-trial");
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+});

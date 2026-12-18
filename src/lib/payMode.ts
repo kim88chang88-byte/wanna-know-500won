@@ -6,3 +6,14 @@
 export function payLive(env: Record<string, string | undefined> = process.env): boolean {
   return env.NEXT_PUBLIC_TOSS_PUBLIC === "true";
 }
+
+/**
+ * 정식 스위치가 켜졌는데 클라이언트 키가 테스트 키(test_ck_)거나 없으면 true.
+ * 이 조합으로 결제를 시작하면 실제 청구가 안 되거나 실패하므로, 화면·서버 모두 막아요.
+ * 스위치가 꺼져 있으면(체험/심사) 기존 동작 그대로라 false예요. 키 값은 어디에도 출력하지 않아요.
+ */
+export function payKeyBlocked(env: Record<string, string | undefined> = process.env): boolean {
+  if (!payLive(env)) return false;
+  const key = env.NEXT_PUBLIC_TOSS_CLIENT_KEY?.trim();
+  return !key || key.startsWith("test_");
+}
