@@ -86,6 +86,8 @@ interface Props {
   onComplete: (serverCounts?: { today: number; month: number } | null) => void;
   /** 로그인한 회원이면 true. 아니면 "로그인하면 생년월일시를 기억해요" 안내를 보여줘요. */
   loggedIn?: boolean;
+  /** 로그인 계정 표식. 토스 결제 뒤 돌아와 이어 갈 때 같은 계정인지 가려요. */
+  userTag?: string | null;
   /** 로그인 닉네임. 결과 화면 제목("○○님의 2027 신년운 해설")에 써요. */
   nickname?: string | null;
   /** 로그인한 회원이 전에 저장해 둔 생년월일시. 있으면 질문지를 미리 채우고 고민 단계부터 시작해요. */
@@ -519,7 +521,7 @@ function OptRow({ name, checked, onChange, pill, children }: { name: string; che
   );
 }
 
-export default function IntakeModal({ target, wallet = null, onClose, onComplete, loggedIn = false, nickname = null, savedProfile = null, onRequestLogin, onProfileSaved }: Props) {
+export default function IntakeModal({ target, wallet = null, onClose, onComplete, loggedIn = false, userTag = null, nickname = null, savedProfile = null, onRequestLogin, onProfileSaved }: Props) {
   // 저장된 생년월일시가 있으면 미리 채우고, 이미 입력한 질문(생년월일·시간·성별)은 건너뛰어 고민 단계에서 시작해요.
   const [form, setForm] = useState<IntakeForm>(() => (savedProfile ? { ...EMPTY_FORM, ...profileToForm(savedProfile) } : EMPTY_FORM));
   // 궁합 리포트면 상대방의 생년월일시·성별을 더 받아요. (상대방 정보는 계산에만 쓰고 저장하지 않아요)
@@ -1379,6 +1381,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {payOpen && (
             <PurchaseModal
               preselect={target.premium === true && !compat ? "pack22" : "pack2"}
+              resume={payForReading ? { fortune: target.fortune, price: target.price, premium: target.premium === true } : undefined}
+              resumeTag={userTag}
               onClose={() => {
                 setPayOpen(false);
                 setPayForReading(false);
