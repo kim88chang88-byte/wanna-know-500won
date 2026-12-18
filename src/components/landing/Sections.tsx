@@ -276,6 +276,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   {PREMIUM_PRICE_LABEL}
                   {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
                 </span>
+                <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">9,000원 패키지로 열면 조약돌 3개가 남아요</span>
               </span>
             </div>
             </div>
@@ -283,7 +284,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
         </div>
         <div className="relative z-10 mt-3 text-center">
           <Link href="/premium" data-testid="premium-report-link" className="text-sm font-bold text-hanok-brown hover:text-hanok-ink underline underline-offset-4">
-            프리미엄 사주 체험 미리보기 →
+            프리미엄 종합 사주 미리보기 →
           </Link>
         </div>
       </div>
@@ -301,7 +302,7 @@ export function SampleSection() {
 
 const TRUST_POINTS = [
   { title: "500원", desc: "조약돌 하나면 한 번 봐줄게!", titleClass: "text-hanok-amber" },
-  { title: "매일 첫 1회 무료", desc: "오늘 운은 도리가 공짜로 ❄️", titleClass: "text-hanok-brown" },
+  { title: "매일 첫 1회 무료", desc: "로그인하면 오늘 운은 도리가 공짜로 ❄️", titleClass: "text-hanok-brown" },
   { title: "내 보관함", desc: "도리가 잘 챙겨둘게!", titleClass: "text-hanok-text" },
 ] as const;
 
