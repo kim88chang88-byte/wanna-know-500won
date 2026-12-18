@@ -28,7 +28,7 @@ export const BUSINESS_INFO = {
   tradeName: "이르름",
   representative: "신주영",
   registrationNo: "328-33-01808",
-  mailOrderNo: "",
+  mailOrderNo: "제2026-서울강남-07261호",
   address: "서울특별시 강남구 일원로14길 25, 101동 609호",
   phone: "010-9444-0516",
   hosting: "Vercel Inc.",
