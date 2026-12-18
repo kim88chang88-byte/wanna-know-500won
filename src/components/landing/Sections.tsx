@@ -1,3 +1,4 @@
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import HideOnScrollHeader from "./HideOnScrollHeader";
 import type React from "react";
@@ -88,7 +89,7 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
                 {user ? (
                   <span aria-hidden="true">{firstGlyph(user.nickname)}</span>
                 ) : (
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">person</span>
+                  <Icon name="person" className="text-[20px]" />
                 )}
                 {user && (
                   <span
@@ -310,7 +311,7 @@ export function TrustSection() {
   return (
     <section className="rounded-[2rem] bg-hanok-cream border border-hanok-line/70 px-4 py-3.5 sm:p-6 mb-4 shadow-sm relative z-10">
       <div className="inline-flex items-center gap-1.5 text-hanok-brown font-bold text-xs">
-        <span className="material-symbols-outlined text-[18px]">verified</span>
+        <Icon name="verified" className="text-[18px]" />
         <span>찾아갈 필요 없는 사주</span>
       </div>
       <h3 className="font-cute text-xl sm:text-3xl font-normal text-hanok-ink leading-snug mt-1.5">

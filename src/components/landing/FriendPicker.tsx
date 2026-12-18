@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { FREE_PRICE_LABEL, MACHINES, type MachineCard } from "./data";
@@ -383,7 +384,7 @@ function FriendSheet({ m, access, onClose, onAsk }: { m: MachineCard; access?: P
         <div className="flex items-center justify-between">
           <span aria-hidden="true" className="mx-auto h-[5px] w-11 rounded-full bg-hanok-line" />
           <button type="button" onClick={onClose} aria-label="닫기" className="absolute right-3 top-2 flex h-11 w-11 items-center justify-center text-hanok-muted">
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+            <Icon name="close" className="text-[22px]" />
           </button>
         </div>
 

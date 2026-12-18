@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import { describeTime, formatDateInput, formatTimeInput } from "@/lib/intake";
@@ -269,7 +270,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
             </button>
             <span className="flex items-center gap-0.5 text-[11px] text-[#8a6a42]">
-              <span aria-hidden="true" className="material-symbols-outlined text-[13px]">lock</span>
+              <Icon name="lock" className="text-[13px]" />
               계산에만 쓰고 저장 안 해
             </span>
           </div>

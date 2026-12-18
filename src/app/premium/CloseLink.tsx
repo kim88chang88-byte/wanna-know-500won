@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useRouter } from "next/navigation";
 
 /** 미리보기 화면 오른쪽 위 X. 풀이를 보고 있는 중이면 홈으로 가기 전에 한 번 물어봐요. (풀이는 저장되지 않아요) */
@@ -19,7 +20,7 @@ export default function CloseLink() {
       data-testid="premium-close"
       className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6c887]/40 text-[#e6c887] hover:bg-[#e6c887]/10 active:scale-95 transition-transform"
     >
-      <span className="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+      <Icon name="close" className="text-[22px]" />
     </a>
   );
 }

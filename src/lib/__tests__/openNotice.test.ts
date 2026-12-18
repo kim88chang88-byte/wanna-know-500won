@@ -16,11 +16,15 @@ describe("모드별 팝업 버전", () => {
     vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "true");
     vi.resetModules();
     const live = await import("../openNotice");
-    expect(live.OPEN_NOTICE_VERSION).toBe("2026-12-open");
+    expect(live.OPEN_NOTICE_VERSION).toBe("2026-12-19-grand-open");
+    expect(live.OPEN_NOTICE_UNTIL).toBe("2026-12-19");
+    expect(live.shouldShowOpenNotice(null, "2026-12-19")).toBe(true);
+    expect(live.shouldShowOpenNotice(null, "2026-12-20")).toBe(false);
     vi.stubEnv("NEXT_PUBLIC_TOSS_PUBLIC", "false");
     vi.resetModules();
     const trial = await import("../openNotice");
     expect(trial.OPEN_NOTICE_VERSION).toBe("2026-12-14-trial");
+    expect(trial.OPEN_NOTICE_UNTIL).toBeNull();
     vi.unstubAllEnvs();
     vi.resetModules();
   });
