@@ -47,6 +47,7 @@ export default function PaywallPopup({ info, onClose, onCharge }: { info: Paywal
           <span>내 잔액</span>
           <b className="text-[13.5px]">{pebbleText(info.have)}</b>
         </div>
+        {info.premium && !info.compat && <p data-testid="paywall-pack-note" className="mt-1.5 text-[11.5px] leading-relaxed text-hanok-muted">9,000원 패키지(조약돌 22개)로 열면 조약돌 3개가 남아요.</p>}
         <div className="mt-3.5 flex gap-2">
           <button type="button" onClick={onClose} className="flex-1 rounded-full bg-hanok-sand py-2.5 text-sm font-extrabold text-hanok-brown active:scale-[0.98]">
             나중에
