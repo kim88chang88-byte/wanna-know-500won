@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { makePieces, type Piece } from "@/components/landing/LoadingScene";
 
@@ -87,7 +88,7 @@ export default function PremiumLoadingScene({
         {label && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full border border-[#e6c887]/55 bg-[#12101a]/60 px-3 py-1 text-xs font-bold text-[#f6dfa8]">{label}</span>}
         {onClose && (
           <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#e6c887] hover:bg-white/20">
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <Icon name="close" className="text-[20px]" />
           </button>
         )}
         <div aria-hidden="true" className="pf-rows absolute left-7 right-7 top-[66px] grid gap-[11px]">

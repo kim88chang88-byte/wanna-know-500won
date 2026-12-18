@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { SAMPLE_CAPSULES } from "./data";
 import AutoMarquee from "./AutoMarquee";
@@ -85,7 +86,7 @@ export default function ReviewsSection() {
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-hanok-sand text-hanok-brown">
-            <span className="material-symbols-outlined text-[22px]">{real ? "chat_bubble" : "bubble_chart"}</span>
+            <Icon name={real ? "chat_bubble" : "bubble_chart"} className="text-[22px]" />
           </div>
           <div>
             <h3 className="font-cute text-xl font-normal text-hanok-ink sm:text-2xl">{real ? "도유사주를 만난 분들의 이야기" : "이런 운세 풀이가 나와"}</h3>
