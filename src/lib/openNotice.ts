@@ -4,7 +4,10 @@
  * 정식 오픈 날짜가 정해지면 OPEN_NOTICE_UNTIL(KST, 포함)에 마지막 날을 적어 주세요. 비워 두면 계속 보여 줘요.
  */
 export const OPEN_NOTICE_KEY = "wanna500_open_notice_seen";
-export const OPEN_NOTICE_VERSION = "2026-12-14-trial";
+import { payLive } from "@/lib/payMode";
+
+/** 체험 모드와 정식 오픈 모드의 버전이 달라, 정식 오픈 후에는 닫았던 사람에게도 한 번 다시 보여 줘요. */
+export const OPEN_NOTICE_VERSION = payLive() ? "2026-12-open" : "2026-12-14-trial";
 export const OPEN_NOTICE_UNTIL: string | null = null;
 
 export function shouldShowOpenNotice(stored: string | null, today: string): boolean {

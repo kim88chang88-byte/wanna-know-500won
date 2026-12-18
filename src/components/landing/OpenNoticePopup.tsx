@@ -45,10 +45,10 @@ export default function OpenNoticePopup() {
         <div className="px-4 pb-2.5 pt-0.5 text-center">
           <p className="text-[25px] leading-tight text-hanok-ink">
             🎍 새해 복 많이 받으세요!
-            <span className="block text-hanok-brown">도유사주가 곧 정식 오픈해요</span>
+            <span className="block text-hanok-brown">{TRIAL_PERIOD ? "도유사주가 곧 정식 오픈해요" : "도유사주가 정식 오픈했어요"}</span>
           </p>
           <p className="mt-1.5 text-[15px] leading-normal text-hanok-text">
-            도리와 친구들이 더 멋지게 찾아올게요.
+            {TRIAL_PERIOD ? "도리와 친구들이 더 멋지게 찾아올게요." : "도리와 친구들이 정식으로 찾아왔어요."}
             <br />
             많은 사랑 부탁드려요 💛
           </p>

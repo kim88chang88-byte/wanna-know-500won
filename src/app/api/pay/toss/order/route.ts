@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 import { customerKeyFor, newOrderId, PAY_NAMES, parseTossProduct, PAY_PRICES, tossConfig } from "@/lib/tossPay";
+import { payKeyBlocked } from "@/lib/payMode";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,8 @@ export async function POST(request: Request) {
 
   const config = tossConfig();
   if (!config) return NextResponse.json({ error: "disabled" }, { status: 404, headers });
+  // 정식 스위치가 켜졌는데 테스트 키거나 키가 없으면 주문을 만들지 않아요. (사유는 화면에 알리지 않아요)
+  if (payKeyBlocked()) return NextResponse.json({ error: "disabled" }, { status: 404, headers });
 
   const session = verifySessionToken(readCookie(request.headers.get("cookie"), SESSION_COOKIE), process.env.AUTH_SECRET);
   if (!session) return NextResponse.json({ error: "login" }, { status: 401, headers });
