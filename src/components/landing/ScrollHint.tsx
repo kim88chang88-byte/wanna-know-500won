@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -30,9 +31,7 @@ export default function ScrollHint({ label, luxe = false }: { label: string; lux
             data-testid="scroll-hint"
             className={`-translate-y-full inline-flex h-9 w-9 items-center justify-center rounded-full ${luxe ? "bg-[#e6c887] text-[#2a1a0e]" : "bg-hanok-brown/90 text-white"} text-[11px] font-bold shadow-lg motion-safe:animate-bounce`}
           >
-            <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-              keyboard_arrow_down
-            </span>
+            <Icon name="keyboard_arrow_down" className="text-[22px] leading-none" />
             <span className="sr-only">{label}</span>
           </span>
         )}

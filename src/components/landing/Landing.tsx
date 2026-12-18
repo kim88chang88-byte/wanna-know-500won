@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
 import BottomTabs from "./BottomTabs";
@@ -578,7 +579,7 @@ export default function Landing() {
               : `❄️ ${user?.nickname ? `${user.nickname}님, ` : ""}로그인됐어! 매일 첫 1회는 무료야.`}
           </span>
           <button type="button" onClick={() => { clearWelcome(); setGift(false); setNotice(null); }} aria-label="알림 닫기" className="shrink-0 text-white/80 hover:text-white">
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <Icon name="close" className="text-[18px]" />
           </button>
         </div>
       )}

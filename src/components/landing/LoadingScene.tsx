@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { loadingVideoSrc, type LoadingVideo } from "@/lib/loadingVideos";
 import SafeImage from "./SafeImage";
 
@@ -178,7 +179,7 @@ export default function LoadingScene({
       {label && !(newYear && video !== "newyear") && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full bg-hanok-cream/90 px-3 py-1 text-xs font-bold text-hanok-brown">{label}</span>}
       {onClose && (
         <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-hanok-cream/25 text-white hover:bg-hanok-cream/40">
-          <span className="material-symbols-outlined text-[20px]">close</span>
+          <Icon name="close" className="text-[20px]" />
         </button>
       )}
       {!newYear && (

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import LoginButtons from "./LoginButtons";
 import SafeImage from "./SafeImage";
 import { LOGO_IMAGE } from "./images";
@@ -80,7 +81,7 @@ export function CloseButton({ onClose, luxe = false }: { onClose: () => void; lu
         aria-label="닫기"
         className={`absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm ${luxe ? "bg-[#12101a]/70 text-[#e6c887]/80 hover:text-[#e6c887]" : "bg-hanok-cream/80 text-hanok-muted hover:text-hanok-text"}`}
       >
-        <span className="material-symbols-outlined text-[20px]">close</span>
+        <Icon name="close" className="text-[20px]" />
       </button>
     </div>
   );
