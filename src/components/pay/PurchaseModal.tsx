@@ -35,9 +35,10 @@ export const PRODUCTS: Product[] = [
   { id: "pack22", name: "진주 3개", price: 9000, line: "", bonus: "+ 보너스 조약돌 4개", use: "조약돌 22개 분량 · 프리미엄 종합 사주 1회(진주 3개 + 조약돌 1개) + 조약돌 3개", best: true },
 ];
 
-const DemoNote = ({ className = "" }: { className?: string }) => (
-  <p data-testid="demo-note" className={`rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn ${className}`}>🧪 {TRIAL_NOTICE}</p>
-);
+const DemoNote = ({ className = "" }: { className?: string }) =>
+  TRIAL_PERIOD ? (
+    <p data-testid="demo-note" className={`rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn ${className}`}>🧪 {TRIAL_NOTICE}</p>
+  ) : null;
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -121,8 +122,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
-            {toss && TRIAL_PERIOD && <p data-testid="demo-note" className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
-            {!toss && TRIAL_PERIOD && <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
+            {TRIAL_PERIOD && <p data-testid="demo-note" className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
             <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
