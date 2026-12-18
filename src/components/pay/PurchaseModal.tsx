@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TRIAL_NOTICE } from "@/lib/trialNotice";
+import { TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 import { track } from "@/lib/track";
 import { DEMO_COINS, DEMO_MONTH_CAP } from "@/lib/demoBuy";
 import { pebbleText } from "@/lib/currency";
 import { payLive } from "@/lib/payMode";
 import { startTossPayment, tossErrorMessage } from "@/lib/tossClient";
+import type { PayResume } from "@/lib/payResume";
 
 /*
  * 도리 메뉴판(구매 화면). 지금은 결제창이 없어서 "체험 구매"으로 이어져요.
@@ -40,7 +41,7 @@ const DemoNote = ({ className = "" }: { className?: string }) => (
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
-export default function PurchaseModal({ preselect, onClose, onContinue, continueLabel = "이어서 풀이 보기" }: { preselect?: ProductId; onClose: () => void; /** 이어 가기 버튼 글자 */ continueLabel?: string; /** 풀이를 보려다 충전하러 온 경우: 결제가 끝나면 "이어서 풀이 보기"로 바로 이어 가 */ onContinue?: () => void }) {
+export default function PurchaseModal({ preselect, onClose, onContinue, continueLabel = "이어서 풀이 보기", resume, resumeTag }: { preselect?: ProductId; /** 토스 결제 뒤 돌아와서 이어 갈 메뉴 (없으면 결제 전 주소로만 돌아가요) */ resume?: PayResume; resumeTag?: string | null; onClose: () => void; /** 이어 가기 버튼 글자 */ continueLabel?: string; /** 풀이를 보려다 충전하러 온 경우: 결제가 끝나면 "이어서 풀이 보기"로 바로 이어 가 */ onContinue?: () => void }) {
   const [step, setStep] = useState<"buy" | "confirm" | "done" | "soon">("buy");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<"" | "login" | "fail">("");
@@ -73,7 +74,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
     setBusy(true);
     setTossMsg("");
     try {
-      await startTossPayment(picked.id);
+      await startTossPayment(picked.id, resume ? { target: resume, tag: resumeTag } : undefined);
     } catch (e) {
       console.error("[toss]", e);
       setTossMsg(tossErrorMessage(e));
@@ -116,6 +117,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <h2 className="text-base font-extrabold">도리 메뉴판</h2>
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
+            {toss && TRIAL_PERIOD && <p data-testid="demo-note" className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
             {!toss && <p className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
             <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 진주 1개 = 3,000원(조약돌 6개) · 뽑기 1회 또는 상담실 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">

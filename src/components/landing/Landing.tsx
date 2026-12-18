@@ -6,6 +6,7 @@ import BottomTabs from "./BottomTabs";
 import CoinRitual from "./CoinRitual";
 import { splitPearls } from "@/lib/currency";
 import PurchaseModal from "@/components/pay/PurchaseModal";
+import { takePayResume } from "@/lib/payResume";
 import OpenNoticePopup from "./OpenNoticePopup";
 import PremiumSoonPopup from "./PremiumSoonPopup";
 import { PREMIUM_SOON } from "@/lib/premiumSoon";
@@ -340,6 +341,26 @@ export default function Landing() {
     timers.current.push(t);
   }, [justLoggedIn, user, handleSpin, router]);
 
+  // 토스 결제를 마치고 돌아왔으면(결제 전에 적어 둔 메뉴가 있으면) 그 메뉴로 한 번만 이어 줘요.
+  // 기록이 없거나 계정이 다르거나 오래됐으면 아무것도 하지 않아요. (그냥 첫 화면)
+  const payResumeDone = useRef(false);
+  useEffect(() => {
+    if (!user || payResumeDone.current) return;
+    payResumeDone.current = true;
+    let store: Storage | null = null;
+    try {
+      store = window.sessionStorage;
+    } catch {
+      store = null;
+    }
+    const r = takePayResume(store, user.tag);
+    if (!r) return;
+    void refreshCoins().then(() => {
+      const t = window.setTimeout(() => handleSpin(`payback-${r.fortune}`, r.fortune, r.price, r.premium), 400);
+      timers.current.push(t);
+    });
+  }, [user, refreshCoins, handleSpin]);
+
   const openLogin = useCallback(() => {
     clearPendingDraw(getBrowserStorage()); // 머리말의 로그인 버튼으로 들어간 경우엔 이어서 열 카드가 없어요
     clearAfterLoginChat(getBrowserStorage());
@@ -523,6 +544,8 @@ export default function Landing() {
       {paywallPay && (
         <PurchaseModal
           preselect={paywallPay.premium && !paywallPay.compat ? "pack22" : "pack2"}
+          resume={{ fortune: paywallPay.fortune, price: paywallPay.price, premium: paywallPay.premium }}
+          resumeTag={user?.tag}
           onClose={() => {
             setPaywallPay(null);
             void refreshCoins();
@@ -569,6 +592,7 @@ export default function Landing() {
           onClose={closeIntake}
           onComplete={completeDraw}
           loggedIn={Boolean(user)}
+          userTag={user?.tag}
           nickname={user?.nickname ?? null}
           savedProfile={profile}
           onRequestLogin={() => {
