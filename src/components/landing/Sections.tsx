@@ -260,7 +260,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                 <div aria-hidden="true" className="mx-auto my-2.5 h-px w-3/5 bg-gradient-to-r from-transparent via-[#d9b765] to-transparent" />
                 <p className="whitespace-pre-line text-center text-[13px] leading-relaxed text-hanok-muted">{p.desc}</p>
                 <p className="mt-2 text-center">
-                  <span className="inline-block rounded-full border border-[#e6c887] px-2.5 py-0.5 text-[11.5px] text-[#a07d2c]">20page 분량</span>
+                  <span className="inline-block rounded-full border border-[#e6c887] px-2.5 py-0.5 text-[11.5px] text-[#a07d2c]">20챕터 · 약 100쪽 분량</span>
                 </p>
               </div>
               <span className="prem-btn relative mt-4 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-[#e6c887]/70 px-3 py-3.5 text-[15px] font-extrabold text-[#fff3c8]">
@@ -268,15 +268,15 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   <span aria-hidden="true">✦</span>
                   <span>한 권 열어 보기</span>
                 </span>
+                <span className="text-[13px] font-extrabold text-[#fff3c8]">
+                  프리미엄 {PREMIUM_PRICE_LABEL}
+                  {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
+                </span>
                 <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/20 px-2.5 py-0.5 text-xs">
                   <img src="/images/pearl-3000.webp" alt="" className="h-4 w-4 object-contain" />
                   진주 3
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
                   조약돌 1
-                </span>
-                <span className="text-[11px] font-bold text-[#e8dfca]">
-                  {PREMIUM_PRICE_LABEL}
-                  {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
                 </span>
                 <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">{PREMIUM_PACK_SHORT}</span>
               </span>
