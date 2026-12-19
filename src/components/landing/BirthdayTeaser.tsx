@@ -11,6 +11,7 @@ import DoriStarMotion from "./DoriStarMotion";
 interface Teaser {
   line: string;
   tip: string;
+  caution?: string;
   ganzhi: string;
 }
 
@@ -352,6 +353,8 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
             )}
             <p data-testid="teaser-line" className="text-[16px] font-bold leading-relaxed text-[#3a2412] [word-break:keep-all]">“{result.line}”</p>
             {tip && <p className="mt-3 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-[#7a4a14] [word-break:keep-all]">{tip}</p>}
+            {result.caution && <p data-testid="teaser-caution" className="mt-2 rounded-2xl border border-[#f0d6a0] bg-white/70 px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-[#6b5233] [word-break:keep-all]">오늘 조심할 것: {result.caution}</p>}
+            {onOpenLogin && <p data-testid="teaser-lock-note" className="mt-3 text-center text-[12.5px] leading-relaxed text-[#8a6a3a] [word-break:keep-all]"><Icon name="lock" className="mr-1 align-[-3px] text-[15px]" />더 자세한 오늘 풀이와 재물·연애 운은 로그인하고 이어서 볼 수 있어요.</p>}
           </div>
 
           <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>

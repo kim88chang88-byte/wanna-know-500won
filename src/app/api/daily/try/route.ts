@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const chart = calculateSaju({ year, month, day, hour, minute, calendar: lunar ? "lunar" : "solar", isLeapMonth, gender: "female" });
     const now = new Date();
     const r = dailyLine(buildDailyFacts(chart, kstToday(now)), kstDay(now));
-    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, ganzhi: r.ganzhi }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, caution: r.caution, ganzhi: r.ganzhi }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     if (err instanceof SajuInputError) return NextResponse.json({ error: err.message }, { status: 400 });
     return NextResponse.json({ error: "한마디를 만들지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502 });
