@@ -1,5 +1,6 @@
 "use client";
 
+import { PREMIUM_PACK_SENTENCE } from "@/lib/priceCopy";
 import { pebbleText } from "@/lib/currency";
 import { TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
@@ -40,14 +41,14 @@ export default function PaywallPopup({ info, onClose, onCharge }: { info: Paywal
         <div className="mt-2.5 flex items-center justify-between rounded-xl bg-hanok-sand px-3 py-2 text-[12.5px] font-bold text-hanok-brown">
           <span>필요한 금액</span>
           <b className="text-[13.5px]">
-            {pebbleText(info.need)} ({(info.need * 500).toLocaleString("ko-KR")}원)
+            {(info.need * 500).toLocaleString("ko-KR")}원 ({pebbleText(info.need)})
           </b>
         </div>
         <div className="mt-1.5 flex items-center justify-between rounded-xl bg-hanok-sand px-3 py-2 text-[12.5px] font-bold text-hanok-text">
           <span>내 잔액</span>
           <b className="text-[13.5px]">{pebbleText(info.have)}</b>
         </div>
-        {info.premium && !info.compat && <p data-testid="paywall-pack-note" className="mt-1.5 text-[11.5px] leading-relaxed text-hanok-muted">9,000원 패키지(조약돌 22개)로 열면 조약돌 3개가 남아요.</p>}
+        {info.premium && !info.compat && <p data-testid="paywall-pack-note" className="mt-1.5 text-[11.5px] leading-relaxed text-hanok-muted">{PREMIUM_PACK_SENTENCE}</p>}
         <div className="mt-3.5 flex gap-2">
           <button type="button" onClick={onClose} className="flex-1 rounded-full bg-hanok-sand py-2.5 text-sm font-extrabold text-hanok-brown active:scale-[0.98]">
             나중에

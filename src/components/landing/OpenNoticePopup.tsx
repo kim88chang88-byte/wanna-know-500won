@@ -86,7 +86,7 @@ export default function OpenNoticePopup() {
                   <b className="font-normal text-hanok-ink">500원부터</b> · 조약돌 1개로 풀이 한 번
                 </li>
                 <li>
-                  <b className="font-normal text-hanok-ink">프리미엄 종합 사주</b> · 20쪽 한 권으로 열어 봐요
+                  <b className="font-normal text-hanok-ink">프리미엄 종합 사주</b> · 20챕터, 약 100쪽 분량의 책으로 열어 봐요
                 </li>
               </ul>
             </div>

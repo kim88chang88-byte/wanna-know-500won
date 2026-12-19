@@ -1570,7 +1570,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "조약돌 2개 (1,000원)" : `진주 3개 + 조약돌 1개 (${PREMIUM_PRICE_LABEL})`;
+  const won = report.compat ? "1,000원 (조약돌 2개)" : `${PREMIUM_PRICE_LABEL} (진주 3개 + 조약돌 1개)`;
   const unlock = (
     <button
       type="button"
@@ -1686,7 +1686,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
       className={`premium-cute mx-auto max-w-[440px] md:max-w-[720px] text-[#efe7d3] scroll-mt-4 ${flush ? "pt-2" : "rounded-[1.75rem] bg-[#10142b] p-5 sm:p-6 shadow-[0_20px_60px_rgba(20,16,34,0.45)] border border-[#e6c887]/30"}`}
     >
       <div className="flex items-center justify-between">
-        <span className={`text-[13px] font-bold tracking-[0.18em] ${GOLD}`}>DORI 20쪽 사주서</span>
+        <span className={`text-[13px] font-bold tracking-[0.18em] ${GOLD}`}>DORI 20챕터 사주서</span>
         <span className="flex items-center gap-2">
           <button
             type="button"
@@ -1738,7 +1738,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
             key={p.key}
             type="button"
             data-testid={`book-tab-${p.no}`}
-            aria-label={`${p.no}쪽 ${p.title}`}
+            aria-label={`${p.no}챕터 ${p.title}`}
             aria-current={k === i ? "page" : undefined}
             onClick={() => go(k)}
             className="group flex-1 py-3"
@@ -1754,10 +1754,10 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
             <span aria-hidden="true">🔒 </span>
             {previewBlur ? (
               <>
-                미리보기에서는 전체 {pages.length}쪽 중 <b className={GOLD}>앞 {PREVIEW_OPEN_PAGES - 1}쪽</b>만 볼 수 있어. {PREVIEW_OPEN_PAGES}쪽부터는 풀이가 가려져 있어.
+                미리보기에서는 전체 {pages.length}챕터 중 <b className={GOLD}>앞 {PREVIEW_OPEN_PAGES - 1}챕터</b>만 볼 수 있어. {PREVIEW_OPEN_PAGES}챕터부터는 풀이가 가려져 있어.
                 <span data-testid="book-volume" className={`mt-2.5 grid grid-cols-4 gap-1 rounded-xl border ${HAIR} bg-white/[0.04] px-1 py-2 text-center`}>
                   {[
-                    [`${volume.pages}쪽`, "전체 분량"],
+                    [`${volume.pages}챕터`, "전체 구성"],
                     [charsLabel(volume.chars).replace("약 ", "") + "+", "읽는 글"],
                     [minutesLabel(volume.chars).replace("약 ", "") + "+", "읽는 시간"],
                     [`${volume.figures}개+`, "표·그림"],
@@ -1768,11 +1768,11 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
                     </span>
                   ))}
                 </span>
-                <span className="mt-1.5 block text-[12px] text-[#e8dfca]/55">전체 책 기준이에요. 가려진 쪽도 실제 풀이만큼의 길이예요. AI가 덧붙이는 글은 빼고 센 값이라 실제로는 더 길어요.</span>
+                <span className="mt-1.5 block text-[12px] text-[#e8dfca]/55">전체 책 기준이에요. 가려진 챕터도 실제 풀이만큼의 길이예요. AI가 덧붙이는 글은 빼고 센 값이라 실제로는 더 길어요.</span>
               </>
             ) : (
               <>
-                전체 {pages.length}쪽 중 <b className={GOLD}>{lockedTotal}개 풀이</b>가 잠겨 있어. 흐리게 보이는 부분이 가장 궁금한 ‘언제’와 ‘어떻게’야.
+                전체 {pages.length}챕터 중 <b className={GOLD}>{lockedTotal}개 풀이</b>가 잠겨 있어. 흐리게 보이는 부분이 가장 궁금한 ‘언제’와 ‘어떻게’야.
               </>
             )}
           </p>
@@ -1949,7 +1949,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           <div data-testid="preview-blur-note" className={`rounded-2xl border ${HAIR} bg-[#e6c887]/[0.06] px-4 py-4 text-center`}>
             <p className={`text-[15px] font-bold ${GOLD}`}>🔒 여기서부터는 프리미엄에서 열려요</p>
             <p data-testid="blur-page-volume" className="mt-1 text-[13px] text-[#e8dfca]/70">이 쪽 {charsLabel(pageChars(page))} · 읽는 데 {minutesLabel(pageChars(page))}</p>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#e8dfca]/80">미리 보기에서는 1~4쪽만 전부 볼 수 있어. 내 사주의 진짜 이야기는 프리미엄 사주서에서 확인해 봐.</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#e8dfca]/80">미리 보기에서는 1~4챕터만 전부 볼 수 있어. 내 사주의 진짜 이야기는 프리미엄 사주서에서 확인해 봐.</p>
           </div>
         )}
       </article>

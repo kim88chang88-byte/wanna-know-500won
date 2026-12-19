@@ -39,6 +39,8 @@ describe("오늘의 도리 한마디", () => {
       const a = dailyLine(facts(g), "2026-10-23");
       expect(a.line.length > 10).toBe(true);
       expect(a.tip.startsWith("오늘의 작은 실천")).toBe(true);
+      expect(a.caution.length > 10).toBe(true);
+      expect(dailyLine(facts(g), "2026-10-23").caution).toBe(a.caution);
       expect(dailyLine(facts(g), "2026-10-23").line).toBe(a.line);
     }
     expect(DAILY_GODS.length).toBe(10);

@@ -17,6 +17,7 @@ import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
 import DoriIcon from "./DoriIcon";
 import ReviewsSection from "./ReviewsSection";
+import { PREMIUM_PACK_SHORT } from "@/lib/priceCopy";
 import { PREMIUM_PRICE_LABEL, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import ShareSiteBar from "./ShareSiteBar";
 
@@ -277,7 +278,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   {PREMIUM_PRICE_LABEL}
                   {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
                 </span>
-                <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">9,000원 패키지로 열면 조약돌 3개가 남아요</span>
+                <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">{PREMIUM_PACK_SHORT}</span>
               </span>
             </div>
             </div>

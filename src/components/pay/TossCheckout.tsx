@@ -39,7 +39,7 @@ export default function TossCheckout() {
       {payKeyBlocked() && <p role="alert" className="rounded-xl border border-hanok-warn-line bg-hanok-warn-bg px-3 py-2 text-xs font-bold leading-relaxed text-hanok-warn">결제를 준비 중이에요. 잠시 뒤에 다시 시도해 주세요.</p>}
       {ITEMS.map((it) => (
         <button key={it.id} type="button" disabled={busy !== null || payKeyBlocked()} onClick={() => pay(it.id)} className="w-full rounded-2xl border border-hanok-line bg-white px-4 py-3 text-left font-bold text-hanok-text disabled:opacity-50">
-          <span>{it.label}</span> <span className="float-right text-hanok-brown">{busy === it.id ? "여는 중…" : it.price}</span>
+          <span>{it.price} <span className="text-xs font-semibold text-hanok-muted">({it.label})</span></span> <span className="float-right text-hanok-brown">{busy === it.id ? "여는 중…" : "선택"}</span>
         </button>
       ))}
       {msg && <p role="alert" className="text-sm font-bold text-hanok-err">{msg}</p>}

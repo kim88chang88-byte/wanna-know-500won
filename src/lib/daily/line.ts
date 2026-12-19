@@ -59,6 +59,21 @@ const LINES: Record<TenGod, readonly [string, string, string]> = {
   ],
 };
 
+
+/** 오늘 조심할 것: 겁주는 말 없이 "이것만 살짝 조심하면 더 좋아" 정도로만 말해요. */
+const CAUTIONS: Record<TenGod, readonly [string, string, string]> = {
+  비견: ["내 방식만 고집하면 곁에 있는 사람이 조금 서운할 수 있어.", "비교하는 마음이 올라오면 SNS는 잠깐 덮어 둬도 좋아.", "혼자 다 하려 하기보다 한 가지는 도움을 청해 봐."],
+  겁재: ["기분 좋다고 한꺼번에 쓰거나 약속하면 저녁에 지칠 수 있어.", "빌려주거나 대신 내는 일은 오늘만 한 번 더 생각해 봐.", "마음이 앞서 말이 빨라지면 한 박자만 쉬어 봐."],
+  식신: ["편하다고 늘어지면 미룬 일이 저녁에 몰릴 수 있어.", "맛있는 건 좋지만 야식은 내일 아침이 무거워질 수 있어.", "여유를 즐기되 알람 하나는 켜 두면 든든해."],
+  상관: ["재치 있는 말이 가끔은 날카롭게 들릴 수 있으니 끝은 부드럽게.", "농담이 앞서면 진심이 안 전해질 때가 있어, 한마디는 따뜻하게.", "떠오른 불만을 바로 보내기보다 10분만 두었다 보내 봐."],
+  편재: ["이것저것 손대다 하나도 못 끝낼 수 있으니 오늘 할 일 하나만 정해 봐.", "충동 구매 버튼은 한 번 더 숨 고르고 눌러 봐.", "솔깃한 제안은 바로 답하지 말고 하루만 두어도 늦지 않아."],
+  정재: ["너무 꼼꼼하면 시작이 늦어져, 80%만 해도 충분해.", "작은 지출에 마음이 쓰여도 오늘은 너무 따지지 않아도 괜찮아.", "다 챙기려다 지칠 수 있으니 쉬는 시간도 일정에 넣어 줘."],
+  편관: ["몰아붙이면 몸이 먼저 지칠 수 있으니 중간에 물 한 잔 마셔.", "압박감이 느껴지면 한 번에 다 하지 말고 쪼개서 해 봐.", "무리한 약속은 오늘은 살짝 줄여 두는 게 좋아."],
+  정관: ["규칙에 너무 매이면 마음이 딱딱해질 수 있어, 오늘은 조금 풀어 줘.", "남의 눈을 의식하느라 하고 싶은 말을 삼키지는 않았는지 살펴봐.", "완벽하게 하려다 늦어지지 않게 마감만 정해 둬."],
+  편인: ["생각이 깊어지면 걱정으로 번질 수 있으니 산책으로 환기해 봐.", "혼자 정리하다 연락을 놓칠 수 있어, 답장 하나는 먼저 해 줘.", "결정을 미루기만 하지 말고 작은 것부터 골라 봐."],
+  정인: ["편안함에 기대다 새로운 시도가 늦어질 수 있어.", "도움을 받는 것도 좋지만 오늘은 내 몫 하나는 직접 해 봐.", "쉬는 날이라도 수면 시간만은 지켜 주면 좋아."],
+};
+
 /** 오늘 글자와 내 일간이 합이거나 부딪힐 때 덧붙이는 부드러운 한 줄 */
 const COMBINE_ADD = "오늘 글자와 내 일간이 서로 끌리는 날이라, 사람 사이가 한결 편안해질 수 있어.";
 const CLASH_ADD = "오늘은 자극이 조금 있는 날이라, 가볍게 몸을 움직이면 활력으로 바뀌어.";
@@ -93,6 +108,8 @@ export interface DailyLine {
   line: string;
   /** 오늘의 작은 실천 */
   tip: string;
+  /** 오늘 조심할 것 (겁주지 않는 한 줄) */
+  caution: string;
   /** 오늘 일진 (예: 丙午(병오)) */
   ganzhi: string;
   /** 오늘의 행운 지수 (55~98) */
@@ -135,7 +152,8 @@ export function dailyLine(facts: DailyFacts, dayKey: string): DailyLine {
   const grade = gradeOf(luck);
   const cheer = CHEERS[grade][hashOf(`${dayKey}|cheer`) % 3];
   const tip = `오늘의 작은 실천: ${fillTip(TIP_POOL[god][tipIndexOf(dayKey, god)][1], luck, colorOfGanzhi(facts.오늘일진))}`;
-  return { god, line: extra ? `${base} ${extra}` : base, tip, ganzhi: facts.오늘일진, luck, grade, cheer };
+  const caution = CAUTIONS[god][hashOf(`${dayKey}|caution|${god}`) % 3];
+  return { god, line: extra ? `${base} ${extra}` : base, tip, caution, ganzhi: facts.오늘일진, luck, grade, cheer };
 }
 
 export const DAILY_GODS = Object.keys(LINES) as TenGod[];
