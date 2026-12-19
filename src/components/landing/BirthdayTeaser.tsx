@@ -367,7 +367,7 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
               onClick={scrollToFriends}
               className="h-[52px] w-full rounded-[18px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] font-cute text-[18px] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98]"
             >
-              더 궁금한 건 친구들한테 물어봐
+              더 궁금한 건 동물 친구들한테 물어봐
             </button>
             <div className="flex gap-2">
               {onOpenLogin && (
