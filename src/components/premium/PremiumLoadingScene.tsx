@@ -170,7 +170,7 @@ export default function PremiumLoadingScene({
             <span key={p.id} className="ls-cf" style={p.style} />
           ))}
           <div className="ls-big" style={{ color: "#fff3c8", textShadow: "0 2px 16px rgba(230,200,135,.9)" }}>
-            20쪽 완성! 🎉
+            20챕터 완성! 🎉
           </div>
         </>
       )}

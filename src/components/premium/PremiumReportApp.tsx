@@ -189,7 +189,7 @@ export default function PremiumReportApp() {
         </section>
         {sample && (
           <div data-testid="sample-book-body" className="space-y-3">
-            <p className="rounded-xl bg-[#e6c887]/10 px-3 py-2 text-center text-[13px] font-bold text-[#f0d9a0]">샘플 사주서 · 가상 인물 ‘달빛’ · 전체 20쪽 중 2개 장 공개</p>
+            <p className="rounded-xl bg-[#e6c887]/10 px-3 py-2 text-center text-[13px] font-bold text-[#f0d9a0]">샘플 사주서 · 가상 인물 ‘달빛’ · 전체 20챕터 중 2개 장 공개</p>
             <ManseReport report={sample} />
           </div>
         )}
