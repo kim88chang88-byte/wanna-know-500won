@@ -30,3 +30,21 @@ describe("가격 표기", () => {
     expect(PREMIUM_PACK_SENTENCE).toContain("조약돌 3개가 남아요");
   });
 });
+
+import { cardLine, shareUrl, wrapLines, SHARE_TEXT } from "@/components/landing/TeaserShare";
+
+describe("비로그인 공유 카드", () => {
+  it("한마디에서 이모지와 따옴표를 빼고 공백을 정리한다", () => {
+    expect(cardLine("“오늘은 내 페이스가 제일 잘 맞는 날이야 🌿”")).toBe("오늘은 내 페이스가 제일 잘 맞는 날이야");
+  });
+  it("가로 폭을 넘는 글은 여러 줄로 나눈다", () => {
+    const lines = wrapLines((s) => s.length * 10, "오늘은 네 기운을 살려 주는 날이라 말이 술술 풀려", 120);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.every((l) => l.length * 10 <= 120)).toBe(true);
+  });
+  it("공유 주소에 utm_source=share 가 붙고, 추천 코드는 있을 때만 붙는다", () => {
+    expect(shareUrl("https://doyusaju.com", null)).toContain("utm_source=share");
+    expect(shareUrl("https://doyusaju.com", null)).not.toContain("ref=");
+    expect(SHARE_TEXT).toContain("생일만 넣으면");
+  });
+});

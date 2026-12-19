@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const z = zodiacBySlug(slug);
   if (!z) return {};
   const title = `${zodiacTitle(z)} · ${SERVICE_NAME}`;
-  const description = `${z.name}띠가 ${ZODIAC_YEAR}년에 챙길 것과 조심할 것을 한 줄로. 생일만 넣으면 내 사주로 오늘의 한마디를 바로 볼 수 있어요.`;
+  const description = `${ZODIAC_YEAR}년 ${z.name}띠 운세, 챙길 것과 조심할 것을 한 줄로. 생일만 넣으면 내 사주로 오늘의 한마디를 바로 볼 수 있어요.`;
   return {
     title,
     description,
