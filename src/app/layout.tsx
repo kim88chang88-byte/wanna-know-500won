@@ -10,6 +10,8 @@ const DESCRIPTION = "생일만 넣으면 오늘의 한마디가 무료! 수달 �
 export const metadata: Metadata = {
   // 공유할 때 미리보기 주소를 만들 기준 주소 (배포 주소를 NEXT_PUBLIC_SITE_URL 로 넣어요)
   metadataBase: new URL(SITE_URL),
+  // 구글 서치 콘솔 소유권 확인용 값 (공개되는 값이라 비밀이 아니에요)
+  verification: { google: "j8KdDCpojGifQttJEDAzXKObmUOrsfLug90Ru48tpq0" },
   title: TITLE,
   description: DESCRIPTION,
   icons: { icon: "/images/logo.png", apple: "/images/apple-logo.png" },
