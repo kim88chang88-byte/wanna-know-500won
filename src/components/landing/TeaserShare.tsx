@@ -252,6 +252,7 @@ export default function TeaserShare({ line }: { line: string }) {
   }
 
   const btn = "flex h-11 flex-1 items-center justify-center gap-1 rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[12.5px] font-semibold text-[#7a4a14] transition active:scale-[0.98] disabled:opacity-60";
+  const textBtn = "flex items-center gap-1 px-1 py-2 text-[13px] font-semibold text-[#8a6a3a] transition active:opacity-60 disabled:opacity-50";
   const msg =
     state === "copied" ? "문구와 링크를 복사했어요. 붙여넣어 보내 보세요." :
     state === "done" ? "공유 창을 열었어요." :
@@ -264,24 +265,27 @@ export default function TeaserShare({ line }: { line: string }) {
         ref={canvasRef}
         role="img"
         aria-label="오늘 내 운세 한마디 공유 카드"
-        className={`mx-auto mt-3 w-40 rounded-2xl shadow-[0_8px_24px_rgba(31,42,77,0.35)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`mx-auto mt-3 w-[136px] rounded-2xl shadow-[0_8px_24px_rgba(31,42,77,0.35)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
         style={{ aspectRatio: `${W} / ${H}`, height: "auto" }}
       />
       <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아요</p>
       {kakaoShareEnabled() && (
         <button type="button" data-testid="teaser-share-kakao" onClick={sendKakao} disabled={state === "busy"} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#FEE500] text-[14px] font-extrabold text-[#3A1D1D] transition active:scale-[0.98] disabled:opacity-60">
-          <Icon name="chat_bubble" className="text-[16px]" />카카오톡으로 보내기
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/kakao-talk.png" alt="" aria-hidden="true" width={22} height={20} className="h-5 w-auto" />카카오톡으로 보내기
         </button>
       )}
-      <div className="mt-2 flex gap-2">
-        <button type="button" data-testid="teaser-share-send" onClick={sendText} disabled={state === "busy"} className={btn}>
+      {!kakaoShareEnabled() && (
+        <button type="button" data-testid="teaser-share-send" onClick={sendText} disabled={state === "busy"} className={`mt-3 ${btn} w-full flex-none`}>
           <Icon name="chat_bubble" className="text-[16px]" />보내기
         </button>
-        <button type="button" data-testid="teaser-share-save" onClick={saveImage} disabled={!ready || state === "busy"} className={btn}>
-          <Icon name="download" className="text-[16px]" />이미지 저장
+      )}
+      <div className="mt-2 flex justify-center gap-6">
+        <button type="button" data-testid="teaser-share-save" onClick={saveImage} disabled={!ready || state === "busy"} className={textBtn}>
+          <Icon name="download" className="text-[15px]" />이미지 저장
         </button>
-        <button type="button" data-testid="teaser-share-copy" onClick={copyLink} className={btn}>
-          <Icon name="link" className="text-[16px]" />링크 복사
+        <button type="button" data-testid="teaser-share-copy" onClick={copyLink} className={textBtn}>
+          <Icon name="link" className="text-[15px]" />링크 복사
         </button>
       </div>
       {msg && <p role="status" className="mt-2 text-[12px] font-semibold text-[#7a4a14]">{msg}</p>}
