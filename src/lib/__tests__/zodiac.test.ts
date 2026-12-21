@@ -48,3 +48,24 @@ describe("비로그인 공유 카드", () => {
     expect(SHARE_TEXT).toContain("생일만 넣으면");
   });
 });
+
+import { MACHINES } from "@/components/landing/data";
+import { TOPICS } from "@/lib/topics";
+
+describe("주제 검색 페이지 문구", () => {
+  it("세 페이지이고 주소가 겹치지 않으며 연결된 친구 메뉴가 실제로 있다", () => {
+    expect(TOPICS.map((t) => t.slug)).toEqual(["newyear", "compat", "love"]);
+    for (const t of TOPICS) {
+      expect(MACHINES.some((m) => m.key === t.machine)).toBe(true);
+      expect(t.description.length).toBeGreaterThan(30);
+      expect(t.sections.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("제목에 검색어가 들어가고 단정하는 말은 쓰지 않는다", () => {
+    expect(TOPICS[0].title).toContain("2027년 신년운세");
+    expect(TOPICS[1].title).toContain("궁합");
+    expect(TOPICS[2].title).toContain("연애운");
+    const all = JSON.stringify(TOPICS);
+    expect(/반드시|무조건|100%|틀림없이/.test(all)).toBe(false);
+  });
+});
