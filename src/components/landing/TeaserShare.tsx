@@ -270,7 +270,8 @@ export default function TeaserShare({ line }: { line: string }) {
       <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아요</p>
       {kakaoShareEnabled() && (
         <button type="button" data-testid="teaser-share-kakao" onClick={sendKakao} disabled={state === "busy"} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#FEE500] text-[14px] font-extrabold text-[#3A1D1D] transition active:scale-[0.98] disabled:opacity-60">
-          <Icon name="chat_bubble" className="text-[16px]" />카카오톡으로 보내기
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/kakao-talk.png" alt="" aria-hidden="true" width={22} height={20} className="h-5 w-auto" />카카오톡으로 보내기
         </button>
       )}
       <div className="mt-2 flex gap-2">
