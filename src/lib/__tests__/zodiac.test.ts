@@ -69,3 +69,22 @@ describe("주제 검색 페이지 문구", () => {
     expect(/반드시|무조건|100%|틀림없이/.test(all)).toBe(false);
   });
 });
+
+import { buildFeed, kakaoShareEnabled } from "@/lib/kakaoShare";
+
+describe("카카오톡 공유", () => {
+  it("피드 카드에 한마디·링크·대표 이미지가 들어가고 긴 글은 줄인다", () => {
+    const f = buildFeed("가".repeat(200), "https://doyusaju.com/?utm_source=kakao", "https://doyusaju.com/images/og-share.jpg");
+    expect(f.content.title).toBe("오늘 내 운세 한마디");
+    expect(f.content.description.length).toBeLessThanOrEqual(118);
+    expect(f.content.link.webUrl).toContain("utm_source=kakao");
+    expect(f.content.imageUrl.startsWith("https://")).toBe(true);
+    expect(f.buttons[0].link.mobileWebUrl).toContain("utm_source=kakao");
+  });
+  it("키가 없으면 버튼을 보여 주지 않는다", () => {
+    const before = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
+    delete process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
+    expect(kakaoShareEnabled()).toBe(false);
+    if (before) process.env.NEXT_PUBLIC_KAKAO_JS_KEY = before;
+  });
+});
