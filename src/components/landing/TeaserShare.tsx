@@ -5,6 +5,7 @@ import Icon from "@/components/Icon";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { REF_REWARD, readMyCode, withRef } from "@/lib/referral";
 import { siteHost, siteOrigin } from "@/lib/siteOrigin";
+import { kakaoShareEnabled, sendToKakao } from "@/lib/kakaoShare";
 import { track } from "@/lib/track";
 
 /*
@@ -51,11 +52,11 @@ export function wrapLines(measure: (s: string) => number, text: string, maxW: nu
   return out;
 }
 
-export function shareUrl(origin: string, code: string | null): string {
+export function shareUrl(origin: string, code: string | null, source = "share"): string {
   const base = withRef(origin, code);
   try {
     const u = new URL(base);
-    u.searchParams.set("utm_source", "share");
+    u.searchParams.set("utm_source", source);
     return u.toString();
   } catch {
     return base;
@@ -201,6 +202,17 @@ export default function TeaserShare({ line }: { line: string }) {
     await copyLink();
   }
 
+  async function sendKakao() {
+    setState("busy");
+    try {
+      await sendToKakao(cardLine(line), shareUrl(siteOrigin() || "https://doyusaju.com", code, "kakao"), siteOrigin() || "https://doyusaju.com");
+      track("share_text");
+      setState("done");
+    } catch {
+      await sendText();
+    }
+  }
+
   async function saveImage() {
     const c = canvasRef.current;
     if (!c || !ready) return;
@@ -256,7 +268,12 @@ export default function TeaserShare({ line }: { line: string }) {
         style={{ aspectRatio: `${W} / ${H}`, height: "auto" }}
       />
       <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아요</p>
-      <div className="mt-3 flex gap-2">
+      {kakaoShareEnabled() && (
+        <button type="button" data-testid="teaser-share-kakao" onClick={sendKakao} disabled={state === "busy"} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#FEE500] text-[14px] font-extrabold text-[#3A1D1D] transition active:scale-[0.98] disabled:opacity-60">
+          <Icon name="chat_bubble" className="text-[16px]" />카카오톡으로 보내기
+        </button>
+      )}
+      <div className="mt-2 flex gap-2">
         <button type="button" data-testid="teaser-share-send" onClick={sendText} disabled={state === "busy"} className={btn}>
           <Icon name="chat_bubble" className="text-[16px]" />보내기
         </button>
