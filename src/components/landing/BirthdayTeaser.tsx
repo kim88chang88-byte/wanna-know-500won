@@ -369,24 +369,19 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
             >
               더 궁금한 건 동물 친구들한테 물어봐
             </button>
-            <div className="flex gap-2">
-              {onOpenLogin && (
+            {onOpenLogin && (
                 <button
                   type="button"
                   data-testid="teaser-chat-login"
                   onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
-                  className="h-11 flex-[1.5] rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[13px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
+                  className="h-11 w-full rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[13px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
                 >
                   로그인하고 도리한테 이어서 묻기
                 </button>
-              )}
-              <button type="button" onClick={again} className="h-11 flex-1 rounded-2xl border border-[#f3d9a4]/50 bg-white/10 text-[13.5px] font-semibold text-[#fff3d6] transition active:scale-[0.98]">
-                다른 생일로 보기
-              </button>
-            </div>
-            {onOpenLogin && (
-              <p data-testid="teaser-login-note" className="text-center text-[11.5px] text-[#e8dfca]">결과를 저장하고 이어서 물어볼 수 있어요</p>
             )}
+            <button type="button" onClick={again} className="mx-auto py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">
+              다른 생일로 보기
+            </button>
           </div>
         </>
       )}
