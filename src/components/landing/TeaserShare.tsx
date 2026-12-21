@@ -108,8 +108,24 @@ async function draw(canvas: HTMLCanvasElement, line: string, host: string) {
 
   const face = await loadImage(FACE);
   if (face) {
+    // 얼굴 아래(잘린 가슴 부분)가 밤하늘로 서서히 사라지게, 따로 그린 뒤 아래쪽 투명도를 깎아 붙여요.
     const s = 250;
-    ctx.drawImage(face, (W - s) / 2, 170, s, s);
+    const off = document.createElement("canvas");
+    off.width = s;
+    off.height = s;
+    const octx = off.getContext("2d");
+    if (octx) {
+      octx.drawImage(face, 0, 0, s, s);
+      const fade = octx.createLinearGradient(0, s * 0.55, 0, s);
+      fade.addColorStop(0, "rgba(0,0,0,0)");
+      fade.addColorStop(1, "rgba(0,0,0,1)");
+      octx.globalCompositeOperation = "destination-out";
+      octx.fillStyle = fade;
+      octx.fillRect(0, 0, s, s);
+      ctx.drawImage(off, (W - s) / 2, 170, s, s);
+    } else {
+      ctx.drawImage(face, (W - s) / 2, 170, s, s);
+    }
   }
   ctx.textAlign = "center";
   ctx.fillStyle = "#C9B97A";
