@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SERVICE_NAME } from "@/lib/siteInfo";
+import { TOPICS } from "@/lib/topics";
 import { ZODIACS, ZODIAC_YEAR } from "@/lib/zodiac";
 
 export const metadata: Metadata = {
@@ -28,6 +29,13 @@ export default function ZodiacIndex() {
             </li>
           ))}
         </ul>
+        <nav aria-label="주제별 운세" className="mt-6 flex flex-wrap justify-center gap-2">
+          {TOPICS.map((t) => (
+            <Link key={t.slug} href={`/${t.slug}`} className="rounded-full border border-hanok-line bg-white px-3 py-1.5 text-[13px] font-semibold text-hanok-brown">
+              {t.title}
+            </Link>
+          ))}
+        </nav>
       </main>
     </div>
   );
