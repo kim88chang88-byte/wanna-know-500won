@@ -78,36 +78,55 @@ async function draw(canvas: HTMLCanvasElement, line: string, host: string) {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#FFF3D6");
-  g.addColorStop(1, "#FFD9A0");
-  ctx.fillStyle = g;
+  ctx.fillStyle = "#1F2A4D";
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "#E0A43C";
-  ctx.lineWidth = 3;
+
+  // 초승달: 밝은 원 위에 배경색 원을 겹쳐서 만들어요.
+  ctx.fillStyle = "#F5E6A8";
+  ctx.beginPath();
+  ctx.arc(W - 120, 130, 62, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1F2A4D";
+  ctx.beginPath();
+  ctx.arc(W - 96, 114, 58, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 별: 자리가 고정이라 카드마다 같은 모양이에요.
+  ctx.fillStyle = "#F5E6A8";
+  const stars: Array<[number, number, number]> = [
+    [70, 110, 3.2], [160, 70, 2.4], [250, 130, 2.8], [60, 300, 2.6], [470, 330, 3],
+    [120, 560, 2.4], [440, 600, 2.8], [90, 760, 2.6], [460, 780, 2.4], [300, 70, 2.2],
+  ];
+  for (const [x, y, r] of stars) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(245,230,168,0.55)";
+  ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, W - 48, H - 48);
 
   const face = await loadImage(FACE);
   if (face) {
-    const s = 190;
-    ctx.drawImage(face, (W - s) / 2, 120, s, s);
+    const s = 250;
+    ctx.drawImage(face, (W - s) / 2, 170, s, s);
   }
   ctx.textAlign = "center";
-  ctx.fillStyle = "#A8641A";
+  ctx.fillStyle = "#C9B97A";
   ctx.font = `700 30px ${SANS}`;
-  ctx.fillText("오늘 내 운세 한마디", W / 2, 400);
+  ctx.fillText("오늘 내 운세 한마디", W / 2, 470);
 
-  ctx.fillStyle = "#3A2412";
+  ctx.fillStyle = "#FFF3D6";
   ctx.font = `700 40px ${SERIF}`;
-  const lines = wrapLines((s) => ctx.measureText(s).width, cardLine(line), W - 140).slice(0, 6);
-  const top = 480;
-  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * 62));
+  const lines = wrapLines((s) => ctx.measureText(s).width, cardLine(line), W - 140).slice(0, 5);
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, 545 + i * 58));
 
-  ctx.fillStyle = "#7A4A14";
+  ctx.fillStyle = "#C9B97A";
   ctx.font = `600 26px ${SANS}`;
-  ctx.fillText("생일만 넣으면 바로 나와요", W / 2, H - 150);
+  ctx.fillText("생일만 넣으면 바로 나와요", W / 2, H - 140);
+  ctx.fillStyle = "#F5E6A8";
   ctx.font = `800 34px ${SANS}`;
-  ctx.fillText(host, W / 2, H - 100);
+  ctx.fillText(host, W / 2, H - 92);
 }
 
 type State = "idle" | "busy" | "done" | "copied" | "error";
@@ -217,7 +236,7 @@ export default function TeaserShare({ line }: { line: string }) {
         ref={canvasRef}
         role="img"
         aria-label="오늘 내 운세 한마디 공유 카드"
-        className={`mx-auto mt-3 w-40 rounded-2xl shadow-[0_8px_24px_rgba(58,36,18,0.22)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
+        className={`mx-auto mt-3 w-40 rounded-2xl shadow-[0_8px_24px_rgba(31,42,77,0.35)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
         style={{ aspectRatio: `${W} / ${H}`, height: "auto" }}
       />
       <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아요</p>
