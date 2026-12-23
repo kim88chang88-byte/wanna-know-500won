@@ -216,7 +216,7 @@ export default function ChatHome() {
       <VaultFollowupBubble variant="chat" />
 
       <p data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
-        💬 질문은 <b className="text-hanok-brown">방마다 따로</b> 세. 풀이 방은 이번 달 5번, 궁합 방은 10번, 오늘의 한마디는 하루 3번이 무료야.
+        💬 <b className="text-hanok-brown">방마다 남은 질문 수</b>가 따로야. 풀이 방은 한 달 5번, 궁합 방은 10번, 오늘의 한마디는 하루 3번 무료.
       </p>
 
       {ready && rooms.length === 0 ? (

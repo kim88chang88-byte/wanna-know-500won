@@ -1570,7 +1570,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "1,000원 (조약돌 2개)" : `${PREMIUM_PRICE_LABEL} (진주 3개 + 조약돌 1개)`;
+  const won = report.compat ? "1,000원 (조약돌 2개)" : `${PREMIUM_PRICE_LABEL} (조약돌 19개)`;
   const unlock = (
     <button
       type="button"

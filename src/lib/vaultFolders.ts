@@ -100,3 +100,20 @@ export function groupByMonth<T extends { created_at: string }>(rows: T[]): Array
   }
   return out;
 }
+
+/** "오늘" · "어제" · "12일 전" (한국 날짜 기준) */
+export function agoLabel(iso: string, now: Date = new Date()): string {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return "";
+  const n = Math.round((Date.parse(kstDay(now)) - Date.parse(kstDay(t))) / 86_400_000);
+  return n <= 0 ? "오늘" : n === 1 ? "어제" : `${n}일 전`;
+}
+
+/** 지금 보는 풀이보다 먼저 본 같은 주제(폴더)의 가장 가까운 풀이. 없으면 null */
+export function previousOf<T extends FolderRow & { id: string; premium?: boolean }>(rows: T[], cur: { id: string; created_at: string }): T | null {
+  const me = rows.find((r) => r.id === cur.id);
+  if (!me) return null;
+  const at = new Date(cur.created_at).getTime();
+  const older = rows.filter((r) => r.id !== cur.id && folderOf(r).key === folderOf(me).key && Boolean(r.premium) === Boolean(me.premium) && new Date(r.created_at).getTime() < at);
+  return older.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0] ?? null;
+}

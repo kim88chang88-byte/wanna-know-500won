@@ -650,7 +650,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <span className="flex-1" />
           {!readOnly && (
             <span data-testid="quota-pill" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-hanok-cream/90 px-2.5 py-1.5 text-[11.5px] font-bold text-hanok-ink shadow">
-              ❄️ {leftNow}번 <CoinIcon /> {coins}
+              질문 {leftNow}번 <CoinIcon /> {coins}
               {leftNow >= 1 && leftNow <= 2 && (
                 <button type="button" data-testid="buy-more" aria-label="조약돌 하나로 질문 5번 더 하기" onClick={askBuy} className="ml-0.5 rounded-full bg-[#fff3c9] px-1.5 py-px text-[10.5px] font-extrabold text-[#8a5b00] active:scale-95">
                   +5
@@ -811,7 +811,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
         {showEnd && (
           <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border border-[#f0dcae] bg-gradient-to-br from-[#fff7e0] to-[#fdefd0] p-4 text-center" aria-label="질문을 모두 사용했어">
-            <p className="text-[15px] font-bold text-hanok-ink">오늘의 무료 질문은 여기까지야 🌙</p>
+            <p className="text-[15px] font-bold text-hanok-ink">{ctx.kind === "daily" ? "오늘" : "이 방"}의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
               {who}가 더 들여다보고 싶은 얘기가 남았다면,
               <br />
