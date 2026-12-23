@@ -75,7 +75,7 @@ export default function WalletApp() {
   if (view.kind === "login")
     return (
       <div className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 space-y-3">
-        <p className="text-sm text-hanok-text">로그인하면 내 조약돌과 진주를 볼 수 있어.</p>
+        <p className="text-sm text-hanok-text">로그인하면 내 조약돌을 볼 수 있어.</p>
         <LoginButtons className="flex flex-col gap-2.5" />
       </div>
     );
@@ -88,7 +88,6 @@ export default function WalletApp() {
         <p className="text-xs font-bold text-hanok-muted">내 잔액</p>
         <p className="font-serifKr font-black text-3xl text-hanok-brown" data-testid="wallet-total">{pebbleText(balance)}</p>
         <p className="text-sm text-hanok-text">{(balance * 500).toLocaleString("ko-KR")}원 어치</p>
-        <p className="text-xs text-hanok-muted">조약돌 6개가 모이면 진주 1개로 묶어서 보여줘</p>
         <button type="button" onClick={() => setPayOpen(true)} className="mt-3 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-6 py-2.5 text-sm font-black text-hanok-ink active:scale-95">
           충전하기
         </button>

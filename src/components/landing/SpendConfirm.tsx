@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { pebbleText, splitPearls } from "@/lib/currency";
+import { pebbleText } from "@/lib/currency";
 import type { SpendPlan } from "@/lib/spendPlan";
 
 /* 풀이 보기 직전 확인창: 무엇이 얼마나 쓰이는지 보여주고 계속할지 물어요. */
@@ -12,20 +12,9 @@ function Img({ src, h }: { src: string; h: number }) {
 }
 
 function Bal({ coins }: { coins: number }) {
-  const { pearls, pebbles } = splitPearls(coins);
   return (
     <span className="inline-flex items-center gap-1">
-      {pearls > 0 && (
-        <>
-          <Img src="/images/pearl-3000.webp" h={22} />×{pearls}
-        </>
-      )}
-      {pebbles > 0 && (
-        <>
-          <Img src="/images/coin-500.webp" h={22} />×{pebbles}
-        </>
-      )}
-      {pearls === 0 && pebbles === 0 && <span>0</span>}
+      <Img src="/images/coin-500.webp" h={22} />×{Math.max(0, coins)}
     </span>
   );
 }

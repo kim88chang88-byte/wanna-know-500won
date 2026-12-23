@@ -12,8 +12,8 @@ describe("조약돌·진주", () => {
     expect(splitPearls(Number.NaN)).toEqual({ pearls: 0, pebbles: 0 });
   });
   it("글로 보여줘요", () => {
-    expect(pebbleText(19)).toBe("진주 3개 + 조약돌 1개");
-    expect(pebbleText(6)).toBe("진주 1개");
+    expect(pebbleText(19)).toBe("조약돌 19개");
+    expect(pebbleText(6)).toBe("조약돌 6개");
     expect(pebbleText(2)).toBe("조약돌 2개");
     expect(pebbleText(0)).toBe("조약돌 0개");
   });

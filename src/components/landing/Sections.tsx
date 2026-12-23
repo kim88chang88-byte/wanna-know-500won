@@ -128,7 +128,7 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
 
 /* ------------------------------------------------------------------ 히어로 */
 
-/** 로고 줄 아래에 같이 고정되는 한 줄: 방문자 수(왼쪽) + 내 진주·조약돌·무료 뽑기(오른쪽, 로그인한 회원만). 둘 다 없으면 아무것도 안 그려요. */
+/** 로고 줄 아래에 같이 고정되는 한 줄: 방문자 수(왼쪽) + 내 조약돌·무료 뽑기(오른쪽, 로그인한 회원만). 둘 다 없으면 아무것도 안 그려요. */
 export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitors?: { today: number; total: number } | null; wallet?: WalletValues | null; onBuy?: () => void }) {
   if (!visitors && !wallet) return null;
   return (
@@ -163,9 +163,19 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
           🎟 보너스 뽑기 {tickets}장 <span className="hidden text-[10px] font-medium text-rose-400 min-[420px]:inline">· 무료 소진 후 자동 사용</span>
         </p>
       )}
+      {wallet && wallet.free - tickets > 0 && (
+        <p data-testid="free-today" className="mt-1 text-right text-[11px] font-bold leading-tight text-hanok-brown">🎁 오늘 무료 뽑기 1회 남았어</p>
+      )}
       {wallet && wallet.free <= 0 ? (
         // 무료 뽑기를 다 썼을 때: 다음 충전(한국 시간 00시)까지 남은 시간
-        <FreeCountdown onElapsed={onRefill} />
+        <>
+          <FreeCountdown onElapsed={onRefill} />
+          <p className="text-right">
+            <a href="https://pf.kakao.com/_RCrDX" target="_blank" rel="noopener noreferrer" data-testid="kakao-channel" className="inline-block py-1.5 text-[11.5px] font-bold text-hanok-brown underline underline-offset-4">
+              카카오톡에서 도유사주 채널 추가하기
+            </a>
+          </p>
+        </>
       ) : (
         wallet && wallet.pearls + wallet.pebbles > 0 && (
           <p data-testid="coin-note" className="mt-1 text-right text-[11px] leading-tight text-hanok-muted">
@@ -241,8 +251,8 @@ export function PremiumSection({ onSpin }: SpinProps) {
               role="button"
               tabIndex={0}
               aria-label={`${p.title} 보기`}
-              onClick={() => onSpin(p.key, p.fortune, "진주 3개 + 조약돌 1개", true)}
-              onKeyDown={(e) => activateOnKey(e, () => onSpin(p.key, p.fortune, "진주 3개 + 조약돌 1개", true))}
+              onClick={() => onSpin(p.key, p.fortune, PREMIUM_PRICE_LABEL, true)}
+              onKeyDown={(e) => activateOnKey(e, () => onSpin(p.key, p.fortune, PREMIUM_PRICE_LABEL, true))}
               className={`scroll-mt-24 card-water-glow relative flex flex-col justify-between rounded-3xl p-3.5 h-full bg-white cursor-pointer select-none hover:shadow-lg transition-shadow group focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber ${p.card}`}
             >
               <div>
@@ -273,10 +283,8 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
                 </span>
                 <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/20 px-2.5 py-0.5 text-xs">
-                  <img src="/images/pearl-3000.webp" alt="" className="h-4 w-4 object-contain" />
-                  진주 3
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
-                  조약돌 1
+                  조약돌 19개
                 </span>
                 <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">{PREMIUM_PACK_SHORT}</span>
               </span>

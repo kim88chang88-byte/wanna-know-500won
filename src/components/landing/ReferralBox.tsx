@@ -95,7 +95,7 @@ export default function ReferralBox() {
       </div>
       <div data-testid="ref-bonus" className="mt-2 rounded-xl border border-hanok-line bg-hanok-cream px-2.5 py-2 text-hanok-ink">
         <p className="text-[11.5px] font-bold">
-          {me.done >= REF_BONUS_GOAL ? "친구 3명 보너스, 진주 1개를 받았어 🎉" : me.done === REF_BONUS_GOAL - 1 ? "한 명만 더 부르면 진주 1개 🎉" : "친구 3명이 모이면 진주 1개 보너스"}
+          {me.done >= REF_BONUS_GOAL ? "친구 3명 보너스, 조약돌 6개를 받았어 🎉" : me.done === REF_BONUS_GOAL - 1 ? "한 명만 더 부르면 조약돌 6개 🎉" : "친구 3명이 모이면 조약돌 6개 보너스"}
         </p>
         <div className="my-1 flex gap-1.5" aria-hidden="true">
           {Array.from({ length: REF_BONUS_GOAL }, (_, i) => (

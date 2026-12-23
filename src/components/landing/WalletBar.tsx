@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
+import { PEBBLES_PER_PEARL } from "@/lib/currency";
 export { splitPearls } from "@/lib/currency";
 /*
- * 로그인한 회원에게만 보이는 "내 주머니": 진주(3,000원) · 조약돌(500원) · 오늘 남은 무료 뽑기.
+ * 로그인한 회원에게만 보이는 "내 주머니": 조약돌(500원) · 오늘 남은 무료 뽑기.
  * 글자 없이 그림과 숫자로만 보여주고, 읽어 주는 설명은 aria-label/title 에 둬요.
  */
 
@@ -41,14 +42,8 @@ function Chip({ label, count, tone, children }: { label: string; count: number; 
 export default function WalletBar({ pearls, pebbles, free, onBuy }: WalletValues & { onBuy?: () => void }) {
   const money = (
     <>
-      <span data-testid="wallet-pearls" className="contents">
-        <Chip label="진주" count={pearls} tone="border-hanok-line">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/pearl-3000.webp" alt="" width={22} height={22} className="h-[18px] w-[18px] object-contain sm:h-[22px] sm:w-[22px] drop-shadow-sm" />
-        </Chip>
-      </span>
       <span data-testid="wallet-pebbles" className="contents">
-        <Chip label="조약돌" count={pebbles} tone="border-hanok-line">
+        <Chip label="조약돌" count={pearls * PEBBLES_PER_PEARL + pebbles} tone="border-hanok-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/coin-500.webp" alt="" width={22} height={22} className="h-[18px] w-[18px] object-contain sm:h-[22px] sm:w-[22px] drop-shadow-sm" />
         </Chip>

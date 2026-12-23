@@ -16,7 +16,7 @@ import SajuGuide from "@/components/landing/SajuGuide";
 import { isStoryReport } from "@/lib/storyHelpers";
 import type { VaultSnapshot } from "@/lib/vault";
 import { summarizeVault } from "@/lib/vaultStats";
-import { ALL_FOLDER, filterRows, folderByKey, folderOf, groupByMonth, listFolders } from "@/lib/vaultFolders";
+import { ALL_FOLDER, agoLabel, previousOf, filterRows, folderByKey, folderOf, groupByMonth, listFolders } from "@/lib/vaultFolders";
 
 interface Row {
   id: string;
@@ -135,6 +135,22 @@ export default function VaultApp() {
                 <p className="font-cute text-[22px] leading-tight text-hanok-ink">{stripDate(detail.title)}</p>
                 <p className="text-xs text-hanok-muted">{day(detail.created_at)}에 저장</p>
               </div>
+            </div>
+          );
+        })()}
+        {(() => {
+          const rows = view.kind === "list" ? view.items : [];
+          const prev = previousOf(rows, detail);
+          if (!prev) return null;
+          const nowSummary = rows.find((r) => r.id === detail.id)?.summary;
+          return (
+            <div data-testid="vault-previous" className="mt-2 rounded-[18px] border border-[#f0dcae] bg-[#fffdf6] px-3.5 py-3">
+              <p className="text-xs font-bold text-hanok-brown">{agoLabel(prev.created_at)}에 본 같은 주제 풀이</p>
+              {prev.summary && <p className="mt-1.5 text-xs leading-relaxed text-hanok-muted">그때: {prev.summary}</p>}
+              {nowSummary && <p className="mt-1 text-xs leading-relaxed text-hanok-text">이 풀이: {nowSummary}</p>}
+              <button type="button" onClick={() => void open(prev.id)} disabled={opening === prev.id} className="mt-2 text-xs font-bold text-hanok-brown underline underline-offset-2">
+                그때 풀이 다시 보기
+              </button>
             </div>
           );
         })()}
@@ -376,7 +392,7 @@ function RowCard({ it, opening, onOpen, dateTitle }: { it: Row; opening: string 
             </span>
           </span>
           {it.summary && <span className="mt-1 block text-xs leading-relaxed text-hanok-text line-clamp-2">{it.summary}</span>}
-          {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{shortDay(it.created_at)}</span>}
+          {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{agoLabel(it.created_at)} · {shortDay(it.created_at)}</span>}
         </span>
       </button>
     </li>
