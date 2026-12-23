@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTrackEvent, refererHost, sourceLabel } from "../visitTrack";
+import { TRACK_EVENTS, isTrackEvent, refererHost, sourceLabel } from "../visitTrack";
 
 describe("visitTrack", () => {
   it("정해진 행동 이름만 받아요", () => {
@@ -7,6 +7,7 @@ describe("visitTrack", () => {
     expect(isTrackEvent("share_card")).toBe(true);
     expect(isTrackEvent("share_text")).toBe(true);
     expect(isTrackEvent("ref_share")).toBe(true);
+    for (const e of TRACK_EVENTS) expect(e).toMatch(/^[a-z_]{3,24}$/); // DB 함수(visit_event)가 받는 모양
     expect(isTrackEvent("birthday=2000-01-01")).toBe(false);
     expect(isTrackEvent(undefined)).toBe(false);
   });

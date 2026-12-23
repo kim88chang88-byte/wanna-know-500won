@@ -27,6 +27,7 @@ import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
 import { useRouter } from "next/navigation";
 import { clearRef, isFinalRedeem, readRef, redeemMessage, refFromSearch, saveMyCode, saveRef } from "@/lib/referral";
 import { DailyLineCard } from "./DailyLineCard";
+import { FREE_PRICE_LABEL, MACHINES } from "./data";
 import dynamic from "next/dynamic";
 import type { IntakeTarget } from "./IntakeModal";
 
@@ -210,6 +211,12 @@ export default function Landing() {
     },
     [refreshCoins],
   );
+
+  // 한마디 결과의 "무료로 한 장 보기": 신년운 카드를 누른 것과 똑같이 이어 가요. (로그인하고 돌아오면 그 카드가 열려요)
+  const drawNewYear = useCallback(() => {
+    const m = MACHINES.find((x) => x.key === "machine-study") ?? MACHINES[0];
+    handleSpin(m.key, m.fortune, m.price ?? FREE_PRICE_LABEL, m.premium);
+  }, [handleSpin]);
 
   // 로그인한 상태면 코인을 확인하고, 처음이면 로그인 선물을 받아요. (로그아웃하면 0장)
   const loggedIn = Boolean(user);
@@ -512,7 +519,7 @@ export default function Landing() {
       <main className="relative z-10 max-w-[34rem] lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 pb-20 sm:pb-24">
         <HeroSection tickets={tickets} onRefill={onFreeElapsed} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
-        {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} />}
+        {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} onDraw={drawNewYear} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}
         {user && profile && <DailyLineCard birth={profile} onOpened={() => {
           recordVisit(getBrowserStorage(), dayKey(new Date()));

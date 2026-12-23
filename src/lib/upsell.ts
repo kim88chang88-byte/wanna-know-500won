@@ -10,7 +10,8 @@ export interface Upsell {
   hooks: string[];
 }
 
-export function upsellFor(fortune: string): Upsell | null {
+/** 어떤 일반 풀이든 프리미엄 사주서에 실제로 있는 장(달별 흐름·대운·건강 등)만 골라 안내해요. */
+export function upsellFor(fortune: string): Upsell {
   if (fortune.includes("성공") || fortune.includes("재물")) {
     return {
       title: "프리미엄 종합 사주",
@@ -23,5 +24,20 @@ export function upsellFor(fortune: string): Upsell | null {
       hooks: ["인연이 들어오기 쉬운 시기가 언제인지", "배우자 자리로 보는 결혼 인연의 결", "인연을 부르는 작은 습관 처방"],
     };
   }
-  return null;
+  if (fortune.includes("건강")) {
+    return {
+      title: "프리미엄 종합 사주",
+      hooks: ["내 사주로 보는 건강과 생활 리듬 이야기", "힘을 쓰기 좋은 달과 쉬어 가면 좋은 달, 달별 흐름", "앞으로 10년, 대운이 어떻게 바뀌는지"],
+    };
+  }
+  if (fortune.includes("신년")) {
+    return {
+      title: "프리미엄 종합 사주",
+      hooks: ["올해와 내년을 달별로 나눠 보는 흐름", "한 해를 넘어, 10년 단위로 바뀌는 대운", "재물·인연·일·건강을 한 장씩 따로 깊게"],
+    };
+  }
+  return {
+    title: "프리미엄 종합 사주",
+    hooks: ["타고난 성향을 한 장씩 풀어 쓴 이야기", "재물·인연·일·건강을 한 장씩 따로 깊게", "달별 흐름과 10년 단위로 바뀌는 대운"],
+  };
 }
