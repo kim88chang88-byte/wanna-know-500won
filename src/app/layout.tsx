@@ -1,4 +1,5 @@
 import ClickBubbles from "@/components/ClickBubbles";
+import VercelAnalytics from "@/components/VercelAnalytics";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-hanok-cream text-hanok-ink font-sans antialiased selection:bg-hanok-line">{children}
         <ClickBubbles />
+        <VercelAnalytics />
       </body>
     </html>
   );
