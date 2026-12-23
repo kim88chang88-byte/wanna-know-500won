@@ -208,7 +208,7 @@ export default function StoryReport({
   reading,
   intro,
   closing,
-  chat,
+  chatBelow = false,
   lastWord,
   name,
 }: {
@@ -218,14 +218,14 @@ export default function StoryReport({
   intro: string | null;
   /** 도리의 쪽지 안에 넣을 '이어 묻기' 칩 */
   closing?: ReactNode;
-  /** 도유 상담실 입구 버튼. 상담실이 열려 있으면 쪽지 대신 현실 견주기 바로 아래에 보여요 */
-  chat?: ReactNode;
+  /** 풀이 아래에 상담실 입구(NextSteps)가 따로 있는 화면. 상담실이 열려 있으면 겹치지 않게 쪽지(질문 칩)를 숨겨요 */
+  chatBelow?: boolean;
   /** 접이식 맨 아래 "마지막 한마디"에 넣을 내용 (한 줄 결론 + 해시태그 + 행운 컬러) */
   lastWord?: ReactNode;
   /** 로그인 닉네임. 고민 답 제목("○○님의 고민에 대한 도리의 답은...")에 써요. */
   name?: string | null;
 }) {
-  const chatOn = useChatEnabled() && Boolean(chat);
+  const chatOn = useChatEnabled() && chatBelow;
   const t = report.topic;
   const mark = MARK[t.key] ?? MARK.general;
   const concern = report.concern;
@@ -395,15 +395,6 @@ export default function StoryReport({
 
       {/* 현실 견주기: 도리의 쪽지 바로 위 */}
       {t.reality && <RealityLight rc={t.reality} />}
-
-      {/* 도유 상담실이 열려 있으면: 현실 견주기 바로 아래에서 상담실로 안내하고, 쪽지(질문 칩)는 숨겨 */}
-      {chatOn && (
-        <section data-testid="story-chat-cta" aria-label="도유 상담실" className="rounded-2xl border border-hanok-line bg-gradient-to-br from-hanok-sand to-hanok-cream p-4 text-center shadow-sm">
-          <p className="text-[14.5px] font-bold text-hanok-ink"><DoriIcon small />읽다가 더 궁금한 게 생겼어?</p>
-          <p className="mt-1 text-xs text-hanok-muted">도리가 방금 본 풀이를 기억하고 있어. 편하게 이야기해 봐 ❄️</p>
-          <div className="mt-3">{chat}</div>
-        </section>
-      )}
 
       {/* 4) 도리의 쪽지 (상담실이 꺼져 있을 때만) */}
       {!chatOn && (

@@ -35,7 +35,7 @@ import { ChatEntry } from "@/components/chat/ChatEntry";
 import AdminCopyResult from "@/components/admin/AdminCopyResult";
 import { summarizeReport } from "@/lib/chatContext";
 import { cleanMbti } from "@/lib/mbtiBrief";
-import { UpsellTeaser } from "./UpsellTeaser";
+import NextSteps from "./NextSteps";
 import { chipsForFortune, MAX_CONCERN_TAGS, MAX_CONCERN_TEXT, type Concern, type ConcernId } from "@/lib/concerns";
 import { MACHINES } from "./data";
 import { IMAGES } from "./images";
@@ -979,7 +979,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                       <StoryReport report={premiumReport} reading={reading} intro={null} name={subject ? (subject.name ?? "") : nickname}
                         lastWord={<><ResultHero report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} luxe={false} hideLucky /><ResultShareCard report={premiumReport} aiQuote={reading?.kkotgeoji ?? null} reading={reading} /><InviteNudge /></>}
                         closing={askInput ? <AskChips input={askInput} luxe={false} topic={isStudy ? "study" : target.fortune} hideTitle /> : undefined}
-                        chat={askInput ? <ChatEntry ctx={{ kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) }} /> : undefined}
+                        chatBelow={Boolean(askInput)}
                       />
                     )}
                   </div>
@@ -998,12 +998,9 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               )}
 
               {!target.premium && (
-                <UpsellTeaser
+                <NextSteps
                   fortune={target.fortune}
-                  onGo={() => {
-                    onClose();
-                    window.setTimeout(() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
-                  }}
+                  chat={storyMode && askInput ? <ChatEntry warm trackAs="result_chat" label="도유 상담실에서 더 물어보기" ctx={{ kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) }} /> : null}
                 />
               )}
             </>
@@ -1073,6 +1070,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               </p>
               <ChatEntry
                 luxe={luxe}
+                trackAs="result_chat"
                 ctx={{
                   kind: compat && premiumReport.compat ? "compat" : "reading",
                   summary: summarizeReport(premiumReport),

@@ -1,14 +1,17 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
 export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> = [
   { key: "visit", label: "방문" },
   { key: "bday_read", label: "한마디 열람" },
+  { key: "teaser_draw", label: "한마디→무료 뽑기" },
   { key: "draw_start", label: "뽑기 시작" },
   { key: "draw_done", label: "뽑기 완료" },
+  { key: "result_chat", label: "결과→상담실" },
+  { key: "result_premium", label: "결과→프리미엄" },
   { key: "login_click", label: "로그인 클릭" },
   { key: "chat_login_click", label: "상담 로그인 클릭" },
   { key: "login_done", label: "로그인 완료" },

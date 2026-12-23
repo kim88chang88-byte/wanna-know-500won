@@ -122,7 +122,7 @@ function scrollToFriends() {
  * 첫 화면: 도리가 먼저 말을 걸고, 생일을 채팅 답장처럼 넣으면 같은 자리에서 '오늘의 도리 한마디'를 보여줘요.
  * 가입 없이 쓸 수 있고, 입력값은 저장하지 않아요. (서버 /api/daily/try 는 계산만 해요)
  */
-export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 이 한마디를 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx) => void } = {}) {
+export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 다음 단계: 로그인하고 오늘의 무료 한 장 보기 */ onDraw?: () => void; /** 로그인하면 이 한마디를 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx) => void } = {}) {
   const [value, setValue] = useState("");
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
@@ -288,8 +288,9 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
         aria-label="도리의 인사"
         className="relative -mx-4 mb-6 mt-0 flex pb-2 flex-col overflow-hidden bg-[#3a2412] sm:-mx-6 sm:rounded-[28px] lg:mx-0"
       >
-        {/* 자막이 영상 맨 아래쪽(약 90% 지점)에 박혀 있어서, 영상은 정사각형으로 보여 자막이 안 잘리게 하고 입력창은 그 바로 아래에 이어 붙여요 */}
-        <div className="relative mx-auto aspect-square w-full max-w-3xl shrink-0 sm:aspect-video">
+        {/* 자막이 영상 맨 아래쪽(약 90% 지점)에 박혀 있어서, 영상은 정사각형~16:9 사이로 보여 자막이 안 잘리게 하고 입력창은 그 바로 아래에 이어 붙여요 */}
+        {/* 세로가 짧은 화면(인스타·카톡 앱 안 브라우저 등)에서는 영상 높이를 줄여서 생일 칸과 "보기" 버튼이 아래 메뉴에 가리지 않게 해요. 원본이 16:9라 그 비율까지는 위아래가 잘리지 않아요 */}
+        <div className="relative mx-auto h-[clamp(56.25vw,calc(100svh_-_310px),100vw)] w-full max-w-3xl shrink-0 sm:aspect-video sm:h-auto">
           <DoriIntroVideo />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#3a2412] to-transparent" />
         </div>
@@ -358,17 +359,21 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
             {onOpenLogin && <p data-testid="teaser-lock-note" className="mt-3 text-center text-[12.5px] leading-relaxed text-[#8a6a3a] [word-break:keep-all]"><Icon name="lock" className="mr-1 align-[-3px] text-[15px]" />더 자세한 오늘 풀이와 재물·연애 운은 로그인하고 이어서 볼 수 있어요.</p>}
           </div>
 
-          <TeaserShare line={result.line} />
-
           <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>
-            <button
-              type="button"
-              data-testid="teaser-friends"
-              onClick={scrollToFriends}
-              className="h-[52px] w-full rounded-[18px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] font-cute text-[18px] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98]"
-            >
-              더 궁금한 건 동물 친구들한테 물어봐
-            </button>
+            {onDraw && (
+              <button
+                type="button"
+                data-testid="teaser-draw"
+                onClick={() => {
+                  track("teaser_draw");
+                  onDraw();
+                }}
+                className="w-full rounded-[18px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-3 py-2.5 text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98]"
+              >
+                <span className="block font-cute text-[18px] leading-tight">2027 신년운 무료로 한 장 보기</span>
+                <span className="mt-0.5 block text-[12px] font-semibold">로그인하면 매일 첫 1회 무료 (원래 500원)</span>
+              </button>
+            )}
             {onOpenLogin && (
                 <button
                   type="button"
@@ -379,10 +384,17 @@ export default function BirthdayTeaser({ onOpenLogin }: { /** 로그인하면 �
                   로그인하고 도리한테 이어서 묻기
                 </button>
             )}
-            <button type="button" onClick={again} className="mx-auto py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">
-              다른 생일로 보기
-            </button>
+            <div className="flex justify-center gap-5">
+              <button type="button" data-testid="teaser-friends" onClick={scrollToFriends} className="py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">
+                다른 운세 고르기
+              </button>
+              <button type="button" onClick={again} className="py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">
+                다른 생일로 보기
+              </button>
+            </div>
           </div>
+
+          <TeaserShare line={result.line} />
         </>
       )}
 
