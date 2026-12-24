@@ -11,6 +11,7 @@ export const NAV_EVENT = "wanna500:nav";
 const K_DRAW_AVAIL = "wanna500:nav:draw-avail"; // 홈이 적어 둬요: {on, key}
 const K_DRAW_SEEN = "wanna500:nav:draw-seen";
 const K_CHAT_SEEN = "wanna500:nav:chat-seen"; // 마지막으로 상담실을 연 날짜
+const K_CHAT_PEEK = "wanna500:nav:chat-peek"; // 도리가 상담실 칸에서 고개를 내민 날짜 (하루 한 번)
 const K_VAULT_NEW = "wanna500:nav:vault-new"; // "1" = 새 풀이가 저장됨
 
 export interface NavDots {
@@ -71,6 +72,16 @@ export function markNavSeen(st: StorageLike | null, which: keyof NavDots, now: D
     }
   } else if (which === "chat") set(st, K_CHAT_SEEN, dayKey(now));
   else del(st, K_VAULT_NEW);
+}
+
+/** 오늘 도리가 상담실 칸에서 고개를 내밀어도 되는지: 오늘 아직 안 나왔고, 상담실도 안 열었을 때 */
+export function canPeekChat(st: StorageLike | null, now: Date): boolean {
+  const today = dayKey(now);
+  return get(st, K_CHAT_PEEK) !== today && get(st, K_CHAT_SEEN) !== today;
+}
+
+export function markChatPeeked(st: StorageLike | null, now: Date): void {
+  set(st, K_CHAT_PEEK, dayKey(now));
 }
 
 /** 새 풀이가 보관함에 저장됐어요 → 보관함에 점 */

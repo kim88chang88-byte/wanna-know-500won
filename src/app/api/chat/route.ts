@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       const profile = db ? await db.getProfile(session.sub) : null;
       if (profile) birth = resolveBirth(profile).input;
       else if (ctx.other && birth) noOwn = true; // 내 정보가 없으면 그 사람 사주로만 이어가요
-      else return NextResponse.json({ error: "내 정보를 먼저 저장해 줘." }, { status: 404 });
+      else return NextResponse.json({ error: "내 정보를 먼저 저장해 줘.", code: "no_profile" }, { status: 404 });
     }
     const selfBirth = birth;
     // 사용자가 "다른 사람 사주로 보기"를 골랐으면 그 사람의 사주가 주인공이에요(궁합방은 제외)

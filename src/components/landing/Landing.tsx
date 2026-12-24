@@ -329,8 +329,8 @@ export default function Landing() {
     if (!justLoggedIn || !user || resumedRef.current) return;
     resumedRef.current = true;
     // "로그인하고 도리에게 더 물어보기"로 들어왔다면, 상담실이 열려 있는 경우 곧바로 상담실로 가요.
-    const chatCtx = takeAfterLoginChat(getBrowserStorage());
-    if (chatCtx) {
+    const next = takeAfterLoginChat(getBrowserStorage());
+    if (next) {
       fetch("/api/chat", { cache: "no-store" })
         .then((r) => r.json() as Promise<{ enabled?: boolean }>)
         .then((d) => {
@@ -339,7 +339,7 @@ export default function Landing() {
             setNotice("도유 상담실은 곧 열려 ❄️");
             return;
           }
-          saveChatCtx(chatCtx);
+          saveChatCtx(next.ctx, next.ask);
           router.push("/chat");
         })
         .catch(() => undefined);
@@ -399,10 +399,10 @@ export default function Landing() {
     setLoginReason("도유 상담실은 로그인하고 이용할 수 있어 ❄️");
     setLoginOpen(true);
   }, []);
-  const openChatLogin = useCallback((chat: ChatCtx) => {
+  const openChatLogin = useCallback((chat: ChatCtx, ask?: string) => {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요
-    saveAfterLoginChat(getBrowserStorage(), chat);
+    saveAfterLoginChat(getBrowserStorage(), chat, ask);
     setLoginReason("결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어");
     setLoginOpen(true);
   }, []);

@@ -1,7 +1,12 @@
 "use client";
 
 import { VaultFollowupBubble } from "@/components/landing/VaultFollowupBubble";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useChatEnabled } from "@/components/chat/ChatEntry";
+import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
+import { loadRooms, reuseRoomCtx } from "@/lib/chatRooms";
+import { track } from "@/lib/track";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import BottomTabs from "@/components/landing/BottomTabs";
@@ -26,12 +31,15 @@ interface Row {
   title: string;
   summary: string | null;
   created_at: string;
+  /** 누구 풀이인지 알 수 있어서 상담실로 이어 갈 수 있어요 (최근 풀이만 알려 줘요) */
+  chat?: boolean;
 }
 interface Detail {
   id: string;
   title: string;
   created_at: string;
   snapshot: VaultSnapshot;
+  chat?: ChatCtx | null;
 }
 
 type View = { kind: "loading" } | { kind: "login" } | { kind: "error"; message: string } | { kind: "list"; items: Row[] };
@@ -69,6 +77,8 @@ function day(iso: string): string {
 
 export default function VaultApp() {
   const [view, setView] = useState<View>({ kind: "loading" });
+  const router = useRouter();
+  const chatOn = useChatEnabled();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -125,6 +135,27 @@ export default function VaultApp() {
         setDetail(data.item);
         window.scrollTo(0, 0);
       }
+    } catch {
+      setNotice("열지 못했어. 인터넷 연결을 확인해 줘.");
+    }
+    setOpening(null);
+  }
+
+  function goChat(ctx: ChatCtx) {
+    track("vault_chat");
+    saveChatCtx(reuseRoomCtx(loadRooms(getBrowserStorage()), ctx));
+    router.push("/chat");
+  }
+
+  /** 목록에서 바로 상담실로: 풀이를 받아 와서 맥락으로 넘겨요 */
+  async function askFrom(id: string) {
+    setOpening(id);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/vault/${id}`, { cache: "no-store" });
+      const data = (await res.json().catch(() => null)) as { item?: Detail; error?: string } | null;
+      if (res.ok && data?.item?.chat) return goChat(data.item.chat);
+      setNotice(data?.error ?? "이 풀이는 상담실로 이어 가지 못했어.");
     } catch {
       setNotice("열지 못했어. 인터넷 연결을 확인해 줘.");
     }
@@ -220,6 +251,11 @@ export default function VaultApp() {
           </>
         )}
         </div>
+        {chatOn && detail.chat && (
+          <button type="button" data-testid="vault-detail-chat" onClick={() => goChat(detail.chat!)} className="chat-shine mt-6 min-h-[48px] w-full rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[15px] font-bold text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] active:scale-[0.98]">
+            💬 이 풀이로 이어서 묻기
+          </button>
+        )}
         {notice && <p role="alert" className="mt-3 text-xs text-hanok-brown">{notice}</p>}
         {!confirmDelete ? (
           <button type="button" onClick={() => setConfirmDelete(true)} className="mt-6 text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text">
@@ -356,8 +392,8 @@ export default function VaultApp() {
           </ul>
           <p className="mt-5 px-1 text-[13px] font-bold text-hanok-ink">최근에 본 풀이</p>
           <ul data-testid="vault-list" className="mt-2 space-y-2.5">
-            {filterRows(items, "all", "", false).slice(0, 3).map((it) => (
-              <RowCard key={it.id} it={it} opening={opening} onOpen={open} />
+            {filterRows(items, "all", "", false).slice(0, 3).map((it, i) => (
+              <RowCard key={it.id} it={it} opening={opening} onOpen={open} onAsk={chatOn && it.chat ? askFrom : undefined} strong={i === 0} />
             ))}
           </ul>
         </>
@@ -413,7 +449,7 @@ function FolderFace({ face, size = 66 }: { face: { src: string; pos: string; zoo
   );
 }
 
-function RowCard({ it, opening, onOpen, dateTitle }: { it: Row; opening: string | null; onOpen: (id: string) => Promise<void>; dateTitle?: boolean }) {
+function RowCard({ it, opening, onOpen, dateTitle, onAsk, strong }: { /** 상담실로 이어 묻기 (갈 수 있을 때만) */ onAsk?: (id: string) => Promise<void>; /** 맨 위 카드만 호박색 */ strong?: boolean; it: Row; opening: string | null; onOpen: (id: string) => Promise<void>; dateTitle?: boolean }) {
   const f = folderOf(it);
   return (
     <li>
@@ -438,6 +474,19 @@ function RowCard({ it, opening, onOpen, dateTitle }: { it: Row; opening: string 
           {!dateTitle && <span className="mt-1 block text-[11px] text-hanok-muted">{agoLabel(it.created_at)} · {shortDay(it.created_at)}</span>}
         </span>
       </button>
+      {onAsk && (
+        <div className="mt-1.5 flex justify-end">
+          <button
+            type="button"
+            data-testid="vault-row-chat"
+            disabled={opening === it.id}
+            onClick={() => void onAsk(it.id)}
+            className={`min-h-[40px] rounded-full border border-[#f0cf85] px-4 text-[13px] font-bold text-[#4a2a0c] active:scale-95 disabled:opacity-60 ${strong ? "bg-gradient-to-b from-[#ffc65a] to-[#f09a2b]" : "bg-[#fffdf6]"}`}
+          >
+            💬 이 풀이로 이어서 묻기
+          </button>
+        </div>
+      )}
     </li>
   );
 }

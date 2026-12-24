@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { describeTime, formatDateInput, formatTimeInput } from "@/lib/intake";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
+import { DAILY_QUESTIONS } from "@/lib/chatQuestions";
+import AskButtons from "@/components/chat/AskButtons";
 import DoriStarMotion from "./DoriStarMotion";
 import TeaserShare from "./TeaserShare";
 
@@ -122,7 +124,7 @@ function scrollToFriends() {
  * 첫 화면: 도리가 먼저 말을 걸고, 생일을 채팅 답장처럼 넣으면 같은 자리에서 '오늘의 도리 한마디'를 보여줘요.
  * 가입 없이 쓸 수 있고, 입력값은 저장하지 않아요. (서버 /api/daily/try 는 계산만 해요)
  */
-export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 다음 단계: 로그인하고 오늘의 무료 한 장 보기 */ onDraw?: () => void; /** 로그인하면 이 한마디를 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx) => void } = {}) {
+export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 다음 단계: 로그인하고 오늘의 무료 한 장 보기 */ onDraw?: () => void; /** 로그인하면 이 한마디와 고른 질문을 들고 곧바로 상담실로 가 */ onOpenLogin?: (chat: ChatCtx, ask?: string) => void } = {}) {
   const [value, setValue] = useState("");
   const [lunar, setLunar] = useState(false);
   const [leap, setLeap] = useState(false);
@@ -356,10 +358,22 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
             <p data-testid="teaser-line" className="text-[16px] font-bold leading-relaxed text-[#3a2412] [word-break:keep-all]">“{result.line}”</p>
             {tip && <p className="mt-3 rounded-2xl border border-[#f0d6a0] bg-[#fdefd0] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-[#7a4a14] [word-break:keep-all]">{tip}</p>}
             {result.caution && <p data-testid="teaser-caution" className="mt-2 rounded-2xl border border-[#f0d6a0] bg-white/70 px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed text-[#6b5233] [word-break:keep-all]">오늘 조심할 것: {result.caution}</p>}
-            {onOpenLogin && <p data-testid="teaser-lock-note" className="mt-3 text-center text-[12.5px] leading-relaxed text-[#8a6a3a] [word-break:keep-all]"><Icon name="lock" className="mr-1 align-[-3px] text-[15px]" />더 자세한 오늘 풀이와 재물·연애 운은 로그인하고 이어서 볼 수 있어.</p>}
           </div>
 
           <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>
+            {onOpenLogin && (
+              <div data-testid="teaser-ask" className="mb-1">
+                <p className="mb-3 text-center font-cute text-[19px] text-[#fff3d6]">도리에게 하나만 더 물어볼래?</p>
+                <AskButtons
+                  questions={DAILY_QUESTIONS}
+                  onPick={(q) => {
+                    track("teaser_ask");
+                    onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` }, q);
+                  }}
+                />
+                <p className="mt-2 text-center text-[12px] text-[#e8dfca]">로그인하면 상담실에서 이어서 답해 줄게 · 하루 3번 무료</p>
+              </div>
+            )}
             {onDraw && (
               <button
                 type="button"
@@ -368,21 +382,10 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
                   track("teaser_draw");
                   onDraw();
                 }}
-                className="w-full rounded-[18px] bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-3 py-2.5 text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] transition active:scale-[0.98]"
+                className="min-h-[44px] w-full rounded-2xl border border-[#f3d9a4]/70 px-3 py-2 text-[13.5px] font-semibold text-[#fff3d6] transition active:scale-[0.98]"
               >
-                <span className="block font-cute text-[18px] leading-tight">2027 신년운 무료로 한 장 보기</span>
-                <span className="mt-0.5 block text-[12px] font-semibold">로그인하면 매일 첫 1회 무료 (원래 500원)</span>
+                2027 신년운 무료로 한 장 보기
               </button>
-            )}
-            {onOpenLogin && (
-                <button
-                  type="button"
-                  data-testid="teaser-chat-login"
-                  onClick={() => onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` })}
-                  className="h-11 w-full rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[13px] font-semibold text-[#7a4a14] transition active:scale-[0.98]"
-                >
-                  로그인하고 도리한테 이어서 묻기
-                </button>
             )}
             <div className="flex justify-center gap-5">
               <button type="button" data-testid="teaser-friends" onClick={scrollToFriends} className="py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">

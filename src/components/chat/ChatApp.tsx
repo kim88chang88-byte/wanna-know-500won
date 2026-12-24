@@ -10,6 +10,8 @@ import type { RoomMsg } from "@/lib/chatRooms";
 import { chunkAnswer, plainAnswer, splitElements, splitMood } from "@/lib/chatMarkup";
 import type { ChatMemo } from "@/lib/ai/chatMemo";
 import PopularSheet from "@/components/chat/PopularSheet";
+import ProfileSheet from "@/components/chat/ProfileSheet";
+import { track } from "@/lib/track";
 import AboutSheet from "@/components/chat/AboutSheet";
 import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
@@ -212,7 +214,7 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
 
 const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
 
-export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen }: { initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
+export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen, autoAsk = null, onAutoAsked }: { /** 추천 질문을 눌러 들어왔을 때 바로 보낼 질문 */ autoAsk?: string | null; onAutoAsked?: () => void; initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
   const [ctx] = useState<ChatCtx>(initialCtx);
   const character = roomCharacter(ctx);
@@ -229,6 +231,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [memOpen, setMemOpen] = useState(false);
   // 질문 속 주인공이 다른 사람이라 시트를 띄운 경우, 고른 뒤 다시 보낼 질문이에요
   const [pendingAsk, setPendingAsk] = useState<{ text: string; who: string } | null>(null);
+  // 저장된 내 정보가 없어서 막힌 질문: 생일을 저장하면 이어서 보내요
+  const [profileAsk, setProfileAsk] = useState<string | null>(null);
   const [ctxOpen, setCtxOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [cheer, setCheer] = useState<number | null>(null); // 질문 충전 축하 카드 (더해진 개수)
@@ -296,6 +300,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   // 질문 횟수를 다 써서 막힌 질문: 조약돌로 충전하면 그 질문을 자동으로 이어서 보내요
   const blockedQ = useRef<string | null>(null);
   const resendQ = useRef<string | null>(null);
+  /** 추천 질문으로 들어와 보낸 질문 (답을 받았는지 익명으로 세는 데만 써요) */
+  const autoQ = useRef<string | null>(null);
 
   useEffect(() => {
     setReady(true);
@@ -481,6 +487,12 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         blockedQ.current = text;
         return;
       }
+      if (res.status === 404 && data?.code === "no_profile") {
+        // 갓 가입해서 저장된 생일이 없어요: 질문은 잠시 빼 두고 생일부터 물어요(질문 횟수는 쓰지 않았어요)
+        setMsgs(next.slice(0, -1));
+        setProfileAsk(text);
+        return;
+      }
       if (res.ok && data?.needSubject === true) {
         // 다른 사람 얘기: 질문은 입력창에서 잠시 빼 두고 "누구 사주로 볼까?"를 먼저 물어요(질문 횟수는 쓰지 않았어요)
         if (typeof data.left === "number") setLeft(data.left);
@@ -494,6 +506,10 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       else setLeft((l) => (l === null ? null : Math.max(0, l - 1)));
       const all: Bubble[] = [...next, { role: "dori", text: data.answer, at: Date.now(), ...(data.safe === true ? { quiet: true } : {}), follow: Array.isArray(data.followups) ? data.followups.filter((f): f is string => typeof f === "string").slice(0, 3) : undefined, visual: data.visual ?? null, outfit: data.outfit ?? null, ...(cleanMood(data.mood) ? { mood: cleanMood(data.mood) } : typeof data.sticker === "string" && STICKER_IDS.includes(data.sticker) && stickerOk(next, data.newTopic === true) ? { sticker: data.sticker } : {}), ...(data.clarify === true ? { clarify: true } : {}), choices: Array.isArray(data.choices) ? data.choices.filter((c): c is string => typeof c === "string").slice(0, 2) : undefined, memo: data.memo ?? null, links: Array.isArray(data.links) ? (data.links as Array<{ label?: unknown; url?: unknown }>).filter((l): l is { label: string; url: string } => typeof l.label === "string" && typeof l.url === "string" && l.url.startsWith("https://www.google.com/maps/search/")).slice(0, 2) : undefined }];
       setMsgs(all);
+      if (autoQ.current === text) {
+        autoQ.current = null;
+        track("ask_done");
+      }
       setFreshIdx(all.length - 1);
       if (!prefersReducedMotion()) setTyping({ idx: all.length - 1, shown: 1 });
       // 이용자가 직접 한 큰 일을 짧은 메모로 남겨요(다른 방에서도 배경으로 써요). 다른 사람 이야기·위기 대화는 서버가 거르고, 실패해도 대화에는 영향이 없어요.
@@ -516,6 +532,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leftNow]);
+
+  // 추천 질문을 눌러 들어왔으면 한 번만 바로 보내요. 이 방에서 이미 답을 들은 질문이면 횟수를 또 쓰지 않아요.
+  useEffect(() => {
+    if (!ready || !autoAsk || readOnly) return;
+    onAutoAsked?.();
+    if (msgs.some((x, i) => x.role === "user" && x.text === autoAsk && msgs[i + 1]?.role === "dori" && !msgs[i + 1]?.error)) {
+      flash("아까 물어본 질문이야. 위쪽 📜 기록에서 답을 다시 볼 수 있어.");
+      return;
+    }
+    autoQ.current = autoAsk;
+    void send(autoAsk);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, autoAsk]);
 
   function retry() {
     const lastUser = [...msgs].reverse().find((m) => m.role === "user");
@@ -1004,6 +1033,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         </div>
         {input.length > MSG_MAX - 60 && <p className="mr-2 mt-1 text-right text-[10px] text-hanok-muted">{input.length}/{MSG_MAX}</p>}
       </form>
+      )}
+      {profileAsk !== null && (
+        <ProfileSheet
+          onClose={() => {
+            setInput(profileAsk);
+            setProfileAsk(null);
+          }}
+          onSaved={() => {
+            const q = profileAsk;
+            setProfileAsk(null);
+            void send(q);
+          }}
+        />
       )}
       {aboutOpen && (
         <AboutSheet

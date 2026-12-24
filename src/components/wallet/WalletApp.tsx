@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { ListSkeleton, LoadError } from "@/components/ListState";
 import { useCallback, useEffect, useState } from "react";
 import LoginButtons from "@/components/landing/LoginButtons";
@@ -54,7 +55,10 @@ export default function WalletApp() {
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/coins/history", { cache: "no-store" });
-      if (res.status === 401) return setView({ kind: "login" });
+      if (res.status === 401) {
+        track("wallet_guest");
+        return setView({ kind: "login" });
+      }
       const data = (await res.json().catch(() => null)) as { balance?: number; items?: HistoryItem[]; error?: string } | null;
       if (!res.ok || typeof data?.balance !== "number") return setView({ kind: "error", message: data?.error ?? "지갑을 불러오지 못했어." });
       setView({ kind: "ready", balance: data.balance, items: data.items ?? [] });
@@ -96,7 +100,9 @@ export default function WalletApp() {
           <li>조약돌 1개는 500원이고, 500원 뽑기 한 번에 써.</li>
           <li>지갑에서는 남은 조약돌과 쓴 내역을 확인해.</li>
         </ul>
-        <LoginButtons className="flex flex-col gap-2.5" />
+        <div onClickCapture={() => track("wallet_login")}>
+          <LoginButtons className="flex flex-col gap-2.5" />
+        </div>
       </div>
     );
   if (view.kind === "error")

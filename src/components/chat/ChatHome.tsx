@@ -7,7 +7,7 @@ import ChatApp from "@/components/chat/ChatApp";
 import BottomTabs from "@/components/landing/BottomTabs";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import SafeImage from "@/components/landing/SafeImage";
-import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx } from "@/lib/chatContext";
+import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx, takeChatAsk } from "@/lib/chatContext";
 import type { BirthInput } from "@/lib/saju/types";
 import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } from "@/lib/chatRoomsSync";
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
@@ -33,6 +33,8 @@ export default function ChatHome() {
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  /** 추천 질문을 눌러 들어왔으면, 방이 열리자마자 보낼 질문 */
+  const [autoAsk, setAutoAsk] = useState<string | null>(null);
   /** 서버에서 대화방을 받아 왔으면 true (서버 보관이 켜져 있다는 뜻) */
   const [cloud, setCloud] = useState(false);
   const [, setLeft] = useState<number | null>(null);
@@ -102,6 +104,7 @@ export default function ChatHome() {
         if (!needPush) writeSynced(getBrowserStorage(), Date.now());
       }
       const c = readChatCtx();
+      const ask = takeChatAsk();
       if (c) {
         // 결과서·오늘 카드에서 넘어왔어요: 그 풀이의 방을 만들거나 이어서 열어요
         const r = upsertRoom(list, c);
@@ -114,6 +117,7 @@ export default function ChatHome() {
         } catch {
           /* 무시 */
         }
+        setAutoAsk(ask);
         setOpen(r.id);
       }
       ref.current = list;
@@ -168,6 +172,8 @@ export default function ChatHome() {
         initialCtx={room.ctx}
         initialMsgs={room.msgs}
         onChange={(msgs: RoomMsg[]) => commit(withMsgs(ref.current, room.id, msgs))}
+        autoAsk={autoAsk}
+        onAutoAsked={() => setAutoAsk(null)}
         onBack={() => setOpen(null)}
         readOnlyNote={isStaleDaily(room) ? "지난 날의 대화라 읽기만 할 수 있어. 오늘 이야기는 오늘의 한마디 방에서 이어서 물어봐 🌙" : null}
         onToday={() => void startDaily()}
@@ -215,10 +221,12 @@ export default function ChatHome() {
 
       <VaultFollowupBubble variant="chat" />
 
-      <p data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
-        💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b>
+      <details data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
+        <summary className="cursor-pointer py-1">
+          💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b> <span className="underline underline-offset-4">무료 횟수</span>
+        </summary>
         <span className="block text-[11px]">무료: 풀이 방 한 달 5번 · 궁합 방 10번 · 오늘의 한마디 하루 3번</span>
-      </p>
+      </details>
 
       {ready && rooms.length === 0 ? (
         <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-hanok-muted">

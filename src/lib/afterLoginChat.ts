@@ -1,4 +1,5 @@
 import type { ChatCtx } from "@/lib/chatContext";
+import { isDailyQuestion } from "@/lib/chatQuestions";
 
 /**
  * 비회원이 "로그인하고 도리에게 더 물어보기"를 눌러 로그인 창으로 갔을 때, 로그인하고 돌아오면
@@ -12,9 +13,9 @@ export const AFTER_LOGIN_GO_CHAT_KEY = "wanna500:after-login-go-chat:v1";
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void };
 
-export function saveAfterLoginChat(store: Store | null, ctx: ChatCtx, now: number = Date.now()): void {
+export function saveAfterLoginChat(store: Store | null, ctx: ChatCtx, ask?: string, now: number = Date.now()): void {
   try {
-    store?.setItem(AFTER_LOGIN_CHAT_KEY, JSON.stringify({ kind: ctx.kind, summary: ctx.summary.slice(0, 600), at: now }));
+    store?.setItem(AFTER_LOGIN_CHAT_KEY, JSON.stringify({ kind: ctx.kind, summary: ctx.summary.slice(0, 600), ...(ask ? { ask } : {}), at: now }));
   } catch {
     /* 저장이 안 돼도 로그인 뒤에 직접 다시 누르면 돼요 */
   }
@@ -58,16 +59,16 @@ export function takeAfterLoginGoChat(store: Store | null, now: number = Date.now
   }
 }
 
-/** 적어 둔 것을 꺼내면서 지워요. 없거나 20분이 지났거나 깨졌으면 null. */
-export function takeAfterLoginChat(store: Store | null, now: number = Date.now()): ChatCtx | null {
+/** 적어 둔 것을 꺼내면서 지워요. 없거나 20분이 지났거나 깨졌으면 null. ask 는 우리가 놓은 추천 질문일 때만 돌려줘요. */
+export function takeAfterLoginChat(store: Store | null, now: number = Date.now()): { ctx: ChatCtx; ask?: string } | null {
   try {
     const raw = store?.getItem(AFTER_LOGIN_CHAT_KEY);
     removeKey(store, AFTER_LOGIN_CHAT_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { kind?: unknown; summary?: unknown; at?: unknown };
+    const v = JSON.parse(raw) as { kind?: unknown; summary?: unknown; ask?: unknown; at?: unknown };
     if (v.kind !== "daily" || typeof v.summary !== "string" || !v.summary || typeof v.at !== "number") return null;
     if (now - v.at > AFTER_LOGIN_CHAT_TTL_MS || now < v.at) return null;
-    return { kind: "daily", summary: v.summary };
+    return { ctx: { kind: "daily", summary: v.summary }, ...(isDailyQuestion(v.ask) ? { ask: v.ask } : {}) };
   } catch {
     return null;
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { TENGODS_EXPLAINER } from "@/lib/premium/book/tengodsExplainer";
 import { BRIDGES, chapterOpening, elementFocus, sectionLink } from "@/lib/premium/flow";
 import { softToDeep } from "@/lib/premium/deepTone";
@@ -1559,6 +1560,12 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
     }
     top.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
   }, [i]);
+
+  // 미리 보기에서 잠긴 쪽까지 넘겨 봤는지 한 번 남겨요.
+  const reachedLock = previewBlur && (pages[i]?.no ?? 0) >= PREVIEW_OPEN_PAGES;
+  useEffect(() => {
+    if (reachedLock) track("premium_lock");
+  }, [reachedLock]);
 
   const page = pages[i];
   if (!page) return null;
