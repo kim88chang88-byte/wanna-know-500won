@@ -9,6 +9,8 @@ interface Props {
   speed?: number;
   testId?: string;
   className?: string;
+  /** 화면 읽기 프로그램에 알려 줄 줄 이름 */
+  label?: string;
 }
 
 const IDLE_MS = 1800;
@@ -18,11 +20,15 @@ const IDLE_MS = 1800;
  * 직접 만지는 동안에는 멈추고, 손을 떼고 잠시 뒤에 다시 흘러가요. 마우스를 올려 두면 멈춰요.
  * 움직임 줄이기 설정이면 흐르지 않고 직접 밀어서만 볼 수 있어요.
  */
-export default function AutoMarquee({ children, speed = 48, testId, className = "" }: Props) {
+export default function AutoMarquee({ children, speed = 48, testId, className = "", label = "카드 줄" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLDivElement>(null);
   const [copies, setCopies] = useState(4);
   const [still, setStill] = useState(false);
+  // 저절로 흐르는 줄은 누구나 멈출 수 있어야 해요. 흐름을 다시 만들지 않게 ref 로도 들고 있어요.
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   // 한 벌이 화면보다 짧으면 복사본을 더 이어 붙여요.
   useEffect(() => {
@@ -50,6 +56,7 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
     let pos = 0;
     let lastIdle = 0; // 마지막으로 직접 만진 시각
     let hovering = false;
+    let focused = false; // 키보드로 이 줄에 들어와 있으면 멈춰요
     let visible = true; // 화면 밖에서는 흐르지 않아요
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); }, { threshold: 0 }) : null;
     io?.observe(el);
@@ -82,7 +89,7 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const idle = now - lastIdle > IDLE_MS;
-      if (visible && !hovering && !dragging && idle && !document.hidden) {
+      if (visible && !hovering && !focused && !pausedRef.current && !dragging && idle && !document.hidden) {
         pos = wrap(pos + speed * dt); // 내용이 왼쪽으로 흐르려면 스크롤 위치는 늘어나요
         el.scrollLeft = pos;
       }
@@ -141,6 +148,14 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
       }
     };
 
+    const onFocus = () => {
+      focused = el.matches(":focus-visible");
+    };
+    const onBlur = () => {
+      focused = false;
+    };
+    el.addEventListener("focus", onFocus);
+    el.addEventListener("blur", onBlur);
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("wheel", touch, { passive: true });
     el.addEventListener("touchstart", touch, { passive: true });
@@ -153,6 +168,8 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
     return () => {
       cancelAnimationFrame(raf);
       io?.disconnect();
+      el.removeEventListener("focus", onFocus);
+      el.removeEventListener("blur", onBlur);
       window.clearTimeout(initTimer);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("wheel", touch);
@@ -167,7 +184,8 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
   }, [speed, still, copies]);
 
   return (
-    <div ref={box} data-testid={testId} className={`sample-marquee no-scrollbar select-none overflow-x-auto overflow-y-hidden ${className}`}>
+    <>
+    <div ref={box} data-testid={testId} role="group" aria-label={label} tabIndex={0} className={`sample-marquee no-scrollbar select-none overflow-x-auto overflow-y-hidden rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50 ${className}`}>
       <div className="flex w-max">
         {Array.from({ length: copies }, (_, dup) => (
           <div key={dup} ref={dup === 0 ? first : undefined} className="flex shrink-0 items-stretch" aria-hidden={dup > 0 ? true : undefined}>
@@ -176,5 +194,13 @@ export default function AutoMarquee({ children, speed = 48, testId, className = 
         ))}
       </div>
     </div>
+    {!still && (
+      <div className="flex justify-end">
+        <button type="button" data-testid="marquee-pause" onClick={() => setPaused((v) => !v)} className="min-h-9 px-2 text-[12px] font-bold text-hanok-brown underline underline-offset-2">
+          {paused ? "▶ 다시 흘려 보기" : "⏸ 흐름 멈추기"}
+        </button>
+      </div>
+    )}
+    </>
   );
 }

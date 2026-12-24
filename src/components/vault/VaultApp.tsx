@@ -6,6 +6,7 @@ import { getBrowserStorage } from "@/lib/drawCounter";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import BottomTabs from "@/components/landing/BottomTabs";
 import LoginButtons from "@/components/landing/LoginButtons";
+import { ListSkeleton, LoadError } from "@/components/ListState";
 import ManseReport from "@/components/premium/ManseReport";
 import { ResultHero } from "@/components/landing/PhotoCard";
 import { ReadingCard } from "@/components/landing/ReadingCard";
@@ -238,7 +239,7 @@ export default function VaultApp() {
     );
   }
 
-  if (view.kind === "loading") return <p className="text-sm text-hanok-muted">불러오는 중…</p>;
+  if (view.kind === "loading") return <ListSkeleton label="보관함을 불러오는 중" />;
   if (view.kind === "login")
     return (
       <div data-testid="vault-login" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 text-center">
@@ -247,7 +248,16 @@ export default function VaultApp() {
         <LoginButtons className="mx-auto mt-3 flex max-w-xs flex-col gap-2.5" />
       </div>
     );
-  if (view.kind === "error") return <p role="alert" className="rounded-2xl bg-hanok-sand border border-hanok-line p-4 text-sm text-hanok-brown">{view.message}</p>;
+  if (view.kind === "error")
+    return (
+      <LoadError
+        message={view.message}
+        onRetry={() => {
+          setView({ kind: "loading" });
+          void load();
+        }}
+      />
+    );
 
   if (view.items.length === 0)
     return (
