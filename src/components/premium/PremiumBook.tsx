@@ -1709,8 +1709,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           {pages.map((p, k) => {
             const t = titleParts(p.title);
             const closed = previewBlur && p.no >= PREVIEW_OPEN_PAGES;
+            const boundary = closed && !(k > 0 && pages[k - 1].no >= PREVIEW_OPEN_PAGES);
             return (
               <li key={p.key}>
+                {boundary && (
+                  <div data-testid="book-toc-locked-from" className={`my-1.5 border-y ${HAIR} py-3 text-center`}>
+                    <p className="text-[13px] text-[#e8dfca]/75">여기까지 미리보기 · 아래는 전체 사주서에서 열려</p>
+                    {unlock}
+                  </div>
+                )}
                 <button
                   type="button"
                   data-testid={`book-toc-${p.no}`}
@@ -1748,7 +1755,18 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         ))}
       </nav>
 
-      {lockedTotal > 0 && (
+      {lockedTotal > 0 && previewBlur && i > 0 && (
+        <div data-testid="unlock-bar" className={`mt-3 rounded-2xl border ${HAIR} bg-[#e6c887]/[0.07] px-4 py-3 text-center`}>
+          <p className="text-[14px] text-[#f3e7c9] [word-break:keep-all]">
+            <span aria-hidden="true">🔒 </span>
+            {blurred ? "이 챕터는 잠겨 있어. 전체 사주서에서 열려." : `미리보기는 ${PREVIEW_OPEN_PAGES - 1}챕터까지야.`}
+          </p>
+          {unlock}
+          {TRIAL_PERIOD && <p data-testid="unlock-trial-note" className="mt-2 text-[12px] leading-relaxed text-[#e8dfca]/65 [word-break:keep-all]">{TRIAL_NOTICE}</p>}
+        </div>
+      )}
+
+      {lockedTotal > 0 && !(previewBlur && i > 0) && (
         <div data-testid="unlock-bar" className={`mt-3 rounded-2xl border ${HAIR} bg-[#e6c887]/[0.07] px-4 py-3`}>
           <p className="text-[14.5px] leading-relaxed text-[#f3e7c9]">
             <span aria-hidden="true">🔒 </span>
