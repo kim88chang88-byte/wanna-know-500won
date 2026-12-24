@@ -3,6 +3,8 @@ import CloseLink from "./CloseLink";
 import PremiumReportApp from "@/components/premium/PremiumReportApp";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
+import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { PREMIUM_TOC } from "@/lib/premium/toc";
 
 export const metadata = {
   title: `프리미엄 종합 사주 미리보기 · ${SERVICE_NAME}`,
@@ -32,6 +34,18 @@ export default function PremiumPage() {
           <p className="mt-3 text-sm leading-relaxed text-[#e8dfca]/80">생년월일시를 입력하면 20챕터(약 100쪽 분량) 사주서 중 앞 4챕터(사주 원국, 나의 성향 등)을 미리 볼 수 있어. 5챕터부터는 가려져 있어.</p>
           <p data-testid="premium-price" className="mt-2 text-sm font-bold text-[#e6c887]">전체 한 권은 조약돌 19개 ({PREMIUM_PRICE_LABEL})이야. 미리보기는 무료야.</p>
         </div>
+        <details data-testid="premium-toc" className="rounded-2xl border border-[#e6c887]/30 bg-white/[0.04] px-4 py-3">
+          <summary className="cursor-pointer text-center text-sm font-bold text-[#f0d9a0]">20챕터 목차 보기</summary>
+          <ol className="mt-3 space-y-1.5">
+            {PREMIUM_TOC.map((title, i) => (
+              <li key={title} className="flex items-start justify-between gap-2 text-[13px] leading-snug text-[#e8dfca]/85">
+                <span>{title}</span>
+                {/* 미리보기에서 열리는 쪽은 서버·화면과 같은 기준(PREVIEW_OPEN_PAGES)을 써요 */}
+                <span className={`shrink-0 text-[11px] font-bold ${i + 1 < PREVIEW_OPEN_PAGES ? "text-emerald-300" : "text-[#e8dfca]/50"}`}>{i + 1 < PREVIEW_OPEN_PAGES ? "무료" : "🔒"}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
         <PremiumReportApp />
         <p className="text-xs text-[#e8dfca]/50 text-center">참고용 풀이이며, 중요한 결정은 스스로 판단해 줘.</p>
       </main>

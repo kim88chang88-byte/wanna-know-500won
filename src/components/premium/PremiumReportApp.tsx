@@ -5,6 +5,7 @@ import type { PremiumErrorBody, PremiumReportView } from "@/lib/premium/types";
 import type { BirthInput } from "@/lib/saju/types";
 import BirthTimeSelect from "@/components/BirthTimeSelect";
 import { dateTextToFields, EMPTY_FORM, formatDateInput, validateStep } from "@/lib/intake";
+import { track } from "@/lib/track";
 import ManseReport from "./ManseReport";
 import AiNotice from "./AiNotice";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
@@ -168,6 +169,7 @@ export default function PremiumReportApp() {
         return;
       }
       setReport(json.report);
+      track("premium_preview");
       setAiNotice((json as { aiNotice?: boolean }).aiNotice === true);
       setAiGated((json as { aiGated?: boolean }).aiGated === true);
       // 나머지 장은 이어서 받아 와서 끼워 넣어요.
@@ -219,7 +221,7 @@ export default function PremiumReportApp() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="scroll-mt-4 space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
+    <form ref={formRef} onSubmit={onSubmit} onFocusCapture={() => track("premium_start")} onPointerDownCapture={() => track("premium_start")} noValidate className="scroll-mt-4 space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
       {remembered && <p data-testid="remembered-note" className="rounded-2xl bg-[#e6c887]/10 border border-[#e6c887]/30 px-4 py-2.5 text-xs text-[#e8dfca]">기억해 둔 내 정보를 불러왔어. 바꾸고 싶으면 아래에서 고쳐 줘.</p>}
       <div data-field="date">
         <label htmlFor="birth-date" className="block text-sm font-bold text-[#e6c887] mb-1.5">

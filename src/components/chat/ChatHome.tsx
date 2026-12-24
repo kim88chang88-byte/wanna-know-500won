@@ -215,10 +215,12 @@ export default function ChatHome() {
 
       <VaultFollowupBubble variant="chat" />
 
-      <p data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
-        💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b>
+      <details data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
+        <summary className="cursor-pointer py-1">
+          💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b> <span className="underline underline-offset-4">무료 횟수</span>
+        </summary>
         <span className="block text-[11px]">무료: 풀이 방 한 달 5번 · 궁합 방 10번 · 오늘의 한마디 하루 3번</span>
-      </p>
+      </details>
 
       {ready && rooms.length === 0 ? (
         <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-hanok-muted">

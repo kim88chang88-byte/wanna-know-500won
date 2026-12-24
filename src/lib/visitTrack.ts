@@ -1,11 +1,13 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
 export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> = [
   { key: "visit", label: "방문" },
+  { key: "topic_free", label: "주제글→무료 한마디" },
+  { key: "topic_cta", label: "주제글→운세 보기" },
   { key: "bday_read", label: "한마디 열람" },
   { key: "teaser_draw", label: "한마디→무료 뽑기" },
   { key: "draw_start", label: "뽑기 시작" },
@@ -14,6 +16,11 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "result_premium", label: "결과→프리미엄" },
   { key: "kakao_add", label: "카카오 채널 누름" },
   { key: "home_vault", label: "홈→지난 풀이" },
+  { key: "premium_start", label: "프리미엄 입력 시작" },
+  { key: "premium_preview", label: "프리미엄 미리보기" },
+  { key: "premium_lock", label: "프리미엄 잠긴 장 도달" },
+  { key: "wallet_guest", label: "지갑(비로그인) 열람" },
+  { key: "wallet_login", label: "지갑에서 로그인 클릭" },
   { key: "login_click", label: "로그인 클릭" },
   { key: "chat_login_click", label: "상담 로그인 클릭" },
   { key: "login_done", label: "로그인 완료" },
