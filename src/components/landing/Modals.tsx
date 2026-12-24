@@ -104,6 +104,18 @@ interface LoginModalProps {
   onProfileChange?: (p: SavedProfile) => void;
 }
 
+/** "내 정보" 창의 한 줄짜리 항목 모양 */
+const ROW_BOX = "rounded-2xl bg-hanok-sand border border-hanok-line/70 px-3 py-2.5 text-left";
+const ROW_ACTION = "min-h-9 shrink-0 text-[12px] font-bold text-hanok-brown";
+
+function RowIcon({ children }: { children: string }) {
+  return (
+    <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg">
+      {children}
+    </span>
+  );
+}
+
 /** 기억해 둔 다른 사람 목록과 지우기 (로그인 창 안에서). 하나도 없거나 기능이 꺼져 있으면 아무것도 안 보여요. */
 function SavedPeopleBox() {
   const [people, setPeople] = useState<SavedPerson[]>([]);
@@ -112,6 +124,7 @@ function SavedPeopleBox() {
   const [enabled, setEnabled] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -132,10 +145,26 @@ function SavedPeopleBox() {
   // 기능이 꺼져 있거나(표가 아직 없음) 불러오지 못했으면 아무것도 안 보여요.
   if (!enabled) return null;
   return (
-    <div data-testid="saved-people-box" className="rounded-2xl bg-hanok-sand border border-hanok-line/70 p-3">
-      <p className="text-[11px] font-bold text-hanok-brown text-center">도리가 기억하고 있는 다른 사람</p>
-      {people.length === 0 && !adding && <p className="mt-1 text-center text-[11px] text-hanok-muted">아직 없어. 가족·친구·연인을 추가해 두면 눌러서 바로 풀이할 수 있어.</p>}
-      <ul className="mt-1.5 space-y-1">
+    <div data-testid="saved-people-box" className={ROW_BOX}>
+      <div className="flex items-center gap-2.5">
+        <RowIcon>👨‍👩‍👧</RowIcon>
+        <span className="min-w-0 flex-1">
+          <b className="block text-[13px] text-hanok-ink">기억한 다른 사람</b>
+          <span className="block truncate text-[11.5px] text-hanok-muted">{people.length === 0 ? "아직 없어" : `${people.length}명 · ${people.map((p) => p.label).join(", ")}`}</span>
+        </span>
+        {people.length === 0 ? (
+          !adding && (
+            <button type="button" data-testid="add-person" onClick={() => setAdding(true)} className={ROW_ACTION}>
+              + 추가
+            </button>
+          )
+        ) : (
+          <button type="button" data-testid="toggle-people" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={ROW_ACTION}>
+            {open ? "접기 ▴" : "보기 ▾"}
+          </button>
+        )}
+      </div>
+      {open && people.length > 0 && <ul className="mt-2 space-y-1.5">
         {people.map((p) => (
           <li key={p.id} className="text-xs text-hanok-text">
            {editingId === p.id ? (
@@ -149,8 +178,9 @@ function SavedPeopleBox() {
             />
            ) : (
            <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate">
-              <b>{p.label}</b> · {profileSummary(p.birth)}
+            <span className="min-w-0">
+              <b className="block truncate">{p.label}</b>
+              <span className="block text-[11px] text-hanok-muted">{profileSummary(p.birth)}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2.5">
             <button
@@ -189,7 +219,7 @@ function SavedPeopleBox() {
            )}
           </li>
         ))}
-      </ul>
+      </ul>}
       {failed && (
         <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1 text-center">
           지우지 못했어. 잠시 뒤에 다시 시도해 줘.
@@ -201,9 +231,10 @@ function SavedPeopleBox() {
           onAdded={(p) => {
             setPeople((list) => (list.some((x) => x.id === p.id) ? list : [p, ...list]));
             setAdding(false);
+            setOpen(true);
           }}
         />
-      ) : people.length < MAX_PEOPLE ? (
+      ) : !open || people.length === 0 ? null : people.length < MAX_PEOPLE ? (
         <button
           type="button"
           data-testid="add-person"
@@ -294,27 +325,49 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
   return (
     <ModalShell labelId="login-title" panelClass="max-w-sm p-6 sm:p-7 border border-hanok-line max-h-[90dvh] overflow-y-auto overscroll-contain" onClose={onClose}>
       <CloseButton onClose={onClose} />
-      <div className="text-center mb-5">
-        <div className="w-16 h-16 flex items-center justify-center mx-auto mb-2">
-          <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="w-full h-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
+      {user ? (
+        <div className="mb-3 flex items-center gap-2.5 pr-9">
+          <div className="h-11 w-11 shrink-0">
+            <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="h-full w-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
+          </div>
+          <div className="min-w-0">
+            <h4 id="login-title" className="font-cute font-normal text-lg leading-tight text-hanok-ink">
+              내 정보
+            </h4>
+            <p className="truncate text-xs text-hanok-muted">{user.nickname ? `${user.nickname}님, ` : ""}로그인되어 있어.</p>
+          </div>
         </div>
-        <h4 id="login-title" className="font-cute font-normal text-lg text-hanok-ink">
-          {user ? "내 정보" : "도유사주 로그인"}
-        </h4>
-        <p className="text-xs text-hanok-muted mt-1 whitespace-pre-line">
-          {user
-            ? `${user.nickname ? `${user.nickname}님, ` : ""}어서 와! 로그인되어 있어.`
-            : `${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n${reason?.includes("결과를 저장") ? "" : "결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어.\n"}도리가 생년월일시도 기억해서 다시 입력할 필요가 없어!`}
-        </p>
-      </div>
+      ) : (
+        <div className="text-center mb-5">
+          <div className="w-16 h-16 flex items-center justify-center mx-auto mb-2">
+            <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="w-full h-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
+          </div>
+          <h4 id="login-title" className="font-cute font-normal text-lg text-hanok-ink">
+            도유사주 로그인
+          </h4>
+          <p className="text-xs text-hanok-muted mt-1 whitespace-pre-line">
+            {`${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n${reason?.includes("결과를 저장") ? "" : "결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어.\n"}도리가 생년월일시도 기억해서 다시 입력할 필요가 없어!`}
+          </p>
+        </div>
+      )}
 
       {user ? (
-        <div className="flex flex-col gap-2.5 mb-4">
+        <div className="flex flex-col gap-2 mb-1">
           {profile && onDeleteProfile && (
-            <div data-testid="saved-profile-box" className="rounded-2xl bg-hanok-sand border border-hanok-line/70 p-3 text-center">
-              <p className="text-[11px] font-bold text-hanok-brown">도리가 기억하고 있는 정보</p>
-              <p className="text-xs text-hanok-text mt-1">{profileSummary(profile)}</p>
-              {editingProfile && onProfileChange ? (
+            <div data-testid="saved-profile-box" className={ROW_BOX}>
+              <div className="flex items-center gap-2.5">
+                <RowIcon>🧑</RowIcon>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-[13px] text-hanok-ink">내 사주 정보</b>
+                  <span className="block text-[11.5px] text-hanok-muted">{profileSummary(profile)}</span>
+                </span>
+                {onProfileChange && !editingProfile && (
+                  <button type="button" data-testid="edit-my-profile" onClick={() => setEditingProfile(true)} className={ROW_ACTION}>
+                    수정 ›
+                  </button>
+                )}
+              </div>
+              {editingProfile && onProfileChange && (
                 <AddPersonForm
                   edit={{ id: "me", label: "", birth: profile }}
                   onCancel={() => setEditingProfile(false)}
@@ -323,63 +376,61 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
                     setEditingProfile(false);
                   }}
                 />
-              ) : (
-                onProfileChange && (
-                  <button type="button" data-testid="edit-my-profile" onClick={() => setEditingProfile(true)} className="mt-1.5 mr-3 text-[11px] font-bold text-hanok-brown underline underline-offset-2">
-                    수정하기
-                  </button>
-                )
               )}
-              {profileError && (
-                <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1">
-                  지우지 못했어. 잠시 뒤에 다시 시도해 줘.
-                </p>
+              {/* 지우기는 수정 화면 안에 둬요. (수정할 수 없는 화면에서는 바로 보여요) */}
+              {(editingProfile || !onProfileChange) && (
+                <>
+                {profileError && (
+                  <p role="alert" className="text-[11px] font-bold text-hanok-brown mt-1">
+                    지우지 못했어. 잠시 뒤에 다시 시도해 줘.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  data-testid="delete-profile"
+                  disabled={profileBusy}
+                  onClick={async () => {
+                    setProfileBusy(true);
+                    setProfileError(false);
+                    const done = await onDeleteProfile();
+                    setProfileBusy(false);
+                    if (!done) setProfileError(true);
+                  }}
+                  className="mt-1.5 block w-full text-center text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text disabled:opacity-50"
+                >
+                  {profileBusy ? "지우는 중…" : "기억한 정보 지우기"}
+                </button>
+                </>
               )}
-              <button
-                type="button"
-                data-testid="delete-profile"
-                disabled={profileBusy}
-                onClick={async () => {
-                  setProfileBusy(true);
-                  setProfileError(false);
-                  const done = await onDeleteProfile();
-                  setProfileBusy(false);
-                  if (!done) setProfileError(true);
-                }}
-                className="mt-1.5 text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text disabled:opacity-50"
-              >
-                {profileBusy ? "지우는 중…" : "기억한 정보 지우기"}
-              </button>
             </div>
           )}
           <SavedPeopleBox />
-          <a
-            href="/vault"
-            data-testid="open-vault"
-            className="w-full py-2.5 px-4 rounded-full bg-hanok-sand border border-hanok-line/70 text-hanok-brown font-bold text-xs text-center hover:bg-hanok-line/50"
-          >
-            📚 내 보관함 (봤던 풀이 다시 보기)
+          <a href="/vault" data-testid="open-vault" className={`${ROW_BOX} flex items-center gap-2.5 hover:bg-hanok-line/50`}>
+            <RowIcon>📚</RowIcon>
+            <span className="min-w-0 flex-1">
+              <b className="block text-[13px] text-hanok-ink">내 보관함</b>
+              <span className="block text-[11.5px] text-hanok-muted">봤던 풀이 다시 보기</span>
+            </span>
+            <span aria-hidden="true" className={ROW_ACTION + " flex items-center"}>›</span>
           </a>
           <ReferralBox />
-          <button
-            onClick={async () => {
-              await onLogout?.();
-              onClose();
-            }}
-            type="button"
-            className="w-full py-2.5 px-4 rounded-full bg-hanok-sand text-hanok-text font-bold text-xs hover:bg-gray-200"
-          >
-            로그아웃
-          </button>
-          {onWithdraw && !confirmWithdraw && (
+          <div className="flex justify-center gap-6 pt-1">
             <button
-              onClick={() => setConfirmWithdraw(true)}
+              onClick={async () => {
+                await onLogout?.();
+                onClose();
+              }}
               type="button"
-              className="text-[11px] text-hanok-muted underline underline-offset-2 hover:text-hanok-text"
+              className="min-h-9 text-xs text-hanok-muted underline underline-offset-2 hover:text-hanok-text"
             >
-              회원 탈퇴
+              로그아웃
             </button>
-          )}
+            {onWithdraw && !confirmWithdraw && (
+              <button onClick={() => setConfirmWithdraw(true)} type="button" className="min-h-9 text-xs text-hanok-muted underline underline-offset-2 hover:text-hanok-text">
+                회원 탈퇴
+              </button>
+            )}
+          </div>
           {onWithdraw && confirmWithdraw && (
             <div role="group" aria-label="회원 탈퇴 확인" className="rounded-2xl bg-hanok-sand border border-hanok-line p-3 text-center">
               <p className="text-xs font-bold text-hanok-ink">정말 탈퇴할까?</p>
