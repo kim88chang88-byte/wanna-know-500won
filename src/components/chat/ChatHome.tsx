@@ -7,7 +7,12 @@ import ChatApp from "@/components/chat/ChatApp";
 import BottomTabs from "@/components/landing/BottomTabs";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import SafeImage from "@/components/landing/SafeImage";
-import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx, takeChatAsk } from "@/lib/chatContext";
+import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx, takeChatAsk, takeChatHello } from "@/lib/chatContext";
+import ConcernPicker from "@/components/chat/ConcernPicker";
+import { useChatEnabled } from "@/components/chat/ChatEntry";
+import { followupHello } from "@/lib/chatFollowup";
+import { concernSummary, type ConcernRoomKey } from "@/lib/concernRooms";
+import { track } from "@/lib/track";
 import type { BirthInput } from "@/lib/saju/types";
 import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } from "@/lib/chatRoomsSync";
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
@@ -41,6 +46,7 @@ export default function ChatHome() {
   const [roomLeft, setRoomLeft] = useState<Record<string, number>>({});
   const [delId, setDelId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const chatOn = useChatEnabled();
   const ref = useRef<ChatRoom[]>([]);
 
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -105,10 +111,14 @@ export default function ChatHome() {
       }
       const c = readChatCtx();
       const ask = takeChatAsk();
+      const hello = takeChatHello();
       if (c) {
         // 결과서·오늘 카드에서 넘어왔어요: 그 풀이의 방을 만들거나 이어서 열어요
         const r = upsertRoom(list, c);
         list = r.rooms;
+        // 홈의 안부 카드로 왔으면 상담가가 먼저 안부를 물어요
+        const opened = hello ? list.find((x) => x.id === r.id) : undefined;
+        if (opened) list = withMsgs(list, r.id, [...opened.msgs, followupHello(opened)]);
         saveRooms(getBrowserStorage(), list);
         needPush = needPush || server !== null;
         try {
@@ -183,18 +193,34 @@ export default function ChatHome() {
     );
   }
 
-  async function startDaily() {
-    if (starting) return;
-    setStarting(true);
-    // 저장된 내 정보를 받아 와서, 첫 화면에서 사주 기둥을 보여 줄 수 있게 해요. (못 받아도 그냥 시작해요)
-    let birth: BirthInput | null = null;
+  /** 저장된 내 정보: 첫 화면에서 사주 기둥을 보여 주는 데 써요. (못 받아도 그냥 시작해요) */
+  async function myBirth(): Promise<BirthInput | null> {
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       const d = res.ok ? ((await res.json()) as { profile?: BirthInput | null }) : null;
-      birth = d?.profile ?? null;
+      return d?.profile ?? null;
     } catch {
-      birth = null;
+      return null;
     }
+  }
+
+  /** 고민과 질문을 골랐어요: 그 고민의 방을 열고 질문을 바로 보내요 */
+  async function startConcern(key: ConcernRoomKey, question: string) {
+    if (starting) return;
+    setStarting(true);
+    track("concern_ask");
+    const birth = await myBirth();
+    const r = upsertRoom(ref.current, { kind: "reading", concern: key, summary: concernSummary(key), ...(birth ? { birth } : {}) });
+    commit(r.rooms);
+    setAutoAsk(question);
+    setOpen(r.id);
+    setStarting(false);
+  }
+
+  async function startDaily() {
+    if (starting) return;
+    setStarting(true);
+    const birth = await myBirth();
     const r = upsertRoom(ref.current, { kind: "daily", summary: "", ...(birth ? { birth } : {}) });
     commit(r.rooms);
     setOpen(r.id);
@@ -221,14 +247,20 @@ export default function ChatHome() {
 
       <VaultFollowupBubble variant="chat" />
 
+      {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} />}
+
       <details data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
         <summary className="cursor-pointer py-1">
           💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b> <span className="underline underline-offset-4">무료 횟수</span>
         </summary>
-        <span className="block text-[11px]">무료: 풀이 방 한 달 5번 · 궁합 방 10번 · 오늘의 한마디 하루 3번</span>
+        <span className="block text-[11px]">무료: 풀이 방 한 달 5번 · 궁합 방 10번 · 오늘의 한마디와 고민 상담은 합쳐서 하루 3번</span>
       </details>
 
-      {ready && rooms.length === 0 ? (
+      {ready && rooms.length === 0 && chatOn ? (
+        <button type="button" onClick={() => void startDaily()} className="mx-auto mt-2 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
+          오늘의 한마디로 가볍게 시작하기
+        </button>
+      ) : ready && rooms.length === 0 ? (
         <div className="m-auto flex flex-col items-center gap-3 px-6 py-16 text-center text-sm text-hanok-muted">
           <SafeImage src="/images/dori/think.webp" alt="" className="h-[150px] w-auto object-contain drop-shadow-[0_8px_8px_rgba(58,36,18,0.15)]" fallback="🦦" fallbackClass="text-6xl" />
           <b className="text-hanok-ink">아직 나눈 대화가 없어</b>

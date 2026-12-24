@@ -3,6 +3,7 @@
 import Icon from "@/components/Icon";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
+import HomeChatFollowup from "./HomeChatFollowup";
 import BottomTabs from "./BottomTabs";
 import CoinRitual from "./CoinRitual";
 import { splitPearls } from "@/lib/currency";
@@ -537,6 +538,7 @@ export default function Landing() {
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
         {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} onDraw={drawNewYear} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}
+        {user && <HomeChatFollowup />}
         {user && profile && <DailyLineCard birth={profile} onOpened={() => {
           recordVisit(getBrowserStorage(), dayKey(new Date()));
           stamps.refresh();
