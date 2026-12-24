@@ -1,0 +1,46 @@
+# 뮤즈 AI(또는 사용자)가 이슈/PR 댓글에서 @claude 를 부르면 Claude Code Action 이 반응합니다.
+# 안전 범위: 허용된 계정만 / PR 까지만(병합·배포·결제·DB 변경 금지) / 동시 실행 1개.
+name: Claude
+
+on:
+  issues:
+    types: [opened, assigned]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    # 사용자 본인 계정, 또는 저장소 변수 MUSE_BOT_LOGIN 에 적은 뮤즈 앱(봇)만 통과
+    if: >
+      (
+        contains(github.event.comment.body, '@claude') ||
+        contains(github.event.issue.body, '@claude')
+      ) && (
+        github.actor == 'kim88chang88-byte' ||
+        (vars.MUSE_BOT_LOGIN != '' && github.actor == vars.MUSE_BOT_LOGIN)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # 뮤즈 앱 글도 허용 (봇 이름은 [bot] 뺀 값, 예: meta-muse-ai)
+          allowed_bots: ${{ vars.MUSE_BOT_NAME }}
+          claude_args: |
+            --max-turns 30
+            --append-system-prompt "규칙: 작업은 새 브랜치와 PR 까지만 한다. main 병합, 배포, 결제 설정 변경, DB(Supabase) 마이그레이션 실행, 시크릿 변경은 절대 하지 않는다. 한국어로 짧게 답한다."
