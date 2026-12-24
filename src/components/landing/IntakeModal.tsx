@@ -1001,7 +1001,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {!target.premium && (
                 <NextSteps
                   fortune={target.fortune}
-                  chat={storyMode && askInput ? <ChatEntry warm trackAs="result_chat" label="도유 상담실에서 더 물어보기" ctx={{ kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) }} /> : null}
+                  chat={storyMode && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) } : null}
                 />
               )}
               <KakaoChannelCard />

@@ -115,6 +115,43 @@ function computeCompat(meResult: BookSource, meHourUnknown: boolean, partner: Bi
   return { compat, book: lock ? lockCompatBook(book, meResult.currentYear) : book };
 }
 
+/** 보정한 입력을 ssaju 로 계산해요. 시간을 모르면 ssaju 기본값(정오)로 계산하고, 화면에서는 시주를 비워요. */
+function computeChart(input: BirthInput, now: Date) {
+  const hourUnknown = input.hour === null || input.hour === undefined;
+  return calculateSaju({
+    year: input.year,
+    month: input.month,
+    day: input.day,
+    hour: hourUnknown ? undefined : (input.hour as number),
+    minute: hourUnknown ? undefined : (input.minute ?? 0),
+    gender: input.gender === "female" ? "여" : "남",
+    calendar: input.calendar,
+    leap: input.calendar === "lunar" && input.isLeapMonth === true,
+    now,
+  });
+}
+
+function pillarViews(r: ReturnType<typeof computeChart>, hourUnknown: boolean): PillarView[] {
+  return PILLARS.map(({ key, label }) => {
+    if (key === "hour" && hourUnknown) return { key, label, full: null, reading: null, tenGodStem: null, tenGodBranch: null };
+    const d = r.pillarDetails[key];
+    return {
+      key,
+      label,
+      full: r.pillars[key],
+      reading: `${d.stemKo}${d.branchKo}`,
+      tenGodStem: key === "day" ? "일간" : r.tenGods[key].stem,
+      tenGodBranch: r.tenGods[key].branch,
+    };
+  });
+}
+
+/** 네 기둥만 계산해요 (보관함의 풀이가 누구 것인지 견줄 때) */
+export function pillarsOf(rawInput: BirthInput, now: Date = new Date()): PillarView[] {
+  const input = resolveBirth(rawInput).input;
+  return pillarViews(computeChart(input, now), input.hour === null || input.hour === undefined);
+}
+
 /**
  * 생년월일시로 사주 리포트를 만들어요.
  * - level "basic": 원국·오행·신강신약 (일반 자판기)
@@ -127,31 +164,8 @@ export function buildPremiumReport(rawInput: BirthInput, now: Date = new Date(),
   // 출생지를 골랐으면 경도만큼 시계 시각을 보정한 입력으로 계산해요. (상대방은 보정하지 않아요)
   const input: BirthInput = resolveBirth(rawInput).input;
   const hourUnknown = input.hour === null || input.hour === undefined;
-  const r = calculateSaju({
-    year: input.year,
-    month: input.month,
-    day: input.day,
-    // 시간을 모르면 ssaju 기본값(정오)로 계산하고, 화면에서는 시주를 비워요.
-    hour: hourUnknown ? undefined : (input.hour as number),
-    minute: hourUnknown ? undefined : (input.minute ?? 0),
-    gender: input.gender === "female" ? "여" : "남",
-    calendar: input.calendar,
-    leap: input.calendar === "lunar" && input.isLeapMonth === true,
-    now,
-  });
-
-  const pillars: PillarView[] = PILLARS.map(({ key, label }) => {
-    if (key === "hour" && hourUnknown) return { key, label, full: null, reading: null, tenGodStem: null, tenGodBranch: null };
-    const d = r.pillarDetails[key];
-    return {
-      key,
-      label,
-      full: r.pillars[key],
-      reading: `${d.stemKo}${d.branchKo}`,
-      tenGodStem: key === "day" ? "일간" : r.tenGods[key].stem,
-      tenGodBranch: r.tenGods[key].branch,
-    };
-  });
+  const r = computeChart(input, now);
+  const pillars = pillarViews(r, hourUnknown);
 
   // 시간을 모르면 화면에 보이는 세 기둥(여섯 글자)만 세어서 보여줘요.
   const counts: Record<string, number> = {};

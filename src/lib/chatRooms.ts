@@ -245,6 +245,14 @@ export function upsertRoom(rooms: ChatRoom[], ctx: ChatCtx, now: Date = new Date
   return { rooms: limitRooms([room, ...rooms.filter((r) => r.id !== id)], now), id };
 }
 
+const birthSig = (b: ChatCtx["birth"]) => (b ? [b.year, b.month, b.day, b.hour ?? "x", b.hour == null ? 0 : (b.minute ?? 0), b.calendar, b.isLeapMonth === true, b.gender].join("-") : "");
+
+/** 보관함에서 이어 갈 때: 같은 사람·같은 주제의 풀이 방이 이미 있으면 그 방의 맥락을 돌려줘서 새 방을 또 만들지 않아요. */
+export function reuseRoomCtx(rooms: ChatRoom[], ctx: ChatCtx): ChatCtx {
+  const old = rooms.find((r) => r.ctx.kind === ctx.kind && birthSig(r.ctx.birth) === birthSig(ctx.birth) && topicLine(r.ctx.summary) === topicLine(ctx.summary) && r.ctx.topic === ctx.topic && Boolean(r.ctx.premium) === Boolean(ctx.premium));
+  return old ? { ...old.ctx, summary: ctx.summary } : ctx;
+}
+
 /** 대화가 바뀌었을 때만 갱신 시각을 올려요 */
 export function withMsgs(rooms: ChatRoom[], id: string, msgs: RoomMsg[], now: Date = new Date()): ChatRoom[] {
   return rooms.map((r) => {

@@ -652,3 +652,16 @@ body {
 .icon-glyph::before {
   content: attr(data-icon);
 }
+
+/* ── 도유상담실로 안내하는 강조: 추천 질문 위를 지나가는 빛, 별 반짝임, 하단 메뉴에서 고개를 내미는 도리 ── */
+.chat-shine { position: relative; overflow: hidden; }
+.chat-shine::after { content: ""; position: absolute; top: 0; bottom: 0; width: 45%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); animation: chatShine 3.2s linear infinite; pointer-events: none; }
+@keyframes chatShine { 0% { left: -60%; } 40%,100% { left: 130%; } }
+.chat-twinkle { position: absolute; z-index: 1; font-style: normal; color: #ffe08a; text-shadow: 0 0 8px #ffc65a, 0 0 2px #b3701a; pointer-events: none; animation: chatTwinkle 1.6s ease-in-out infinite; }
+@keyframes chatTwinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.15); } }
+.chat-peek { animation: chatPeek 1.6s ease-in-out infinite; }
+@keyframes chatPeek { 0%,60%,100% { transform: translateY(0); } 20% { transform: translateY(-6px); } 40% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-shine::after { animation: none; display: none; }
+  .chat-twinkle, .chat-peek { animation: none; }
+}

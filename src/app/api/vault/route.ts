@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
-import { createDb, loadDbConfig } from "@/lib/db/supabase";
+import { createDb, loadDbConfig, type Db } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
+import { vaultOwner } from "@/lib/vaultChat";
 import { MAX_VAULT_BYTES, MAX_VAULT_ITEMS, parseVaultBody } from "@/lib/vault";
 
 export const runtime = "nodejs";
@@ -11,6 +12,20 @@ function who(request: Request) {
   return verifySessionToken(readCookie(request.headers.get("cookie"), SESSION_COOKIE), process.env.AUTH_SECRET);
 }
 
+/** 보관함 첫 화면의 "최근에 본 풀이" 수 */
+const RECENT = 3;
+
+/** 최근 풀이 가운데 상담실로 이어 갈 수 있는 것. 못 알아내도 보관함은 그대로 보여 줘요. */
+async function chatReady(db: Db, user: string): Promise<Set<string>> {
+  try {
+    const [rows, profile, people] = await Promise.all([db.recentVaultPillars(user, RECENT), db.getProfile(user), db.listPeople(user)]);
+    return new Set(rows.filter((r) => (r.compat === null || r.compat === undefined) && vaultOwner(r.pillars, profile, people)).map((r) => r.id));
+  } catch (err) {
+    console.error("vault chatReady failed:", err instanceof Error ? err.message : "unknown");
+    return new Set();
+  }
+}
+
 /** 내 보관함 목록 (로그인한 본인만) */
 export async function GET(request: Request) {
   const session = who(request);
@@ -18,8 +33,9 @@ export async function GET(request: Request) {
   const config = loadDbConfig(process.env);
   if (!config) return NextResponse.json({ error: "보관함을 아직 쓸 수 없어." }, { status: 503, headers: NO_STORE });
   try {
-    const items = await createDb(config).listVault(session.sub);
-    return NextResponse.json({ items }, { headers: NO_STORE });
+    const db = createDb(config);
+    const [items, chat] = await Promise.all([db.listVault(session.sub), chatReady(db, session.sub)]);
+    return NextResponse.json({ items: items.map((it) => (chat.has(it.id) ? { ...it, chat: true } : it)) }, { headers: NO_STORE });
   } catch (err) {
     console.error("listVault failed:", err instanceof Error ? err.message : "unknown");
     return NextResponse.json({ error: "보관함을 불러오지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });

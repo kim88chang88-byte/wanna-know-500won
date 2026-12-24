@@ -22,11 +22,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** 내 정보 창에서 다른 사람(가족·친구·연인)을 직접 추가해 두는 작은 입력 폼이에요. */
 /** allowSessionOnly: 저장하지 않고 이번 대화에서만 쓰는 선택지를 보여 줘요(상담실에서 다른 사람을 고를 때). 이때 저장 안 한 사람은 id 가 "temp" 예요. */
-export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; edit?: { id: string; label: string; birth: SavedProfile } | null }) {
+export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; edit?: { id: string; label: string; /** null 이면 내 정보를 처음 적는 거예요 */ birth: SavedProfile | null } | null }) {
   // edit: 이미 기억해 둔 정보를 고칠 때 (id "me" 는 내 정보, 그 밖엔 기억해 둔 사람)
-  const [f, setF] = useState<BirthFields>(() => (edit ? { ...EMPTY_BIRTH, ...profileToForm(edit.birth) } : EMPTY_BIRTH));
+  const [f, setF] = useState<BirthFields>(() => (edit?.birth ? { ...EMPTY_BIRTH, ...profileToForm(edit.birth) } : EMPTY_BIRTH));
   const [dateText, setDateText] = useState(() => {
-    if (!edit) return "";
+    if (!edit?.birth) return "";
     const b = edit.birth;
     return `${String(b.year).padStart(4, "0")}-${String(b.month).padStart(2, "0")}-${String(b.day).padStart(2, "0")}`;
   });
@@ -165,7 +165,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
         </Pill>
       </div>
       <BirthTimeSelect time={f.time} known={f.timeKnown} onChange={(n) => patch({ time: n.time, timeKnown: n.known })} selectClassName={INPUT} />
-      <p className="text-[11px] leading-relaxed text-hanok-muted">이 목록에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.</p>
+      <p className="text-[11px] leading-relaxed text-hanok-muted">{edit && !edit.birth ? "내 정보에서" : "이 목록에서"} 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.</p>
       {error && (
         <p role="alert" className="block rounded-[10px] bg-[#fff0f0] px-2.5 py-2 text-[13px] font-extrabold text-[#d4202c]">
           {error}
@@ -176,7 +176,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
           취소
         </button>
         <button type="button" data-testid="add-person-save" disabled={busy} onClick={save} className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-4 py-1.5 text-[11px] font-bold text-hanok-ink disabled:opacity-50 active:scale-95 transition-transform">
-          {busy ? "저장 중…" : edit ? "고쳐서 저장" : allowSessionOnly && !keep ? "이 사람으로 보기" : allowSessionOnly ? "저장하고 보기" : "저장하기"}
+          {busy ? "저장 중…" : edit ? (edit.birth ? "고쳐서 저장" : "저장하고 답 듣기") : allowSessionOnly && !keep ? "이 사람으로 보기" : allowSessionOnly ? "저장하고 보기" : "저장하기"}
         </button>
       </div>
     </div>

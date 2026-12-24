@@ -219,6 +219,13 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return Array.isArray(rows) ? rows : [];
     },
 
+    /** 최근 풀이 몇 개의 네 기둥만 (상담실로 이어 갈 수 있는지 볼 때). 궁합이면 compat 에 점수가 있어요. */
+    async recentVaultPillars(userId: string, limit: number): Promise<Array<{ id: string; pillars: unknown; compat: unknown }>> {
+      const res = await call(`vault_items?user_id=eq.${safeId(userId)}&select=id,pillars:payload->report->pillars,compat:payload->report->compat->score&order=created_at.desc&limit=${limit}`, { method: "GET", headers: headers() });
+      const rows = (await res.json().catch(() => [])) as Array<{ id: string; pillars: unknown; compat: unknown }>;
+      return Array.isArray(rows) ? rows : [];
+    },
+
     /** 내 보관함에 있는 개수 */
     async countVault(userId: string): Promise<number> {
       const res = await call(`vault_items?user_id=eq.${safeId(userId)}&select=id&limit=1`, { method: "GET", headers: headers({ Prefer: "count=exact" }) });

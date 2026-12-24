@@ -32,6 +32,8 @@ export interface ChatMsg {
 }
 
 export const CHAT_CTX_KEY = "wanna500:chat:ctx:v1";
+/** 상담실이 열리면 바로 보낼 질문 (추천 질문을 눌러 들어왔을 때만, 한 번 쓰고 지워요) */
+export const CHAT_ASK_KEY = "wanna500:chat:ask:v1";
 export const CHAT_LOG_KEY = "wanna500:chat:log:v1";
 export const SUMMARY_MAX = 1500;
 export const MSG_MAX = 400;
@@ -39,10 +41,12 @@ export const HISTORY_MAX = 8;
 /** 한 대화에서 사용자가 보낼 수 있는 질문 수(처음 열 때 관리자 한정, 이후 무료·유료 횟수로 대체) */
 export const TURN_CAP = 12;
 
-export function saveChatCtx(ctx: ChatCtx): void {
+export function saveChatCtx(ctx: ChatCtx, ask?: string): void {
   try {
     sessionStorage.setItem(CHAT_CTX_KEY, JSON.stringify(ctx));
     sessionStorage.removeItem(CHAT_LOG_KEY);
+    if (ask) sessionStorage.setItem(CHAT_ASK_KEY, ask.slice(0, MSG_MAX));
+    else sessionStorage.removeItem(CHAT_ASK_KEY);
   } catch {
     /* 저장 실패는 무시: 대화방이 맥락 없이 열려요 */
   }
@@ -56,6 +60,17 @@ export function readChatCtx(): ChatCtx | null {
     /* 깨진 값은 없는 것으로 */
   }
   return null;
+}
+
+/** 바로 보낼 질문을 꺼내면서 지워요. 없으면 null */
+export function takeChatAsk(): string | null {
+  try {
+    const q = sessionStorage.getItem(CHAT_ASK_KEY);
+    sessionStorage.removeItem(CHAT_ASK_KEY);
+    return q?.trim() ? q.trim().slice(0, MSG_MAX) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 결과(PremiumReportView 와 같은 모양에서 필요한 것만)를 짧은 요약글로 줄여요. AI 에게는 데이터로만 가요. */

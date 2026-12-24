@@ -3,6 +3,7 @@ import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/sessi
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { guardOrigin } from "@/lib/guard";
 import { asSnapshot } from "@/lib/vault";
+import { vaultChatCtx } from "@/lib/vaultChat";
 
 export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -20,10 +21,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!config) return NextResponse.json({ error: "보관함을 아직 쓸 수 없어." }, { status: 503, headers: NO_STORE });
   const { id } = await params;
   try {
-    const row = await createDb(config).getVault(session.sub, id);
+    const db = createDb(config);
+    const row = await db.getVault(session.sub, id);
     const snapshot = row ? asSnapshot(row.payload) : null;
     if (!row || !snapshot) return NextResponse.json({ error: "찾을 수 없어." }, { status: 404, headers: NO_STORE });
-    return NextResponse.json({ item: { id: row.id, title: row.title, created_at: row.created_at, snapshot } }, { headers: NO_STORE });
+    // 누구 풀이인지 알 수 있으면 상담실로 이어 갈 맥락도 함께 줘요 (못 알아내도 풀이는 그대로 보여 줘요)
+    const chat = await Promise.all([db.getProfile(session.sub), db.listPeople(session.sub)])
+      .then(([profile, people]) => vaultChatCtx(snapshot, profile, people))
+      .catch(() => null);
+    return NextResponse.json({ item: { id: row.id, title: row.title, created_at: row.created_at, snapshot, chat } }, { headers: NO_STORE });
   } catch (err) {
     console.error("getVault failed:", err instanceof Error ? err.message : "unknown");
     return NextResponse.json({ error: "불러오지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });

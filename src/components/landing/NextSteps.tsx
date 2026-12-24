@@ -1,27 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import AskButtons from "@/components/chat/AskButtons";
 import { useChatEnabled } from "@/components/chat/ChatEntry";
+import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
+import { resultQuestions } from "@/lib/chatQuestions";
 import { track } from "@/lib/track";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
 import { upsellFor } from "@/lib/upsell";
 import DoriIcon from "./DoriIcon";
 
 /**
- * 500원 풀이 끝의 '다음 이야기' 두 갈래: 상담실에서 더 물어보기(크게) / 프리미엄으로 한 권 받기(보조).
+ * 500원 풀이 끝의 '다음 이야기' 두 갈래: 추천 질문을 골라 상담실에서 바로 답 듣기(크게) / 프리미엄으로 한 권 받기(보조).
  * 상담실이 열려 있지 않은 계정에는 프리미엄 안내만 보여요. 압박하는 말은 쓰지 않아요.
  */
-export default function NextSteps({ fortune, chat }: { fortune: string; /** 상담실 입구 버튼 (ChatEntry) */ chat: ReactNode }) {
+export default function NextSteps({ fortune, chat }: { fortune: string; /** 상담실로 들고 갈 풀이. 없으면 프리미엄 안내만 보여요 */ chat: ChatCtx | null }) {
   const chatOn = useChatEnabled() && Boolean(chat);
+  const router = useRouter();
   const u = upsellFor(fortune);
+  const ask = resultQuestions(fortune);
+  const go = (q?: string) => {
+    if (!chat) return;
+    track(q ? "result_ask" : "result_chat");
+    saveChatCtx(chat, q);
+    router.push("/chat");
+  };
   return (
     <section data-testid="next-steps" aria-label="이어지는 이야기" className="mt-6 rounded-2xl border border-hanok-line bg-gradient-to-b from-hanok-cream to-hanok-sand/60 px-4 py-4">
-      <p className="text-center text-[15px] font-bold text-hanok-ink"><DoriIcon small />{chatOn ? "읽다가 더 궁금한 게 생겼어?" : "이 이야기, 더 이어서 들려줄 수 있어"}</p>
+      <p className="text-center text-[15px] font-bold text-hanok-ink"><DoriIcon small />{chatOn ? `이 ${ask.name}에서 뭐가 더 궁금해?` : "이 이야기, 더 이어서 들려줄 수 있어"}</p>
       {chatOn && (
-        <div data-testid="next-chat" className="mt-3 text-center">
-          {chat}
-          <p className="mt-1.5 text-xs text-hanok-muted">방금 본 풀이를 기억하고 있어. 풀이마다 한 달에 5번까지 무료야.</p>
+        <div data-testid="next-chat" className="mt-4 text-center">
+          <AskButtons questions={ask.questions} onPick={go} />
+          <button type="button" data-testid="next-chat-free" onClick={() => go()} className="mt-1 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
+            직접 물어보기
+          </button>
+          <p className="text-xs text-hanok-muted">누르면 상담실에서 바로 답해 줄게. 한 달 5번 무료야.</p>
         </div>
       )}
       <div data-testid="next-premium" className={chatOn ? "mt-4 border-t border-hanok-line/70 pt-3.5" : "mt-3"}>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AFTER_LOGIN_CHAT_TTL_MS, AFTER_LOGIN_GO_CHAT_KEY, clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginGoChat } from "../afterLoginChat";
+import { DAILY_QUESTIONS } from "../chatQuestions";
 
 function mem() {
   const m = new Map<string, string>();
@@ -9,13 +10,20 @@ function mem() {
 describe("로그인 뒤 상담실 이어가기", () => {
   it("저장한 한마디를 한 번만 꺼낼 수 있다", () => {
     const s = mem();
-    saveAfterLoginChat(s, { kind: "daily", summary: "오늘의 한마디: 좋은 날" }, 1000);
-    expect(takeAfterLoginChat(s, 2000)).toEqual({ kind: "daily", summary: "오늘의 한마디: 좋은 날" });
+    saveAfterLoginChat(s, { kind: "daily", summary: "오늘의 한마디: 좋은 날" }, undefined, 1000);
+    expect(takeAfterLoginChat(s, 2000)).toEqual({ ctx: { kind: "daily", summary: "오늘의 한마디: 좋은 날" } });
     expect(takeAfterLoginChat(s, 2000)).toBeNull();
+  });
+  it("고른 추천 질문도 함께 꺼내고, 우리가 놓은 질문이 아니면 버린다", () => {
+    const s = mem();
+    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, DAILY_QUESTIONS[1], 1000);
+    expect(takeAfterLoginChat(s, 2000)?.ask).toBe(DAILY_QUESTIONS[1]);
+    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, "아무 말", 1000);
+    expect(takeAfterLoginChat(s, 2000)).toEqual({ ctx: { kind: "daily", summary: "x" } });
   });
   it("20분이 지나면 버린다", () => {
     const s = mem();
-    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, 0);
+    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, undefined, 0);
     expect(takeAfterLoginChat(s, AFTER_LOGIN_CHAT_TTL_MS + 1)).toBeNull();
   });
   it("깨진 값은 null", () => {
@@ -48,7 +56,7 @@ describe("하단 메뉴 도유상담실로 로그인한 뒤 이동", () => {
   });
   it("로그인 창을 닫으면(clear) 한마디 이어가기와 상담실 이동 표시가 모두 지워진다", () => {
     const s = mem();
-    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, 1000);
+    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, undefined, 1000);
     saveAfterLoginGoChat(s, 1000);
     clearAfterLoginChat(s);
     expect(takeAfterLoginChat(s, 1500)).toBeNull();
@@ -56,7 +64,7 @@ describe("하단 메뉴 도유상담실로 로그인한 뒤 이동", () => {
   });
   it("한마디 꺼내기는 상담실 이동 표시를 건드리지 않는다", () => {
     const s = mem();
-    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, 1000);
+    saveAfterLoginChat(s, { kind: "daily", summary: "x" }, undefined, 1000);
     saveAfterLoginGoChat(s, 1000);
     expect(takeAfterLoginChat(s, 1500)).not.toBeNull();
     expect(takeAfterLoginGoChat(s, 1500)).toBe(true);
