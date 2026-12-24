@@ -19,6 +19,7 @@ export default function ReferralBox() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -76,22 +77,29 @@ export default function ReferralBox() {
   }
 
   return (
-    <div data-testid="referral-box" className="rounded-2xl bg-hanok-sand border border-hanok-line p-3 text-left">
-      <p className="text-xs font-bold text-hanok-ink">🎁 친구 초대</p>
+    <div data-testid="referral-box" className="rounded-2xl bg-hanok-sand border border-hanok-line px-3 py-2.5 text-left">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-bold text-hanok-ink">🎁 친구 초대 · 조약돌 {REF_REWARD}개씩</p>
+        <button type="button" data-testid="ref-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="min-h-9 shrink-0 text-[12px] font-bold text-hanok-brown">
+          {open ? "접기 ▴" : "자세히 ▾"}
+        </button>
+      </div>
+      <div className="mt-1 flex items-center gap-2">
+        <span data-testid="my-ref-code" className="rounded-lg bg-hanok-cream border border-hanok-line px-3 py-1.5 font-mono text-sm font-bold tracking-widest text-hanok-ink">
+          {me.code}
+        </span>
+        <button type="button" onClick={share} className="flex-1 rounded-full bg-amber-400 px-3 py-2 text-xs font-bold text-amber-950 hover:brightness-105">
+          {copied ? "복사했어" : "초대 링크 보내기"}
+        </button>
+      </div>
+      {open && (
+        <>
       <p className="mt-1 text-[11px] leading-relaxed text-hanok-brown">
         친구가 내 코드로 가입하고 첫 풀이를 마치면 <b>두 사람 모두 조약돌 {REF_REWARD}개</b>! 궁합을 한 번 볼 수 있어. (초대 보상은 한 달에 3번까지)
       </p>
       <div className="mt-2 flex gap-1.5 text-center text-[11px] text-hanok-ink">
         <span className="flex-1 rounded-lg border border-hanok-line bg-hanok-cream px-2 py-1.5"><b className="block text-[12px] text-hanok-ink">나 +{REF_REWARD}</b>조약돌 {REF_REWARD}개</span>
         <span className="flex-1 rounded-lg border border-hanok-line bg-hanok-cream px-2 py-1.5"><b className="block text-[12px] text-hanok-ink">친구 +{REF_REWARD}</b>조약돌 {REF_REWARD}개</span>
-      </div>
-      <div className="mt-2 flex items-center gap-2">
-        <span data-testid="my-ref-code" className="rounded-lg bg-hanok-cream border border-hanok-line px-3 py-1.5 font-mono text-sm font-bold tracking-widest text-hanok-ink">
-          {me.code}
-        </span>
-        <button type="button" onClick={share} className="rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-amber-950 hover:brightness-105">
-          {copied ? "복사했어" : "초대 링크 보내기"}
-        </button>
       </div>
       <div data-testid="ref-bonus" className="mt-2 rounded-xl border border-hanok-line bg-hanok-cream px-2.5 py-2 text-hanok-ink">
         <p className="text-[11.5px] font-bold">
@@ -126,6 +134,8 @@ export default function ReferralBox() {
         <p role="status" data-testid="referral-msg" className={`mt-1.5 text-[11px] leading-relaxed ${msg.ok ? "text-emerald-700" : "text-rose-600"}`}>
           {msg.text}
         </p>
+      )}
+        </>
       )}
     </div>
   );
