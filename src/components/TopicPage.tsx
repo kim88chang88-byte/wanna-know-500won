@@ -35,8 +35,13 @@ export default function TopicPage({ topic }: { topic: TopicInfo }) {
             </p>
           </section>
         )}
-        <Link href={`/?utm_source=${topic.slug}`} className="block rounded-full bg-hanok-brown py-3.5 text-center text-[15px] font-extrabold text-white">
-          내 생일로 오늘의 운 보기
+        {machine && (
+          <Link href={`/?utm_source=${topic.slug}&pick=${machine.key}`} data-testid="topic-cta" className="block rounded-full bg-hanok-brown py-3.5 text-center text-[15px] font-extrabold text-white">
+            {machine.name} 보러 가기
+          </Link>
+        )}
+        <Link href={`/?utm_source=${topic.slug}`} className="block py-1 text-center text-[14px] font-bold text-hanok-brown underline underline-offset-4">
+          로그인 없이 오늘의 한마디 먼저 보기
         </Link>
         <p className="text-center text-xs text-hanok-muted">풀이는 재미와 참고용이에요. 중요한 결정은 스스로 판단해 주세요.</p>
         <nav aria-label="함께 보면 좋은 글" className="flex flex-wrap justify-center gap-2 pt-2">

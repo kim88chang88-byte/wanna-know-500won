@@ -44,7 +44,7 @@ export interface PickerAccess {
   tickets: number;
 }
 
-export default function FriendPicker({ onSpin, lastKey = null, access }: { onSpin: SpinHandler; lastKey?: string | null; access?: PickerAccess }) {
+export default function FriendPicker({ onSpin, lastKey = null, access, startKey = null }: { onSpin: SpinHandler; lastKey?: string | null; access?: PickerAccess; /** 주제 페이지에서 넘어온 경우 가운데에 둘 카드 */ startKey?: string | null }) {
   const [picked, setPicked] = useState<MachineCard | null>(null);
   const [hop, setHop] = useState<{ key: string; n: number } | null>(null);
   const [pos, setPos] = useState(0);
@@ -63,6 +63,11 @@ export default function FriendPicker({ onSpin, lastKey = null, access }: { onSpi
 
   const n = MACHINES.length;
   const center = beltCenterIndex(pos, n);
+
+  useEffect(() => {
+    const i = MACHINES.findIndex((m) => m.key === startKey);
+    if (i >= 0) setPos((p) => beltTargetPos(i, p, n));
+  }, [startKey, n]);
 
   // 움직임 줄이기·데이터 절약 설정이면 움직이는 그림은 쓰지 않아요
   useEffect(() => {

@@ -114,6 +114,18 @@ export default function Landing() {
     setTickets(g.balance);
   }, []);
   const [lastKey, setLastKey] = useState<string | null>(null);
+  // 주제 페이지(/love 등)에서 넘어오면 그 카드를 가운데에 두고 거기까지 내려가요.
+  const [startKey, setStartKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!authReady) return; // 로그인 확인 뒤에 위쪽 화면 높이가 정해져요
+    const u = new URL(window.location.href);
+    const pick = u.searchParams.get("pick");
+    if (!pick || !MACHINES.some((m) => m.key === pick)) return;
+    u.searchParams.delete("pick");
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+    setStartKey(pick);
+    window.setTimeout(() => document.getElementById("machines")?.scrollIntoView({ block: "start" }), 300);
+  }, [authReady]);
   const spinKey = useRef<string | null>(null);
 
   const applyCounts = useCallback((next: DrawCounts) => {
@@ -531,7 +543,7 @@ export default function Landing() {
           syncReward();
         }} />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
-        <MachinesSection onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
+        <MachinesSection startKey={startKey} onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />
         <TrustSection />
@@ -576,7 +588,7 @@ export default function Landing() {
         />
       )}
       {ritual && <CoinRitual big={ritualBig} two={ritualTwo} />}
-      <StickyDrawCta hidden={Boolean(intake) || loginOpen || ritual} />
+      <StickyDrawCta loggedIn={loggedIn} hidden={Boolean(intake) || loginOpen || ritual} />
 
       {((justLoggedIn && user) || gift || notice) && (
         <div

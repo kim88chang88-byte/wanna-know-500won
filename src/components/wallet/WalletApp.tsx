@@ -89,7 +89,12 @@ export default function WalletApp() {
   if (view.kind === "login")
     return (
       <div className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 space-y-3">
-        <p className="text-sm text-hanok-text">로그인하면 내 조약돌을 볼 수 있어.</p>
+        <p className="text-sm font-bold text-hanok-text">로그인하면 내 조약돌을 볼 수 있어.</p>
+        <ul data-testid="wallet-guide" className="space-y-1 text-[13px] leading-relaxed text-hanok-muted [word-break:keep-all]">
+          <li>로그인하면 매일 첫 1회 뽑기는 무료야.</li>
+          <li>조약돌 1개는 500원이고, 500원 뽑기 한 번에 써.</li>
+          <li>지갑에서는 남은 조약돌과 쓴 내역을 확인해.</li>
+        </ul>
         <LoginButtons className="flex flex-col gap-2.5" />
       </div>
     );

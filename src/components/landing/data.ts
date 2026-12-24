@@ -154,7 +154,7 @@ export const MACHINES: readonly MachineCard[] = [
     desc: "설레는 썸부터 결혼까지, 인연이 오는 시기와 흐름을 짚어줘",
     short: "썸부터 결혼까지, 인연의 시기",
     voice: "설레는 사람 있어, 아니면 기다리는 중이야? 인연이 다가오는 흐름을 짚어 줄게.",
-    friend: "판다 커플",
+    friend: "몽실이",
     tag: "매일 첫 1회 무료",
     best: true,
     sticker: null,

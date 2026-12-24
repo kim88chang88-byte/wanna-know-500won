@@ -2,6 +2,7 @@ import Link from "next/link";
 import CloseLink from "./CloseLink";
 import PremiumReportApp from "@/components/premium/PremiumReportApp";
 import { SERVICE_NAME } from "@/lib/siteInfo";
+import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
 
 export const metadata = {
   title: `프리미엄 종합 사주 미리보기 · ${SERVICE_NAME}`,
@@ -29,6 +30,7 @@ export default function PremiumPage() {
           </div>
           <h1 className="mt-4 font-serifKr font-bold text-2xl sm:text-3xl text-[#fbf3de]">프리미엄 종합 사주 미리보기</h1>
           <p className="mt-3 text-sm leading-relaxed text-[#e8dfca]/80">생년월일시를 입력하면 20챕터(약 100쪽 분량) 사주서 중 앞 4챕터(사주 원국, 나의 성향 등)을 미리 볼 수 있어. 5챕터부터는 가려져 있어.</p>
+          <p data-testid="premium-price" className="mt-2 text-sm font-bold text-[#e6c887]">전체 한 권은 {PREMIUM_PRICE_LABEL}(조약돌 19개)이야. 미리보기는 무료야.</p>
         </div>
         <PremiumReportApp />
         <p className="text-xs text-[#e8dfca]/50 text-center">참고용 풀이이며, 중요한 결정은 스스로 판단해 줘.</p>
