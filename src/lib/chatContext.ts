@@ -1,3 +1,4 @@
+import type { ConcernRoomKey } from "@/lib/concernRooms";
 import type { BirthInput } from "@/lib/saju/types";
 
 /*
@@ -24,6 +25,8 @@ export interface ChatCtx {
   topic?: "study";
   /** 프리미엄 결과서에서 들어온 방 (각성한 도리 얼굴을 써요) */
   premium?: boolean;
+  /** 상담실 첫 화면에서 고민을 골라 연 방: 저장된 내 사주로 답하고, 무료 질문은 오늘의 한마디와 함께 써요 */
+  concern?: ConcernRoomKey;
 }
 
 export interface ChatMsg {
@@ -34,6 +37,8 @@ export interface ChatMsg {
 export const CHAT_CTX_KEY = "wanna500:chat:ctx:v1";
 /** 상담실이 열리면 바로 보낼 질문 (추천 질문을 눌러 들어왔을 때만, 한 번 쓰고 지워요) */
 export const CHAT_ASK_KEY = "wanna500:chat:ask:v1";
+/** 홈의 안부 카드로 들어왔다는 표시: 상담가가 먼저 안부를 물어요 */
+export const CHAT_HELLO_KEY = "wanna500:chat:hello:v1";
 export const CHAT_LOG_KEY = "wanna500:chat:log:v1";
 export const SUMMARY_MAX = 1500;
 export const MSG_MAX = 400;
@@ -41,12 +46,14 @@ export const HISTORY_MAX = 8;
 /** 한 대화에서 사용자가 보낼 수 있는 질문 수(처음 열 때 관리자 한정, 이후 무료·유료 횟수로 대체) */
 export const TURN_CAP = 12;
 
-export function saveChatCtx(ctx: ChatCtx, ask?: string): void {
+export function saveChatCtx(ctx: ChatCtx, ask?: string, hello = false): void {
   try {
     sessionStorage.setItem(CHAT_CTX_KEY, JSON.stringify(ctx));
     sessionStorage.removeItem(CHAT_LOG_KEY);
     if (ask) sessionStorage.setItem(CHAT_ASK_KEY, ask.slice(0, MSG_MAX));
     else sessionStorage.removeItem(CHAT_ASK_KEY);
+    if (hello) sessionStorage.setItem(CHAT_HELLO_KEY, "1");
+    else sessionStorage.removeItem(CHAT_HELLO_KEY);
   } catch {
     /* 저장 실패는 무시: 대화방이 맥락 없이 열려요 */
   }
@@ -60,6 +67,17 @@ export function readChatCtx(): ChatCtx | null {
     /* 깨진 값은 없는 것으로 */
   }
   return null;
+}
+
+/** 안부 표시를 꺼내면서 지워요 */
+export function takeChatHello(): boolean {
+  try {
+    const on = sessionStorage.getItem(CHAT_HELLO_KEY) === "1";
+    sessionStorage.removeItem(CHAT_HELLO_KEY);
+    return on;
+  } catch {
+    return false;
+  }
 }
 
 /** 바로 보낼 질문을 꺼내면서 지워요. 없으면 null */

@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     let birth = ctx.birth;
     // 다른 사람의 풀이에서 온 방(ctx.other)은 ctx.birth 가 그 사람 것이라서, 내 사주는 저장된 내 정보를 읽어요.
     let noOwn = false;
-    if (ctx.kind === "daily" || !birth || ctx.other) {
+    if (ctx.kind === "daily" || ctx.concern || !birth || ctx.other) {
       const profile = db ? await db.getProfile(session.sub) : null;
       if (profile) birth = resolveBirth(profile).input;
       else if (ctx.other && birth) noOwn = true; // 내 정보가 없으면 그 사람 사주로만 이어가요
@@ -180,6 +180,7 @@ export async function POST(request: Request) {
         gender: genderWord(birth.gender),
         birthText: birthWord(birth),
         kind: ctx.kind,
+        concern: Boolean(ctx.concern),
         name: ctx.name ?? (about ? null : session.nick ?? null),
         partnerName: ctx.partnerName,
         summary: ctx.summary,

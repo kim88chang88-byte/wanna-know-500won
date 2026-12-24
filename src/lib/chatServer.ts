@@ -1,6 +1,7 @@
 import { isAdmin } from "@/lib/admin/auth";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import type { ChatCtx, ChatKind } from "@/lib/chatContext";
+import { isConcernKey, type ConcernRoomKey } from "@/lib/concernRooms";
 import { freeFor, memQuota, roomKey, scopeFor } from "@/lib/chatQuota";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { resolveBirth } from "@/lib/saju/birthPlace";
@@ -58,10 +59,12 @@ export interface ParsedCtx {
   other?: boolean;
   /** 프리미엄 결과서에서 들어온 방 (무료 질문을 일반 풀이 방과 따로 세요) */
   premium?: boolean;
+  /** 상담실 첫 화면에서 고민을 골라 연 방 */
+  concern?: ConcernRoomKey | null;
 }
 
 export function parseCtx(raw: unknown): ParsedCtx | null {
-  const c = (raw ?? {}) as { kind?: unknown; summary?: unknown; birth?: unknown; partnerBirth?: unknown; partnerName?: unknown; name?: unknown; topic?: unknown; premium?: unknown; other?: unknown };
+  const c = (raw ?? {}) as { kind?: unknown; summary?: unknown; birth?: unknown; partnerBirth?: unknown; partnerName?: unknown; name?: unknown; topic?: unknown; premium?: unknown; other?: unknown; concern?: unknown };
   const kind: ChatKind | null = c.kind === "daily" || c.kind === "reading" || c.kind === "compat" ? c.kind : null;
   if (!kind) return null;
   return {
@@ -74,6 +77,7 @@ export function parseCtx(raw: unknown): ParsedCtx | null {
     topic: kind === "reading" && c.topic === "study" ? "study" : null,
     premium: kind === "reading" && c.premium === true,
     other: kind === "reading" && c.other === true,
+    concern: kind === "reading" && isConcernKey(c.concern) ? c.concern : null,
   };
 }
 
@@ -100,6 +104,8 @@ export interface QuotaTarget {
 }
 
 export function targetOf(user: string, ctx: ParsedCtx, now: Date = new Date()): QuotaTarget {
+  // 고민 방은 오늘의 한마디와 하루 3번을 함께 써요
+  if (ctx.concern) return { user, scope: scopeFor("daily", null, null, now), free: freeFor("daily") };
   return { user, scope: scopeFor(ctx.kind, ctx.birth, ctx.partnerBirth, now, roomKey(ctx.summary, ctx.topic ?? undefined, ctx.premium)), free: freeFor(ctx.kind) };
 }
 
@@ -148,5 +154,6 @@ export function toChatCtx(c: ParsedCtx): ChatCtx {
     ...(c.name ? { name: c.name } : {}),
     ...(c.topic ? { topic: c.topic } : {}),
     ...(c.premium ? { premium: true } : {}),
+    ...(c.concern ? { concern: c.concern } : {}),
   };
 }

@@ -10,6 +10,7 @@ import type { RoomMsg } from "@/lib/chatRooms";
 import { chunkAnswer, plainAnswer, splitElements, splitMood } from "@/lib/chatMarkup";
 import type { ChatMemo } from "@/lib/ai/chatMemo";
 import PopularSheet from "@/components/chat/PopularSheet";
+import { concernRoom } from "@/lib/concernRooms";
 import ProfileSheet from "@/components/chat/ProfileSheet";
 import { track } from "@/lib/track";
 import AboutSheet from "@/components/chat/AboutSheet";
@@ -83,6 +84,7 @@ const STUDY_CHIPS = [
 
 /** 신년운에서 들어오면 풀이의 한 줄 결론을 넣어 "기억하고 있다"는 느낌을 줘요 */
 function greetingFor(ctx: ChatCtx, who: string): string {
+  if (ctx.concern) return `안녕, ${who}야! ${concernRoom(ctx.concern).label} 이야기, 편하게 물어봐. 네 사주로 같이 볼게 ❄️`;
   if (ctx.kind === "reading" && ctx.topic === "study") {
     const head = /한 줄 결론: (.+)/.exec(ctx.summary)?.[1]?.trim();
     if (head && head.length <= 40) return `2027년 신년운 보고 왔구나! "${head}"라고 나왔던 거, 더 궁금한 거 편하게 물어봐 ❄️`;
@@ -450,9 +452,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     if (follow.length > 0) return follow.slice(0, 3);
     // 마음을 달래는 답(🤍) 아래에는 기분 전환용 일반 칩을 보이지 않아요 (선택지가 따로 있어요)
     if (lastMsg?.role === "dori" && lastMsg.text.trimStart().startsWith("🤍")) return [];
-    const pool = ctx.kind === "reading" && ctx.topic === "study" ? STUDY_CHIPS : CHIP_POOL[ctx.kind];
+    const pool = ctx.concern ? concernRoom(ctx.concern).questions : ctx.kind === "reading" && ctx.topic === "study" ? STUDY_CHIPS : CHIP_POOL[ctx.kind];
     return pool.filter((c) => !done.has(c)).slice(0, 4);
-  }, [msgs, ctx.kind, ctx.topic]);
+  }, [msgs, ctx.kind, ctx.topic, ctx.concern]);
   const typingNow = typing !== null;
 
   async function send(raw: string, opts: { noAsk?: boolean; about?: { name: string; birth: BirthInput } | null } = {}) {
@@ -628,7 +630,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     await copyAll();
   }
 
-  const label = CTX_LABEL[ctx.kind];
+  const label = ctx.concern ? { name: "고른 고민", icon: "💬" } : CTX_LABEL[ctx.kind];
   // 저장된 요약의 "주제: 성공·재물운"은 카드 이름대로 "성공운"으로 보여줘요 (저장값은 그대로)
   const summaryLines = ctx.summary
     .split("\n")
@@ -840,7 +842,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
 
         {showEnd && (
           <section className="absolute inset-x-3 bottom-3 z-20 max-h-[70%] overflow-y-auto rounded-[20px] border border-[#f0dcae] bg-gradient-to-br from-[#fff7e0] to-[#fdefd0] p-4 text-center" aria-label="질문을 모두 사용했어">
-            <p className="text-[15px] font-bold text-hanok-ink">{ctx.kind === "daily" ? "오늘" : "이 방"}의 무료 질문은 여기까지야 🌙</p>
+            <p className="text-[15px] font-bold text-hanok-ink">{ctx.kind === "daily" || ctx.concern ? "오늘" : "이 방"}의 무료 질문은 여기까지야 🌙</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6a5a7a]">
               {who}가 더 들여다보고 싶은 얘기가 남았다면,
               <br />

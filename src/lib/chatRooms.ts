@@ -73,6 +73,8 @@ export function isStaleDaily(room: Pick<ChatRoom, "ctx" | "day">, now: Date = ne
 /** 같은 풀이는 같은 방이 되게 하는 값. 오늘의 한마디는 날짜마다 다른 방이에요. */
 export function roomIdFor(ctx: ChatCtx, now: Date = new Date()): string {
   if (ctx.kind === "daily") return `daily:${dayOf(now)}`;
+  // 고민 방은 고민마다 하나예요 (생일을 고쳐도 같은 방으로 이어져요)
+  if (ctx.concern) return `concern:${ctx.concern}`;
   return `${ctx.kind}:${hash(JSON.stringify([ctx.birth ?? null, ctx.partnerBirth ?? null, ctx.topic ?? null, topicLine(ctx.summary), ...(ctx.premium ? ["premium"] : [])]))}`;
 }
 
@@ -123,11 +125,12 @@ export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   if (ctx.kind === "compat") return { ...DORI, name: "도리&보름이", img: img("friend-pair-rabbit") };
   if (ctx.premium) return { ...DORI, name: "프리미엄 도리", img: img("friend-dori-awakened"), scene: scene("premium"), voice: "각성한 도리. 도리 말투 그대로, 한층 깊고 차분하게 흐름을 짚어 주는 말결" };
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
+  if (ctx.concern === "people") return DORI;
   const t = topicLine(ctx.summary);
   // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
   if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), scene: scene("dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
   if (/연애|결혼/.test(t)) return { name: "몽실이", img: img("friend-panda"), scene: scene("panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };
-  if (/재물/.test(t)) return { name: "보름이", img: img("friend-rabbit"), scene: scene("rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
+  if (/재물|돈/.test(t)) return { name: "보름이", img: img("friend-rabbit"), scene: scene("rabbit"), set: "rabbit", voice: "토끼 친구. 야무지고 똘똘하게, 달처럼 차곡차곡 짚어 주는 말결" };
   if (/건강/.test(t)) return { name: "호야", img: img("friend-fox"), scene: scene("fox"), set: "fox", voice: "여우 친구. 눈치 빠르고 살갑게, 몸 상태를 슬쩍 챙겨 주는 말결" };
   return { name: "룡이", img: img("friend-dragon"), scene: scene("dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
 }
@@ -144,14 +147,15 @@ export function roomColor(ctx: ChatCtx): string {
   if (isStudyRoom(ctx)) return "#4a90d9";
   const t = topicLine(ctx.summary);
   if (/연애|결혼/.test(t)) return "#f08fb0";
-  if (/재물|성공/.test(t)) return "#e0a43a";
+  if (/재물|돈|성공/.test(t)) return "#e0a43a";
+  if (ctx.concern === "people") return "#6d4fd8";
   if (/건강/.test(t)) return "#3fa66b";
   return "#a0714f";
 }
 
 /** 방 목록의 남은 질문 알약 글자: 오늘의 한마디는 "오늘 N번", 그 밖은 "이번 달 N번" */
 export function leftLabel(ctx: ChatCtx, left: number): string {
-  return `${ctx.kind === "daily" ? "오늘" : "이번 달"} ${left}번`;
+  return `${ctx.kind === "daily" || ctx.concern ? "오늘" : "이번 달"} ${left}번`;
 }
 
 function validMsg(m: unknown): m is RoomMsg {
