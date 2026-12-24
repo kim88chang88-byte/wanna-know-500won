@@ -73,7 +73,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
   async function payToss() {
     if (!picked || busy) return;
     if (payKeyBlocked()) {
-      setTossMsg("결제를 준비 중이에요. 잠시 뒤에 다시 시도해 주세요.");
+      setTossMsg("결제를 준비 중이야. 잠시 뒤에 다시 시도해 줘.");
       return;
     }
     setBusy(true);

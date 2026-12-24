@@ -207,7 +207,7 @@ export default function ChatHome() {
           {/* 5명 얼굴은 그대로 두고, 글씨는 아래 나무 탁자 쪽에만 어둡게 깔아 가독성 확보 */}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2a1a0e]/95 from-20% to-transparent px-4 pb-2.5 pt-7 text-white">
             <p className="font-cute text-[22px] leading-tight">도유 상담실</p>
-            <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해요</p>
+            <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해</p>
             <p className="mt-1 text-[10.5px] text-white/75">🔒 {cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
           </div>
         </div>

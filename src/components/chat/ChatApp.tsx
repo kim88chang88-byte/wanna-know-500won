@@ -650,7 +650,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           <span className="flex-1" />
           {!readOnly && (
             <span data-testid="quota-pill" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-hanok-cream/90 px-2.5 py-1.5 text-[11.5px] font-bold text-hanok-ink shadow">
-              질문 {leftNow}번 <CoinIcon /> {coins}
+              {leftNow}번 남음 <CoinIcon /> {coins}
               {leftNow >= 1 && leftNow <= 2 && (
                 <button type="button" data-testid="buy-more" aria-label="조약돌 하나로 질문 5번 더 하기" onClick={askBuy} className="ml-0.5 rounded-full bg-[#fff3c9] px-1.5 py-px text-[10.5px] font-extrabold text-[#8a5b00] active:scale-95">
                   +5

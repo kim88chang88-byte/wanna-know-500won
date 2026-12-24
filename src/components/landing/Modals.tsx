@@ -304,7 +304,7 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
         <p className="text-xs text-hanok-muted mt-1 whitespace-pre-line">
           {user
             ? `${user.nickname ? `${user.nickname}님, ` : ""}어서 와! 로그인되어 있어.`
-            : `${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n${reason?.includes("결과를 저장") ? "" : "결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어요.\n"}도리가 생년월일시도 기억해서 다시 입력할 필요가 없어!`}
+            : `${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n${reason?.includes("결과를 저장") ? "" : "결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어.\n"}도리가 생년월일시도 기억해서 다시 입력할 필요가 없어!`}
         </p>
       </div>
 

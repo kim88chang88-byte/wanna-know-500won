@@ -254,9 +254,9 @@ export default function TeaserShare({ line }: { line: string }) {
   const btn = "flex h-11 flex-1 items-center justify-center gap-1 rounded-2xl border border-[#f3d9a4]/80 bg-[#fff8ea] px-1 text-[12.5px] font-semibold text-[#7a4a14] transition active:scale-[0.98] disabled:opacity-60";
   const textBtn = "flex items-center gap-1 px-1 py-2 text-[13px] font-semibold text-[#8a6a3a] transition active:opacity-60 disabled:opacity-50";
   const msg =
-    state === "copied" ? "문구와 링크를 복사했어요. 붙여넣어 보내 보세요." :
-    state === "done" ? "공유 창을 열었어요." :
-    state === "error" ? "공유하지 못했어요. 링크 복사를 눌러 주세요." : "";
+    state === "copied" ? "문구와 링크를 복사했어. 붙여넣어 보내 봐." :
+    state === "done" ? "공유 창을 열었어." :
+    state === "error" ? "공유하지 못했어. 링크 복사를 눌러 줘." : "";
 
   return (
     <div data-testid="teaser-share" className="dori-pop mt-1 rounded-[22px] border border-[#f3d9a4]/80 bg-[#fff8ea] px-4 py-4 text-center">
@@ -268,7 +268,7 @@ export default function TeaserShare({ line }: { line: string }) {
         className={`mx-auto mt-3 w-[136px] rounded-2xl shadow-[0_8px_24px_rgba(31,42,77,0.35)] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
         style={{ aspectRatio: `${W} / ${H}`, height: "auto" }}
       />
-      <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아요</p>
+      <p className="mt-2 text-[11.5px] text-[#8a6a3a]">생년월일·이름은 카드에 들어가지 않아</p>
       {kakaoShareEnabled() && (
         <button type="button" data-testid="teaser-share-kakao" onClick={sendKakao} disabled={state === "busy"} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#FEE500] text-[14px] font-extrabold text-[#3A1D1D] transition active:scale-[0.98] disabled:opacity-60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -291,8 +291,8 @@ export default function TeaserShare({ line }: { line: string }) {
       {msg && <p role="status" className="mt-2 text-[12px] font-semibold text-[#7a4a14]">{msg}</p>}
       <p data-testid="teaser-share-invite" className="mt-2 text-[11.5px] leading-relaxed text-[#8a6a3a] [word-break:keep-all]">
         {code
-          ? `친구가 내 링크로 가입하고 첫 풀이를 마치면 두 사람 모두 조약돌 ${REF_REWARD}개를 받아요.`
-          : `로그인하면 내 초대 링크로 친구와 함께 조약돌 ${REF_REWARD}개씩 받을 수 있어요.`}
+          ? `친구가 내 링크로 가입하고 첫 풀이를 마치면 두 사람 모두 조약돌 ${REF_REWARD}개를 받아.`
+          : `로그인하면 내 초대 링크로 친구와 함께 조약돌 ${REF_REWARD}개씩 받을 수 있어.`}
       </p>
     </div>
   );
