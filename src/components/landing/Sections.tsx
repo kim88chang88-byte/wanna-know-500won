@@ -287,18 +287,18 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   <span className="inline-block rounded-full border border-[#e6c887] px-2.5 py-0.5 text-[11.5px] text-[#a07d2c]">20챕터 · 약 100쪽 분량</span>
                 </p>
               </div>
-              <span className="prem-btn relative mt-4 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-[#e6c887]/70 px-3 py-3.5 text-[15px] font-extrabold text-[#fff3c8]">
-                <span className="flex items-center gap-2 whitespace-nowrap">
+              <span className="prem-btn relative mt-4 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-2xl border border-[#e6c887]/70 px-3 py-2.5 font-extrabold text-[#fff3c8]">
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px]">
                   <span aria-hidden="true">✦</span>
                   <span>한 권 열어 보기</span>
                 </span>
-                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/20 px-2.5 py-0.5 text-[13px] font-extrabold">
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#e6c887]">
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
                   조약돌 19개 ({PREMIUM_PRICE_LABEL})
                 </span>
                 {TRIAL_PERIOD && <span className="text-[11px] font-bold">{TRIAL_PRICE_NOTE}</span>}
-                <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">{PREMIUM_PACK_SHORT}</span>
               </span>
+              <span data-testid="premium-pack-note" className="mt-1.5 block text-center text-[11px] font-semibold leading-snug text-hanok-muted">{PREMIUM_PACK_SHORT}</span>
             </div>
             </div>
           ))}
