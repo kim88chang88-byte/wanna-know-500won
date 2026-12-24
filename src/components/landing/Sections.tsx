@@ -10,6 +10,8 @@ import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
 import type { StampView } from "./useStamps";
+import { KAKAO_CHANNEL_URL } from "./KakaoChannelCard";
+import { track } from "@/lib/track";
 import HeroMotion from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import SafeImage from "./SafeImage";
@@ -183,7 +185,7 @@ export function HeroSection({ stamp = null, tickets = 0, wallet = null, onRefill
         <>
           <FreeCountdown onElapsed={onRefill} />
           <p className="text-right">
-            <a href="https://pf.kakao.com/_RCrDX" target="_blank" rel="noopener noreferrer" data-testid="kakao-channel" className="inline-block py-1.5 text-[11.5px] font-bold text-hanok-brown underline underline-offset-4">
+            <a href={KAKAO_CHANNEL_URL} onClick={() => track("kakao_add")} target="_blank" rel="noopener noreferrer" data-testid="kakao-channel" className="inline-block py-1.5 text-[11.5px] font-bold text-hanok-brown underline underline-offset-4">
               카카오톡에서 도유사주 채널 추가하기
             </a>
           </p>

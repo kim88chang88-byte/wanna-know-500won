@@ -36,6 +36,7 @@ import AdminCopyResult from "@/components/admin/AdminCopyResult";
 import { summarizeReport } from "@/lib/chatContext";
 import { cleanMbti } from "@/lib/mbtiBrief";
 import NextSteps from "./NextSteps";
+import KakaoChannelCard from "./KakaoChannelCard";
 import { chipsForFortune, MAX_CONCERN_TAGS, MAX_CONCERN_TEXT, type Concern, type ConcernId } from "@/lib/concerns";
 import { MACHINES } from "./data";
 import { IMAGES } from "./images";
@@ -1003,6 +1004,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   chat={storyMode && askInput ? <ChatEntry warm trackAs="result_chat" label="도유 상담실에서 더 물어보기" ctx={{ kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) }} /> : null}
                 />
               )}
+              <KakaoChannelCard />
             </>
           ) : (
             <>
