@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { dayKey, getBrowserStorage, readCounts, recordDraw, type DrawCounts } from "@/lib/drawCounter";
 import { readVisitDays, recordVisit } from "@/lib/streak";
 import { useStamps } from "./useStamps";
+import HomeVaultCard from "./HomeVaultCard";
 import { pingNav, writeDrawAvail } from "@/lib/navDots";
 import { REFILL_KEY, checkRefill, kstDayOf, parseRefill } from "@/lib/freeRefill";
 import { grantTickets, readTickets, spendTicket, STREAK_FOR_TICKET } from "@/lib/stampReward";
@@ -529,6 +530,7 @@ export default function Landing() {
           stamps.refresh();
           syncReward();
         }} />}
+        {user && <HomeVaultCard key={user.tag ?? "me"} />}
         <MachinesSection onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />
