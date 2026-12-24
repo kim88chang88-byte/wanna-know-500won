@@ -403,7 +403,7 @@ export default function Landing() {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요
     saveAfterLoginChat(getBrowserStorage(), chat);
-    setLoginReason("결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어요");
+    setLoginReason("결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어");
     setLoginOpen(true);
   }, []);
   // 로그인 완료(방문자 ID 와 회원 번호는 연결하지 않고, '완료했다'는 표시만 남겨요)

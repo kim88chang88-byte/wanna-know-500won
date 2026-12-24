@@ -42,7 +42,7 @@ export default function StickyDrawCta({ hidden = false, loggedIn = false }: { hi
     <a
       href={guest ? "#daily-try" : "#machines"}
       data-testid="sticky-cta"
-      className="fixed bottom-[4rem] left-1/2 lg:bottom-4 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-5 py-2.5 text-[13px] font-bold text-hanok-ink shadow-xl shadow-hanok-amber/40 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
+      className="fixed bottom-[4rem] left-1/2 lg:bottom-4 z-40 inline-flex w-max whitespace-nowrap -translate-x-1/2 items-center gap-2 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-5 py-2.5 text-[13px] font-bold text-hanok-ink shadow-xl shadow-hanok-amber/40 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-hanok-amber/50"
     >
       {!guest && (
         // eslint-disable-next-line @next/next/no-img-element

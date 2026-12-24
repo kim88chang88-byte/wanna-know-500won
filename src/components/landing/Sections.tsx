@@ -375,6 +375,18 @@ export function FaqSection() {
               <span aria-hidden="true" className="text-hanok-muted transition-transform group-open:rotate-180">⌄</span>
             </summary>
             <p className="px-1 pb-3 text-xs sm:text-sm text-hanok-text leading-relaxed">{f.a}</p>
+            {f.table && (
+              <table data-testid="faq-price-table" className="mb-3 w-full border border-hanok-line/70 text-xs sm:text-sm text-hanok-text">
+                <tbody>
+                  {f.table.map(([item, price]) => (
+                    <tr key={item} className="border-t border-hanok-line/70">
+                      <th scope="row" className="bg-hanok-sand px-2.5 py-2 text-left font-bold">{item}</th>
+                      <td className="px-2.5 py-2 text-right whitespace-nowrap">{price}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </details>
         ))}
       </div>

@@ -133,7 +133,7 @@ export default function PremiumLoadingScene({
                 </b>
               </div>
             </div>
-            <p className="pf-cap">당신의 사주서가 완성되었습니다</p>
+            <p className="pf-cap">너의 사주서가 완성됐어</p>
           </div>
         )}
       </div>
