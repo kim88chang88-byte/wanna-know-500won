@@ -228,14 +228,14 @@ export function ShowcaseSection() {
 
 /* ------------------------------------------------------------------ 동물 친구 운세 카드 */
 
-export function MachinesSection({ onSpin, lastKey = null, access }: SpinProps & { lastKey?: string | null; access?: PickerAccess }) {
+export function MachinesSection({ onSpin, lastKey = null, access, startKey = null }: SpinProps & { lastKey?: string | null; access?: PickerAccess; startKey?: string | null }) {
   return (
     <section id="machines" className="mb-8 relative z-10 scroll-mt-20">
       <div className="mb-3 px-1">
         <h3 className="font-cute text-[24px] font-normal leading-tight text-hanok-ink">어떤 운이 궁금해?</h3>
         <p className="mt-1 text-[13.5px] text-hanok-muted">운세마다 맡은 도리 친구가 있어. 좌우로 밀어서 돌려 보고, 가운데 친구를 눌러 봐.</p>
       </div>
-      <FriendPicker onSpin={onSpin} lastKey={lastKey} access={access} />
+      <FriendPicker onSpin={onSpin} lastKey={lastKey} access={access} startKey={startKey} />
     </section>
   );
 }
