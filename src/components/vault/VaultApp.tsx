@@ -6,6 +6,7 @@ import { getBrowserStorage } from "@/lib/drawCounter";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import BottomTabs from "@/components/landing/BottomTabs";
 import LoginButtons from "@/components/landing/LoginButtons";
+import { ListSkeleton, LoadError } from "@/components/ListState";
 import ManseReport from "@/components/premium/ManseReport";
 import { ResultHero } from "@/components/landing/PhotoCard";
 import { ReadingCard } from "@/components/landing/ReadingCard";
@@ -43,6 +44,12 @@ function stripDate(title: string): string {
 
 const PAGE = 20;
 
+/** 뒤로 가기 기록에 남기는 보관함 안의 위치 */
+type VaultStep = { folder: string | null; detail?: boolean };
+function pushStep(step: VaultStep) {
+  window.history.pushState({ vault: step }, "");
+}
+
 /** 12월 6일 · 오후 10:50 */
 function shortDay(iso: string): string {
   try {
@@ -76,6 +83,18 @@ export default function VaultApp() {
   const [oldest, setOldest] = useState(false);
   const [limit, setLimit] = useState(PAGE);
 
+  // 휴대폰의 뒤로 가기가 보관함을 벗어나지 않고 열어 둔 풀이·폴더만 닫게 기록을 쌓아요.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const s = (e.state as { vault?: VaultStep } | null)?.vault;
+      setConfirmDelete(false);
+      if (!s?.detail) setDetail(null);
+      setFolder(s?.folder ?? null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/vault", { cache: "no-store" });
@@ -99,7 +118,13 @@ export default function VaultApp() {
       const res = await fetch(`/api/vault/${id}`, { cache: "no-store" });
       const data = (await res.json().catch(() => null)) as { item?: Detail; error?: string } | null;
       if (!res.ok || !data?.item) setNotice(data?.error ?? "열지 못했어.");
-      else { setConfirmDelete(false); setDetail(data.item); }
+      else {
+        setConfirmDelete(false);
+        // 풀이 안에서 "그때 풀이"로 넘어갈 때는 기록을 더 쌓지 않아요.
+        if (!detail) pushStep({ folder, detail: true });
+        setDetail(data.item);
+        window.scrollTo(0, 0);
+      }
     } catch {
       setNotice("열지 못했어. 인터넷 연결을 확인해 줘.");
     }
@@ -112,6 +137,7 @@ export default function VaultApp() {
       if (!res.ok) throw new Error();
       setConfirmDelete(false);
       setDetail(null);
+      window.history.back();
       await load();
     } catch {
       setNotice("지우지 못했어. 잠시 뒤에 다시 시도해 줘.");
@@ -123,7 +149,7 @@ export default function VaultApp() {
     const luxe = s.premium === true;
     return (
       <div data-testid="vault-detail" data-no-click-fx="">
-        <button type="button" onClick={() => setDetail(null)} aria-label="보관함 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
+        <button type="button" onClick={() => window.history.back()} aria-label="보관함 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
           ‹
         </button>
         {(() => {
@@ -213,7 +239,7 @@ export default function VaultApp() {
     );
   }
 
-  if (view.kind === "loading") return <p className="text-sm text-hanok-muted">불러오는 중…</p>;
+  if (view.kind === "loading") return <ListSkeleton label="보관함을 불러오는 중" />;
   if (view.kind === "login")
     return (
       <div data-testid="vault-login" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 text-center">
@@ -222,7 +248,16 @@ export default function VaultApp() {
         <LoginButtons className="mx-auto mt-3 flex max-w-xs flex-col gap-2.5" />
       </div>
     );
-  if (view.kind === "error") return <p role="alert" className="rounded-2xl bg-hanok-sand border border-hanok-line p-4 text-sm text-hanok-brown">{view.message}</p>;
+  if (view.kind === "error")
+    return (
+      <LoadError
+        message={view.message}
+        onRetry={() => {
+          setView({ kind: "loading" });
+          void load();
+        }}
+      />
+    );
 
   if (view.items.length === 0)
     return (
@@ -231,8 +266,9 @@ export default function VaultApp() {
         아직 보관한 풀이가 없어.
         <br />
         풀이를 보고 &lsquo;내 보관함에 저장&rsquo;을 누르면 여기에 모여.
-        <div className="mt-3">
-          <a href="/" className="text-xs font-bold text-hanok-brown underline underline-offset-2">풀이 보러 가기</a>
+        <div className="mx-auto mt-4 flex max-w-xs flex-col gap-2">
+          <a data-testid="vault-empty-draw" href="/#machines" className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-bold text-hanok-ink active:scale-95 transition-transform">운세 뽑으러 가기</a>
+          <a href="/#daily-try" className="text-xs font-bold text-hanok-brown underline underline-offset-2">오늘의 한마디 무료로 받기</a>
         </div>
       </div>
       <div aria-hidden="true" className="h-24 lg:hidden" />
@@ -250,6 +286,11 @@ export default function VaultApp() {
   const pageRows = shown.slice(0, limit);
 
   function pick(k: string | null) {
+    if (k === null) {
+      setQ("");
+      return window.history.back();
+    }
+    pushStep({ folder: k });
     setFolder(k);
     setLimit(PAGE);
     setOldest(false);

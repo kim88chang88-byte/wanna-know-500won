@@ -100,7 +100,7 @@ export default function ReviewsSection() {
 
       {/* 카드를 왼쪽에서 오른쪽으로 흘려. 같은 줄을 두 번 이어 붙여 끊김 없이 반복하고, 마우스를 올리면 멈춰.
           움직임 줄이기 설정이면 움직이지 않고 옆으로 밀어서 볼 수 있어. */}
-      <AutoMarquee testId="sample-marquee" speed={48} className="py-2">
+      <AutoMarquee testId="sample-marquee" label={real ? "이용자 후기" : "풀이 예시"} speed={48} className="py-2">
         {() => <>{cards}</>}
       </AutoMarquee>
       <p className="mt-3 text-center text-[11px] text-hanok-muted">

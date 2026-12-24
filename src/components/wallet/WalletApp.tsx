@@ -1,5 +1,6 @@
 "use client";
 
+import { ListSkeleton, LoadError } from "@/components/ListState";
 import { useCallback, useEffect, useState } from "react";
 import LoginButtons from "@/components/landing/LoginButtons";
 import PurchaseModal from "@/components/pay/PurchaseModal";
@@ -85,7 +86,7 @@ export default function WalletApp() {
     };
   }, []);
 
-  if (view.kind === "loading") return <p className="text-sm text-hanok-muted">지갑을 열고 있어…</p>;
+  if (view.kind === "loading") return <ListSkeleton label="지갑을 여는 중" />;
   if (view.kind === "login")
     return (
       <div className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 space-y-3">
@@ -98,7 +99,16 @@ export default function WalletApp() {
         <LoginButtons className="flex flex-col gap-2.5" />
       </div>
     );
-  if (view.kind === "error") return <p className="rounded-xl border border-hanok-err-line bg-hanok-err-bg p-4 text-sm text-hanok-err">{view.message}</p>;
+  if (view.kind === "error")
+    return (
+      <LoadError
+        message={view.message}
+        onRetry={() => {
+          setView({ kind: "loading" });
+          void load();
+        }}
+      />
+    );
 
   const { balance, items } = view;
   return (

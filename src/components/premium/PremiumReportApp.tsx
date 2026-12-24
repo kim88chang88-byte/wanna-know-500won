@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { PremiumErrorBody, PremiumReportView } from "@/lib/premium/types";
 import type { BirthInput } from "@/lib/saju/types";
 import BirthTimeSelect from "@/components/BirthTimeSelect";
-import { formatDateInput } from "@/lib/intake";
+import { dateTextToFields, EMPTY_FORM, formatDateInput, validateStep } from "@/lib/intake";
 import ManseReport from "./ManseReport";
 import AiNotice from "./AiNotice";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
@@ -61,6 +61,7 @@ export default function PremiumReportApp() {
   const [sampleBusy, setSampleBusy] = useState(false);
   const [sampleErr, setSampleErr] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<"date" | "gender" | "time" | null>(null);
   const [report, setReport] = useState<PremiumReportView | null>(null);
   const [remembered, setRemembered] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -130,10 +131,20 @@ export default function PremiumReportApp() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    if (!m) return setError("생년월일을 입력해 줘.");
-    if (isFemale === null) return setError("성별을 선택해 줘.");
-    if (!timeUnknown && !time) return setError("태어난 시간을 고르거나 '태어난 시간 모름'을 체크해 줘.");
+    setInvalid(null);
+    // 빠진 칸으로 바로 데려가고, 그 칸 아래에 무엇이 문제인지 보여 줘요.
+    const fail = (field: "date" | "gender" | "time", message: string) => {
+      setInvalid(field);
+      setError(message);
+      const el = formRef.current?.querySelector<HTMLElement>(`[data-field="${field}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.querySelector<HTMLElement>("input, select, button")?.focus({ preventScroll: true });
+    };
+    const dateProblem = validateStep("date", { ...EMPTY_FORM, ...dateTextToFields(date, isLunar ? "lunar" : "solar") });
+    if (dateProblem) return fail("date", date.length === 10 ? dateProblem : "생년월일 8자리를 입력해 줘. (예: 2000-01-01)");
+    if (isFemale === null) return fail("gender", "성별을 골라 줘.");
+    if (!timeUnknown && !time) return fail("time", "태어난 시간을 고르거나 '태어난 시간 모름'을 체크해 줘.");
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)!;
     const [hh, mm] = time.split(":").map(Number);
     const body: BirthInput = {
       year: Number(m[1]),
@@ -174,6 +185,13 @@ export default function PremiumReportApp() {
     }
   }
 
+  const fieldError = (name: "date" | "gender" | "time") =>
+    invalid === name && error ? (
+      <p role="alert" data-testid="form-error" className="mt-2 rounded-2xl bg-rose-500/10 border border-rose-300/40 px-4 py-3 text-sm text-rose-200">
+        {error}
+      </p>
+    ) : null;
+
   if (report) {
     return (
       <div ref={wrapRef} data-no-click-fx="" className="space-y-6 scroll-mt-4">
@@ -203,7 +221,7 @@ export default function PremiumReportApp() {
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="scroll-mt-4 space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
       {remembered && <p data-testid="remembered-note" className="rounded-2xl bg-[#e6c887]/10 border border-[#e6c887]/30 px-4 py-2.5 text-xs text-[#e8dfca]">기억해 둔 내 정보를 불러왔어. 바꾸고 싶으면 아래에서 고쳐 줘.</p>}
-      <div>
+      <div data-field="date">
         <label htmlFor="birth-date" className="block text-sm font-bold text-[#e6c887] mb-1.5">
           생년월일
         </label>
@@ -216,8 +234,12 @@ export default function PremiumReportApp() {
           placeholder="예: 2000-01-01"
           maxLength={10}
           value={date}
-          onChange={(e) => setDate(formatDateInput(e.target.value))}
-          className={`${field} placeholder:text-[#fbf3de]/40`}
+          onChange={(e) => {
+            setDate(formatDateInput(e.target.value));
+            if (invalid === "date") setInvalid(null);
+          }}
+          aria-invalid={invalid === "date"}
+          className={`${field} placeholder:text-[#fbf3de]/40 ${invalid === "date" ? "!border-rose-300" : ""}`}
         />
         <p className="mt-1.5 text-xs text-[#e8dfca]/60">숫자만 적어도 돼. (예: 20000101)</p>
         <div className="mt-2 flex gap-2" role="group" aria-label="음양력">
@@ -234,9 +256,10 @@ export default function PremiumReportApp() {
             윤달이야
           </label>
         )}
+        {fieldError("date")}
       </div>
 
-      <div>
+      <div data-field="gender">
         <span className="block text-sm font-bold text-[#e6c887] mb-1.5">성별</span>
         <div className="flex gap-2" role="group" aria-label="성별">
           <button type="button" aria-pressed={isFemale === true} onClick={() => setIsFemale(true)} className={seg(isFemale === true)}>
@@ -246,9 +269,10 @@ export default function PremiumReportApp() {
             남자
           </button>
         </div>
+        {isFemale === null && fieldError("gender")}
       </div>
 
-      <div>
+      <div data-field="time">
         <BirthTimeSelect
           time={time}
           known={!timeUnknown}
@@ -261,9 +285,10 @@ export default function PremiumReportApp() {
           noteClassName="text-xs text-[#e8dfca]/60"
           checkClassName="text-sm text-[#e8dfca]/80"
         />
+        {!timeUnknown && !time && fieldError("time")}
       </div>
 
-      {error && (
+      {error && !invalid && (
         <p role="alert" data-testid="form-error" className="rounded-2xl bg-rose-500/10 border border-rose-300/40 px-4 py-3 text-sm text-rose-200">
           {error}
         </p>

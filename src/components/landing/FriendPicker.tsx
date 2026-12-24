@@ -322,17 +322,19 @@ export default function FriendPicker({ onSpin, lastKey = null, access, startKey 
           <button type="button" onClick={() => step(-1)} aria-label="이전 카드" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanok-line bg-hanok-sand text-hanok-brown active:scale-95">
             <span aria-hidden="true" className="text-[26px] leading-none">‹</span>
           </button>
-          <div className="flex items-center gap-[7px]" role="tablist" aria-label="카드 고르기">
+          <p className="sr-only" aria-live="polite" data-testid="belt-status">{`${MACHINES[center].name} 카드, ${n}장 중 ${center + 1}번째`}</p>
+          <div className="flex items-center" role="group" aria-label="카드 고르기">
             {MACHINES.map((m, i) => (
               <button
                 key={m.key}
                 type="button"
-                role="tab"
-                aria-selected={i === center}
+                aria-current={i === center ? "true" : undefined}
                 aria-label={m.name}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all duration-300 ${i === center ? "w-[22px] bg-hanok-amber" : "w-2 bg-[#e6c887]"}`}
-              />
+                className="flex h-11 items-center px-[3.5px]"
+              >
+                <span aria-hidden="true" className={`block h-2 rounded-full transition-all duration-300 ${i === center ? "w-[22px] bg-hanok-amber" : "w-2 bg-[#e6c887]"}`} />
+              </button>
             ))}
           </div>
           <button type="button" onClick={() => step(1)} aria-label="다음 카드" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanok-line bg-hanok-sand text-hanok-brown active:scale-95">
