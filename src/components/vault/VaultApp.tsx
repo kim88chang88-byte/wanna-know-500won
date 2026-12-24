@@ -245,6 +245,7 @@ export default function VaultApp() {
       <div data-testid="vault-login" className="rounded-2xl border border-hanok-line/70 bg-hanok-cream p-5 text-center">
         <p className="text-sm font-bold text-hanok-ink">로그인하면 보관함을 볼 수 있어</p>
         <p className="mt-1 text-xs text-hanok-muted">로그인한 상태로 본 풀이만 보관함에 저장돼.</p>
+        <p className="mt-1 text-xs text-hanok-text">지난 풀이를 다시 보고, 시간 지나 비교하고, 주제별 폴더로 모아 봐.</p>
         <LoginButtons className="mx-auto mt-3 flex max-w-xs flex-col gap-2.5" />
       </div>
     );
@@ -266,6 +267,7 @@ export default function VaultApp() {
         아직 보관한 풀이가 없어.
         <br />
         풀이를 보고 &lsquo;내 보관함에 저장&rsquo;을 누르면 여기에 모여.
+        <p className="mt-2 text-xs text-hanok-muted">주제별 폴더에서 다시 보고, 시간 지나 그때 풀이랑 비교해 봐.</p>
         <div className="mx-auto mt-4 flex max-w-xs flex-col gap-2">
           <a data-testid="vault-empty-draw" href="/#machines" className="rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-bold text-hanok-ink active:scale-95 transition-transform">운세 뽑으러 가기</a>
           <a href="/#daily-try" className="text-xs font-bold text-hanok-brown underline underline-offset-2">오늘의 한마디 무료로 받기</a>
