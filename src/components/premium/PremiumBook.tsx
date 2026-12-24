@@ -903,7 +903,7 @@ function PrefaceLater({ bare = false }: { bare?: boolean }) {
       <div className="rounded-xl bg-white/[0.06] px-3 py-3 text-[15px] leading-relaxed text-[#e8dfca]/90">
         <b className={GOLD}>🐾 매일 곁에 있는 친구가 필요하다면</b>
         <ul className="mt-1.5 space-y-1">
-          <li>🪙 <b>오늘의 풀이는 조약돌 하나(500원)</b>야. 커피 한 모금 값으로 오늘 날씨를 알 수 있어.</li>
+          <li>🪙 <b>오늘의 풀이는 조약돌 1개 (500원)</b>야. 커피 한 모금 값으로 오늘 날씨를 알 수 있어.</li>
           <li>💬 <b>도유 상담실</b>에서는 도리가 편하게 말 걸어 주고, 궁금한 걸 물어볼 수 있어.</li>
           <li>🎁 <b>매일 무료 1회</b>는 로그인만 하면 조약돌이 채워져 있어. 부담 없이 놀러 와!</li>
         </ul>
@@ -1570,7 +1570,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "1,000원 (조약돌 2개)" : `${PREMIUM_PRICE_LABEL} (조약돌 19개)`;
+  const won = report.compat ? "조약돌 2개 (1,000원)" : `조약돌 19개 (${PREMIUM_PRICE_LABEL})`;
   const unlock = (
     <button
       type="button"

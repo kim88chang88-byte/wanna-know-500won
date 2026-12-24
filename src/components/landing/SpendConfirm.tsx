@@ -83,7 +83,7 @@ export default function SpendConfirm({ plan, onCancel, onConfirm, onCharge }: { 
   const title =
     plan.kind === "free" ? "오늘의 무료 뽑기 1회를 써서\n풀이를 볼까?"
     : plan.kind === "ticket" ? "보너스 뽑기권 1장을 써서\n풀이를 볼까?"
-    : plan.kind === "coin" ? `${pebbleText(plan.cost)}(${(plan.cost * 500).toLocaleString("ko-KR")}원)를 써서\n풀이를 볼까?`
+    : plan.kind === "coin" ? `${pebbleText(plan.cost)} (${(plan.cost * 500).toLocaleString("ko-KR")}원)를 써서\n풀이를 볼까?`
     : "조약돌이 모자라";
   const sub =
     plan.kind === "free" ? "한 번 보면 무료 횟수가 하나 줄어."
