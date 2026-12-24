@@ -973,3 +973,14 @@ create table if not exists public.pay_records (
   keep_until date not null default ((now() + interval '5 years')::date)
 );
 alter table public.pay_records enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 도장(결과를 받은 날짜) 계정 저장: 회원이 직접 켠 경우에만 채워져요. 끄면 지우고, 회원 탈퇴 때 함께 지워져요.
+-- 이 부분만 따로 Run 해도 안전해요. (없으면 도장은 브라우저에만 남아요)
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.visit_stamps (
+  user_id text not null references public.users(id) on delete cascade,
+  day date not null,                             -- 한국 시간(KST) 기준 날짜
+  primary key (user_id, day)
+);
+alter table public.visit_stamps enable row level security;

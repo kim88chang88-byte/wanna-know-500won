@@ -16,6 +16,7 @@ import { readingCoinCost } from "@/lib/spendPlan";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dayKey, getBrowserStorage, readCounts, recordDraw, type DrawCounts } from "@/lib/drawCounter";
 import { readVisitDays, recordVisit } from "@/lib/streak";
+import { useStamps } from "./useStamps";
 import { pingNav, writeDrawAvail } from "@/lib/navDots";
 import { REFILL_KEY, checkRefill, kstDayOf, parseRefill } from "@/lib/freeRefill";
 import { grantTickets, readTickets, spendTicket, STREAK_FOR_TICKET } from "@/lib/stampReward";
@@ -57,6 +58,7 @@ const LAST_KEY = "wanna500:last:v1";
 export default function Landing() {
   const router = useRouter();
   const { authReady, likelyLoggedIn, user, profile, setProfile, deleteProfile, serverCounts, setServerCounts, result: loginResult, clearResult, justLoggedIn, clearWelcome, logout, withdraw } = useAuth();
+  const stamps = useStamps(user ? (user.tag ?? "me") : null);
   const [loginOpen, setLoginOpen] = useState(false);
   // 비회원이 뽑기를 누르면 로그인 창을 열면서, 왜 열렸는지 한 줄로 알려줘요.
   const [loginReason, setLoginReason] = useState<string | null>(null);
@@ -426,6 +428,7 @@ export default function Landing() {
     (fromServer?: { today: number; month: number } | null) => {
       // 오늘을 방문한 날로 기록해서 연속 방문 '물길'을 이어요. (이 기기에서만 세요)
       recordVisit(getBrowserStorage(), dayKey(new Date()));
+      stamps.refresh();
       track("draw_done");
       if (bonusRef.current) {
         spendTicket(getBrowserStorage());
@@ -450,7 +453,7 @@ export default function Landing() {
       }
       applyCounts(recordDraw(getBrowserStorage(), new Date(), countsRef.current));
     },
-    [applyCounts, setServerCounts, syncReward, loggedIn, refreshCoins],
+    [applyCounts, setServerCounts, syncReward, loggedIn, refreshCoins, stamps.refresh],
   );
 
   // "지난번에 뽑았어요" 표시: 로그인한 계정이 직접 뽑은 것만 보여줘요 (이 브라우저에 남은 다른 사람 것은 숨겨요)
@@ -517,12 +520,13 @@ export default function Landing() {
       />
 
       <main className="relative z-10 max-w-[34rem] lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 pb-20 sm:pb-24">
-        <HeroSection tickets={tickets} onRefill={onFreeElapsed} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />
+        <HeroSection stamp={stamps.view} tickets={tickets} onRefill={onFreeElapsed} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
         {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} onDraw={drawNewYear} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}
         {user && profile && <DailyLineCard birth={profile} onOpened={() => {
           recordVisit(getBrowserStorage(), dayKey(new Date()));
+          stamps.refresh();
           syncReward();
         }} />}
         <MachinesSection onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />

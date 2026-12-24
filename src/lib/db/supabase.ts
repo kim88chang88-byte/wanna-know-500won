@@ -327,6 +327,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       });
     },
 
+    /** 계정에 저장한 도장 날짜 (오래된 것부터, 최근 400일) */
+    async listStampDays(userId: string): Promise<string[]> {
+      const res = await call(`visit_stamps?user_id=eq.${safeId(userId)}&select=day&order=day.desc&limit=400`, { method: "GET", headers: headers() });
+      const rows = (await res.json().catch(() => [])) as Array<{ day?: unknown }>;
+      return (Array.isArray(rows) ? rows : []).map((r) => r.day).filter((d): d is string => typeof d === "string").sort();
+    },
+
+    async addStampDays(userId: string, days: string[]): Promise<void> {
+      const id = safeId(userId);
+      await call("visit_stamps?on_conflict=user_id,day", {
+        method: "POST",
+        headers: headers({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
+        body: JSON.stringify(days.map((day) => ({ user_id: id, day }))),
+      });
+    },
+
+    async deleteStampDays(userId: string): Promise<void> {
+      await call(`visit_stamps?user_id=eq.${safeId(userId)}`, { method: "DELETE", headers: headers({ Prefer: "return=minimal" }) });
+    },
+
     /** 남은 뽑기 코인 장수 (없으면 0) */
     async getCoins(userId: string): Promise<number> {
       const res = await call(`user_coins?user_id=eq.${safeId(userId)}&select=balance&limit=1`, { method: "GET", headers: headers() });
