@@ -83,7 +83,7 @@ export default function OpenNoticePopup() {
                   <b className="font-normal text-hanok-ink">매일 첫 1회 무료</b> · 로그인하면 도리가 공짜로 풀어줘요
                 </li>
                 <li>
-                  <b className="font-normal text-hanok-ink">500원부터</b> · 조약돌 1개로 풀이 한 번
+                  <b className="font-normal text-hanok-ink">조약돌 1개 (500원)</b>부터 풀이 한 번
                 </li>
                 <li>
                   <b className="font-normal text-hanok-ink">프리미엄 종합 사주</b> · 20챕터, 약 100쪽 분량의 책으로 열어 봐요

@@ -292,14 +292,11 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   <span aria-hidden="true">✦</span>
                   <span>한 권 열어 보기</span>
                 </span>
-                <span className="text-[13px] font-extrabold text-[#fff3c8]">
-                  프리미엄 {PREMIUM_PRICE_LABEL}
-                  {TRIAL_PERIOD && ` (${TRIAL_PRICE_NOTE})`}
-                </span>
-                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/20 px-2.5 py-0.5 text-xs">
+                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/20 px-2.5 py-0.5 text-[13px] font-extrabold">
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
-                  조약돌 19개
+                  조약돌 19개 ({PREMIUM_PRICE_LABEL})
                 </span>
+                {TRIAL_PERIOD && <span className="text-[11px] font-bold">{TRIAL_PRICE_NOTE}</span>}
                 <span data-testid="premium-pack-note" className="text-center text-[10.5px] font-semibold leading-snug text-[#e8dfca]/80">{PREMIUM_PACK_SHORT}</span>
               </span>
             </div>
@@ -343,7 +340,7 @@ export function TrustSection() {
         <span className="text-hanok-brown">조약돌 하나</span>로 제대로 된 사주.
       </h3>
       <p className="text-xs sm:text-sm text-hanok-text leading-relaxed mt-1.5">
-        예약도 대기도 없이, 내 사주를 꼼꼼하게 풀어낸 풀이를 500원 조약돌 하나로 받아봐. 마음에 드는 결과는 보관함에 남겨두고 언제든 다시 볼 수 있어.
+        예약도 대기도 없이, 내 사주를 꼼꼼하게 풀어낸 풀이를 조약돌 1개 (500원)로 받아봐. 마음에 드는 결과는 보관함에 남겨두고 언제든 다시 볼 수 있어.
       </p>
       <p data-testid="ai-notice" className="text-[11px] sm:text-xs text-hanok-muted leading-relaxed mt-1.5">
         사주 계산은 프로그램이 하고, 풀이 글은 AI 도리가 써. 재미로 보는 참고용이니, 중요한 결정은 꼭 직접 판단해 줘.

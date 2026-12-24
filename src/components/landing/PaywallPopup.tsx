@@ -41,7 +41,7 @@ export default function PaywallPopup({ info, onClose, onCharge }: { info: Paywal
         <div className="mt-2.5 flex items-center justify-between rounded-xl bg-hanok-sand px-3 py-2 text-[12.5px] font-bold text-hanok-brown">
           <span>필요한 금액</span>
           <b className="text-[13.5px]">
-            {(info.need * 500).toLocaleString("ko-KR")}원 ({pebbleText(info.need)})
+            {pebbleText(info.need)} ({(info.need * 500).toLocaleString("ko-KR")}원)
           </b>
         </div>
         <div className="mt-1.5 flex items-center justify-between rounded-xl bg-hanok-sand px-3 py-2 text-[12.5px] font-bold text-hanok-text">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PREMIUM_PACK_SENTENCE, wonFirst } from "@/lib/priceCopy";
+import { PREMIUM_PACK_SENTENCE, pebbleFirst } from "@/lib/priceCopy";
 import { ZODIACS, zodiacBySlug, zodiacTitle } from "@/lib/zodiac";
 
 describe("띠별 페이지 문구", () => {
@@ -19,14 +19,14 @@ describe("띠별 페이지 문구", () => {
 });
 
 describe("가격 표기", () => {
-  it("원 단위를 앞에, 조약돌은 뒤에 쓴다", () => {
-    expect(wonFirst(1)).toBe("500원 (조약돌 1개)");
-    expect(wonFirst(2)).toBe("1,000원 (조약돌 2개)");
-    expect(wonFirst(19)).toBe("9,500원 (조약돌 19개)");
+  it("조약돌을 앞에, 원 단위는 뒤에 쓴다", () => {
+    expect(pebbleFirst(1)).toBe("조약돌 1개 (500원)");
+    expect(pebbleFirst(2)).toBe("조약돌 2개 (1,000원)");
+    expect(pebbleFirst(19)).toBe("조약돌 19개 (9,500원)");
   });
   it("프리미엄 안내 문장이 두 금액의 관계를 말한다", () => {
-    expect(PREMIUM_PACK_SENTENCE).toContain("9,500원(조약돌 19개)");
-    expect(PREMIUM_PACK_SENTENCE).toContain("9,000원 패키지(조약돌 22개)");
+    expect(PREMIUM_PACK_SENTENCE).toContain("조약돌 19개 (9,500원)");
+    expect(PREMIUM_PACK_SENTENCE).toContain("조약돌 22개 (9,000원) 패키지");
     expect(PREMIUM_PACK_SENTENCE).toContain("조약돌 3개가 남아요");
   });
 });

@@ -286,7 +286,7 @@ export default function FriendPicker({ onSpin, lastKey = null, access, startKey 
                     <span className="mt-2 px-1 font-cute text-[18px] leading-tight text-hanok-ink">{m.name}</span>
                     <span className="mt-0.5 px-1 text-[11.5px] leading-snug text-hanok-muted [word-break:keep-all]">{m.short}</span>
                     <span data-testid="card-price" aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-2 whitespace-nowrap rounded-full bg-hanok-sand px-2.5 py-1 text-[11px] font-bold text-hanok-brown">
-                      {m.premium ? "1,000원 (조약돌 2개)" : "500원 (조약돌 1개)"}
+                      {m.premium ? "조약돌 2개 (1,000원)" : "조약돌 1개 (500원)"}
                     </span>
                     {TRIAL_PERIOD && (
                       <span aria-hidden={!isCenter} style={{ opacity: st.focus }} className="mt-1 whitespace-nowrap text-[10px] text-hanok-muted">
@@ -409,7 +409,7 @@ function FriendSheet({ m, access, onClose, onAsk }: { m: MachineCard; access?: P
           <span className="flex items-center gap-2 text-[15px] font-semibold text-hanok-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/coin-500.webp" alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
-            {compat ? "1,000원 (조약돌 2개)" : "500원 (조약돌 1개)"}
+            {compat ? "조약돌 2개 (1,000원)" : "조약돌 1개 (500원)"}
           </span>
           <span className="text-[12.5px] font-semibold text-hanok-brown">{compat ? "상대 생일도 필요해" : access?.loggedIn && access.freeLeft > 0 ? "오늘 1회 무료" : ""}</span>
         </div>
