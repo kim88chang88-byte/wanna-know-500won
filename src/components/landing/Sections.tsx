@@ -9,6 +9,7 @@ import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
+import type { StampView } from "./useStamps";
 import HeroMotion from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import SafeImage from "./SafeImage";
@@ -155,7 +156,7 @@ export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitor
   );
 }
 
-export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?: number; wallet?: WalletValues | null; onRefill?: () => void }) {
+export function HeroSection({ stamp = null, tickets = 0, wallet = null, onRefill }: { stamp?: StampView | null; tickets?: number; wallet?: WalletValues | null; onRefill?: () => void }) {
   return (
     <section className="text-left mb-3">
       {tickets > 0 && (
@@ -163,8 +164,19 @@ export function HeroSection({ tickets = 0, wallet = null, onRefill }: { tickets?
           🎟 보너스 뽑기 {tickets}장 <span className="hidden text-[10px] font-medium text-rose-400 min-[420px]:inline">· 무료 소진 후 자동 사용</span>
         </p>
       )}
-      {wallet && wallet.free - tickets > 0 && (
-        <p data-testid="free-today" className="mt-1 text-right text-[11px] font-bold leading-tight text-hanok-brown">🎁 오늘 무료 뽑기 1회 남았어</p>
+      {wallet && (stamp || wallet.free - tickets > 0) && (
+        <p className="mt-1 text-right text-[11px] font-bold leading-tight text-hanok-brown">
+          {stamp && <span data-testid="stamp-days">{stamp.text}</span>}
+          {stamp && wallet.free - tickets > 0 && <span aria-hidden="true"> · </span>}
+          {wallet.free - tickets > 0 && <span data-testid="free-today" className="whitespace-nowrap">🎁 오늘 무료 뽑기 1회 남았어</span>}
+        </p>
+      )}
+      {wallet && stamp?.onSave && (
+        <p className="text-right">
+          <button type="button" data-testid="stamp-save" onClick={stamp.onSave} className="inline-block py-1.5 text-[11px] text-hanok-muted underline underline-offset-4">
+            도장 받은 날짜를 내 계정에 저장하기
+          </button>
+        </p>
       )}
       {wallet && wallet.free <= 0 ? (
         // 무료 뽑기를 다 썼을 때: 다음 충전(한국 시간 00시)까지 남은 시간

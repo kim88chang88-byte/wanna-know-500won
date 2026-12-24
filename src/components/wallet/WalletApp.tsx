@@ -35,6 +35,20 @@ export default function WalletApp() {
   const [freeLeft, setFreeLeft] = useState(0);
   const [tickets, setTickets] = useState(0);
   const [payOpen, setPayOpen] = useState(false);
+  const [stampsSaved, setStampsSaved] = useState(false);
+
+  // 도장을 계정에 저장 중인지 확인해요. (읽기만: days 를 보내지 않아요)
+  useEffect(() => {
+    void fetch("/api/stamps", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then((r) => r.json() as Promise<{ saved?: boolean }>)
+      .then((d) => setStampsSaved(d.saved === true))
+      .catch(() => undefined);
+  }, []);
+
+  async function stopSavingStamps() {
+    const res = await fetch("/api/stamps", { method: "DELETE" }).catch(() => null);
+    if (res?.ok) setStampsSaved(false);
+  }
 
   const load = useCallback(async () => {
     try {
@@ -132,6 +146,15 @@ export default function WalletApp() {
       </section>
 
       <p className="text-xs text-hanok-muted leading-relaxed">무료로 받는 방법: 정성 후기(월 2개) · 친구 초대 · 도장 3일 연속</p>
+
+      {stampsSaved && (
+        <p className="text-xs text-hanok-muted leading-relaxed">
+          도장 날짜를 계정에 저장하고 있어.{" "}
+          <button type="button" data-testid="stamp-delete" onClick={() => void stopSavingStamps()} className="underline underline-offset-4">
+            저장 끄고 지우기
+          </button>
+        </p>
+      )}
 
       {payOpen && (
         <PurchaseModal
