@@ -33,8 +33,11 @@ export default function SajuGuide({ dark = false }: { dark?: boolean }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/saju-guide-dori.webp" alt="" className="h-full w-full object-cover object-[30%_22%]" />
         </span>
-        <span className="whitespace-nowrap">도리가 알려 줄게, 사주 이렇게 읽어 봐</span>
-        <span aria-hidden="true" className="ml-auto shrink-0 text-[12px] font-bold opacity-60">{open ? "접기 ▲" : "펼치기 ▼"}</span>
+        {/* 좁은 화면에서는 쉼표 뒤에서 두 줄로 나뉘어, 오른쪽 "접기"가 칸 밖으로 밀리지 않아요 */}
+        <span className="min-w-0 leading-[1.3]">
+          <span className="inline-block">도리가 알려 줄게,</span> <span className="inline-block">사주 이렇게 읽어 봐</span>
+        </span>
+        <span aria-hidden="true" className="ml-auto shrink-0 whitespace-nowrap text-[12px] font-bold opacity-60">{open ? "접기 ▲" : "펼치기 ▼"}</span>
       </button>
       {open && (
         <div
