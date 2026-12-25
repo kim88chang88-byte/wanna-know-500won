@@ -192,19 +192,18 @@ export function HeroSection({ stamp = null, tickets = 0, wallet = null, onRefill
         // 무료 뽑기를 다 썼을 때: 다음 충전(한국 시간 00시)까지 남은 시간
         <>
           <FreeCountdown onElapsed={onRefill} />
+          {wallet.pearls + wallet.pebbles > 0 && (
+            <p data-testid="coin-note" className="text-right text-[11px] leading-tight text-hanok-muted">
+              무료 소진 · 조약돌이 자동으로 쓰여요
+            </p>
+          )}
           <p className="text-right">
             <a href={KAKAO_CHANNEL_URL} onClick={() => track("kakao_add")} target="_blank" rel="noopener noreferrer" data-testid="kakao-channel" className="inline-block py-1.5 text-[11.5px] font-bold text-hanok-brown underline underline-offset-4">
               카카오톡에서 도유사주 채널 추가하기
             </a>
           </p>
         </>
-      ) : (
-        wallet && wallet.pearls + wallet.pebbles > 0 && (
-          <p data-testid="coin-note" className="mt-1 text-right text-[11px] leading-tight text-hanok-muted">
-            {tickets > 0 ? "그다음 조약돌이 자동으로 쓰여" : "무료 뽑기를 다 쓰면 조약돌이 자동으로 쓰여"}
-          </p>
-        )
-      )}
+      ) : null}
     </section>
   );
 }
