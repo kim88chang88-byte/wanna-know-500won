@@ -14,6 +14,9 @@ export interface MenuItem {
   image?: string;
   /** 얼굴 동그라미 배지의 파스텔 배경색 */
   bg?: string;
+  /** 새 창으로 여는 다른 사이트 */
+  external?: boolean;
+  onSelect?: () => void;
 }
 
 export interface MenuGroup {
@@ -99,6 +102,10 @@ export default function HeaderMenu({
                       <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full" style={{ backgroundColor: item.bg ?? "#fdeccb" }}>
                         <SafeImage src={item.image} alt="" className="h-full w-full object-cover object-[50%_12%]" fallback={item.emoji} fallbackClass="text-lg" />
                       </span>
+                    ) : item.emoji && item.bg ? (
+                      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base" style={{ backgroundColor: item.bg }}>
+                        {item.emoji}
+                      </span>
                     ) : (
                       item.emoji && <span aria-hidden="true">{item.emoji}</span>
                     )}
@@ -107,6 +114,20 @@ export default function HeaderMenu({
                 );
                 return item.href.startsWith("#") ? (
                   <a key={item.href} href={item.href} onClick={() => setOpen(false)} className={itemClass}>
+                    {content}
+                  </a>
+                ) : item.external ? (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      setOpen(false);
+                      item.onSelect?.();
+                    }}
+                    className={itemClass}
+                  >
                     {content}
                   </a>
                 ) : (
