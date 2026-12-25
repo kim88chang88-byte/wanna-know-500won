@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { dayKey, getBrowserStorage } from "@/lib/drawCounter";
 import { readVisitDays } from "@/lib/streak";
+import { currentRun, STREAK_FOR_TICKET } from "@/lib/stampReward";
 import { ownsLocalStamps, STAMP_OWNER_KEY, stampLine, visibleStampDays } from "@/lib/stampSync";
 
 interface Server {
@@ -13,6 +14,8 @@ interface Server {
 
 export interface StampView {
   text: string;
+  /** 지금 모은 도장 칸 수 (0~3). 3일마다 보너스 뽑기를 받으면 다시 처음부터 채워요. */
+  filled: number;
   /** 아직 계정에 저장하지 않았고 저장할 도장이 있을 때만 */
   onSave?: () => void;
 }
@@ -85,7 +88,10 @@ export function useStamps(tag: string | null): { view: StampView | null; refresh
             });
           }
         : undefined;
-    setView({ text: stampLine(days, dayKey(new Date())), onSave });
+    const today = dayKey(new Date());
+    const len = currentRun(days, today).length;
+    const filled = len === 0 ? 0 : ((len - 1) % STREAK_FOR_TICKET) + 1;
+    setView({ text: stampLine(days, today), filled, onSave });
   }, [tag, server, tick]);
 
   return { view, refresh };
