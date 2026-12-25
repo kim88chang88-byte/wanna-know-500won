@@ -271,12 +271,22 @@ export function PremiumSection({ onSpin }: SpinProps) {
             >
               <div>
                 <div className={`w-full aspect-[16/9] rounded-2xl flex items-center justify-center overflow-hidden mb-3.5 border ${p.imageBox}`}>
-                  <SafeImage
-                    src={IMAGES[p.image]}
-                    alt={p.title}
+                  {/* 도리와 다섯 친구가 살아 움직이는 5초 영상(무음 반복). 재생 전·실패 시에는 첫 장면 그림이 보여요. */}
+                  <video
+                    data-testid="premium-card-video"
+                    role="img"
+                    aria-label={p.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    fallback={p.emoji}
-                  />
+                    poster="/videos/premium-main-poster.webp"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                  >
+                    <source src="/videos/premium-main.mp4" type="video/mp4" />
+                    <source src="/videos/premium-main.webm" type="video/webm" />
+                  </video>
                 </div>
 
                 <p className="text-center text-[10.5px] font-bold tracking-[0.32em] text-[#a07d2c]">THE PREMIUM EDITION</p>
