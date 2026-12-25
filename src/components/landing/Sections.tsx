@@ -14,7 +14,6 @@ import { KAKAO_CHANNEL_URL } from "./KakaoChannelCard";
 import { track } from "@/lib/track";
 import HeroMotion from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
-import SafeImage from "./SafeImage";
 import FreeCountdown from "./FreeCountdown";
 import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
