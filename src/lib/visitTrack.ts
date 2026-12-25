@@ -1,6 +1,6 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
@@ -14,6 +14,7 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "draw_start", label: "뽑기 시작" },
   { key: "draw_done", label: "뽑기 완료" },
   { key: "result_ask", label: "결과→질문 고름" },
+  { key: "result_top", label: "결과 맨 위→상담실" },
   { key: "result_chat", label: "결과→상담실" },
   { key: "vault_chat", label: "보관함→상담실" },
   { key: "concern_ask", label: "상담실→고민 질문 고름" },

@@ -134,6 +134,20 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
   const [error, setError] = useState("");
   const [result, setResult] = useState<Teaser | null>(null);
   const [asked, setAsked] = useState<string | null>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+
+  // 한마디가 나오면 영상 아래로 밀려 안 보이지 않게, 한마디 카드가 화면 위쪽에 오도록 부드럽게 내려가요
+  useEffect(() => {
+    if (!result) return;
+    const t = window.setTimeout(() => {
+      const el = answerRef.current;
+      if (!el) return;
+      const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const top = el.getBoundingClientRect().top + window.scrollY - 150;
+      window.scrollTo({ top: Math.max(0, top), behavior: calm ? "auto" : "smooth" });
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [result]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -292,7 +306,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
       >
         {/* 자막이 영상 맨 아래쪽(약 90% 지점)에 박혀 있어서, 영상은 정사각형~16:9 사이로 보여 자막이 안 잘리게 하고 입력창은 그 바로 아래에 이어 붙여요 */}
         {/* 세로가 짧은 화면(인스타·카톡 앱 안 브라우저 등)에서는 영상 높이를 줄여서 생일 칸과 "보기" 버튼이 아래 메뉴에 가리지 않게 해요. 원본이 16:9라 그 비율까지는 위아래가 잘리지 않아요 */}
-        <div className="relative mx-auto h-[clamp(56.25vw,calc(100svh_-_310px),100vw)] w-full max-w-3xl shrink-0 sm:aspect-video sm:h-auto">
+        <div className="relative mx-auto h-[clamp(56.25vw,calc(100svh_-_360px),100vw)] w-full max-w-3xl shrink-0 sm:aspect-video sm:h-auto">
           <DoriIntroVideo />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#3a2412] to-transparent" />
         </div>
@@ -340,7 +354,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
 
       {result && (
         <>
-          <div data-testid="teaser-answer" className="dori-pop self-stretch rounded-[6px_22px_22px_22px] border border-[#f3d9a4]/80 bg-[#fff8ea] px-4 py-4 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+          <div ref={answerRef} data-testid="teaser-answer" className="dori-pop self-stretch rounded-[6px_22px_22px_22px] border border-[#f3d9a4]/80 bg-[#fff8ea] px-4 py-4 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
             <p className="mb-2 font-cute text-[17px] text-[#a8641a]">오늘의 도리 한마디</p>
             {parts && (
               <p className="mb-2 text-[13px] font-semibold leading-relaxed text-[#6b5233] [word-break:keep-all]">

@@ -278,9 +278,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       /* 기억하지 못해도 이번 화면에서는 적용돼요 */
     }
   }
-  /** 더하기 버튼: 묻지 않기를 켰고 조약돌이 있으면 바로 쓰고, 아니면 확인 창을 열어요 */
+  /** 더하기 버튼: 조약돌이 없으면 바로 충전 창, 묻지 않기를 켰고 조약돌이 있으면 바로 쓰고, 아니면 확인 창을 열어요 */
   function askBuy() {
-    if (skipBuyAsk && coins > 0) void buy();
+    // 조약돌이 하나도 없다는 걸 확실히 알면(질문 수를 이미 받아 왔을 때) 확인 창을 거치지 않고 바로 충전 창으로 가요
+    if (left !== null && coins === 0) setPayOpen(true);
+    else if (skipBuyAsk && coins > 0) void buy();
     else {
       setRememberSkip(false);
       setBuyOpen(true);
