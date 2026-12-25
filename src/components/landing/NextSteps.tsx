@@ -35,7 +35,7 @@ export default function NextSteps({ fortune, chat }: { fortune: string; /** 상�
           <button type="button" data-testid="next-chat-free" onClick={() => go()} className="mt-1 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
             직접 물어보기
           </button>
-          <p className="text-xs text-hanok-muted">누르면 상담실에서 바로 답해 줄게. 한 달 5번 무료야.</p>
+          <p className="text-xs text-hanok-muted">누르면 상담실에서 바로 답해 줄게. 이 풀이 방에서 5번 무료야.</p>
         </div>
       )}
       <div data-testid="next-premium" className={chatOn ? "mt-4 border-t border-hanok-line/70 pt-3.5" : "mt-3"}>
@@ -53,6 +53,36 @@ export default function NextSteps({ fortune, chat }: { fortune: string; /** 상�
           프리미엄 한 권 미리보기 · {PREMIUM_PRICE_LABEL}
         </Link>
       </div>
+    </section>
+  );
+}
+
+/**
+ * 결과서 맨 위의 상담 입구: 풀이를 읽기 전에도 "도리에게 바로 물어보기"를 한 번에 누를 수 있게 해요. (프리미엄 안내보다 앞)
+ * 맨 끝의 NextSteps와 같은 상담방으로 가고, 상담실이 열려 있지 않으면 아무것도 보이지 않아요.
+ */
+export function TopChatEntry({ fortune, chat }: { fortune: string; chat: ChatCtx | null }) {
+  const chatOn = useChatEnabled() && Boolean(chat);
+  const router = useRouter();
+  const ask = resultQuestions(fortune);
+  if (!chatOn || !chat) return null;
+  const go = (q?: string) => {
+    track("result_top");
+    saveChatCtx(chat, q);
+    router.push("/chat");
+  };
+  return (
+    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="mt-4 rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 text-[14px] font-bold text-hanok-ink"><DoriIcon small />이 {ask.name}, 도리에게 바로 물어봐</p>
+        <button type="button" data-testid="top-chat-go" onClick={() => go()} className="min-h-[44px] shrink-0 rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 text-[13.5px] font-bold text-[#4a2a0c] shadow-sm active:scale-95">
+          물어보기
+        </button>
+      </div>
+      <button type="button" data-testid="top-chat-ask" onClick={() => go(ask.questions[0])} className="mt-1.5 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#f0cf85] bg-[#fffdf6] px-3 text-left text-[13px] font-semibold text-hanok-text [word-break:keep-all]">
+        <span>{ask.questions[0]}</span>
+        <span aria-hidden="true">›</span>
+      </button>
     </section>
   );
 }

@@ -2,12 +2,28 @@
 
 import { useEffect, useState } from "react";
 import EmailLogin from "./EmailLogin";
+import { detectInApp, kakaoExternalUrl, type InAppKind } from "@/lib/inAppBrowser";
 
 /** 로그인 버튼 세 개 (카카오 · 구글 · 네이버 순서, 로그인 창과 보관함에서 같이 써요) */
 export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { className?: string }) {
   const base = "w-full py-2.5 px-4 rounded-full font-bold text-xs flex items-center justify-center gap-2 shadow-sm";
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailEnabled, setEmailEnabled] = useState(false);
+  // 카톡·인스타 같은 앱 안 브라우저에서는 구글이 로그인을 막아서, 구글 버튼 대신 안내를 보여줘요. (화면이 처음 그려진 뒤에 알아봐요)
+  const [inApp, setInApp] = useState<InAppKind | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setInApp(detectInApp(navigator.userAgent));
+  }, []);
+  async function copyLink() {
+    const url = window.location.origin + "/";
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      window.prompt("이 주소를 복사해서 기본 브라우저에 붙여넣어 줘", url);
+    }
+  }
   // 메일 발송 설정이 끝났을 때만 이메일 로그인 버튼을 보여줘요.
   useEffect(() => {
     let alive = true;
@@ -37,6 +53,20 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
       <a href="/api/auth/kakao" data-testid="kakao-login" className={`${base} bg-[#FEE500] text-[#191919]`}>
         <span>카카오로 로그인</span>
       </a>
+      {inApp ? (
+        <div data-testid="google-inapp-note" className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2.5 text-center text-[11.5px] leading-relaxed text-hanok-text">
+          <p>이 앱 안에서는 구글 로그인이 막혀 있어. 카카오·네이버로 로그인하거나, 구글로 하려면 기본 브라우저로 열어 줘.</p>
+          {inApp === "kakaotalk" ? (
+            <a href={kakaoExternalUrl(typeof window === "undefined" ? "https://doyusaju.com/" : window.location.origin + "/")} data-testid="open-external" className="mt-1.5 inline-block font-bold text-hanok-brown underline underline-offset-4">
+              기본 브라우저로 열기
+            </a>
+          ) : (
+            <button type="button" data-testid="copy-link-external" onClick={copyLink} className="mt-1.5 font-bold text-hanok-brown underline underline-offset-4">
+              {copied ? "복사했어! 기본 브라우저에 붙여넣어 줘" : "주소 복사해서 기본 브라우저로 열기"}
+            </button>
+          )}
+        </div>
+      ) : (
       <a href="/api/auth/google" data-testid="google-login" className={`${base} bg-hanok-cream text-[#3c4043] border border-gray-300`}>
         <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
@@ -46,6 +76,7 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
         </svg>
         <span>구글로 로그인</span>
       </a>
+      )}
       <a href="/api/auth/naver" data-testid="naver-login" className={`${base} bg-[#03C75A] text-white`}>
         <span>네이버로 로그인</span>
       </a>

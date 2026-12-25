@@ -35,7 +35,7 @@ import { ChatEntry } from "@/components/chat/ChatEntry";
 import AdminCopyResult from "@/components/admin/AdminCopyResult";
 import { summarizeReport } from "@/lib/chatContext";
 import { cleanMbti } from "@/lib/mbtiBrief";
-import NextSteps from "./NextSteps";
+import NextSteps, { TopChatEntry } from "./NextSteps";
 import KakaoChannelCard from "./KakaoChannelCard";
 import { chipsForFortune, MAX_CONCERN_TAGS, MAX_CONCERN_TEXT, type Concern, type ConcernId } from "@/lib/concerns";
 import { MACHINES } from "./data";
@@ -947,6 +947,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   autoSave={saveVault}
                   ready={!restPending}
                   snapshot={{ topic: target.fortune, premium: target.premium === true && !compat, report: premiumReport, reading, kkotgeoji: reading?.kkotgeoji ?? null, reason: reading?.reason ?? null, story: reading?.story ?? null, folds: reading?.folds ?? null, heads: reading?.heads ?? null, note: birthNote }}
+                />
+              )}
+
+              {!target.premium && (
+                <TopChatEntry
+                  fortune={target.fortune}
+                  chat={storyMode && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) } : null}
                 />
               )}
 
