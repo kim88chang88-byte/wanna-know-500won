@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { HotSticker } from "@/components/landing/ChatTabSticker";
 import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
 import { track } from "@/lib/track";
 import type { TrackEvent } from "@/lib/visitTrack";
@@ -32,11 +33,11 @@ export function useChatEnabled(): boolean {
 }
 
 /** "도리에게 이어서 묻기" 버튼: 맥락을 담아 상담방으로 가요. 열려 있지 않은 사람에게는 보이지 않아요. */
-export function ChatEntry({ ctx, luxe = false, className = "", inScene = false, warm = false, trackAs, label = "도리에게 이어서 묻기" }: { ctx: ChatCtx; luxe?: boolean; className?: string; /** 오늘 카드 말풍선 안에 넣을 때: 글자·여백을 장면 너비(cqw)에 맞춰 */ inScene?: boolean; /** 한옥 톤(호박색) 큰 버튼 */ warm?: boolean; /** 누르면 남길 익명 행동 이름 */ trackAs?: TrackEvent; label?: string }) {
+export function ChatEntry({ ctx, luxe = false, className = "", inScene = false, warm = false, hot = false, trackAs, label = "도리에게 이어서 묻기" }: { ctx: ChatCtx; luxe?: boolean; className?: string; /** 오늘 카드 말풍선 안에 넣을 때: 글자·여백을 장면 너비(cqw)에 맞춰 */ inScene?: boolean; /** 한옥 톤(호박색) 큰 버튼 */ warm?: boolean; /** HOT 스티커 붙이기 */ hot?: boolean; /** 누르면 남길 익명 행동 이름 */ trackAs?: TrackEvent; label?: string }) {
   const enabled = useChatEnabled();
   const router = useRouter();
   if (!enabled) return null;
-  return (
+  const button = (
     <button
       type="button"
       data-testid="chat-entry"
@@ -50,5 +51,12 @@ export function ChatEntry({ ctx, luxe = false, className = "", inScene = false, 
     >
       💬 {label}
     </button>
+  );
+  if (!hot) return button;
+  return (
+    <span className="relative block">
+      {button}
+      <HotSticker className="-left-1.5 -top-[17px]" />
+    </span>
   );
 }

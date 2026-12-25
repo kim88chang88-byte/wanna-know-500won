@@ -9,6 +9,7 @@ import { resultQuestions } from "@/lib/chatQuestions";
 import { track } from "@/lib/track";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
 import { upsellFor } from "@/lib/upsell";
+import { DoriOnButton, HotSticker } from "./ChatTabSticker";
 import DoriIcon from "./DoriIcon";
 
 /**
@@ -30,8 +31,8 @@ export default function NextSteps({ fortune, chat }: { fortune: string; /** 상�
     <section data-testid="next-steps" aria-label="이어지는 이야기" className="mt-6 rounded-2xl border border-hanok-line bg-gradient-to-b from-hanok-cream to-hanok-sand/60 px-4 py-4">
       <p className="text-center text-[15px] font-bold text-hanok-ink"><DoriIcon small />{chatOn ? `이 ${ask.name}에서 뭐가 더 궁금해?` : "이 이야기, 더 이어서 들려줄 수 있어"}</p>
       {chatOn && (
-        <div data-testid="next-chat" className="mt-4 text-center">
-          <AskButtons questions={ask.questions} onPick={go} />
+        <div data-testid="next-chat" className="mt-[46px] text-center">
+          <AskButtons questions={ask.questions} onPick={go} dori />
           <button type="button" data-testid="next-chat-free" onClick={() => go()} className="mt-1 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
             직접 물어보기
           </button>
@@ -72,10 +73,12 @@ export function TopChatEntry({ fortune, chat }: { fortune: string; chat: ChatCtx
     router.push("/chat");
   };
   return (
-    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="mt-4 rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
+    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="relative mt-[56px] rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
+      <HotSticker className="-left-2 -top-[17px]" />
+      <DoriOnButton className="right-3" onCard onClick={() => go()} />
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 text-[14px] font-bold text-hanok-ink"><DoriIcon small />이 {ask.name}, 도리에게 바로 물어봐</p>
-        <button type="button" data-testid="top-chat-go" onClick={() => go()} className="min-h-[44px] shrink-0 rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 text-[13.5px] font-bold text-[#4a2a0c] shadow-sm active:scale-95">
+        <button type="button" data-testid="top-chat-go" onClick={() => go()} className="chat-shine min-h-[44px] shrink-0 rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 text-[13.5px] font-bold text-[#4a2a0c] shadow-sm active:scale-95">
           물어보기
         </button>
       </div>
