@@ -74,38 +74,42 @@ export default function PremiumLoadingScene({
       <div
         data-testid="premium-loading-scene"
         className={`relative w-full h-[min(540px,78vh)] min-h-[440px] overflow-hidden ${done ? "pf-done" : ""}`}
-        style={{ background: "linear-gradient(180deg,#5a3a1e 0%,#3a2412 40%,#1f130a 100%)" }}
+        style={{ background: "#1f130a" }}
       >
-        <svg aria-hidden="true" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
-          {FULL_STARS.map((q, i) => (
-            <circle key={i} className="ls-tw" cx={q.x} cy={q.y} r={q.r} fill="#fff3c8" opacity=".6" style={{ animationDelay: `${q.d}s` }} />
-          ))}
-          <g style={{ filter: "blur(18px)" }}>
-            <ellipse className="ls-au" cx="120" cy="80" rx="150" ry="30" fill="#a07df0" opacity=".35" />
-            <ellipse className="ls-au" cx="260" cy="130" rx="120" ry="24" fill="#e6c887" opacity=".18" style={{ animationDelay: "-3s" }} />
-          </g>
-        </svg>
+        {/* 도리와 다섯 친구가 기운을 모으는 영상 (소리 없이 반복). 재생 전에는 첫 장면(포스터)이 보여요. */}
+        <video
+          data-testid="premium-video"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-top"
+          poster="/videos/premium-loading-poster.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        >
+          <source src="/videos/premium-loading.mp4" type="video/mp4" />
+          <source src="/videos/premium-loading.webm" type="video/webm" />
+        </video>
+        {/* 위 라벨·아래 글자와 게이지가 잘 보이도록 위아래를 살짝 어둡게 */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#140c06]/55 via-transparent via-[18%] to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#140c06]/90 via-[#140c06]/60 to-transparent" />
         {label && <span className="absolute top-4 left-1/2 -translate-x-1/2 max-w-[78%] truncate rounded-full border border-[#e6c887]/55 bg-[#12101a]/60 px-3 py-1 text-xs font-bold text-[#f6dfa8]">{label}</span>}
         {onClose && (
           <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#e6c887] hover:bg-white/20">
             <Icon name="close" className="text-[20px]" />
           </button>
         )}
-        <div aria-hidden="true" className="pf-rows absolute left-7 right-7 top-[66px] grid gap-[11px]">
-          {BOOK_CHAPTERS.map((c, i) => {
-            const ok = done || i < n;
-            const cur = !done && i === n;
-            return (
-              <div key={c} className={`flex items-center gap-2.5 text-[13px] text-left transition-colors ${ok ? "text-[#e6c887]" : cur ? "text-[#fbf3de]" : "text-[#b9ad93]"}`}>
-                <i className={`not-italic flex-none w-5 h-5 rounded-full grid place-items-center text-[11px] border-[1.5px] ${ok ? "bg-[#e6c887] border-[#e6c887] text-[#2a1a0e]" : cur ? "border-[#e6c887] ls-ping" : "border-[#e6c887]/30"}`}>{ok ? "✓" : i + 1}</i>
-                <span className="truncate">{c}</span>
-                <span className="ml-auto flex-none text-[11px] opacity-75">{ok ? "완료" : cur ? "집필 중 ✍️" : ""}</span>
-              </div>
-            );
-          })}
-        </div>
         <div className="pf-foot absolute inset-x-6 bottom-6 text-[#fbf3de]">
-          <p className="mb-2.5 text-center text-base font-extrabold">프리미엄 사주서를 만들고 있어</p>
+          <p className="mb-2 text-center text-base font-extrabold" style={{ textShadow: "0 1px 8px rgba(0,0,0,.8)" }}>프리미엄 사주서를 만들고 있어</p>
+          <div className="mb-2 flex justify-center gap-1.5" aria-hidden="true">
+            {BOOK_CHAPTERS.map((c, i) => (
+              <b key={c} className={`h-1 w-[18px] rounded-sm ${i < n ? "bg-[#e6c887]" : i === n ? "bg-[#e6c887]/70 ls-ping" : "bg-[#e6c887]/25"}`} />
+            ))}
+          </div>
+          <p data-testid="premium-current-chapter" className="mb-2 truncate text-center text-[13px] text-[#f6dfa8]" style={{ textShadow: "0 1px 8px rgba(0,0,0,.9)" }}>
+            {BOOK_CHAPTERS[Math.min(n, BOOK_CHAPTERS.length - 1)]} · 집필 중 ✍️
+          </p>
           <div className="mb-2 flex items-baseline justify-between gap-2.5">
             <span className="text-[34px] font-black leading-none text-[#f6dfa8]" style={{ textShadow: "0 2px 12px rgba(230,200,135,.35)" }}>
               {Math.round(pct)}
@@ -123,16 +127,6 @@ export default function PremiumLoadingScene({
             {dust.map((d) => (
               <i key={d.id} className={`pf-dust${d.big ? " pf-big" : ""}`} style={d.style as CSSProperties} />
             ))}
-            <div className="pf-cover">
-              <div>
-                <small>THE PREMIUM EDITION</small>
-                <b>
-                  나만을 위한
-                  <br />
-                  한 권의 사주서
-                </b>
-              </div>
-            </div>
             <p className="pf-cap">너의 사주서가 완성됐어</p>
           </div>
         )}
