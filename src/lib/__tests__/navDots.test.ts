@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPeekChat, markChatPeeked, markNavSeen, markVaultNew, readNavDots, writeDrawAvail } from "../navDots";
+import { markNavSeen, markVaultNew, readNavDots, writeDrawAvail } from "../navDots";
 import type { StorageLike } from "../drawCounter";
 
 function mem(): StorageLike {
@@ -33,16 +33,6 @@ describe("하단 메뉴 빨간 점", () => {
     expect(readNavDots(st, false, d1).draw).toBe(true);
     writeDrawAvail(st, false, 0, d1);
     expect(readNavDots(st, false, d1).draw).toBe(false);
-  });
-
-  it("도리는 하루 한 번만 고개를 내밀고, 상담실을 이미 연 날에는 나오지 않아요", () => {
-    const st = mem();
-    expect(canPeekChat(st, d1)).toBe(true);
-    markChatPeeked(st, d1);
-    expect(canPeekChat(st, d1)).toBe(false);
-    expect(canPeekChat(st, d2)).toBe(true);
-    markNavSeen(st, "chat", d2);
-    expect(canPeekChat(st, d2)).toBe(false);
   });
 
   it("보관함: 새 풀이가 저장되면 켜지고 열면 꺼져요", () => {

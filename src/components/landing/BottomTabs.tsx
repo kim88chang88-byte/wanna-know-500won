@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getBrowserStorage } from "@/lib/drawCounter";
-import { canPeekChat, markChatPeeked, markNavSeen, NAV_EVENT, readNavDots, type NavDots } from "@/lib/navDots";
+import { markNavSeen, NAV_EVENT, readNavDots, type NavDots } from "@/lib/navDots";
+import { DoriCardBack, DoriCardFront, HotSticker } from "./ChatTabSticker";
 
 type TabKey = "home" | "theme";
 
@@ -51,15 +52,6 @@ function VaultIcon() {
 /** 새 항목이 있을 때 아이콘 오른쪽 위에 붙는 빨간 점 (숫자 없음) */
 const Dot = () => <i data-testid="nav-dot" aria-hidden="true" className="absolute left-[calc(50%+7px)] top-0 h-[8px] w-[8px] rounded-full border-2 border-hanok-cream bg-red-500 box-content" />;
 
-/** 상담실 칸 위로 고개를 내민 도리. 칸(링크·버튼) 안에 있어서 눌러도 상담실로 가요. */
-const DoriPeek = ({ bubble }: { bubble: boolean }) => (
-  <span data-testid="chat-peek" aria-hidden="true" className="absolute -top-[46px] left-1/2 z-10 -translate-x-1/2">
-    {bubble && <span className="absolute -top-1 right-[40px] whitespace-nowrap rounded-[12px_12px_3px_12px] bg-white px-2.5 py-1 text-[12px] font-bold text-[#4a2a0c] shadow-[0_2px_8px_rgba(0,0,0,0.25)]">하나 물어봐!</span>}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/images/dori-face.webp" alt="" draggable={false} className="chat-peek h-[38px] w-auto max-w-none" />
-  </span>
-);
-
 /**
  * 휴대폰·태블릿 아래에 붙는 4칸 메뉴. (큰 화면에서는 숨겨요)
  * page 모드(도유상담실 목록 등 다른 화면)에서는 홈·운세 뽑기가 첫 화면으로 이동하는 링크가 돼요.
@@ -97,28 +89,10 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
       window.removeEventListener("storage", refresh);
     };
   }, [refresh]);
-  // 도리는 하루 한 번, 상담실로 갈 수 있는 사람에게만 홈에서 나와요. 첫 화면의 입력칸을 가리지 않게 조금 내려온 뒤에 나와요.
-  const [peek, setPeek] = useState(false);
-  const [bubble, setBubble] = useState(true);
+  // 상담실로 갈 수 있는 사람에게만 꾸며요. 홈에서는 도리가 카드를 안고 있고, 다른 화면에서는 아래 글을 가리지 않게 HOT 만 붙여요.
   const canGo = chatOn || (loggedIn === false && Boolean(onChatLogin));
-  useEffect(() => {
-    if (!canGo || page || !canPeekChat(getBrowserStorage(), new Date())) return;
-    let hide = 0;
-    const show = () => {
-      if (window.scrollY < 160) return;
-      window.removeEventListener("scroll", show);
-      markChatPeeked(getBrowserStorage(), new Date());
-      setPeek(true);
-      // 말풍선은 잠깐만 보여 주고, 도리만 남겨서 아래 글을 덜 가려요
-      hide = window.setTimeout(() => setBubble(false), 8000);
-    };
-    window.addEventListener("scroll", show, { passive: true });
-    show();
-    return () => {
-      window.removeEventListener("scroll", show);
-      window.clearTimeout(hide);
-    };
-  }, [canGo, page]);
+  const dori = canGo && !page;
+  const hot = canGo && page === "vault";
   const seen = (k: keyof NavDots) => {
     markNavSeen(getBrowserStorage(), k, new Date());
     refresh();
@@ -195,25 +169,26 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
           </button>
         )}
         {chatOn || page === "chat" ? (
-          <Link href="/chat" className={`${base} ${page === "chat" ? "text-hanok-brown" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => seen("chat")}>
+          <Link href="/chat" className={`${base} ${dori ? "isolate z-10" : ""} ${page === "chat" ? "text-hanok-brown" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => seen("chat")}>
             {page === "chat" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-hanok-amber" />}
+            {dori && <DoriCardBack />}
             <ChatIcon />
-            {peek ? <DoriPeek bubble={bubble} /> : dots.chat && <Dot />}
+            {dori ? <DoriCardFront /> : hot ? <HotSticker className="-top-[20px] left-[calc(50%+4px)]" /> : dots.chat && <Dot />}
             도유상담실
           </Link>
         ) : (
           <button
             type="button"
-            className={`${base} ${off}`}
+            className={`${base} ${dori ? "isolate z-10" : ""} ${off}`}
             // 로그인하지 않았다면 로그인 창을 띄우고(로그인하고 돌아오면 상담실로 이동), 로그인했는데 아직 안 열린 계정이면 "곧 열려요"만 알려요.
             onClick={() => {
-              setPeek(false);
               if (loggedIn === false && onChatLogin) onChatLogin();
               else setSoon(true);
             }}
           >
-            {peek && <DoriPeek bubble={bubble} />}
+            {dori && <DoriCardBack />}
             <ChatIcon />
+            {dori && <DoriCardFront />}
             도유상담실
           </button>
         )}
