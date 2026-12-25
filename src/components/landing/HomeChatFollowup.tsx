@@ -8,6 +8,7 @@ import { closeFollowup, pickFollowup } from "@/lib/chatFollowup";
 import { loadRooms, roomCharacter, type ChatRoom } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { track } from "@/lib/track";
+import { HotSticker } from "./ChatTabSticker";
 
 /** 홈: 며칠 전 상담의 안부를 묻는 카드. 물어본 글은 보이지 않고 주제만 보여요. */
 export default function HomeChatFollowup() {
@@ -45,19 +46,22 @@ export default function HomeChatFollowup() {
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          data-testid="followup-continue"
-          onClick={() => {
-            track("home_follow");
-            closeFollowup(getBrowserStorage(), room);
-            saveChatCtx(room.ctx, undefined, true);
-            router.push("/chat");
-          }}
-          className="min-h-[44px] rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[13.5px] font-bold text-[#4a2a0c] active:scale-95"
-        >
-          이어서 얘기하기
-        </button>
+        <div className="relative grid">
+          <button
+            type="button"
+            data-testid="followup-continue"
+            onClick={() => {
+              track("home_follow");
+              closeFollowup(getBrowserStorage(), room);
+              saveChatCtx(room.ctx, undefined, true);
+              router.push("/chat");
+            }}
+            className="chat-shine min-h-[44px] rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[13.5px] font-bold text-[#4a2a0c] active:scale-95"
+          >
+            이어서 얘기하기
+          </button>
+          <HotSticker className="-left-2 -top-[15px]" />
+        </div>
         <button
           type="button"
           onClick={() => {

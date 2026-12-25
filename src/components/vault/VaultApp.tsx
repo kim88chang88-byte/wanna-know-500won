@@ -10,6 +10,7 @@ import { track } from "@/lib/track";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import BottomTabs from "@/components/landing/BottomTabs";
+import { DoriOnButton, HotSticker } from "@/components/landing/ChatTabSticker";
 import LoginButtons from "@/components/landing/LoginButtons";
 import { ListSkeleton, LoadError } from "@/components/ListState";
 import ManseReport from "@/components/premium/ManseReport";
@@ -252,9 +253,13 @@ export default function VaultApp() {
         )}
         </div>
         {chatOn && detail.chat && (
-          <button type="button" data-testid="vault-detail-chat" onClick={() => goChat(detail.chat!)} className="chat-shine mt-6 min-h-[48px] w-full rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[15px] font-bold text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] active:scale-[0.98]">
-            💬 이 풀이로 이어서 묻기
-          </button>
+          <div className="relative mt-[60px]">
+            <button type="button" data-testid="vault-detail-chat" onClick={() => goChat(detail.chat!)} className="chat-shine min-h-[48px] w-full rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[15px] font-bold text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.45)] active:scale-[0.98]">
+              💬 이 풀이로 이어서 묻기
+            </button>
+            <HotSticker className="-left-1 -top-[17px]" />
+            <DoriOnButton className="right-3" onClick={() => goChat(detail.chat!)} />
+          </div>
         )}
         {notice && <p role="alert" className="mt-3 text-xs text-hanok-brown">{notice}</p>}
         {!confirmDelete ? (
