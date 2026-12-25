@@ -9,7 +9,7 @@ export default function BusinessInfo({ className = "" }: { className?: string })
         {lines.map(([label, value], i) => (
           <span key={label}>
             {i > 0 && <span aria-hidden="true"> | </span>}
-            <span className="whitespace-nowrap">{label} {value}</span>
+            <span className="whitespace-nowrap"><b className="font-semibold">{label}</b> {value}</span>
           </span>
         ))}
       </p>

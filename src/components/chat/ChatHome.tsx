@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_ALL_LINE } from "@/lib/freeRules";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { VaultFollowupBubble } from "@/components/landing/VaultFollowupBubble";
@@ -253,7 +254,7 @@ export default function ChatHome() {
         <summary className="cursor-pointer py-1">
           💬 <b className="text-hanok-brown">남은 질문은 방마다 따로 보여.</b> <span className="underline underline-offset-4">무료 횟수</span>
         </summary>
-        <span className="block text-[11px]">무료: 풀이 방 한 달 5번 · 궁합 방 10번 · 오늘의 한마디와 고민 상담은 합쳐서 하루 3번</span>
+        <span className="block text-[11px]">{FREE_ALL_LINE}</span>
       </details>
 
       {ready && rooms.length === 0 && chatOn ? (

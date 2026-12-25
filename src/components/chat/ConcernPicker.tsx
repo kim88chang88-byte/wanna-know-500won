@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import { useState } from "react";
 import AskButtons from "@/components/chat/AskButtons";
 import { CONCERN_ROOMS, concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
@@ -33,7 +34,7 @@ export default function ConcernPicker({ onAsk, disabled = false }: { onAsk: (key
           <div className={disabled ? "pointer-events-none opacity-60" : ""}>
             <AskButtons questions={cur.questions} onPick={(q) => onAsk(cur.key, q)} />
           </div>
-          <p className="mt-2 text-center text-[12px] text-hanok-muted">누르면 네 사주로 바로 답해 줄게 · 하루 3번 무료</p>
+          <p className="mt-2 text-center text-[12px] text-hanok-muted">누르면 네 사주로 바로 답해 줄게 · {FREE_DAILY_LINE}</p>
         </div>
       ) : (
         <p className="mt-2 text-center text-[12px] text-hanok-muted">하나 고르면 물어볼 거리를 같이 골라 줄게</p>

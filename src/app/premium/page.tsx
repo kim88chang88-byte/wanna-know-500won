@@ -3,12 +3,12 @@ import CloseLink from "./CloseLink";
 import PremiumReportApp from "@/components/premium/PremiumReportApp";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
-import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { PREVIEW_OPEN_COUNT, PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
 import { PREMIUM_TOC } from "@/lib/premium/toc";
 
 export const metadata = {
   title: `프리미엄 종합 사주 미리보기 · ${SERVICE_NAME}`,
-  description: "생년월일시를 넣으면 20챕터 프리미엄 종합 사주 중 앞 4챕터를 미리 볼 수 있어",
+  description: `생년월일시를 넣으면 20챕터 프리미엄 종합 사주 중 앞 ${PREVIEW_OPEN_COUNT}챕터를 미리 볼 수 있어`,
 };
 
 export default function PremiumPage() {
@@ -31,7 +31,7 @@ export default function PremiumPage() {
             <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#e6c887]/70" />
           </div>
           <h1 className="mt-4 font-serifKr font-bold text-2xl sm:text-3xl text-[#fbf3de]">프리미엄 종합 사주 미리보기</h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#e8dfca]/80">생년월일시를 입력하면 20챕터(약 100쪽 분량) 사주서 중 앞 4챕터(사주 원국, 나의 성향 등)을 미리 볼 수 있어. 5챕터부터는 가려져 있어.</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#e8dfca]/80">생년월일시를 입력하면 20챕터(약 100쪽 분량) 사주서 중 앞 {PREVIEW_OPEN_COUNT}챕터(서문·사주 원국·나의 성향 등)를 미리 볼 수 있어. {PREVIEW_OPEN_PAGES}챕터부터는 가려져 있어.</p>
           <p data-testid="premium-price" className="mt-2 text-sm font-bold text-[#e6c887]">전체 한 권은 조약돌 19개 ({PREMIUM_PRICE_LABEL})이야. 미리보기는 무료야.</p>
         </div>
         <details data-testid="premium-toc" className="rounded-2xl border border-[#e6c887]/30 bg-white/[0.04] px-4 py-3">
