@@ -1,6 +1,8 @@
 "use client";
 
 import HeaderMenu, { type MenuGroup } from "./HeaderMenu";
+import { track } from "@/lib/track";
+import { KAKAO_CHANNEL_URL } from "./KakaoChannelCard";
 import { MACHINES, PREMIUM_CARDS } from "./data";
 
 // 개발용 계산 화면(/saju)은 배포(production)에서는 메뉴에도, 주소로도 열리지 않아요.
@@ -37,7 +39,12 @@ const POLICY_GROUP: MenuGroup = {
 /** 도유사주에서 즐길 수 있는 자판기들. 누르면 그 자판기 카드로 스크롤해요. */
 const MACHINE_GROUPS: readonly MenuGroup[] = [
   HOME_GROUP,
-  { items: [{ href: "/wallet", label: "내 지갑", emoji: "👛", image: "/images/coin-500.webp", bg: "#e8eefc" }] },
+  {
+    items: [
+      { href: "/wallet", label: "내 지갑", emoji: "👛", image: "/images/coin-500.webp", bg: "#e8eefc" },
+      { href: KAKAO_CHANNEL_URL, label: "카카오톡 채널 추가", emoji: "💬", bg: "#fee500", external: true, onSelect: () => track("kakao_add") },
+    ],
+  },
   {
     heading: "🐾 6대 운세 카드 (매일 첫 1회 무료)",
     items: MACHINES.map((m) => ({ href: `#${m.key}`, label: m.name, emoji: m.emoji, image: animalImg(m.key), bg: animalBg(m.key) })),

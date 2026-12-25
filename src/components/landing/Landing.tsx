@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import StampStrip from "./StampStrip";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
 import HomeChatFollowup from "./HomeChatFollowup";
@@ -44,7 +45,6 @@ import {
   FaqSection,
   Footer,
   Header,
-  HeroSection,
   HeaderStrip,
   MachinesSection,
   PremiumSection,
@@ -530,11 +530,10 @@ export default function Landing() {
       <Header
         onOpenLogin={openLogin}
         user={user}
-        strip={<HeaderStrip visitors={visitors} onBuy={user ? () => router.push("/wallet") : undefined} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />}
+        strip={<HeaderStrip visitors={visitors} status={user ? <StampStrip stamp={stamps.view} tickets={tickets} free={Math.max(0, FREE_PER_DAY - counts.today) + tickets} coins={coins} onRefill={onFreeElapsed} /> : null} onBuy={user ? () => router.push("/wallet") : undefined} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />}
       />
 
       <main className="relative z-10 max-w-[34rem] lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 pb-20 sm:pb-24">
-        <HeroSection stamp={stamps.view} tickets={tickets} onRefill={onFreeElapsed} wallet={user ? { ...splitPearls(coins), free: Math.max(0, FREE_PER_DAY - counts.today) + tickets } : null} />
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
         {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} onDraw={drawNewYear} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}

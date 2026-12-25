@@ -9,12 +9,9 @@ import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
-import type { StampView } from "./useStamps";
-import { KAKAO_CHANNEL_URL } from "./KakaoChannelCard";
-import { track } from "@/lib/track";
+import type { ReactNode } from "react";
 import HeroMotion from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
-import FreeCountdown from "./FreeCountdown";
 import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
 import DoriIcon from "./DoriIcon";
@@ -128,16 +125,18 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
   );
 }
 
-/* ------------------------------------------------------------------ 히어로 */
+/* ------------------------------------------------------------------ 지갑 줄 */
 
-/** 로고 줄 아래에 같이 고정되는 한 줄: 방문자 수(왼쪽) + 내 조약돌·무료 뽑기(오른쪽, 로그인한 회원만). 둘 다 없으면 아무것도 안 그려요. */
-export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitors?: { today: number; total: number } | null; wallet?: WalletValues | null; onBuy?: () => void }) {
+/** 로고 줄 아래에 같이 고정되는 한 줄: 출석 도장·충전 시계(status)와 방문자 수(왼쪽) + 내 조약돌·무료 뽑기(오른쪽, 로그인한 회원만). 둘 다 없으면 아무것도 안 그려요. */
+export function HeaderStrip({ visitors = null, wallet = null, status = null, onBuy }: { visitors?: { today: number; total: number } | null; wallet?: WalletValues | null; status?: ReactNode; onBuy?: () => void }) {
   if (!visitors && !wallet) return null;
   return (
     <div data-testid="header-strip" className="border-t border-hanok-line/60 bg-hanok-sand/95">
-      <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-2">
+      <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-1.5">
+        {status}
         {visitors ? (
-          <div data-testid="visitors" className="inline-flex items-center gap-1.5 rounded-full bg-hanok-cream/90 border border-hanok-line/80 px-3 py-1 text-xs text-hanok-muted shadow-sm shrink-0">
+          // 회원에게는 이 자리에 도장·시계가 와서, 넓은 화면에서만 같이 보여줘요
+          <div data-testid="visitors" className={`${status ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1.5 rounded-full bg-hanok-cream/90 border border-hanok-line/80 px-3 py-1 text-xs text-hanok-muted shadow-sm shrink-0`}>
             <span>
               <b className="font-bold text-hanok-brown">Today</b> <span data-testid="visitors-today">{visitors.today.toLocaleString("ko-KR")}</span>
               <span className="hidden min-[400px]:inline">명</span>
@@ -149,62 +148,15 @@ export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitor
             </span>
           </div>
         ) : (
-          <span />
+          !status && <span />
         )}
-        {wallet && <WalletBar {...wallet} onBuy={onBuy} />}
+        {wallet && (
+          <div className="ml-auto">
+            <WalletBar {...wallet} onBuy={onBuy} />
+          </div>
+        )}
       </div>
     </div>
-  );
-}
-
-export function HeroSection({ stamp = null, tickets = 0, wallet = null, onRefill }: { stamp?: StampView | null; tickets?: number; wallet?: WalletValues | null; onRefill?: () => void }) {
-  return (
-    <section className="text-left mb-3">
-      {wallet && (stamp || tickets > 0) && (
-        <div className="mt-1 flex justify-end">
-          <div data-testid="stamp-strip" role="img" aria-label={`${stamp?.text ?? ""}${tickets > 0 ? ` · 보너스 뽑기 ${tickets}장, 무료 소진 후 자동 사용` : ""}`} className="flex items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-cream py-[3px] pl-2.5 pr-2 text-[11px] font-extrabold leading-none text-hanok-brown">
-            <span>출석</span>
-            {stamp &&
-              Array.from({ length: 3 }, (_, i) => (
-                <span key={i} data-testid={i < stamp.filled ? "stamp-dot-on" : "stamp-dot-off"} aria-hidden="true" className={i < stamp.filled ? "flex h-4 w-4 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#e4574a,#b32b22)] text-[8px] font-black text-white shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35),0_1px_2px_rgba(0,0,0,0.25)]" : "h-4 w-4 rounded-full border-[1.5px] border-dashed border-[#d9b97a]"}>
-                  {i < stamp.filled ? "도" : null}
-                </span>
-              ))}
-            <span data-testid={tickets > 0 ? "ticket-badge" : undefined} aria-hidden="true" className={tickets > 0 ? "text-rose-600" : "opacity-40 grayscale"}>
-              🎟{tickets > 0 ? tickets : ""}
-            </span>
-          </div>
-        </div>
-      )}
-      {wallet && wallet.free - tickets > 0 && (
-        <p className="mt-1 text-right text-[11px] font-bold leading-tight text-hanok-brown">
-          <span data-testid="free-today" className="whitespace-nowrap">🎁 오늘 무료 뽑기 1회 남았어</span>
-        </p>
-      )}
-      {wallet && stamp?.onSave && (
-        <p className="text-right">
-          <button type="button" data-testid="stamp-save" onClick={stamp.onSave} className="inline-block py-1.5 text-[11px] text-hanok-muted underline underline-offset-4">
-            도장 받은 날짜를 내 계정에 저장하기
-          </button>
-        </p>
-      )}
-      {wallet && wallet.free <= 0 ? (
-        // 무료 뽑기를 다 썼을 때: 다음 충전(한국 시간 00시)까지 남은 시간
-        <>
-          <FreeCountdown onElapsed={onRefill} />
-          {wallet.pearls + wallet.pebbles > 0 && (
-            <p data-testid="coin-note" className="text-right text-[11px] leading-tight text-hanok-muted">
-              무료 소진 · 조약돌이 자동으로 쓰여요
-            </p>
-          )}
-          <p className="text-right">
-            <a href={KAKAO_CHANNEL_URL} onClick={() => track("kakao_add")} target="_blank" rel="noopener noreferrer" data-testid="kakao-channel" className="inline-block py-1.5 text-[11.5px] font-bold text-hanok-brown underline underline-offset-4">
-              카카오톡에서 도유사주 채널 추가하기
-            </a>
-          </p>
-        </>
-      ) : null}
-    </section>
   );
 }
 
