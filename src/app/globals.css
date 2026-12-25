@@ -586,7 +586,7 @@ body {
 .pf-cover small { display: block; font-size: 9.5px; letter-spacing: .3em; color: #e6c887; margin-bottom: 8px; }
 @keyframes pfCover { from { opacity: 0; transform: scale(.8) rotateY(-30deg); } to { opacity: 1; transform: none; } }
 @keyframes pfGlow { 50% { box-shadow: 0 14px 50px rgba(246,227,161,.45), inset 0 0 0 5px #1f130a, inset 0 0 0 6px rgba(230,200,135,.8); } }
-.pf-cap { position: absolute; left: 0; right: 0; top: 77%; margin: 0; text-align: center; font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 15px; color: #f6dfa8; opacity: 0; text-shadow: 0 0 14px rgba(230,200,135,.6); animation: pfCap 1.6s 3.1s ease forwards; }
+.pf-cap { position: absolute; left: 0; right: 0; bottom: 56px; top: auto; margin: 0; text-align: center; font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 15px; color: #f6dfa8; opacity: 0; text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 0 14px rgba(230,200,135,.6); animation: pfCap 1.6s 3.1s ease forwards; }
 @keyframes pfCap { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-sweep, .pf-dust { display: none; } .pf-cover, .pf-cap { animation: none; opacity: 1; } }
 
