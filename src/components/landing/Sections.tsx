@@ -160,16 +160,25 @@ export function HeaderStrip({ visitors = null, wallet = null, onBuy }: { visitor
 export function HeroSection({ stamp = null, tickets = 0, wallet = null, onRefill }: { stamp?: StampView | null; tickets?: number; wallet?: WalletValues | null; onRefill?: () => void }) {
   return (
     <section className="text-left mb-3">
-      {tickets > 0 && (
-        <p data-testid="ticket-badge" className="mt-1 text-right text-[11px] font-bold leading-tight text-rose-600">
-          🎟 보너스 뽑기 {tickets}장 <span className="hidden text-[10px] font-medium text-rose-400 min-[420px]:inline">· 무료 소진 후 자동 사용</span>
-        </p>
+      {wallet && (stamp || tickets > 0) && (
+        <div className="mt-1 flex justify-end">
+          <div data-testid="stamp-strip" role="img" aria-label={`${stamp?.text ?? ""}${tickets > 0 ? ` · 보너스 뽑기 ${tickets}장, 무료 소진 후 자동 사용` : ""}`} className="flex items-center gap-1.5 rounded-full border border-hanok-line bg-hanok-cream py-[3px] pl-2.5 pr-2 text-[11px] font-extrabold leading-none text-hanok-brown">
+            <span>출석</span>
+            {stamp &&
+              Array.from({ length: 3 }, (_, i) => (
+                <span key={i} data-testid={i < stamp.filled ? "stamp-dot-on" : "stamp-dot-off"} aria-hidden="true" className={i < stamp.filled ? "flex h-4 w-4 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#e4574a,#b32b22)] text-[8px] font-black text-white shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35),0_1px_2px_rgba(0,0,0,0.25)]" : "h-4 w-4 rounded-full border-[1.5px] border-dashed border-[#d9b97a]"}>
+                  {i < stamp.filled ? "도" : null}
+                </span>
+              ))}
+            <span data-testid={tickets > 0 ? "ticket-badge" : undefined} aria-hidden="true" className={tickets > 0 ? "text-rose-600" : "opacity-40 grayscale"}>
+              🎟{tickets > 0 ? tickets : ""}
+            </span>
+          </div>
+        </div>
       )}
-      {wallet && (stamp || wallet.free - tickets > 0) && (
+      {wallet && wallet.free - tickets > 0 && (
         <p className="mt-1 text-right text-[11px] font-bold leading-tight text-hanok-brown">
-          {stamp && <span data-testid="stamp-days">{stamp.text}</span>}
-          {stamp && wallet.free - tickets > 0 && <span aria-hidden="true"> · </span>}
-          {wallet.free - tickets > 0 && <span data-testid="free-today" className="whitespace-nowrap">🎁 오늘 무료 뽑기 1회 남았어</span>}
+          <span data-testid="free-today" className="whitespace-nowrap">🎁 오늘 무료 뽑기 1회 남았어</span>
         </p>
       )}
       {wallet && stamp?.onSave && (
