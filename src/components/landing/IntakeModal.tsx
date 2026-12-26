@@ -57,6 +57,8 @@ import { CloseButton, ModalShell } from "./Modals";
 import { ResultHero } from "./PhotoCard";
 import TopicTodayCard from "./TopicTodayCard";
 import { dayLabel, TODAY_TOPIC_NAME, todayKey, todayTopicOf } from "@/lib/daily/topicToday";
+import { monthKeyOf, monthNumber } from "@/lib/daily/monthly";
+import MonthCard from "./MonthCard";
 import ResultShareCard from "./ResultShareCard";
 import InviteNudge from "./InviteNudge";
 import SajuGuide from "./SajuGuide";
@@ -874,6 +876,9 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const todayDay = todayKey();
   const todayName = todayTopic ? TODAY_TOPIC_NAME[todayTopic] : "";
   const todayTitle = !todayTopic ? "" : (subject !== null || newPerson) && viewName?.trim() ? `${possessive(viewName)} ${dayLabel(todayDay)} ${todayName}` : `${dayLabel(todayDay)}의 ${todayName}`;
+  // "2027년 1월 운세": 풀이 대신 월 카드만 보여줘요.
+  const monthKey = !target.premium ? monthKeyOf(target.fortune) : null;
+  const monthTitle = !monthKey ? "" : `${(subject !== null || newPerson) && viewName?.trim() ? possessive(viewName) : "내"} ${monthNumber(monthKey)}월 운세`.replace(/^내 (\d+월) 운세$/, "$1의 내 운세");
   const resultTitle = phase === "result" && chart && premiumReport && (
     <div
       data-testid="result-title"
@@ -888,7 +893,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
         </>
       )}
       <h3 id="intake-title" className={`relative font-cute text-[25px] sm:text-[28px] font-normal leading-tight break-keep ${luxe ? "text-[#fbf3de]" : "text-hanok-brown"}`}>
-        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : todayTitle || `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
+        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : monthTitle || todayTitle || `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
       </h3>
       {askInput && (
         <p
@@ -943,7 +948,19 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       {phase === "result" && chart && (
         <div data-testid="intake-result" data-no-click-fx="" className="result-reveal relative">
           <ResultBurst luxe={luxe} />
-          {premiumReport ? (
+          {monthKey ? (
+            <>
+              <MonthCard
+                chart={chart}
+                monthKey={monthKey}
+                chat={premiumReport && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null}
+              />
+              {loggedIn && premiumReport && (
+                <VaultSaveBar autoSave={saveVault} ready snapshot={{ topic: target.fortune, premium: false, report: premiumReport, reading: null, kkotgeoji: null, reason: null, note: birthNote }} />
+              )}
+              <KakaoChannelCard />
+            </>
+          ) : premiumReport ? (
             <>
               {/* 1) 한 줄 결론(카드 틀 없이 글자로) */}
               {/* 프리미엄 책에서는 한 줄 결론을 맨 위가 아니라 20쪽 사주서의 마지막 쪽 끝에 둬. */}
