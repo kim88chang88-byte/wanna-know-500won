@@ -11,6 +11,8 @@ const COMPACT_STRETCH = 1.25;
 const FILL_W = 128;
 const IMG_LEFT = 27; // 그림이 차지하는 가로 위치(%)
 const IMG_W = 46;
+/** 핀 모양 표시: 둥근 머리 중심이 장기 위치에 오도록 놓아요 */
+const PIN_HEAD_Y = 10.5;
 const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
 const py = (y: number) => (100 * y) / BODY_IMG.h;
 
@@ -46,21 +48,28 @@ export default function BodyFigure({ states, focus, compact = false, fill = fals
           <span key={g.el}>
             {g.marks.map(([x, y], i) => {
               const p = map(x, y);
+              const pw = compact ? 11 : 16;
+              const ph = (pw * 30) / 22;
               return (
                 <span
                   key={i}
                   aria-hidden="true"
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70"
-                  style={{
-                    left: `${p.x}%`,
-                    top: `${p.y}%`,
-                    width: compact ? 9 : 14,
-                    height: compact ? 9 : 14,
-                    border: `${st === "rest" ? 2.5 : 1.5}px ${st === "fill" ? "dashed" : "solid"} ${c}`,
-                    boxShadow: `inset 0 0 0 2px ${c}`,
-                  }}
+                  className="absolute"
+                  style={{ left: `${p.x}%`, top: `${p.y}%`, width: pw, height: ph, transform: `translate(-50%, -${PIN_HEAD_Y * ph / 30}px)` }}
                 >
-                  {focus === g.el && !compact && <i className="absolute inset-[-5px] rounded-full border-2 border-amber-400 motion-safe:animate-ping" />}
+                  <svg viewBox="0 0 22 30" width="100%" height="100%" className="drop-shadow-sm">
+                    <path
+                      d="M11 29 C11 29 1.5 17.5 1.5 10.5 A9.5 9.5 0 1 1 20.5 10.5 C20.5 17.5 11 29 11 29 Z"
+                      fill={c}
+                      fillOpacity={0.4}
+                      stroke={c}
+                      strokeWidth={st === "rest" ? 2.2 : 1.4}
+                      strokeDasharray={st === "fill" ? "2.5 1.8" : undefined}
+                    />
+                    <circle cx="11" cy="10.5" r="4.2" fill={c} />
+                    <circle cx="11" cy="10.5" r="1.7" fill="#fff" fillOpacity={0.9} />
+                  </svg>
+                  {focus === g.el && !compact && <i className="absolute left-0 top-0 h-full w-full rounded-full border-2 border-amber-400 motion-safe:animate-ping" />}
                 </span>
               );
             })}
