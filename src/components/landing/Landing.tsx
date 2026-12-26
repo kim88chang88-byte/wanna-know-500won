@@ -422,14 +422,19 @@ export default function Landing() {
     setLoginOpen(true);
   }, []);
   // 밸런스게임 결과에서 "도리에게 물어보기": 로그인하고 돌아오면 고른 고민 방을 질문과 함께 열어요.
-  const openConcernLogin = useCallback((key: ConcernRoomKey, ask: string) => {
+  // 맞는 고민 방이 없으면(예: 건강운) 방을 정하지 않고 도유상담실 첫 화면으로 보내요.
+  const openConcernLogin = useCallback((key: ConcernRoomKey | null, ask: string | null) => {
+    if (!key || !ask) {
+      openChatTabLogin();
+      return;
+    }
     track("chat_login_click");
     clearPendingDraw(getBrowserStorage());
     clearAfterLoginChat(getBrowserStorage());
     saveAfterLoginConcern(getBrowserStorage(), key, ask);
     setLoginReason("로그인하면 도리가 네 사주로 바로 답해 줄게 ❄️");
     setLoginOpen(true);
-  }, []);
+  }, [openChatTabLogin]);
   const openChatLogin = useCallback((chat: ChatCtx, ask?: string) => {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요

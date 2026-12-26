@@ -1030,3 +1030,52 @@ as $$
 $$;
 revoke all on function public.balance_counts(text) from public, anon, authenticated;
 grant execute on function public.balance_counts(text) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 밸런스게임 "10만원 운 설계표" 집계 (#198). 인연/직장 A·B 게임은 위 balance_votes 를 그대로 써요(set_id = love / job, q = 1).
+-- 방문자(해시된 ID)당 한 번만 세고, 재물·연애·성공·건강에 각 1~4만원, 합계 10만원일 때만 받아요. 이 테이블이 없으면 평균이 "모으는 중"으로 보일 뿐 서비스는 그대로예요.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.balance_alloc (
+  game text not null,
+  vid text not null,
+  money smallint not null,
+  love smallint not null,
+  success smallint not null,
+  health smallint not null,
+  created_at timestamptz not null default now(),
+  primary key (game, vid),
+  check (money between 1 and 4 and love between 1 and 4 and success between 1 and 4 and health between 1 and 4),
+  check (money + love + success + health = 10)
+);
+alter table public.balance_alloc enable row level security;
+
+create or replace function public.balance_alloc_vote(p_game text, p_vid text, p_money int, p_love int, p_success int, p_health int)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_game ~ '^[a-z0-9]{1,12}$' and p_vid is not null and length(p_vid) between 8 and 128
+     and least(p_money, p_love, p_success, p_health) >= 1 and greatest(p_money, p_love, p_success, p_health) <= 4
+     and p_money + p_love + p_success + p_health = 10 then
+    insert into public.balance_alloc (game, vid, money, love, success, health) values (p_game, p_vid, p_money, p_love, p_success, p_health) on conflict do nothing;
+  end if;
+end;
+$$;
+revoke all on function public.balance_alloc_vote(text, text, int, int, int, int) from public, anon, authenticated;
+grant execute on function public.balance_alloc_vote(text, text, int, int, int, int) to service_role;
+
+create or replace function public.balance_alloc_avg(p_game text)
+returns table (n bigint, money numeric, love numeric, success numeric, health numeric)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select count(*), coalesce(avg(a.money), 0), coalesce(avg(a.love), 0), coalesce(avg(a.success), 0), coalesce(avg(a.health), 0)
+  from public.balance_alloc a
+  where a.game = p_game;
+$$;
+revoke all on function public.balance_alloc_avg(text) from public, anon, authenticated;
+grant execute on function public.balance_alloc_avg(text) to service_role;
