@@ -114,6 +114,35 @@ export default function BodyFigure({ states, focus, compact = false, numbers }: 
   );
 }
 
+const BALANCE_ORDER: BodyEl[] = ["목", "화", "토", "금", "수"];
+
+/** 그림 아래 여백용: 오행별 개수 막대와 평균선 */
+function ElementBalance({ elements }: { elements: ElementView[] }) {
+  const rows = BALANCE_ORDER.flatMap((el) => {
+    const e = elements.find((x) => x.name === el);
+    return e ? [{ el, count: e.count }] : [];
+  });
+  if (rows.length === 0) return null;
+  const avg = elements.reduce((a, e) => a + e.count, 0) / elements.length;
+  const max = Math.max(4, ...rows.map((r) => r.count), Math.ceil(avg));
+  return (
+    <div data-testid="body-balance" className="mt-2 rounded-xl bg-hanok-sand px-2.5 pb-2 pt-2">
+      <p className="mb-1 text-[10.5px] font-extrabold text-hanok-brown">내 오행 균형</p>
+      {rows.map(({ el, count }) => (
+        <div key={el} className="my-1 flex items-center gap-1.5">
+          <span className="w-3.5 text-[11px] font-extrabold" style={{ color: COLOR[el] }}>{el}</span>
+          <div className="relative h-2 flex-1 rounded-full bg-white/80">
+            <div className="h-full rounded-full" style={{ width: `${(100 * count) / max}%`, background: COLOR[el] }} />
+            <i className="absolute -top-[2px] h-3 w-[1.5px] bg-hanok-brown" style={{ left: `${(100 * avg) / max}%` }} aria-hidden="true" />
+          </div>
+          <span className="w-3 text-right text-[11px] text-hanok-text">{count}</span>
+        </div>
+      ))}
+      <p className="mt-1 text-[9.5px] text-hanok-muted">갈색 선 = 평균 {Math.round(avg * 10) / 10}개</p>
+    </div>
+  );
+}
+
 const CHIP: Record<BodyState, string> = { fill: "bg-hanok-ok-bg text-hanok-ok", rest: "bg-hanok-err-bg text-hanok-err", ok: "bg-hanok-sand text-hanok-muted" };
 
 /** 500원 건강운 결과서용 작은 요약: 작은 인체 그림 + 챙길 곳 3가지 */
@@ -128,6 +157,7 @@ export function BodyPicks({ states, elements }: { states: Partial<Record<BodyEl,
       <div className="mt-2.5 flex items-stretch gap-3.5">
         <div className="w-[150px] shrink-0 self-start">
           <BodyFigure states={states} compact numbers={numbers} />
+          {elements && elements.length > 0 && <ElementBalance elements={elements} />}
         </div>
         <ul className="min-w-0 flex-1 space-y-2.5">
           {picks.map(({ group: g, state }, i) => (
