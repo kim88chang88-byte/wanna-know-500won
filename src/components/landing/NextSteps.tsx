@@ -8,6 +8,7 @@ import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
 import { resultQuestions } from "@/lib/chatQuestions";
 import { freeRoomLine } from "@/lib/freeRules";
 import { track } from "@/lib/track";
+import { useImpression } from "@/lib/useImpression";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
 import { upsellFor } from "@/lib/upsell";
 import { DoriOnButton, HotSticker } from "./ChatTabSticker";
@@ -68,6 +69,7 @@ export function TopChatEntry({ fortune, chat }: { fortune: string; chat: ChatCtx
   const chatOn = useChatEnabled() && Boolean(chat);
   const router = useRouter();
   const ask = resultQuestions(fortune);
+  const viewRef = useImpression<HTMLElement>("result_top_view", chatOn);
   if (!chatOn || !chat) return null;
   const go = (q?: string) => {
     track("result_top");
@@ -76,7 +78,7 @@ export function TopChatEntry({ fortune, chat }: { fortune: string; chat: ChatCtx
     router.push("/chat");
   };
   return (
-    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="relative mt-[40px] rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
+    <section ref={viewRef} data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="relative mt-[40px] rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
       <HotSticker className="-left-2 -top-[17px]" />
       <DoriOnButton className="right-3" onCard onClick={() => go()} />
       <div className="flex items-center gap-2">

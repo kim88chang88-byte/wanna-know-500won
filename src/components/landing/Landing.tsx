@@ -169,7 +169,9 @@ export default function Landing() {
         // 로그인하고 돌아오면 이 카드를 이어서 열어 주려고, 어떤 카드였는지만 적어 둬요.
         savePendingDraw(getBrowserStorage(), { key, fortune, price, premium: premium === true });
         // 가격(또는 무료 표시)을 먼저 알려 주고, 무료 규칙은 로그인 창 안내와 같은 문장으로 이어요
-        setLoginReason(`${fortune} 뽑기는 로그인하고 이용할 수 있어 ❄️\n${price} · 로그인하면 매일 첫 1회 무료`);
+        // 카드가 무엇을 보여 주는지(소개 한 줄)와 가격을 먼저 알려 주고, 그다음 로그인 안내를 해요
+        const card = MACHINES.find((m) => m.key === key);
+        setLoginReason(`${card ? `${card.desc}\n` : ""}${fortune} 뽑기는 로그인하고 이용할 수 있어 ❄️\n${price} · 로그인하면 매일 첫 1회 무료`);
         setLoginOpen(true);
         return;
       }
@@ -547,7 +549,7 @@ export default function Landing() {
           syncReward();
         }} />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
-        <MachinesSection startKey={startKey} onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
+        <MachinesSection onChatLogin={openChatTabLogin} startKey={startKey} onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />
         <TrustSection />
