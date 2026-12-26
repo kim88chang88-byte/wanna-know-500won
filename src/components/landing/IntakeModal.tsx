@@ -61,6 +61,7 @@ import { monthKeyOf, monthNumber } from "@/lib/daily/monthly";
 import MonthCard from "./MonthCard";
 import SituationCard from "./SituationCard";
 import { situationOf } from "@/lib/daily/situation";
+import { monthChatSummary, situationChatSummary } from "@/lib/daily/chatSummary";
 import ResultShareCard from "./ResultShareCard";
 import InviteNudge from "./InviteNudge";
 import SajuGuide from "./SajuGuide";
@@ -883,7 +884,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const monthTitle = !monthKey ? "" : `${(subject !== null || newPerson) && viewName?.trim() ? possessive(viewName) : "내"} ${monthNumber(monthKey)}월 운세`.replace(/^내 (\d+월) 운세$/, "$1의 내 운세");
   // "오늘 고백해도 될까?" 같은 상황 뽑기도 전용 카드만 보여줘요.
   const situation = !target.premium ? situationOf(target.fortune) : null;
-  const dailyChat = premiumReport && askInput ? { kind: "reading" as const, summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null;
+  const dailyChat = premiumReport && askInput && chart && (monthKey || situation) ? { kind: "reading" as const, summary: monthKey ? monthChatSummary(chart, monthKey) : situationChatSummary(chart, situation!, todayDay), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null;
   const resultTitle = phase === "result" && chart && premiumReport && (
     <div
       data-testid="result-title"
@@ -1108,7 +1109,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
             <AdminCopyResult report={premiumReport} reading={reading} topic={target.fortune} name={viewName?.trim() || null} partnerName={compat ? resultPartner?.name ?? null : null} />
           )}
 
-          {phase === "result" && premiumReport && askInput && !(storyMode && !compat) && (
+          {phase === "result" && premiumReport && askInput && !(storyMode && !compat) && !monthKey && !situation && (
             <div className="mt-6 text-center">
               <p data-testid="chat-guide" className={`mb-3 text-[13.5px] leading-relaxed ${luxe ? "text-[#e8dfca]/85" : "text-hanok-text"}`}>
                 혹시 이번 장을 읽다가 조금 더 궁금하거나, 자잘하게라도 물어보고 싶은 게 있으면 도유 상담실로 와~

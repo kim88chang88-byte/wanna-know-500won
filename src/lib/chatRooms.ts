@@ -127,6 +127,8 @@ export function roomCharacter(ctx: ChatCtx): RoomCharacter {
   if (isStudyRoom(ctx)) return { ...DORI, img: img("friend-dori") };
   if (ctx.concern === "people") return DORI;
   const t = topicLine(ctx.summary);
+  // 월 운세는 모든 운을 함께 보니까 도리가 맡아요
+  if (/\d+월 운세/.test(t)) return DORI;
   // "성공·재물운"처럼 두 낱말이 같이 든 풀이는 성공(룡이)으로 봐요
   if (/성공/.test(t)) return { name: "룡이", img: img("friend-dragon"), scene: scene("dragon"), set: "dragon", voice: "용 친구. 의젓하고 힘 있게, 든든히 응원해 주는 말결" };
   if (/연애|결혼/.test(t)) return { name: "몽실이", img: img("friend-panda"), scene: scene("panda"), set: "panda", voice: "판다 친구. 포근하고 느긋하게, 마음부터 토닥여 주는 말결" };

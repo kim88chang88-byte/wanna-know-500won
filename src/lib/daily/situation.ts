@@ -19,6 +19,8 @@ interface Situation {
   /** 뽑기에 넘기는 운세 이름이자 결과 제목 */
   question: string;
   chatLabel: string;
+  /** 상담실 주제 줄. 여기 든 낱말(연애·재물·성공)로 상담가가 정해져요 */
+  chatTopic: string;
   /** 십성별 점수 */
   base: Record<TenGod, number>;
   verdict: readonly [string, string, string];
@@ -36,7 +38,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "💌",
     name: "고백·연락",
     question: "오늘 고백해도 될까?",
-    chatLabel: "뭐라고 보낼지 도리랑 정하기",
+    chatLabel: "뭐라고 보낼지 몽실이랑 정하기",
+    chatTopic: "연애운 · 고백·연락",
     base: scores(70, 60, 85, 72, 82, 84, 66, 86, 64, 76),
     verdict: ["오늘은 마음을 꺼내 봐도 좋은 날이야.", "가볍게 떠보기부터. 큰 말은 분위기를 보고.", "오늘은 안부까지만. 진심은 며칠 뒤가 더 좋아."],
     when: "짧게 안부 묻기",
@@ -47,7 +50,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "🎤",
     name: "면접·발표",
     question: "오늘 면접·발표 잘 될까?",
-    chatLabel: "예상 질문 도리랑 연습하기",
+    chatLabel: "예상 질문 룡이랑 연습하기",
+    chatTopic: "성공운 · 면접·발표",
     base: scores(74, 64, 82, 80, 76, 80, 70, 88, 70, 86),
     verdict: ["준비한 만큼 잘 전해지는 날이야.", "첫 문장만 다듬으면 충분히 괜찮아.", "욕심내기보다 아는 것을 또박또박 말하는 날이야."],
     when: "첫 1분 소리 내어 연습하기",
@@ -58,7 +62,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "💳",
     name: "큰 지출",
     question: "오늘 이거 사도 될까?",
-    chatLabel: "살지 말지 도리랑 따져보기",
+    chatLabel: "살지 말지 보름이랑 따져보기",
+    chatTopic: "재물운 · 큰 지출",
     base: scores(68, 55, 76, 64, 72, 88, 62, 84, 70, 80),
     verdict: ["따져 봤다면 오늘 결정해도 괜찮아.", "하루만 더 비교해 보고 정하자.", "오늘은 장바구니에 담아만 두자."],
     when: "가격·조건 다시 비교하기",
@@ -69,7 +74,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "📚",
     name: "시험·공부",
     question: "오늘 공부 잘 될까?",
-    chatLabel: "공부 계획 도리랑 짜기",
+    chatLabel: "공부 계획 룡이랑 짜기",
+    chatTopic: "성공운 · 시험·공부",
     base: scores(76, 62, 80, 70, 66, 78, 74, 82, 86, 90),
     verdict: ["머리에 잘 들어오는 날이야. 어려운 것부터.", "짧게 여러 번 나눠 하면 잘 돼.", "새 진도보다 복습이 맞는 날이야."],
     when: "제일 어려운 단원 25분",
@@ -80,7 +86,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "🤝",
     name: "화해·대화",
     question: "오늘 화해해도 될까?",
-    chatLabel: "뭐라고 말할지 도리랑 정하기",
+    chatLabel: "뭐라고 말할지 몽실이랑 정하기",
+    chatTopic: "연애·관계운 · 화해·대화",
     base: scores(76, 58, 86, 60, 72, 80, 62, 84, 70, 88),
     verdict: ["먼저 손 내밀기 좋은 날이야.", "짧은 사과나 인사부터 건네 보자.", "오늘은 마음을 정리하고, 말은 하루 뒤에."],
     when: "조용히 먼저 말 걸기",
@@ -91,7 +98,8 @@ export const SITUATIONS: Record<SituationKey, Situation> = {
     emoji: "🧳",
     name: "이직·변화",
     question: "오늘 결심해도 될까?",
-    chatLabel: "옮길지 말지 도리랑 정리하기",
+    chatLabel: "옮길지 말지 룡이랑 정리하기",
+    chatTopic: "성공운 · 이직·변화",
     base: scores(72, 58, 78, 70, 84, 76, 74, 86, 68, 82),
     verdict: ["한 걸음 내디뎌 보기 좋은 날이야.", "알아보기는 오늘, 확답은 조건을 본 뒤에.", "오늘은 결정보다 정리가 먼저야."],
     when: "공고·조건 하나 확인하기",

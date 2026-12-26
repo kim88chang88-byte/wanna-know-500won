@@ -3,6 +3,8 @@ import type { SavedPerson } from "@/lib/people";
 import type { SavedProfile } from "@/lib/profile";
 import { summarizeReport, type ChatCtx } from "@/lib/chatContext";
 import type { VaultSnapshot } from "@/lib/vault";
+import { monthChatSummary, situationChatSummary } from "@/lib/daily/chatSummary";
+import { monthChartOf } from "@/lib/daily/monthly";
 
 /*
  * 보관함의 지난 풀이를 상담실로 이어 가기. 보관함에는 생년월일을 담지 않아서, 풀이에 남은 네 기둥이
@@ -44,13 +46,21 @@ export function vaultOwner(pillars: unknown, profile: SavedProfile | null, peopl
   return p ? { birth: p.birth, name: p.label, other: true } : null;
 }
 
+/** 월 운세·상황 뽑기로 저장한 풀이면 그 결과를 요약으로 써요(상담가도 그 주제를 따라가요). */
+function dailySummary(s: VaultSnapshot): string | null {
+  const chart = s.month || s.situation ? monthChartOf(s.report.pillars) : null;
+  if (!chart) return null;
+  if (s.month) return monthChatSummary(chart, s.month);
+  return s.situation ? situationChatSummary(chart, s.situation.key, s.situation.day) : null;
+}
+
 export function vaultChatCtx(s: VaultSnapshot, profile: SavedProfile | null, people: SavedPerson[]): ChatCtx | null {
   if (s.report.compat) return null;
   const o = vaultOwner(s.report.pillars, profile, people);
   if (!o) return null;
   return {
     kind: "reading",
-    summary: summarizeReport(s.report),
+    summary: dailySummary(s) ?? summarizeReport(s.report),
     birth: o.birth,
     ...(o.name ? { name: o.name } : {}),
     ...(o.other ? { other: true } : {}),
