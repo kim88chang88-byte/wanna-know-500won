@@ -126,6 +126,22 @@ function Rate({ label, n, base, bad = 0.1 }: { label: string; n: number; base: n
   );
 }
 
+/** 가로 한 줄 구성비 막대 (색 + 아래 범례) */
+function Split({ parts, testId }: { parts: Array<{ label: string; n: number; color: string }>; testId: string }) {
+  const sum = parts.reduce((a, p) => a + p.n, 0);
+  if (sum === 0) return null;
+  return (
+    <div data-testid={testId} className="mt-3">
+      <div role="img" aria-label={parts.map((p) => `${p.label} ${pct(p.n, sum)}`).join(", ")} className="flex h-3.5 overflow-hidden rounded-full bg-hanok-sand">
+        {parts.filter((p) => p.n > 0).map((p) => <span key={p.label} title={`${p.label} ${n0(p.n)}건`} className={p.color} style={{ width: `${(p.n / sum) * 100}%` }} />)}
+      </div>
+      <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-gray-600">
+        {parts.map((p) => <li key={p.label}><span aria-hidden="true" className={`mr-1 inline-block h-2 w-2 rounded-full ${p.color}`} />{p.label} {pct(p.n, sum)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 /** ① 요약 */
 export function SummaryTab({ o, days }: { o: Overview; days: number }) {
   const visit = o.funnel[0]?.n ?? 0;
@@ -251,13 +267,19 @@ export function ChatTab({ o }: { o: Overview }) {
           <Stat testId="chat-coinbuy" label="조약돌로 질문 산 횟수" value={n0(c.coinBuys)} sub="무료 질문을 다 쓴 뒤" />
           <Stat testId="chat-total" label="답한 질문" value={c.hasStats ? n0(total) : "-"} />
         </div>
+        <div className="mt-3" data-testid="chat-trend">
+          <Spark label="일별 상담 질문" rows={o.trend.chatQuestions.series} />
+          <p className="text-[11px] text-gray-500">일별 상담 질문 (최근 14일) · 최근 7일 {n0(o.trend.chatQuestions.week.today)}건 / 직전 7일 {n0(o.trend.chatQuestions.week.yesterday)}건</p>
+        </div>
       </section>
       <section className={CARD} data-testid="chat-quality">
         <h2 className={H2}>답변 품질 신호</h2>
         {!c.hasStats ? (
           <p className="mt-2 text-xs text-gray-500">아직 기록이 없어. supabase/schema.sql 을 다시 Run 한 뒤부터 쌓여요. (되묻기·정확히 답할 수 없음·위기 표현 감지 숫자)</p>
         ) : (
-          <table className="mt-2 w-full text-xs">
+          <>
+          <Split testId="chat-split" parts={[{ label: "바로 답함", n: c.q, color: "bg-emerald-400" }, { label: "되묻기", n: c.clarify, color: "bg-sky-400" }, { label: "답할 수 없음", n: c.unable, color: "bg-amber-400" }, { label: "위기 표현", n: c.risk, color: "bg-red-500" }]} />
+          <table className="mt-3 w-full text-xs">
             <thead><tr className="text-left text-gray-400"><th className="py-1 font-normal">지표</th><th className="py-1 text-right font-normal">건수</th><th className="py-1 text-right font-normal">비율</th><th className="py-1 text-right font-normal">상태</th></tr></thead>
             <tbody>
               <Rate label="되묻기(갈림길)" n={c.clarify} base={total} bad={0.2} />
@@ -265,6 +287,7 @@ export function ChatTab({ o }: { o: Overview }) {
               <Rate label="위기 표현 감지" n={c.risk} base={total} bad={0.02} />
             </tbody>
           </table>
+          </>
         )}
         <p className="mt-2 text-[11px] text-gray-400">질문 내용은 저장하지 않고 숫자만 세요. 비율은 답한 질문 전체 대비예요.</p>
       </section>
@@ -286,6 +309,7 @@ export function PremiumTab({ o }: { o: Overview }) {
           <Stat testId="prem-refund" label="실패로 되돌림" value={n0(p.refunds)} sub={pct(p.refunds, p.starts)} />
           <Stat testId="prem-demo" label="체험 구매로 지급" value={`${n0(p.demoBuyCoins)}개`} sub="조약돌" />
         </div>
+        <Split testId="prem-split" parts={[{ label: "완료", n: p.done, color: "bg-emerald-400" }, { label: "실패해 되돌림", n: p.refunds, color: "bg-red-400" }]} />
         <p className="mt-2 text-[11px] text-gray-400">책 1권당 AI 비용은 아직 따로 세지 않아요. 아래 AI 비용의 전체 흐름으로 가늠해 주세요.</p>
       </section>
 
@@ -303,11 +327,23 @@ export function PremiumTab({ o }: { o: Overview }) {
         )}
         {!a.budgetKrw && <p className="mt-1 text-[11px] text-gray-400">하루 알림 기준을 정하려면 Vercel 환경변수 ADMIN_AI_BUDGET_KRW(원 단위 숫자)를 넣으세요. 넣으면 이상 신호와 막대로 비교해 줘요.</p>}
         <div className="mt-3"><Spark label="일별 AI 비용" rows={a.byDay.map((d) => ({ day: d.day, v: d.krw }))} /></div>
+        {a.periodKrw > 0 && <p className="mt-1 text-[11px] text-gray-500" data-testid="ai-avg">하루 평균 {won(a.periodKrw / Math.max(1, a.byDay.length))} · 오늘은 평균의 {pct(a.todayKrw, a.periodKrw / Math.max(1, a.byDay.length))}</p>}
         {a.unknownPrice && <p className="mt-1 text-[11px] text-amber-600">단가를 모르는 모델이 있어 그 비용은 빠졌어.</p>}
       </section>
 
       <section className={CARD} data-testid="coin-flow">
         <h2 className={H2}>조약돌 흐름 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일, 관리자 제외)</span></h2>
+        {(p.coinsGranted > 0 || p.coinsUsed > 0) && (
+          <div className="mt-3 space-y-1.5 text-xs" data-testid="coin-bars">
+            {[{ l: "지급", v: p.coinsGranted, c: "bg-emerald-400" }, { l: "사용", v: p.coinsUsed, c: "bg-hanok-amber" }].map((r) => (
+              <div key={r.l} className="flex items-center gap-2">
+                <span className="w-8 shrink-0 text-gray-600">{r.l}</span>
+                <span className="h-3 flex-1 overflow-hidden rounded-full bg-hanok-sand"><span className={`block h-full rounded-full ${r.c}`} style={{ width: `${(r.v / Math.max(p.coinsGranted, p.coinsUsed, 1)) * 100}%` }} /></span>
+                <span className="w-14 shrink-0 text-right tabular-nums text-gray-800">{n0(r.v)}개</span>
+              </div>
+            ))}
+          </div>
+        )}
         <table className="mt-2 w-full text-xs">
           <tbody>
             <tr className="border-t border-hanok-line"><td className="py-1.5 text-gray-700">지급(체험 구매·후기·초대 등)</td><td className="py-1.5 text-right tabular-nums">{n0(p.coinsGranted)}개</td></tr>

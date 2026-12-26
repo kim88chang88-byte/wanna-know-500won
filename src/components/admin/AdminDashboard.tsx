@@ -25,6 +25,7 @@ const H2 = "font-serifKr font-bold text-base text-hanok-ink mb-3";
 
 function Bars({ rows, testId }: { rows: Array<{ label: string; count: number }>; testId: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
+  const sum = rows.reduce((a, r) => a + r.count, 0);
   if (rows.length === 0) return <p className="text-xs text-gray-400">아직 데이터가 없어.</p>;
   return (
     <ul data-testid={testId} className="space-y-1.5">
@@ -36,7 +37,7 @@ function Bars({ rows, testId }: { rows: Array<{ label: string; count: number }>;
           <span className="flex-1 h-3 rounded-full bg-hanok-sand overflow-hidden" aria-hidden="true">
             <span className="block h-full rounded-full bg-hanok-sand0" style={{ width: `${(r.count / max) * 100}%` }} />
           </span>
-          <span className="w-8 text-right tabular-nums font-bold text-gray-800">{r.count}</span>
+          <span className="w-14 text-right tabular-nums font-bold text-gray-800">{r.count}{sum > 0 && rows.length > 1 && <span className="ml-0.5 font-normal text-gray-400">{Math.round((r.count / sum) * 100)}%</span>}</span>
         </li>
       ))}
     </ul>
@@ -50,7 +51,7 @@ function DayChart({ rows, testId, label }: { rows: Array<{ day: string; count: n
   return (
     <div data-testid={testId}>
       <p className="text-[11px] text-gray-500 mb-1">
-        {label} 합계 <b className="text-gray-800">{total}</b>
+        {label} 합계 <b className="text-gray-800">{total}</b> · 하루 최대 <b className="text-gray-800">{max === 1 && total === 0 ? 0 : max}</b>
       </p>
       <div role="img" aria-label={`${label}: 날짜별 막대 그래프`} className="flex items-end gap-[2px] h-24">
         {rows.map((r) => (
@@ -237,6 +238,18 @@ export default function AdminDashboard() {
                   <div className="font-serifKr text-2xl font-black text-hanok-ink tabular-nums">{state.stats.reviews.count}</div>
                 </div>
               </div>
+              {(() => {
+                const d = state.stats.reviews.distribution;
+                const total = d.reduce((a, n) => a + n, 0);
+                const low = (d[0] ?? 0) + (d[1] ?? 0) + (d[2] ?? 0);
+                if (total < 5) return null;
+                const share = Math.round((low / total) * 100);
+                return (
+                  <p data-testid="review-low-share" className={`mt-3 rounded-xl px-3 py-2 text-xs font-bold ${share >= 30 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>
+                    {share >= 30 ? "⚠️" : "✅"} 3점 이하 후기가 {share}% ({low}/{total}건){share >= 30 ? " · 아래 ‘아쉬웠던 점’을 먼저 확인해 보세요" : ""}
+                  </p>
+                );
+              })()}
               <div className="mt-3">
                 <p className="text-[11px] font-bold text-gray-500 mb-1">별점 분포</p>
                 <Bars testId="bars-rating" rows={[5, 4, 3, 2, 1].map((n) => ({ label: `${"★".repeat(n)}`, count: state.stats.reviews.distribution[n - 1] ?? 0 }))} />
