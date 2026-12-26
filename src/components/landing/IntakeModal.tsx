@@ -55,6 +55,8 @@ import { BRANCHES, STEMS } from "@/lib/saju/constants";
 import type { Pillar, SajuChart } from "@/lib/saju/types";
 import { CloseButton, ModalShell } from "./Modals";
 import { ResultHero } from "./PhotoCard";
+import TopicTodayCard from "./TopicTodayCard";
+import { dayLabel, TODAY_TOPIC_NAME, todayKey, todayTopicOf } from "@/lib/daily/topicToday";
 import ResultShareCard from "./ResultShareCard";
 import InviteNudge from "./InviteNudge";
 import SajuGuide from "./SajuGuide";
@@ -867,6 +869,11 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const storyMode = !luxe && premiumReport ? isStoryReport(premiumReport) : false;
   const bookMode = luxe && !!premiumReport && premiumReport.level === "full" && premiumReport.book.length > 0;
   const nyTitle = isStudy && !luxe && !compat;
+  // 500원 성공·재물·연애·건강운은 "12월 27일의 재물운"처럼 날짜를 앞세워요. (신년운·궁합·프리미엄은 그대로)
+  const todayTopic = !target.premium && !compat ? todayTopicOf(target.fortune) : null;
+  const todayDay = todayKey();
+  const todayName = todayTopic ? TODAY_TOPIC_NAME[todayTopic] : "";
+  const todayTitle = !todayTopic ? "" : (subject !== null || newPerson) && viewName?.trim() ? `${possessive(viewName)} ${dayLabel(todayDay)} ${todayName}` : `${dayLabel(todayDay)}의 ${todayName}`;
   const resultTitle = phase === "result" && chart && premiumReport && (
     <div
       data-testid="result-title"
@@ -881,7 +888,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
         </>
       )}
       <h3 id="intake-title" className={`relative font-cute text-[25px] sm:text-[28px] font-normal leading-tight break-keep ${luxe ? "text-[#fbf3de]" : "text-hanok-brown"}`}>
-        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
+        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : todayTitle || `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
       </h3>
       {askInput && (
         <p
@@ -924,6 +931,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           생년월일시 입력
         </h3>
       )}
+      {todayTopic && phase === "result" && chart && premiumReport && askInput && <TopicTodayCard chart={chart} birth={askInput} topic={todayTopic} dayKey={todayDay} />}
       {!luxe && !fullLoading && header}
 
       {phase === "loading" && (
@@ -977,6 +985,12 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {storyMode ? (
                 <>
                   {/* 2) 이야기 순서: 내 정보·고민 → 네 기둥 → 한마디로 → 접어 둔 풀이 → 도리의 쪽지 */}
+                  {todayTopic && (
+                    <div data-testid="topic-base" className="mb-3 mt-4 border-t-2 border-[#f0e0bb] pt-3">
+                      <p className="text-[15px] font-extrabold text-hanok-ink">변하지 않는 내 바탕</p>
+                      <p className="mt-0.5 text-xs font-semibold text-hanok-muted">타고난 성향이야. 아래 내용은 다음에 뽑아도 비슷해.</p>
+                    </div>
+                  )}
                   <div data-testid="premium-result">
                     {compat && premiumReport.compat ? (
                       <CompatStory report={premiumReport} intro={null} partnerName={resultPartner?.name ?? "상대"} name={nickname} shareInCard
