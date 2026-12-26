@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Overview, Pair } from "@/lib/admin/overview";
+import type { Overview, Pair, Trend } from "@/lib/admin/overview";
 import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 
@@ -25,13 +25,63 @@ function Delta({ p, money = false, invert = false }: { p: Pair; money?: boolean;
   );
 }
 
-function Kpi({ label, p, money = false, invert = false, testId }: { label: string; p: Pair; money?: boolean; invert?: boolean; testId: string }) {
+/** 숫자 카드 아래 작은 14일 막대 (맨 오른쪽이 오늘) */
+function MiniBars({ rows }: { rows: Array<{ day: string; v: number }> }) {
+  const max = Math.max(1, ...rows.map((r) => r.v));
+  return (
+    <div aria-hidden="true" className="mt-2 flex h-7 items-end gap-[2px]">
+      {rows.map((r, i) => (
+        <div key={r.day} title={`${r.day}: ${n0(r.v)}`} className={`min-w-[2px] flex-1 rounded-t-[2px] ${i === rows.length - 1 ? "bg-hanok-brown" : "bg-hanok-amber/60"}`} style={{ height: `${Math.max(6, (r.v / max) * 100)}%`, opacity: r.v === 0 ? 0.3 : 1 }} />
+      ))}
+    </div>
+  );
+}
+
+/** 최근 7일 합계가 직전 7일보다 얼마나 늘고 줄었는지 (표본이 너무 적으면 %는 숨겨요) */
+function WeekLine({ t, money = false, invert = false }: { t: Trend; money?: boolean; invert?: boolean }) {
+  const { today: cur, yesterday: prev } = t.week;
+  const fmt = (n: number) => (money ? won(n) : n0(n));
+  let chg: ReactNode = <span className="text-gray-400">비교할 기록 없음</span>;
+  if (prev > 0 && prev + cur >= 5) {
+    const d = Math.round(((cur - prev) / prev) * 100);
+    const good = invert ? d < 0 : d > 0;
+    chg = d === 0 ? <span className="text-gray-400">― 직전 7일과 같아</span> : <span className={`font-bold ${good ? "text-emerald-600" : "text-orange-600"}`}>{d > 0 ? "▲" : "▼"} {Math.abs(d)}%</span>;
+  } else if (prev === 0 && cur > 0) chg = <span className="font-bold text-emerald-600">▲ 새로 생겼어</span>;
+  return <div className="mt-1 text-[11px] text-gray-500">최근 7일 {fmt(cur)} · {chg}</div>;
+}
+
+function Kpi({ label, p, t, money = false, invert = false, testId }: { label: string; p: Pair; t: Trend; money?: boolean; invert?: boolean; testId: string }) {
   return (
     <div className="rounded-2xl border border-hanok-line bg-white px-3.5 py-3" data-testid={testId}>
       <div className="text-[11px] font-bold text-gray-500">{label}</div>
       <div className="mt-0.5 flex items-baseline">
         <span className="font-serifKr text-2xl font-black tabular-nums text-hanok-ink">{money ? won(p.today) : n0(p.today)}</span>
         <Delta p={p} money={money} invert={invert} />
+      </div>
+      <WeekLine t={t} money={money} invert={invert} />
+      <MiniBars rows={t.series} />
+    </div>
+  );
+}
+
+/** 맨 위 신호등: 가장 급한 신호 하나와 전체 개수 */
+function StatusBanner({ o }: { o: Overview }) {
+  const top = o.alerts[0];
+  const bad = o.alerts.filter((a) => a.level === "bad").length;
+  const warn = o.alerts.filter((a) => a.level === "warn").length;
+  const tone = top.level === "bad" ? "border-red-200 bg-red-50 text-red-800" : top.level === "warn" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800";
+  const icon = top.level === "bad" ? "🚨" : top.level === "warn" ? "⚠️" : "✅";
+  return (
+    <div data-testid="status-banner" data-level={top.level} role="status" className={`rounded-2xl border px-4 py-3 ${tone}`}>
+      <div className="flex items-start gap-2">
+        <span aria-hidden="true" className="text-lg leading-6">{icon}</span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold">{top.level === "good" ? "지금은 괜찮아요" : top.title}</p>
+          <p className="text-[11px] opacity-80">
+            {top.level === "good" ? top.title : top.note ?? ""}
+            {(bad > 0 || warn > 0) && <span> {top.note ? "· " : ""}확인할 신호 {bad > 0 ? `급함 ${bad}` : ""}{bad > 0 && warn > 0 ? " · " : ""}{warn > 0 ? `주의 ${warn}` : ""}</span>}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -87,15 +137,16 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
   const r = o.retention;
   return (
     <div className="space-y-4" data-testid="tab-summary">
+      <StatusBanner o={o} />
       <section className={CARD} data-testid="today-glance">
-        <h2 className={H2}>오늘 한눈에 <span className="text-[11px] font-normal text-gray-400">(어제와 비교 · 관리자 제외 가능한 항목만)</span></h2>
+        <h2 className={H2}>오늘 한눈에 <span className="text-[11px] font-normal text-gray-400">(오늘은 아직 진행 중이라 어제보다 적게 보일 수 있어 · 막대는 최근 14일, 진한 막대가 오늘)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          <Kpi testId="k-newvisit" label="새 방문자" p={o.kpi.newVisitors} />
-          <Kpi testId="k-signup" label="신규 가입" p={o.kpi.signups} />
-          <Kpi testId="k-draw" label="뽑기 완료" p={o.kpi.draws} />
-          <Kpi testId="k-chat" label="상담 질문" p={o.kpi.chatQuestions} />
-          <Kpi testId="k-ai" label="AI 비용(추정)" p={o.kpi.aiKrw} money invert />
-          <Kpi testId="k-coin" label="조약돌 사용" p={o.kpi.coinUsed} />
+          <Kpi testId="k-newvisit" t={o.trend.newVisitors} label="새 방문자" p={o.kpi.newVisitors} />
+          <Kpi testId="k-signup" t={o.trend.signups} label="신규 가입" p={o.kpi.signups} />
+          <Kpi testId="k-draw" t={o.trend.draws} label="뽑기 완료" p={o.kpi.draws} />
+          <Kpi testId="k-chat" t={o.trend.chatQuestions} label="상담 질문" p={o.kpi.chatQuestions} />
+          <Kpi testId="k-ai" t={o.trend.aiKrw} label="AI 비용(추정)" p={o.kpi.aiKrw} money invert />
+          <Kpi testId="k-coin" t={o.trend.coinUsed} label="조약돌 사용" p={o.kpi.coinUsed} />
         </div>
         <p className="mt-2 text-[11px] text-gray-400">누적: 회원 {n0(o.totals.users)} · 뽑기 {n0(o.totals.drawsAll)} · 후기 {n0(o.totals.reviews)} (기간과 상관없는 전체 숫자)</p>
       </section>
@@ -121,10 +172,10 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
           {o.funnel.map((s, i) => {
             const prev = i === 0 ? s.n : o.funnel[i - 1].n;
             return (
-              <li key={s.key} className="flex items-center gap-2 text-xs">
-                <span className="w-20 shrink-0 text-gray-600">{s.label}</span>
+              <li key={s.key} data-leak={worst && worst.drop > 0.3 && worst.i === i ? "true" : undefined} className="flex items-center gap-2 text-xs">
+                <span className={`w-20 shrink-0 ${worst && worst.drop > 0.3 && worst.i === i ? "font-bold text-orange-700" : "text-gray-600"}`}>{s.label}</span>
                 <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-hanok-sand">
-                  <span className="absolute inset-y-0 left-0 rounded-full bg-hanok-amber/70" style={{ width: `${visit > 0 ? Math.min(100, (s.n / visit) * 100) : 0}%` }} />
+                  <span className={`absolute inset-y-0 left-0 rounded-full ${worst && worst.drop > 0.3 && worst.i === i ? "bg-orange-400" : "bg-hanok-amber/70"}`} style={{ width: `${visit > 0 ? Math.min(100, (s.n / visit) * 100) : 0}%` }} />
                 </span>
                 <span className={`w-20 shrink-0 text-right tabular-nums text-gray-800 ${s.n < SMALL && i > 0 ? "opacity-50" : ""}`}>
                   {n0(s.n)} {i > 0 && <span className="text-gray-400">({pct(s.n, prev)})</span>}
@@ -133,6 +184,7 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
             );
           })}
         </ul>
+        {visit > 0 && <p className="mt-2 text-[12px] text-gray-600" data-testid="funnel-overall">방문한 {n0(visit)}명 중 뽑기까지 끝낸 사람은 <b className="text-gray-800">{pct(o.funnel[o.funnel.length - 1]?.n ?? 0, visit)}</b></p>}
         {worst && worst.drop > 0.3 && (
           <p className="mt-2 text-[12px] font-bold text-orange-700">
             ▼ ‘{o.funnel[worst.i - 1].label}’ → ‘{o.funnel[worst.i].label}’에서 {Math.round(worst.drop * 100)}%가 빠져나가요 (가장 큰 구멍)
