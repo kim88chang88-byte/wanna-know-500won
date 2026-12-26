@@ -7,8 +7,9 @@ const STATE_COLOR: Record<BodyState, string> = { fill: "#1d4ed8", rest: "#be123c
 
 /** 작은 지도의 폭(그림은 원래 비율 그대로 그려요) */
 const COMPACT_W = 150;
-const IMG_LEFT = 27; // 그림이 차지하는 가로 위치(%)
-const IMG_W = 46;
+/** 큰 지도 상자(1000:908)의 높이를 그림이 꽉 채우도록, 그림의 가로 폭과 위치(%)를 비율로 계산해요 */
+const IMG_W = (100 * (BODY_IMG.w / BODY_IMG.h)) / (1000 / 908);
+const IMG_LEFT = (100 - IMG_W) / 2;
 /** 핀 모양 표시: 핀 끝(아래 뾰족한 곳)이 장기 위치에 오도록 놓아요 */
 const PIN_TIP_Y = 29;
 const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
