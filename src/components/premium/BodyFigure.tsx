@@ -15,7 +15,11 @@ const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
 const py = (y: number) => (100 * y) / BODY_IMG.h;
 
 /** 인체 그림 위에 오행 장부를 표시하는 지도. compact 이면 라벨 없이 색 점만 그려요. */
-export default function BodyFigure({ states, focus, compact = false, numbers }: { states: Partial<Record<BodyEl, BodyState>>; focus?: BodyEl | null; compact?: boolean; numbers?: Partial<Record<BodyEl, number>> }) {
+export default function BodyFigure({ states, focus, compact = false, numbers: numbersProp }: { states: Partial<Record<BodyEl, BodyState>>; focus?: BodyEl | null; compact?: boolean; numbers?: Partial<Record<BodyEl, number>> }) {
+  // 큰 지도는 표시된 부위마다 1, 2, 3… 번호를 붙여 핀과 라벨을 이어 줘요
+  const autoNumbers: Partial<Record<BodyEl, number>> = {};
+  BODY_GROUPS.filter((g) => states[g.el]).forEach((g, i) => { autoNumbers[g.el] = i + 1; });
+  const numbers = numbersProp ?? (compact ? undefined : autoNumbers);
   return (
     <div
       data-testid={compact ? "body-figure-mini" : "body-figure"}
@@ -43,7 +47,7 @@ export default function BodyFigure({ states, focus, compact = false, numbers }: 
           <span key={g.el}>
             {g.marks.map(([x, y], i) => {
               const p = map(x, y);
-              const pw = numbers ? 17 : compact ? 11 : 16;
+              const pw = numbers ? (compact ? 17 : 20) : compact ? 11 : 16;
               const ph = (pw * 30) / 22;
               return (
                 <span key={i}>
@@ -107,7 +111,7 @@ export default function BodyFigure({ states, focus, compact = false, numbers }: 
                 style={{ top: `${py(g.y)}%`, [g.side === "L" ? "left" : "right"]: "1.5%", width: "25%", borderColor: COLOR[g.el] }}
               >
                 <p className="flex items-center gap-1 text-[12px] font-extrabold text-hanok-ink">
-                  <i className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: COLOR[g.el] }} />
+                  <i className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold not-italic text-white" style={{ background: COLOR[g.el] }}>{numbers?.[g.el]}</i>
                   <span className="truncate">{g.label}</span>
                 </p>
                 <p className="whitespace-nowrap text-[10.5px] font-bold" style={{ color: STATE_COLOR[st] }}>{STATE_SHORT[st]}</p>
