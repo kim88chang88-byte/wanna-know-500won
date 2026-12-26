@@ -705,6 +705,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       await call("rpc/visit_event", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_vid: vid, p_event: event }) });
     },
 
+    /** 밸런스게임 투표를 한 번 기록해요. (같은 사람·같은 질문은 처음 한 번만 세요. vid 는 이미 해시된 값) */
+    async balanceVote(setId: string, q: number, vid: string, choice: "a" | "b"): Promise<void> {
+      await call("rpc/balance_vote", { method: "POST", headers: headers(), body: JSON.stringify({ p_set: setId, p_q: q, p_vid: vid, p_choice: choice }) });
+    },
+
+    /** 밸런스게임 세트의 질문별 A/B 투표 수. 질문 번호(1~3) → 수 */
+    async balanceCounts(setId: string): Promise<Record<number, { a: number; b: number }>> {
+      const res = await call("rpc/balance_counts", { method: "POST", headers: headers(), body: JSON.stringify({ p_set: setId }) });
+      const rows = (await res.json().catch(() => [])) as Array<{ q?: unknown; a?: unknown; b?: unknown }>;
+      const out: Record<number, { a: number; b: number }> = {};
+      if (!Array.isArray(rows)) return out;
+      for (const r of rows) {
+        const q = Number(r.q);
+        const a = Number(r.a);
+        const b = Number(r.b);
+        if (Number.isInteger(q) && q >= 1 && q <= 3 && Number.isFinite(a) && Number.isFinite(b)) out[q] = { a, b };
+      }
+      return out;
+    },
+
     /** 출처별 방문자 수와 행동별 사람 수. (관리자 화면용) */
     async visitFunnel(sinceDay: string): Promise<Array<{ src: string; event: string; n: number }>> {
       const res = await call("rpc/visit_funnel", { method: "POST", headers: headers(), body: JSON.stringify({ p_since: sinceDay }) });

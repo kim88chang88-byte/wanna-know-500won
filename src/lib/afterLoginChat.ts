@@ -1,5 +1,6 @@
 import type { ChatCtx } from "@/lib/chatContext";
 import { isDailyQuestion } from "@/lib/chatQuestions";
+import { concernRoom, isConcernKey, type ConcernRoomKey } from "@/lib/concernRooms";
 
 /**
  * 비회원이 "로그인하고 도리에게 더 물어보기"를 눌러 로그인 창으로 갔을 때, 로그인하고 돌아오면
@@ -10,6 +11,9 @@ export const AFTER_LOGIN_CHAT_KEY = "wanna500:after-login-chat:v1";
 export const AFTER_LOGIN_CHAT_TTL_MS = 20 * 60 * 1000;
 /** 하단 메뉴의 "도유상담실"을 비로그인으로 눌러 로그인 창으로 갔다는 표시예요. (로그인하고 돌아오면 상담실로 보내요) */
 export const AFTER_LOGIN_GO_CHAT_KEY = "wanna500:after-login-go-chat:v1";
+
+/** 밸런스게임에서 "도리에게 물어보기"를 눌러 로그인하러 갔다는 표시: 로그인하고 돌아오면 그 고민 방으로 가요. */
+export const AFTER_LOGIN_CONCERN_KEY = "wanna500:after-login-concern:v1";
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void };
 
@@ -35,6 +39,30 @@ function removeKey(store: Store | null, key: string): void {
 export function clearAfterLoginChat(store: Store | null): void {
   removeKey(store, AFTER_LOGIN_CHAT_KEY);
   removeKey(store, AFTER_LOGIN_GO_CHAT_KEY);
+  removeKey(store, AFTER_LOGIN_CONCERN_KEY);
+}
+
+export function saveAfterLoginConcern(store: Store | null, key: ConcernRoomKey, ask: string, now: number = Date.now()): void {
+  try {
+    store?.setItem(AFTER_LOGIN_CONCERN_KEY, JSON.stringify({ key, ask, at: now }));
+  } catch {
+    /* 저장이 안 돼도 로그인 뒤에 직접 다시 누르면 돼요 */
+  }
+}
+
+/** 꺼내면서 지워요. 있고 20분 안이고 우리가 정해 둔 고민 방·질문일 때만 돌려줘요. */
+export function takeAfterLoginConcern(store: Store | null, now: number = Date.now()): { key: ConcernRoomKey; ask: string } | null {
+  try {
+    const raw = store?.getItem(AFTER_LOGIN_CONCERN_KEY);
+    removeKey(store, AFTER_LOGIN_CONCERN_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { key?: unknown; ask?: unknown; at?: unknown };
+    if (!isConcernKey(v.key) || typeof v.ask !== "string" || typeof v.at !== "number") return null;
+    if (now < v.at || now - v.at > AFTER_LOGIN_CHAT_TTL_MS) return null;
+    return concernRoom(v.key).questions.includes(v.ask) ? { key: v.key, ask: v.ask } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 하단 메뉴 "도유상담실"로 로그인하러 갈 때: 로그인하고 돌아오면 상담실로 가도록 표시해 둬요. */

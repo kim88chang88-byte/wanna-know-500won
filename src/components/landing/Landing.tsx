@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import StampStrip from "./StampStrip";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
+import BalancePopup from "./BalancePopup";
 import GuestChatEntry from "./GuestChatEntry";
 import HomeChatFollowup from "./HomeChatFollowup";
 import BottomTabs from "./BottomTabs";
@@ -27,8 +28,9 @@ import { grantTickets, readTickets, spendTicket, STREAK_FOR_TICKET } from "@/lib
 import { FREE_PER_DAY } from "@/lib/db/config";
 import { ensureVid, track } from "@/lib/track";
 import { clearPendingDraw, savePendingDraw, takePendingDraw } from "@/lib/pendingDraw";
-import { clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginGoChat } from "@/lib/afterLoginChat";
-import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
+import { clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginConcern, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginConcern, takeAfterLoginGoChat } from "@/lib/afterLoginChat";
+import { savePreselect, saveChatCtx, type ChatCtx } from "@/lib/chatContext";
+import type { ConcernRoomKey } from "@/lib/concernRooms";
 import { useRouter } from "next/navigation";
 import { clearRef, isFinalRedeem, readRef, redeemMessage, refFromSearch, saveMyCode, saveRef } from "@/lib/referral";
 import { DailyLineCard } from "./DailyLineCard";
@@ -334,6 +336,21 @@ export default function Landing() {
     if (!justLoggedIn || !user || resumedRef.current) return;
     resumedRef.current = true;
     // "로그인하고 도리에게 더 물어보기"로 들어왔다면, 상담실이 열려 있는 경우 곧바로 상담실로 가요.
+    const concern = takeAfterLoginConcern(getBrowserStorage());
+    if (concern) {
+      fetch("/api/chat", { cache: "no-store" })
+        .then((r) => r.json() as Promise<{ enabled?: boolean }>)
+        .then((d) => {
+          if (d.enabled !== true) {
+            setNotice("도유 상담실은 곧 열려 ❄️");
+            return;
+          }
+          savePreselect(concern.key, concern.ask);
+          router.push("/chat");
+        })
+        .catch(() => undefined);
+      return;
+    }
     const next = takeAfterLoginChat(getBrowserStorage());
     if (next) {
       fetch("/api/chat", { cache: "no-store" })
@@ -402,6 +419,15 @@ export default function Landing() {
     saveAfterLoginGoChat(getBrowserStorage());
     track("chat_login_click");
     setLoginReason("도유 상담실은 로그인하고 이용할 수 있어 ❄️");
+    setLoginOpen(true);
+  }, []);
+  // 밸런스게임 결과에서 "도리에게 물어보기": 로그인하고 돌아오면 고른 고민 방을 질문과 함께 열어요.
+  const openConcernLogin = useCallback((key: ConcernRoomKey, ask: string) => {
+    track("chat_login_click");
+    clearPendingDraw(getBrowserStorage());
+    clearAfterLoginChat(getBrowserStorage());
+    saveAfterLoginConcern(getBrowserStorage(), key, ask);
+    setLoginReason("로그인하면 도리가 네 사주로 바로 답해 줄게 ❄️");
     setLoginOpen(true);
   }, []);
   const openChatLogin = useCallback((chat: ChatCtx, ask?: string) => {
@@ -561,6 +587,15 @@ export default function Landing() {
       <BottomTabs onChatLogin={openChatTabLogin} />
 
       <OpenNoticePopup />
+      {authReady && !user && !likelyLoggedIn && (
+        <BalancePopup
+          onDraw={(machineKey) => {
+            const m = MACHINES.find((x) => x.key === machineKey);
+            if (m) handleSpin(m.key, m.fortune, m.price ?? FREE_PRICE_LABEL, m.premium);
+          }}
+          onChat={openConcernLogin}
+        />
+      )}
       {premiumSoon && <PremiumSoonPopup onClose={() => setPremiumSoon(false)} />}
       {payOpen && <PurchaseModal onClose={() => { setPayOpen(false); void refreshCoins(); }} />}
       {paywall && (
