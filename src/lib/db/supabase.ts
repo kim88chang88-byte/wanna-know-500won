@@ -725,6 +725,23 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return out;
     },
 
+    /** 밸런스게임 10만원 설계표를 한 번 기록해요. amounts 는 [재물, 연애, 성공, 건강]. (같은 사람은 처음 한 번만 세요. vid 는 이미 해시된 값) */
+    async balanceAllocVote(game: string, vid: string, amounts: [number, number, number, number]): Promise<void> {
+      await call("rpc/balance_alloc_vote", { method: "POST", headers: headers(), body: JSON.stringify({ p_game: game, p_vid: vid, p_money: amounts[0], p_love: amounts[1], p_success: amounts[2], p_health: amounts[3] }) });
+    },
+
+    /** 10만원 설계표의 참여 수와 운별 평균(만원). 아직 없으면 null */
+    async balanceAllocAvg(game: string): Promise<{ n: number; avg: [number, number, number, number] } | null> {
+      const res = await call("rpc/balance_alloc_avg", { method: "POST", headers: headers(), body: JSON.stringify({ p_game: game }) });
+      const rows = (await res.json().catch(() => [])) as Array<Record<string, unknown>>;
+      const r = Array.isArray(rows) ? rows[0] : null;
+      if (!r) return null;
+      const n = Number(r.n);
+      const avg = [Number(r.money), Number(r.love), Number(r.success), Number(r.health)];
+      if (!Number.isFinite(n) || avg.some((v) => !Number.isFinite(v))) return null;
+      return { n, avg: avg as [number, number, number, number] };
+    },
+
     /** 출처별 방문자 수와 행동별 사람 수. (관리자 화면용) */
     async visitFunnel(sinceDay: string): Promise<Array<{ src: string; event: string; n: number }>> {
       const res = await call("rpc/visit_funnel", { method: "POST", headers: headers(), body: JSON.stringify({ p_since: sinceDay }) });
