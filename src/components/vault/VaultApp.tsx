@@ -23,6 +23,7 @@ import SajuGuide from "@/components/landing/SajuGuide";
 import { isStoryReport } from "@/lib/storyHelpers";
 import type { VaultSnapshot } from "@/lib/vault";
 import MonthCard from "@/components/landing/MonthCard";
+import SituationCard from "@/components/landing/SituationCard";
 import { monthChartOf } from "@/lib/daily/monthly";
 import { summarizeVault } from "@/lib/vaultStats";
 import { ALL_FOLDER, agoLabel, previousOf, filterRows, folderByKey, folderOf, groupByMonth, listFolders } from "@/lib/vaultFolders";
@@ -182,7 +183,7 @@ export default function VaultApp() {
     const s = detail.snapshot;
     const luxe = s.premium === true;
     // "이번 달 운세"는 저장해 둔 네 기둥으로 같은 카드를 다시 그려요.
-    const monthChart = s.month ? monthChartOf(s.report.pillars) : null;
+    const dailyChart = s.month || s.situation ? monthChartOf(s.report.pillars) : null;
     return (
       <div data-testid="vault-detail" data-no-click-fx="">
         <button type="button" onClick={() => window.history.back()} aria-label="보관함 목록으로" className="grid h-9 w-9 place-items-center rounded-full text-2xl text-hanok-text hover:bg-hanok-sand">
@@ -203,7 +204,7 @@ export default function VaultApp() {
         {(() => {
           const rows = view.kind === "list" ? view.items : [];
           const prev = previousOf(rows, detail);
-          if (!prev || monthChart) return null;
+          if (!prev || dailyChart) return null;
           const nowSummary = rows.find((r) => r.id === detail.id)?.summary;
           return (
             <div data-testid="vault-previous" className="mt-2 rounded-[18px] border border-[#f0dcae] bg-[#fffdf6] px-3.5 py-3">
@@ -216,7 +217,7 @@ export default function VaultApp() {
             </div>
           );
         })()}
-        {!monthChart && (
+        {!dailyChart && (
         <ShareFullButton
           className="mt-2"
           report={s.report}
@@ -224,12 +225,12 @@ export default function VaultApp() {
           reading={{ keyword: s.card?.keyword, total: s.card ? { summary: s.card.summary } : undefined, kkotgeoji: s.kkotgeoji, reason: s.reason, story: s.story, folds: s.folds, heads: s.heads }}
         />
         )}
-        {monthChart && s.month && (
+        {dailyChart && (
           <div className="mt-3">
-            <MonthCard chart={monthChart} monthKey={s.month} chat={null} />
+            {s.month ? <MonthCard chart={dailyChart} monthKey={s.month} chat={null} /> : s.situation && <SituationCard chart={dailyChart} situation={s.situation.key} dayKey={s.situation.day} chat={null} />}
           </div>
         )}
-        {!monthChart && <div className={luxe ? "mt-3 rounded-3xl border border-[#e6c887]/40 bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#12101a] p-5 sm:p-6 text-[#f5efe0] shadow-[0_20px_60px_rgba(20,16,34,0.35)]" : "mt-3"}>
+        {!dailyChart && <div className={luxe ? "mt-3 rounded-3xl border border-[#e6c887]/40 bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#12101a] p-5 sm:p-6 text-[#f5efe0] shadow-[0_20px_60px_rgba(20,16,34,0.35)]" : "mt-3"}>
         {!(!luxe && isStoryReport(s.report)) && !(luxe && s.report.level === "full" && s.report.book.length > 0) && <ResultHero report={s.report} aiQuote={s.kkotgeoji} luxe={luxe} />}
         {!(luxe && s.report.level === "full" && s.report.book.length > 0) && <div className="mt-4"><SajuGuide dark={luxe} /></div>}
         {s.note && <p className={`mt-4 p-3 rounded-2xl border text-xs leading-relaxed ${luxe ? "bg-white/[0.04] border-[#e6c887]/25 text-[#e8dfca]/80" : "bg-hanok-sand border-hanok-line/70 text-hanok-text"}`}>{s.note}</p>}

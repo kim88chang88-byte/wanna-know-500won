@@ -35,6 +35,7 @@ import { useRouter } from "next/navigation";
 import { clearRef, isFinalRedeem, readRef, redeemMessage, refFromSearch, saveMyCode, saveRef } from "@/lib/referral";
 import { DailyLineCard } from "./DailyLineCard";
 import { MonthEntryCard } from "./MonthEntryCard";
+import { SituationEntry } from "./SituationPicker";
 import { FREE_PRICE_LABEL, MACHINES } from "./data";
 import dynamic from "next/dynamic";
 import type { IntakeTarget } from "./IntakeModal";
@@ -582,6 +583,7 @@ export default function Landing() {
         }} />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
         <MonthEntryCard onOpen={(fortune) => handleSpin("month", fortune, FREE_PRICE_LABEL)} />
+        <SituationEntry onPick={(question) => handleSpin("situation", question, FREE_PRICE_LABEL)} />
         <MachinesSection onChatLogin={openChatTabLogin} startKey={startKey} onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />

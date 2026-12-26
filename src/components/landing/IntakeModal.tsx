@@ -59,6 +59,8 @@ import TopicTodayCard from "./TopicTodayCard";
 import { dayLabel, TODAY_TOPIC_NAME, todayKey, todayTopicOf } from "@/lib/daily/topicToday";
 import { monthKeyOf, monthNumber } from "@/lib/daily/monthly";
 import MonthCard from "./MonthCard";
+import SituationCard from "./SituationCard";
+import { situationOf } from "@/lib/daily/situation";
 import ResultShareCard from "./ResultShareCard";
 import InviteNudge from "./InviteNudge";
 import SajuGuide from "./SajuGuide";
@@ -879,6 +881,9 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   // "2027년 1월 운세": 풀이 대신 월 카드만 보여줘요.
   const monthKey = !target.premium ? monthKeyOf(target.fortune) : null;
   const monthTitle = !monthKey ? "" : `${(subject !== null || newPerson) && viewName?.trim() ? possessive(viewName) : "내"} ${monthNumber(monthKey)}월 운세`.replace(/^내 (\d+월) 운세$/, "$1의 내 운세");
+  // "오늘 고백해도 될까?" 같은 상황 뽑기도 전용 카드만 보여줘요.
+  const situation = !target.premium ? situationOf(target.fortune) : null;
+  const dailyChat = premiumReport && askInput ? { kind: "reading" as const, summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null;
   const resultTitle = phase === "result" && chart && premiumReport && (
     <div
       data-testid="result-title"
@@ -893,7 +898,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
         </>
       )}
       <h3 id="intake-title" className={`relative font-cute text-[25px] sm:text-[28px] font-normal leading-tight break-keep ${luxe ? "text-[#fbf3de]" : "text-hanok-brown"}`}>
-        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : monthTitle || todayTitle || `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
+        {compat && resultPartner ? `${josa(nickname?.trim() ? `${nickname.trim()}님` : "나", "과/와")} ${resultPartner.name}의 궁합♥` : monthTitle || (situation ? target.fortune : "") || todayTitle || `${viewName?.trim() ? (luxe ? `${viewName.trim()}님의` : possessive(viewName)) : subject ? "" : "나의"} ${luxe ? "종합 사주 프리미엄 분석" : `${readingKind(target.fortune)} 해설`}`}
       </h3>
       {askInput && (
         <p
@@ -948,13 +953,13 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       {phase === "result" && chart && (
         <div data-testid="intake-result" data-no-click-fx="" className="result-reveal relative">
           <ResultBurst luxe={luxe} />
-          {monthKey ? (
+          {monthKey || situation ? (
             <>
-              <MonthCard
-                chart={chart}
-                monthKey={monthKey}
-                chat={premiumReport && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null}
-              />
+              {monthKey ? (
+                <MonthCard chart={chart} monthKey={monthKey} chat={dailyChat} />
+              ) : (
+                situation && <SituationCard chart={chart} situation={situation} dayKey={todayDay} chat={dailyChat} />
+              )}
               {loggedIn && premiumReport && (
                 <VaultSaveBar autoSave={saveVault} ready snapshot={{ topic: target.fortune, premium: false, report: premiumReport, reading: null, kkotgeoji: null, reason: null, note: birthNote }} />
               )}
