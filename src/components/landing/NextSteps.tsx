@@ -33,7 +33,8 @@ export default function NextSteps({ fortune, chat }: { fortune: string; /** 상�
       <p className="text-center text-[15px] font-bold text-hanok-ink"><DoriIcon small />{chatOn ? `이 ${ask.name}에서 뭐가 더 궁금해?` : "이 이야기, 더 이어서 들려줄 수 있어"}</p>
       {chatOn && (
         <div data-testid="next-chat" className="mt-[46px] text-center">
-          <AskButtons questions={ask.questions} onPick={go} dori />
+          {/* 맨 위 입구가 이미 첫 질문을 보여 주니, 여기서는 나머지 질문만 보여요 */}
+          <AskButtons questions={ask.questions.slice(1)} onPick={go} dori />
           <button type="button" data-testid="next-chat-free" onClick={() => go()} className="mt-1 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
             직접 물어보기
           </button>
@@ -70,11 +71,12 @@ export function TopChatEntry({ fortune, chat }: { fortune: string; chat: ChatCtx
   if (!chatOn || !chat) return null;
   const go = (q?: string) => {
     track("result_top");
+    track(q ? "result_top_q" : "result_top_go");
     saveChatCtx(chat, q);
     router.push("/chat");
   };
   return (
-    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="relative mt-[56px] rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
+    <section data-testid="top-chat" aria-label="도리에게 바로 물어보기" className="relative mt-[40px] rounded-2xl border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3">
       <HotSticker className="-left-2 -top-[17px]" />
       <DoriOnButton className="right-3" onCard onClick={() => go()} />
       <div className="flex items-center gap-2">

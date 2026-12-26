@@ -1,6 +1,6 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
@@ -14,11 +14,18 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "draw_start", label: "뽑기 시작" },
   { key: "draw_done", label: "뽑기 완료" },
   { key: "result_ask", label: "결과→질문 고름" },
-  { key: "result_top", label: "결과 맨 위→상담실" },
+  { key: "result_top", label: "결과 맨 위→상담실(전체, 옛 기록 포함)" },
+  { key: "result_top_go", label: "결과 맨 위→물어보기 버튼" },
+  { key: "result_top_q", label: "결과 맨 위→추천 질문" },
   { key: "result_chat", label: "결과→상담실" },
   { key: "vault_chat", label: "보관함→상담실" },
   { key: "concern_ask", label: "상담실→고민 질문 고름" },
-  { key: "home_follow", label: "홈 안부→상담실" },
+  { key: "home_follow", label: "홈 안부→상담실(전체, 옛 기록 포함)" },
+  { key: "home_follow_go", label: "홈 안부→이어서 얘기하기" },
+  { key: "home_follow_new", label: "홈 안부→다른 거 물어보기" },
+  { key: "home_follow_close", label: "홈 안부 카드 닫기" },
+  { key: "home_consult", label: "홈(비로그인) 상담실 입구 누름" },
+  { key: "chat_tab", label: "하단 도유상담실 탭 누름" },
   { key: "ask_done", label: "고른 질문에 답 받음" },
   { key: "result_premium", label: "결과→프리미엄" },
   { key: "kakao_add", label: "카카오 채널 누름" },

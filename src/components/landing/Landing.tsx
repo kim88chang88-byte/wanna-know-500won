@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import StampStrip from "./StampStrip";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
+import GuestChatEntry from "./GuestChatEntry";
 import HomeChatFollowup from "./HomeChatFollowup";
 import BottomTabs from "./BottomTabs";
 import CoinRitual from "./CoinRitual";
@@ -167,7 +168,8 @@ export default function Landing() {
         track("login_click");
         // 로그인하고 돌아오면 이 카드를 이어서 열어 주려고, 어떤 카드였는지만 적어 둬요.
         savePendingDraw(getBrowserStorage(), { key, fortune, price, premium: premium === true });
-        setLoginReason(`${fortune} 뽑기는 로그인하고 이용할 수 있어 ❄️`);
+        // 가격(또는 무료 표시)을 먼저 알려 주고, 무료 규칙은 로그인 창 안내와 같은 문장으로 이어요
+        setLoginReason(`${fortune} 뽑기는 로그인하고 이용할 수 있어 ❄️\n${price} · 로그인하면 매일 첫 1회 무료`);
         setLoginOpen(true);
         return;
       }
@@ -537,6 +539,7 @@ export default function Landing() {
         {/* 로그인 전 첫 화면: 대문 그림 대신 도리가 먼저 말을 걸고, 생일만 넣으면 같은 자리에서 한마디를 보여줘요. */}
         {user || (likelyLoggedIn && !authReady) ? <ShowcaseSection /> : <BirthdayTeaser onOpenLogin={openChatLogin} onDraw={drawNewYear} />}
         {/* 도리의 소식 카드들은 첫 화면의 "뽑으러 가기" 버튼 아래로 옮겼어. (첫 화면에서 눌러야 할 것이 하나만 보이게) */}
+        {!user && !(likelyLoggedIn && !authReady) && <GuestChatEntry onOpen={openChatTabLogin} />}
         {user && <HomeChatFollowup />}
         {user && profile && <DailyLineCard birth={profile} onOpened={() => {
           recordVisit(getBrowserStorage(), dayKey(new Date()));
