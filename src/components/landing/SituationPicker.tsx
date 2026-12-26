@@ -9,7 +9,7 @@ export function SituationEntry({ onPick }: { onPick: (question: string) => void 
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<SituationKey>("confess");
   return (
-    <section data-testid="situation-entry" aria-label="지금 고민으로 뽑기" className="mx-auto mt-3 w-full max-w-md px-4">
+    <section data-testid="situation-entry" aria-label="지금 고민으로 뽑기" className="mx-auto mb-7 mt-3 w-full max-w-md px-4">
       <button type="button" data-testid="situation-open" onClick={() => setOpen(true)} className="flex min-h-[64px] w-full items-center gap-3 rounded-[20px] border-2 border-[#f0cf85] bg-[#fffdf6] px-4 py-3 text-left shadow-[0_4px_14px_rgba(120,80,20,0.1)] active:scale-[0.98]">
         <span aria-hidden="true" className="text-[26px]">💌</span>
         <span className="min-w-0 flex-1">
