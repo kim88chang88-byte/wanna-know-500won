@@ -2,6 +2,7 @@
 
 import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import { useState } from "react";
+import { track } from "@/lib/track";
 import AskButtons from "@/components/chat/AskButtons";
 import { CONCERN_ROOMS, concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
 
@@ -19,7 +20,10 @@ export default function ConcernPicker({ onAsk, disabled = false }: { onAsk: (key
             type="button"
             data-testid={`concern-${c.key}`}
             aria-pressed={sel === c.key}
-            onClick={() => setSel(sel === c.key ? null : c.key)}
+            onClick={() => {
+              if (sel !== c.key) track(`concern_${c.key}` as const);
+              setSel(sel === c.key ? null : c.key);
+            }}
             className={`flex flex-col items-center rounded-2xl px-0.5 pb-2 pt-2 shadow-[0_2px_8px_rgba(120,80,20,0.08)] ring-inset transition active:scale-95 ${sel === c.key ? "bg-[#fdefd0] ring-2 ring-[#f09a2b]" : "bg-[#fffdf6] ring-1 ring-[#f0dcae]"}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

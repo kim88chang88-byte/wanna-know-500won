@@ -8,6 +8,7 @@ import { closeFollowup, pickFollowup } from "@/lib/chatFollowup";
 import { loadRooms, roomCharacter, type ChatRoom } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { track } from "@/lib/track";
+import { useImpression } from "@/lib/useImpression";
 import { HotSticker } from "./ChatTabSticker";
 
 /** 홈: 며칠 전 상담의 안부를 묻는 카드. 물어본 글은 보이지 않고 주제만 보여요. */
@@ -15,6 +16,7 @@ export default function HomeChatFollowup() {
   const enabled = useChatEnabled();
   const router = useRouter();
   const [pick, setPick] = useState<{ room: ChatRoom; days: number } | null>(null);
+  const viewRef = useImpression<HTMLElement>("home_follow_view", Boolean(pick));
   useEffect(() => {
     const st = getBrowserStorage();
     setPick(pickFollowup(loadRooms(st), st));
@@ -28,7 +30,7 @@ export default function HomeChatFollowup() {
     setPick(null);
   };
   return (
-    <section data-testid="home-chat-followup" aria-label="지난 상담 안부" className="relative mb-4 rounded-[22px] border border-[#f0cf85] bg-[#fff8ea] px-3.5 pb-3.5 pt-3.5 shadow-[0_4px_16px_rgba(120,80,20,0.12)]">
+    <section ref={viewRef} data-testid="home-chat-followup" aria-label="지난 상담 안부" className="relative mb-4 rounded-[22px] border border-[#f0cf85] bg-[#fff8ea] px-3.5 pb-3.5 pt-3.5 shadow-[0_4px_16px_rgba(120,80,20,0.12)]">
       <button type="button" aria-label="안부 카드 닫기" onClick={close} className="absolute right-0 top-0 grid h-11 w-11 place-items-center text-[15px] text-[#8a6a42]">
         ✕
       </button>

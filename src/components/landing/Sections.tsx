@@ -19,6 +19,7 @@ import ReviewsSection from "./ReviewsSection";
 import { PREMIUM_PACK_SHORT } from "@/lib/priceCopy";
 import { PREMIUM_PRICE_LABEL, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import ShareSiteBar from "./ShareSiteBar";
+import MenuChatLink from "./MenuChatLink";
 
 export type SpinHandler = (key: string, fortune: string, price: string, premium?: boolean) => void;
 
@@ -192,7 +193,7 @@ export function ShowcaseSection() {
 
 /* ------------------------------------------------------------------ 동물 친구 운세 카드 */
 
-export function MachinesSection({ onSpin, lastKey = null, access, startKey = null }: SpinProps & { lastKey?: string | null; access?: PickerAccess; startKey?: string | null }) {
+export function MachinesSection({ onSpin, lastKey = null, access, startKey = null, onChatLogin }: SpinProps & { lastKey?: string | null; access?: PickerAccess; startKey?: string | null; /** 로그인 전에만: 메뉴판 아래 상담실 입구를 눌렀을 때 */ onChatLogin?: () => void }) {
   return (
     <section id="machines" className="mb-8 relative z-10 scroll-mt-20">
       <div className="mb-3 px-1">
@@ -200,6 +201,7 @@ export function MachinesSection({ onSpin, lastKey = null, access, startKey = nul
         <p className="mt-1 text-[13.5px] text-hanok-muted">운세마다 맡은 도리 친구가 있어. 좌우로 밀어서 돌려 보고, 가운데 친구를 눌러 봐.</p>
       </div>
       <FriendPicker onSpin={onSpin} lastKey={lastKey} access={access} startKey={startKey} />
+      {access?.loggedIn === false && onChatLogin && <MenuChatLink onOpen={onChatLogin} />}
     </section>
   );
 }

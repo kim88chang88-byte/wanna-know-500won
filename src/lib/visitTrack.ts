@@ -1,6 +1,6 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab", "home_consult_view", "menu_consult", "menu_consult_view", "home_follow_view", "result_top_view", "concern_love", "concern_work", "concern_money", "concern_people"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
@@ -25,6 +25,15 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "home_follow_new", label: "홈 안부→다른 거 물어보기" },
   { key: "home_follow_close", label: "홈 안부 카드 닫기" },
   { key: "home_consult", label: "홈(비로그인) 상담실 입구 누름" },
+  { key: "home_consult_view", label: "홈(비로그인) 상담실 입구 보임" },
+  { key: "menu_consult_view", label: "메뉴판 상담실 입구 보임" },
+  { key: "menu_consult", label: "메뉴판 상담실 입구 누름" },
+  { key: "home_follow_view", label: "홈 안부 카드 보임" },
+  { key: "result_top_view", label: "결과 맨 위 상담 입구 보임" },
+  { key: "concern_love", label: "고민 고르기: 연애" },
+  { key: "concern_work", label: "고민 고르기: 일·진로" },
+  { key: "concern_money", label: "고민 고르기: 돈" },
+  { key: "concern_people", label: "고민 고르기: 사람 관계" },
   { key: "chat_tab", label: "하단 도유상담실 탭 누름" },
   { key: "ask_done", label: "고른 질문에 답 받음" },
   { key: "result_premium", label: "결과→프리미엄" },

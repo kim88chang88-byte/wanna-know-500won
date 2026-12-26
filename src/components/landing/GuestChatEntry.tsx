@@ -2,6 +2,7 @@
 
 import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import { track } from "@/lib/track";
+import { useImpression } from "@/lib/useImpression";
 import { HotSticker } from "./ChatTabSticker";
 import DoriIcon from "./DoriIcon";
 
@@ -10,8 +11,9 @@ import DoriIcon from "./DoriIcon";
  * 누르면 로그인 창이 뜨고, 로그인하고 돌아오면 상담실로 가요(하단 '도유상담실' 탭과 같은 흐름).
  */
 export default function GuestChatEntry({ onOpen }: { onOpen: () => void }) {
+  const ref = useImpression<HTMLElement>("home_consult_view");
   return (
-    <section data-testid="guest-chat-entry" aria-label="도유 상담실" className="relative mb-4 rounded-[22px] border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3.5 shadow-[0_4px_16px_rgba(120,80,20,0.12)]">
+    <section ref={ref} data-testid="guest-chat-entry" aria-label="도유 상담실" className="relative mb-4 rounded-[22px] border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3.5 shadow-[0_4px_16px_rgba(120,80,20,0.12)]">
       <HotSticker className="-left-2 -top-[17px]" />
       <p className="text-[15px] font-bold text-hanok-ink"><DoriIcon small />고민이 있어? 도리에게 바로 물어봐</p>
       <p className="mt-0.5 text-[12px] text-hanok-muted">내 사주로 답해 줘 · {FREE_DAILY_LINE} · 로그인하면 바로 이어져</p>
