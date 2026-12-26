@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import type { PremiumReportView } from "@/lib/premium/types";
 import { normalizeTopic, TOPIC_LABEL } from "@/lib/ai/reading";
 import { monthChartOf, monthFortune, monthKeyOf, monthReport } from "@/lib/daily/monthly";
+import { SITUATIONS, situationOf, situationResult, type SituationKey } from "@/lib/daily/situation";
+import { todayKey } from "@/lib/daily/topicToday";
 
 /*
  * 내 보관함: 로그인한 회원이 본 풀이를 그대로 저장해 두고 다시 봐요. (다시 볼 때는 계산도 AI 도 부르지 않아요)
@@ -38,6 +40,8 @@ export interface VaultSnapshot {
   note: string | null;
   /** "이번 달 운세"면 "YYYY-MM" */
   month?: string;
+  /** "상황 골라 뽑기"면 고른 상황과 뽑은 날(KST) */
+  situation?: { key: SituationKey; day: string };
 }
 
 export interface ParsedVault {
@@ -100,16 +104,18 @@ export function parseVaultBody(raw: unknown, now: Date = new Date()): ParsedVaul
   };
   const month = monthKeyOf(raw.topic);
   if (month) snapshot.month = month;
+  const situation = situationOf(raw.topic);
+  if (situation) snapshot.situation = { key: situation, day: todayKey(now) };
   const body = JSON.stringify(snapshot);
   if (body.length > MAX_VAULT_BYTES) return null;
   const kst = new Date(now.getTime() + 9 * 3600_000);
   const date = `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`;
-  const label = month ? monthFortune(month) : (r as { compat?: unknown }).compat ? "둘의 궁합" : TOPIC_LABEL[topic];
-  const monthChart = month ? monthChartOf(r.pillars as Array<{ key: string; full: string | null }>) : null;
+  const label = month ? monthFortune(month) : situation ? SITUATIONS[situation].question : (r as { compat?: unknown }).compat ? "둘의 궁합" : TOPIC_LABEL[topic];
+  const dailyChart = month || situation ? monthChartOf(r.pillars as Array<{ key: string; full: string | null }>) : null;
   return {
     snapshot,
     title: `${label}${snapshot.premium ? " · 프리미엄" : ""}`,
-    summary: month && monthChart ? monthReport(monthChart, month).line : (snapshot.kkotgeoji ?? text(r.summary, 200)),
+    summary: month && dailyChart ? monthReport(dailyChart, month).line : snapshot.situation && dailyChart ? situationResult(dailyChart, snapshot.situation.key, snapshot.situation.day).verdict : (snapshot.kkotgeoji ?? text(r.summary, 200)),
     // 하루 안에 같은 결과를 또 저장하지 않게, 날짜(KST 일 단위)를 섞어요. 다른 날 다시 본 결과는 따로 남아요.
     payloadHash: createHash("sha256").update(date).update(body).digest("hex"),
   };
