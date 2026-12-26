@@ -175,6 +175,16 @@ export default function ChatHome() {
     return () => clearTimeout(t);
   }, [delId]);
 
+  // 밸런스게임에서 넘어왔으면 고른 고민 방을 바로 열어요(한 번만). 훅은 아래 early return 보다 위에 둬야 해요(방이 열릴 때 React #300 방지)
+  const preDone = useRef(false);
+  useEffect(() => {
+    if (!ready || !chatOn || open || preDone.current) return;
+    preDone.current = true;
+    const pre = takePreselect();
+    if (pre) void startConcern(pre.key, pre.ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, chatOn, open]);
+
   const room = open ? rooms.find((r) => r.id === open) : undefined;
   if (room) {
     return (
@@ -217,16 +227,6 @@ export default function ChatHome() {
     setOpen(r.id);
     setStarting(false);
   }
-
-  // 밸런스게임에서 넘어왔으면 고른 고민 방을 바로 열어요(한 번만)
-  const preDone = useRef(false);
-  useEffect(() => {
-    if (!ready || !chatOn || open || preDone.current) return;
-    preDone.current = true;
-    const pre = takePreselect();
-    if (pre) void startConcern(pre.key, pre.ask);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, chatOn, open]);
 
   async function startDaily() {
     if (starting) return;
