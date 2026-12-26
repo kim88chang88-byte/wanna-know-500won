@@ -92,4 +92,49 @@ describe("buildOverview", () => {
     expect(titles).toMatch(/위기 표현/);
     expect(o.alerts.every((a) => a.level !== "good")).toBe(true);
   });
+
+  it("14일 흐름과 최근 7일 대 직전 7일 비교를 준다", () => {
+    const o = buildOverview({
+      ...base,
+      draws: [{ day: "2026-12-01" }, { day: "2026-11-30" }, { day: "2026-11-28" }, { day: "2026-11-20" }],
+    });
+    expect(o.trend.draws.series).toHaveLength(14);
+    expect(o.trend.draws.series.at(-1)).toEqual({ day: "2026-12-01", v: 1 });
+    expect(o.trend.draws.week).toEqual({ today: 3, yesterday: 1 });
+  });
+
+  it("이상 신호는 급한 순서로 정렬한다", () => {
+    const o = buildOverview({
+      ...base,
+      chatStats: [{ day: "2026-12-01", kind: "q", n: 10 }, { day: "2026-12-01", kind: "risk", n: 1 }],
+      coinRows: [
+        { kind: "spend", delta: -19, created_at: "2026-12-01T01:00:00+09:00" },
+        { kind: "spend", delta: -19, created_at: "2026-12-01T01:10:00+09:00" },
+        { kind: "spend", delta: -19, created_at: "2026-12-01T01:20:00+09:00" },
+        { kind: "refund", delta: 19, created_at: "2026-12-01T01:21:00+09:00" },
+        { kind: "refund", delta: 19, created_at: "2026-12-01T01:22:00+09:00" },
+      ],
+    });
+    expect(o.alerts.map((a) => a.level)).toEqual(["bad", "warn"]);
+  });
+
+  it("유입 경로를 SNS 채널로 묶고, 유입 없는 SNS도 0으로 남긴다", () => {
+    const o = buildOverview({
+      ...base,
+      funnelRows: [
+        { src: "utm:insta_profile", event: "visit", n: 8 },
+        { src: "utm:insta_profile", event: "draw_done", n: 2 },
+        { src: "web:l.instagram.com", event: "visit", n: 4 },
+        { src: "utm:yt_channel", event: "visit", n: 3 },
+        { src: "web:blog.example.com", event: "visit", n: 1 },
+        { src: "direct", event: "visit", n: 20 },
+      ],
+    });
+    const by = Object.fromEntries(o.channels.map((c) => [c.id, c]));
+    expect(by.instagram).toMatchObject({ visit: 12, drawDone: 2 });
+    expect(by.youtube.visit).toBe(3);
+    expect(by.threads.visit).toBe(0);
+    expect(by.other.visit).toBe(1);
+    expect(o.channels[0].id).toBe("direct");
+  });
 });
