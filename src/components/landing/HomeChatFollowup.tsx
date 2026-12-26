@@ -23,6 +23,7 @@ export default function HomeChatFollowup() {
   const { room, days } = pick;
   const c = roomCharacter(room.ctx);
   const close = () => {
+    track("home_follow_close");
     closeFollowup(getBrowserStorage(), room);
     setPick(null);
   };
@@ -52,6 +53,7 @@ export default function HomeChatFollowup() {
             data-testid="followup-continue"
             onClick={() => {
               track("home_follow");
+              track("home_follow_go");
               closeFollowup(getBrowserStorage(), room);
               saveChatCtx(room.ctx, undefined, true);
               router.push("/chat");
@@ -66,6 +68,7 @@ export default function HomeChatFollowup() {
           type="button"
           onClick={() => {
             track("home_follow");
+            track("home_follow_new");
             closeFollowup(getBrowserStorage(), room);
             router.push("/chat");
           }}

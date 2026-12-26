@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { getBrowserStorage } from "@/lib/drawCounter";
+import { track } from "@/lib/track";
 import { markNavSeen, NAV_EVENT, readNavDots, type NavDots } from "@/lib/navDots";
 import { DoriCardBack, DoriCardFront, HotSticker } from "./ChatTabSticker";
 
@@ -169,11 +170,11 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
           </button>
         )}
         {chatOn || page === "chat" ? (
-          <Link href="/chat" className={`${base} ${dori ? "isolate z-10" : ""} ${page === "chat" ? "text-hanok-brown" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => seen("chat")}>
+          <Link href="/chat" className={`${base} ${dori ? "isolate z-10" : ""} ${page === "chat" ? "text-hanok-brown" : off}`} aria-current={page === "chat" ? "page" : undefined} onClick={() => { track("chat_tab"); seen("chat"); }}>
             {page === "chat" && <i aria-hidden="true" className="absolute -top-2 left-1/2 h-[4px] w-9 -translate-x-1/2 rounded-b-md bg-hanok-amber" />}
             {dori && <DoriCardBack />}
             <ChatIcon />
-            {dori ? <DoriCardFront /> : hot ? <HotSticker className="-top-[20px] left-[calc(50%+4px)]" /> : dots.chat && <Dot />}
+            {dori ? <><DoriCardFront />{dots.chat && <span className="relative z-20"><Dot /></span>}</> : hot ? <HotSticker className="-top-[20px] left-[calc(50%+4px)]" /> : dots.chat && <Dot />}
             도유상담실
           </Link>
         ) : (
@@ -182,6 +183,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
             className={`${base} ${dori ? "isolate z-10" : ""} ${off}`}
             // 로그인하지 않았다면 로그인 창을 띄우고(로그인하고 돌아오면 상담실로 이동), 로그인했는데 아직 안 열린 계정이면 "곧 열려요"만 알려요.
             onClick={() => {
+              track("chat_tab");
               if (loggedIn === false && onChatLogin) onChatLogin();
               else setSoon(true);
             }}

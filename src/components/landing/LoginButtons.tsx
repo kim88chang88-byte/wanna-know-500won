@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import EmailLogin from "./EmailLogin";
-import { detectInApp, kakaoExternalUrl, type InAppKind } from "@/lib/inAppBrowser";
+import { currentExternalTarget, detectInApp, kakaoExternalUrl, type InAppKind } from "@/lib/inAppBrowser";
 
 /** 로그인 버튼 세 개 (카카오 · 구글 · 네이버 순서, 로그인 창과 보관함에서 같이 써요) */
 export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { className?: string }) {
@@ -10,13 +10,14 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailEnabled, setEmailEnabled] = useState(false);
   // 카톡·인스타 같은 앱 안 브라우저에서는 구글이 로그인을 막아서, 구글 버튼 대신 안내를 보여줘요. (화면이 처음 그려진 뒤에 알아봐요)
-  const [inApp, setInApp] = useState<InAppKind | null>(null);
+  // undefined = 아직 모름(처음 그릴 때): 이때는 구글 버튼 대신 자리만 비워 둬요
+  const [inApp, setInApp] = useState<InAppKind | null | undefined>(undefined);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     setInApp(detectInApp(navigator.userAgent));
   }, []);
   async function copyLink() {
-    const url = window.location.origin + "/";
+    const url = currentExternalTarget(window.location);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -53,11 +54,13 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
       <a href="/api/auth/kakao" data-testid="kakao-login" className={`${base} bg-[#FEE500] text-[#191919]`}>
         <span>카카오로 로그인</span>
       </a>
-      {inApp ? (
+      {inApp === undefined ? (
+        <div data-testid="google-slot" aria-hidden="true" className="h-[42px]" />
+      ) : inApp ? (
         <div data-testid="google-inapp-note" className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2.5 text-center text-[11.5px] leading-relaxed text-hanok-text">
           <p>이 앱 안에서는 구글 로그인이 막혀 있어. 카카오·네이버로 로그인하거나, 구글로 하려면 기본 브라우저로 열어 줘.</p>
           {inApp === "kakaotalk" ? (
-            <a href={kakaoExternalUrl(typeof window === "undefined" ? "https://doyusaju.com/" : window.location.origin + "/")} data-testid="open-external" className="mt-1.5 inline-block font-bold text-hanok-brown underline underline-offset-4">
+            <a href={kakaoExternalUrl(currentExternalTarget(typeof window === "undefined" ? null : window.location))} data-testid="open-external" className="mt-1.5 inline-block font-bold text-hanok-brown underline underline-offset-4">
               기본 브라우저로 열기
             </a>
           ) : (
@@ -80,6 +83,9 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
       <a href="/api/auth/naver" data-testid="naver-login" className={`${base} bg-[#03C75A] text-white`}>
         <span>네이버로 로그인</span>
       </a>
+      {inApp === null && (
+        <p data-testid="inapp-hint" className="text-center text-[10.5px] leading-relaxed text-hanok-muted">카톡·인스타·스레드 같은 앱 안에서 열었다면 구글 로그인이 막힐 수 있어. 그땐 카카오·네이버로 로그인하거나 기본 브라우저로 열어 줘.</p>
+      )}
       {emailEnabled && (
         <>
           <div className="flex items-center gap-2 text-[10px] text-hanok-muted" aria-hidden="true">
