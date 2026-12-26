@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Overview, Pair, Trend } from "@/lib/admin/overview";
+import type { ChannelStat } from "@/lib/admin/overview";
 import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 
@@ -142,6 +143,56 @@ function Split({ parts, testId }: { parts: Array<{ label: string; n: number; col
   );
 }
 
+/** SNS 채널별 유입: 어느 채널에서 몇 명이 오고, 그중 몇 명이 뽑기까지 가는지 */
+function SnsChannels({ o, days }: { o: Overview; days: number }) {
+  const total = o.channels.reduce((a, c) => a + c.visit, 0);
+  const snsTotal = o.channels.filter((c) => c.sns).reduce((a, c) => a + c.visit, 0);
+  const max = Math.max(1, ...o.channels.map((c) => c.visit));
+  const top = o.channels.find((c) => c.sns && c.visit > 0);
+  const best = o.channels.filter((c) => c.sns && c.visit >= SMALL).sort((a, b) => b.drawDone / b.visit - a.drawDone / a.visit)[0];
+  const silent = o.channels.filter((c) => c.sns && c.visit === 0 && ["instagram", "youtube", "threads", "kakao"].includes(c.id));
+  return (
+    <section className={CARD} data-testid="sns-channels">
+      <h2 className={H2}>SNS 채널별 유입 <span className="text-[11px] font-normal text-gray-400">(최근 {days}일 · 처음 온 경로 기준 사람 수)</span></h2>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Stat testId="sns-total" label="SNS에서 온 사람" value={n0(snsTotal)} sub={`전체 방문 ${n0(total)}명 중 ${pct(snsTotal, total)}`} />
+        <Stat testId="sns-top" label="가장 많이 오는 채널" value={top ? `${top.icon} ${top.label}` : "-"} sub={top ? `${n0(top.visit)}명 (SNS의 ${pct(top.visit, snsTotal)})` : "아직 없어"} />
+      </div>
+      {best && (
+        <p data-testid="sns-best" className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
+          ✅ 뽑기까지 가장 잘 이어지는 채널: {best.icon} {best.label} ({pct(best.drawDone, best.visit)} · 방문 {n0(best.visit)}명)
+        </p>
+      )}
+      <ul className="mt-3 space-y-3">
+        {o.channels.map((c) => (
+          <li key={c.id} data-testid={`ch-${c.id}`} className={c.visit === 0 ? "opacity-60" : ""}>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="w-24 shrink-0 font-bold text-gray-800">{c.icon} {c.label}</span>
+              <span className="relative h-3.5 flex-1 overflow-hidden rounded-full bg-hanok-sand" aria-hidden="true">
+                <span className="absolute inset-y-0 left-0 rounded-full bg-hanok-amber" style={{ width: `${(c.visit / max) * 100}%` }} />
+                <span className="absolute inset-y-0 left-0 rounded-full bg-hanok-brown" style={{ width: `${(c.drawDone / max) * 100}%` }} />
+              </span>
+              <span className="w-24 shrink-0 text-right tabular-nums text-gray-800">{n0(c.visit)}명 <span className="text-gray-400">{pct(c.visit, total)}</span></span>
+            </div>
+            {c.visit > 0 && (
+              <p className="ml-[104px] mt-0.5 text-[11px] text-gray-500">
+                한마디 {n0(c.bday)} · 뽑기 완료 {n0(c.drawDone)} (<b className={c.visit < SMALL ? "text-gray-300" : "text-gray-700"}>{pct(c.drawDone, c.visit)}</b>{c.visit < SMALL ? ", 표본 적음" : ""}) · 가입 {n0(c.signup)}
+                {c.tags.length > 0 && <span className="block text-gray-400">{c.tags.map((t) => `${t.src.replace(/^(utm|web):/, "")} ${t.visit}`).join(" · ")}</span>}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[11px] text-gray-400">진한 막대 = 그중 뽑기까지 끝낸 사람. 사람 수가 {SMALL}명보다 적으면 비율이 크게 흔들려요.</p>
+      {silent.length > 0 && (
+        <p data-testid="sns-silent" className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+          아직 유입이 잡히지 않은 채널: {silent.map((c) => c.label).join(", ")}. 프로필·게시글 링크에 이름표(예: <code>?utm_source=insta_profile</code>)가 붙어 있는지 확인해 보세요. 이름표가 없으면 ‘직접 접속’으로 잡혀요. 링크는 아래 ‘홍보 링크 만들기’에서 만들 수 있어요.
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** ① 요약 */
 export function SummaryTab({ o, days }: { o: Overview; days: number }) {
   const visit = o.funnel[0]?.n ?? 0;
@@ -154,6 +205,7 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
   return (
     <div className="space-y-4" data-testid="tab-summary">
       <StatusBanner o={o} />
+      <SnsChannels o={o} days={days} />
       <section className={CARD} data-testid="today-glance">
         <h2 className={H2}>오늘 한눈에 <span className="text-[11px] font-normal text-gray-400">(오늘은 아직 진행 중이라 어제보다 적게 보일 수 있어 · 막대는 최근 14일, 진한 막대가 오늘)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -220,7 +272,7 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
       </section>
 
       <section className={CARD} data-testid="sources">
-        <h2 className={H2}>어디서 왔나</h2>
+        <h2 className={H2}>경로 이름표별 상세</h2>
         {o.sources.length === 0 ? (
           <p className="mt-2 text-xs text-gray-400">아직 기록이 없어.</p>
         ) : (

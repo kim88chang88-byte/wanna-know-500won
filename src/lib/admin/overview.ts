@@ -1,6 +1,7 @@
 import { estimateKrw } from "@/lib/ai/aiTools";
 import { kstDay } from "@/lib/db/kst";
 import { PREMIUM_COINS } from "@/lib/spendPlan";
+import { CHANNELS, channelOf, type ChannelId } from "./channels";
 import { daysBetween, sinceDayFor } from "./stats";
 
 /** 관리자 "요약·상담실·프리미엄·비용" 탭에 내려주는 집계. 회원 번호·글은 들어 있지 않아요. */
@@ -9,6 +10,19 @@ export interface Pair { today: number; yesterday: number }
 /** 최근 14일 흐름과 "최근 7일 vs 직전 7일" 비교 (오늘은 진행 중이라 하루치끼리 비교하면 흔들려서 함께 보여줘요) */
 export type TrendKey = "newVisitors" | "signups" | "draws" | "chatQuestions" | "aiKrw" | "coinUsed";
 export interface Trend { series: Array<{ day: string; v: number }>; week: Pair }
+
+export interface ChannelStat {
+  id: ChannelId;
+  label: string;
+  icon: string;
+  sns: boolean;
+  visit: number;
+  bday: number;
+  drawDone: number;
+  signup: number;
+  /** 이 채널 안의 이름표별 방문 (예: utm:insta_profile) */
+  tags: Array<{ src: string; visit: number; drawDone: number }>;
+}
 
 export interface Overview {
   days: number;
@@ -25,6 +39,8 @@ export interface Overview {
   retention: { d1: { base: number; n: number }; d7: { base: number; n: number }; periodVisitors: number; returning: number };
   /** 처음 온 경로별 */
   sources: Array<{ src: string; visit: number; drawDone: number }>;
+  /** SNS 채널별 유입 (방문 많은 순. SNS 채널은 0명이어도 포함) */
+  channels: ChannelStat[];
   dailyVisitors: Array<{ day: string; visitors: number; fresh: number }>;
   premium: { starts: number; refunds: number; done: number; coinsGranted: number; coinsUsed: number; demoBuyCoins: number; todayStarts: number };
   ai: { todayKrw: number; periodKrw: number; byDay: Array<{ day: string; krw: number; calls: number }>; budgetKrw: number | null; unknownPrice: boolean };
@@ -123,6 +139,24 @@ export function buildOverview(i: Input): Overview {
   }
   const sources = [...bySrc].map(([src, v]) => ({ src, ...v })).sort((a, b) => b.visit - a.visit).slice(0, 8);
 
+  // SNS 채널별 묶음
+  const chMap = new Map<ChannelId, ChannelStat>(CHANNELS.map((c) => [c.id, { ...c, visit: 0, bday: 0, drawDone: 0, signup: 0, tags: [] }]));
+  for (const [src, v] of bySrc) {
+    const ch = chMap.get(channelOf(src))!;
+    ch.visit += v.visit;
+    ch.drawDone += v.drawDone;
+    if (v.visit > 0) ch.tags.push({ src, visit: v.visit, drawDone: v.drawDone });
+  }
+  for (const r of i.funnelRows) {
+    const ch = chMap.get(channelOf(r.src))!;
+    if (r.event === "bday_read") ch.bday += r.n;
+    if (r.event === "signup") ch.signup += r.n;
+  }
+  const channels = [...chMap.values()]
+    .filter((c) => c.sns || c.visit > 0)
+    .map((c) => ({ ...c, tags: c.tags.sort((a, b) => b.visit - a.visit).slice(0, 5) }))
+    .sort((a, b) => b.visit - a.visit);
+
   // 재방문
   const daysOf = new Map<string, Set<string>>();
   for (const v of i.visitorRows.visits) {
@@ -193,6 +227,7 @@ export function buildOverview(i: Input): Overview {
     funnel,
     retention: ret,
     sources,
+    channels,
     dailyVisitors: i.daily.filter((d) => d.day >= since),
     premium,
     ai,

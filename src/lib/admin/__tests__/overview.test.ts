@@ -117,4 +117,24 @@ describe("buildOverview", () => {
     });
     expect(o.alerts.map((a) => a.level)).toEqual(["bad", "warn"]);
   });
+
+  it("유입 경로를 SNS 채널로 묶고, 유입 없는 SNS도 0으로 남긴다", () => {
+    const o = buildOverview({
+      ...base,
+      funnelRows: [
+        { src: "utm:insta_profile", event: "visit", n: 8 },
+        { src: "utm:insta_profile", event: "draw_done", n: 2 },
+        { src: "web:l.instagram.com", event: "visit", n: 4 },
+        { src: "utm:yt_channel", event: "visit", n: 3 },
+        { src: "web:blog.example.com", event: "visit", n: 1 },
+        { src: "direct", event: "visit", n: 20 },
+      ],
+    });
+    const by = Object.fromEntries(o.channels.map((c) => [c.id, c]));
+    expect(by.instagram).toMatchObject({ visit: 12, drawDone: 2 });
+    expect(by.youtube.visit).toBe(3);
+    expect(by.threads.visit).toBe(0);
+    expect(by.other.visit).toBe(1);
+    expect(o.channels[0].id).toBe("direct");
+  });
 });
