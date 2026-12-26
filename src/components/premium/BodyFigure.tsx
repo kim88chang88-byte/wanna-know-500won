@@ -12,6 +12,8 @@ const IMG_W = (100 * (BODY_IMG.w / BODY_IMG.h)) / (1000 / 908);
 const IMG_LEFT = (100 - IMG_W) / 2;
 /** 핀 모양 표시: 핀 끝(아래 뾰족한 곳)이 장기 위치에 오도록 놓아요 */
 const PIN_TIP_Y = 29;
+/** 큰 지도의 부위 점 크기(px) */
+const DOT = 4.5;
 const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
 const py = (y: number) => (100 * y) / BODY_IMG.h;
 
@@ -50,6 +52,19 @@ export default function BodyFigure({ states, focus, compact = false, numbers: nu
               const p = map(x, y);
               const pw = numbers ? (compact ? 17 : 20) : compact ? 11 : 16;
               const ph = (pw * 30) / 22;
+              if (!compact) {
+                // 큰 지도: 장기를 가리지 않도록 작은 점만 찍어요. 번호는 옆 라벨에서 확인해요.
+                return (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    className="absolute rounded-full"
+                    style={{ left: `${p.x}%`, top: `${p.y}%`, width: DOT, height: DOT, transform: "translate(-50%, -50%)", background: c, boxShadow: "0 0 0 1.2px #fff" }}
+                  >
+                    {focus === g.el && <i className="absolute inset-[-5px] rounded-full border-2 border-amber-400 motion-safe:animate-ping" />}
+                  </span>
+                );
+              }
               return (
                 <span key={i}>
                 <span
