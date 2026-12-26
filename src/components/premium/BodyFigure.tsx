@@ -5,10 +5,8 @@ import type { ElementView } from "@/lib/premium/types";
 const COLOR: Record<BodyEl, string> = { 목: "#3fa66b", 화: "#e5484d", 토: "#d9a21b", 금: "#8a9bb0", 수: "#3b82f6" };
 const STATE_COLOR: Record<BodyState, string> = { fill: "#1d4ed8", rest: "#be123c", ok: "#666666" };
 
-/** 작은 지도는 글 목록 높이에 맞춰 그림을 세로로 이만큼 늘려요 */
-const COMPACT_STRETCH = 1.25;
-/** 글 목록 높이에 맞춰 세로로 채우는 작은 지도의 폭 */
-const FILL_W = 128;
+/** 작은 지도의 폭(그림은 원래 비율 그대로 그려요) */
+const COMPACT_W = 150;
 const IMG_LEFT = 27; // 그림이 차지하는 가로 위치(%)
 const IMG_W = 46;
 /** 핀 모양 표시: 둥근 머리 중심이 장기 위치에 오도록 놓아요 */
@@ -17,16 +15,12 @@ const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
 const py = (y: number) => (100 * y) / BODY_IMG.h;
 
 /** 인체 그림 위에 오행 장부를 표시하는 지도. compact 이면 라벨 없이 색 점만 그려요. */
-export default function BodyFigure({ states, focus, compact = false, fill = false }: { states: Partial<Record<BodyEl, BodyState>>; focus?: BodyEl | null; compact?: boolean; fill?: boolean }) {
+export default function BodyFigure({ states, focus, compact = false, numbers }: { states: Partial<Record<BodyEl, BodyState>>; focus?: BodyEl | null; compact?: boolean; numbers?: Partial<Record<BodyEl, number>> }) {
   return (
     <div
       data-testid={compact ? "body-figure-mini" : "body-figure"}
       className="relative mx-auto w-full overflow-hidden rounded-2xl bg-white"
-      style={
-        compact && fill
-          ? { height: "100%", minHeight: Math.round((FILL_W * BODY_IMG.h) / BODY_IMG.w), maxWidth: FILL_W }
-          : { aspectRatio: compact ? `${BODY_IMG.w} / ${BODY_IMG.h / COMPACT_STRETCH}` : "1000 / 908", maxWidth: compact ? 120 : 440 }
-      }
+      style={{ aspectRatio: compact ? `${BODY_IMG.w} / ${BODY_IMG.h}` : "1000 / 908", maxWidth: compact ? COMPACT_W : 440 }}
       role="img"
       aria-label="오행 장부 지도: 기운별로 챙기면 좋은 몸의 곳"
     >
@@ -42,13 +36,14 @@ export default function BodyFigure({ states, focus, compact = false, fill = fals
       {BODY_GROUPS.map((g) => {
         const st = states[g.el];
         if (!st) return null;
+        if (numbers && !numbers[g.el]) return null;
         const c = COLOR[g.el];
         const map = (x: number, y: number) => (compact ? { x: (100 * x) / BODY_IMG.w, y: py(y) } : { x: px(x), y: py(y) });
         return (
           <span key={g.el}>
             {g.marks.map(([x, y], i) => {
               const p = map(x, y);
-              const pw = compact ? 11 : 16;
+              const pw = numbers ? 17 : compact ? 11 : 16;
               const ph = (pw * 30) / 22;
               return (
                 <span
@@ -66,8 +61,17 @@ export default function BodyFigure({ states, focus, compact = false, fill = fals
                       strokeWidth={st === "rest" ? 2.2 : 1.4}
                       strokeDasharray={st === "fill" ? "2.5 1.8" : undefined}
                     />
-                    <circle cx="11" cy="10.5" r="4.2" fill={c} />
-                    <circle cx="11" cy="10.5" r="1.7" fill="#fff" fillOpacity={0.9} />
+                    {numbers ? (
+                      <>
+                        <circle cx="11" cy="10.5" r="6.6" fill={c} />
+                        <text x="11" y="13.4" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff">{numbers[g.el]}</text>
+                      </>
+                    ) : (
+                      <>
+                        <circle cx="11" cy="10.5" r="4.2" fill={c} />
+                        <circle cx="11" cy="10.5" r="1.7" fill="#fff" fillOpacity={0.9} />
+                      </>
+                    )}
                   </svg>
                   {focus === g.el && !compact && <i className="absolute left-0 top-0 h-full w-full rounded-full border-2 border-amber-400 motion-safe:animate-ping" />}
                 </span>
@@ -116,17 +120,23 @@ const CHIP: Record<BodyState, string> = { fill: "bg-hanok-ok-bg text-hanok-ok", 
 export function BodyPicks({ states, elements }: { states: Partial<Record<BodyEl, BodyState>>; elements?: ElementView[] }) {
   const picks = topBodyPicks(states);
   if (picks.length === 0) return null;
+  const numbers: Partial<Record<BodyEl, number>> = {};
+  picks.forEach(({ group }, i) => { numbers[group.el] = i + 1; });
   return (
     <section data-testid="story-body" aria-label="내 몸 기운 지도" className="rounded-2xl border border-hanok-line bg-white p-4">
       <p className="text-xs font-bold text-hanok-brown">내 몸 기운 지도</p>
       <div className="mt-2.5 flex items-stretch gap-3.5">
-        <div className="flex w-[128px] shrink-0 flex-col">
-          <BodyFigure states={states} compact fill />
+        <div className="w-[150px] shrink-0 self-start">
+          <BodyFigure states={states} compact numbers={numbers} />
         </div>
         <ul className="min-w-0 flex-1 space-y-2.5">
-          {picks.map(({ group: g, state }) => (
+          {picks.map(({ group: g, state }, i) => (
             <li key={g.el} className="flex items-start gap-2">
-              <i className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR[g.el] }} aria-hidden="true" />
+              <svg viewBox="0 0 22 30" className="mt-0.5 h-[27px] w-5 shrink-0" aria-hidden="true">
+                <path d="M11 29 C11 29 1.5 17.5 1.5 10.5 A9.5 9.5 0 1 1 20.5 10.5 C20.5 17.5 11 29 11 29 Z" fill={COLOR[g.el]} fillOpacity={0.4} stroke={COLOR[g.el]} strokeWidth="1.4" />
+                <circle cx="11" cy="10.5" r="6.6" fill={COLOR[g.el]} />
+                <text x="11" y="13.4" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff">{i + 1}</text>
+              </svg>
               <div className="min-w-0">
                 <p className="text-[13.5px] font-extrabold text-hanok-ink">
                   {g.area}
