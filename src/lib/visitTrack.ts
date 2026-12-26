@@ -1,6 +1,6 @@
 /** 방문 출처·핵심 행동(퍼널) 기록에 쓰는 공용 규칙. 서버와 브라우저가 같이 써요. 입력값(생일·글·이름)은 절대 넣지 않아요. */
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab", "home_consult_view", "menu_consult", "menu_consult_view", "home_follow_view", "result_top_view", "concern_love", "concern_work", "concern_money", "concern_people"] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab", "home_consult_view", "menu_consult", "menu_consult_view", "home_follow_view", "result_top_view", "concern_love", "concern_work", "concern_money", "concern_people", "balance_view", "balance_start", "balance_done", "balance_draw", "balance_chat", "balance_close"] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
@@ -34,6 +34,12 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "concern_work", label: "고민 고르기: 일·진로" },
   { key: "concern_money", label: "고민 고르기: 돈" },
   { key: "concern_people", label: "고민 고르기: 사람 관계" },
+  { key: "balance_view", label: "밸런스게임 팝업 노출" },
+  { key: "balance_start", label: "밸런스게임 시작(첫 선택)" },
+  { key: "balance_done", label: "밸런스게임 결과 도달" },
+  { key: "balance_draw", label: "밸런스게임→500원 뽑기" },
+  { key: "balance_chat", label: "밸런스게임→상담실" },
+  { key: "balance_close", label: "밸런스게임 닫기" },
   { key: "chat_tab", label: "하단 도유상담실 탭 누름" },
   { key: "ask_done", label: "고른 질문에 답 받음" },
   { key: "result_premium", label: "결과→프리미엄" },

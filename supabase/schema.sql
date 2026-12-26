@@ -984,3 +984,49 @@ create table if not exists public.visit_stamps (
   primary key (user_id, day)
 );
 alter table public.visit_stamps enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 첫 방문 밸런스게임: 질문별 A/B 투표 집계. (이 파일 전체를 다시 Run 하면 추가돼요)
+-- 방문자 ID 는 해시해서만 저장하고(같은 사람이 같은 질문에 한 번만 셈), 생일·이름 같은 입력값은 받지 않아요.
+-- 이 테이블이 없으면 투표 비율이 "모으는 중"으로 보일 뿐 서비스는 그대로예요.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.balance_votes (
+  set_id text not null,                          -- 질문 세트 이름표(예: w1)
+  q smallint not null,                           -- 질문 번호 1~3
+  vid text not null,                             -- 해시된 방문자 ID
+  choice text not null check (choice in ('a', 'b')),
+  created_at timestamptz not null default now(),
+  primary key (set_id, q, vid)                   -- 한 사람은 한 질문에 한 번만
+);
+alter table public.balance_votes enable row level security;
+
+create or replace function public.balance_vote(p_set text, p_q int, p_vid text, p_choice text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_set ~ '^[a-z0-9]{1,12}$' and p_q between 1 and 3 and p_choice in ('a', 'b')
+     and p_vid is not null and length(p_vid) between 8 and 128 then
+    insert into public.balance_votes (set_id, q, vid, choice) values (p_set, p_q, p_vid, p_choice) on conflict do nothing;
+  end if;
+end;
+$$;
+revoke all on function public.balance_vote(text, int, text, text) from public, anon, authenticated;
+grant execute on function public.balance_vote(text, int, text, text) to service_role;
+
+create or replace function public.balance_counts(p_set text)
+returns table (q int, a bigint, b bigint)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select v.q::int, count(*) filter (where v.choice = 'a'), count(*) filter (where v.choice = 'b')
+  from public.balance_votes v
+  where v.set_id = p_set
+  group by v.q;
+$$;
+revoke all on function public.balance_counts(text) from public, anon, authenticated;
+grant execute on function public.balance_counts(text) to service_role;

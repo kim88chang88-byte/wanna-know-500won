@@ -1,4 +1,4 @@
-import type { ConcernRoomKey } from "@/lib/concernRooms";
+import { concernRoom, isConcernKey, type ConcernRoomKey } from "@/lib/concernRooms";
 import type { BirthInput } from "@/lib/saju/types";
 
 /*
@@ -109,4 +109,29 @@ export function summarizeReport(r: {
     if (t) lines.push(`궁합 요약: ${t.slice(0, 400)}`);
   }
   return lines.join("\n").slice(0, SUMMARY_MAX);
+}
+
+/** 밸런스게임에서 고른 고민 방과 첫 질문: 상담실 첫 화면이 열리면 그 방을 바로 열어 줘요. (한 번 쓰고 지워요) */
+export const CHAT_PRESELECT_KEY = "wanna500:chat:preselect:v1";
+
+export function savePreselect(key: ConcernRoomKey, ask: string): void {
+  try {
+    sessionStorage.setItem(CHAT_PRESELECT_KEY, JSON.stringify({ key, ask: ask.slice(0, MSG_MAX) }));
+  } catch {
+    /* 저장 실패는 무시: 상담실 첫 화면에서 직접 고르면 돼요 */
+  }
+}
+
+/** 우리가 정해 둔 고민 방·질문일 때만 돌려줘요. 없거나 이상하면 null */
+export function takePreselect(): { key: ConcernRoomKey; ask: string } | null {
+  try {
+    const raw = sessionStorage.getItem(CHAT_PRESELECT_KEY);
+    sessionStorage.removeItem(CHAT_PRESELECT_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { key?: unknown; ask?: unknown };
+    if (!isConcernKey(v.key) || typeof v.ask !== "string") return null;
+    return concernRoom(v.key).questions.includes(v.ask) ? { key: v.key, ask: v.ask } : null;
+  } catch {
+    return null;
+  }
 }

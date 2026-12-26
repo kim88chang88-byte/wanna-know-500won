@@ -8,7 +8,7 @@ import ChatApp from "@/components/chat/ChatApp";
 import BottomTabs from "@/components/landing/BottomTabs";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import SafeImage from "@/components/landing/SafeImage";
-import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx, takeChatAsk, takeChatHello } from "@/lib/chatContext";
+import { CHAT_CTX_KEY, CHAT_LOG_KEY, readChatCtx, takeChatAsk, takeChatHello, takePreselect } from "@/lib/chatContext";
 import ConcernPicker from "@/components/chat/ConcernPicker";
 import { useChatEnabled } from "@/components/chat/ChatEntry";
 import { followupHello } from "@/lib/chatFollowup";
@@ -217,6 +217,16 @@ export default function ChatHome() {
     setOpen(r.id);
     setStarting(false);
   }
+
+  // 밸런스게임에서 넘어왔으면 고른 고민 방을 바로 열어요(한 번만)
+  const preDone = useRef(false);
+  useEffect(() => {
+    if (!ready || !chatOn || open || preDone.current) return;
+    preDone.current = true;
+    const pre = takePreselect();
+    if (pre) void startConcern(pre.key, pre.ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, chatOn, open]);
 
   async function startDaily() {
     if (starting) return;
