@@ -9,8 +9,8 @@ const STATE_COLOR: Record<BodyState, string> = { fill: "#1d4ed8", rest: "#be123c
 const COMPACT_W = 150;
 const IMG_LEFT = 27; // 그림이 차지하는 가로 위치(%)
 const IMG_W = 46;
-/** 핀 모양 표시: 둥근 머리 중심이 장기 위치에 오도록 놓아요 */
-const PIN_HEAD_Y = 10.5;
+/** 핀 모양 표시: 핀 끝(아래 뾰족한 곳)이 장기 위치에 오도록 놓아요 */
+const PIN_TIP_Y = 29;
 const px = (x: number) => IMG_LEFT + (IMG_W * x) / BODY_IMG.w;
 const py = (y: number) => (100 * y) / BODY_IMG.h;
 
@@ -46,11 +46,16 @@ export default function BodyFigure({ states, focus, compact = false, numbers }: 
               const pw = numbers ? 17 : compact ? 11 : 16;
               const ph = (pw * 30) / 22;
               return (
+                <span key={i}>
                 <span
-                  key={i}
+                  aria-hidden="true"
+                  className="absolute rounded-full"
+                  style={{ left: `${p.x}%`, top: `${p.y}%`, width: 4, height: 4, transform: "translate(-50%, -50%)", background: c, boxShadow: "0 0 0 1.5px #fff" }}
+                />
+                <span
                   aria-hidden="true"
                   className="absolute"
-                  style={{ left: `${p.x}%`, top: `${p.y}%`, width: pw, height: ph, transform: `translate(-50%, -${PIN_HEAD_Y * ph / 30}px)` }}
+                  style={{ left: `${p.x}%`, top: `${p.y}%`, width: pw, height: ph, transform: `translate(-50%, -${(PIN_TIP_Y * ph) / 30}px)` }}
                 >
                   <svg viewBox="0 0 22 30" width="100%" height="100%" className="drop-shadow-sm">
                     <path
@@ -74,6 +79,7 @@ export default function BodyFigure({ states, focus, compact = false, numbers }: 
                     )}
                   </svg>
                   {focus === g.el && !compact && <i className="absolute left-0 top-0 h-full w-full rounded-full border-2 border-amber-400 motion-safe:animate-ping" />}
+                </span>
                 </span>
               );
             })}
