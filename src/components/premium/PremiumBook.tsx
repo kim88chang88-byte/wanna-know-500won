@@ -8,7 +8,7 @@ import { getBrowserStorage } from "@/lib/drawCounter";
 import { flattenDeep } from "@/lib/premium/deepMark";
 import { readRealityPick, saveRealityPick } from "@/lib/realityPick";
 import { ConfirmChoice } from "@/components/ConfirmChoice";
-import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { PREVIEW_OPEN_COUNT, PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
 import { tidyBold } from "@/lib/premium/boldTidy";
 import { bookVolume, charsLabel, minutesLabel, pageChars } from "@/lib/premium/book/volume";
 import ConcernCard from "./ConcernCard";
@@ -1766,7 +1766,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         <div data-testid="unlock-bar" className={`mt-3 rounded-2xl border ${HAIR} bg-[#e6c887]/[0.07] px-4 py-3 text-center`}>
           <p className="text-[14px] text-[#f3e7c9] [word-break:keep-all]">
             <span aria-hidden="true">🔒 </span>
-            {blurred ? "이 챕터는 잠겨 있어. 전체 사주서에서 열려." : `미리보기는 ${PREVIEW_OPEN_PAGES - 1}챕터까지야.`}
+            {blurred ? "이 챕터는 잠겨 있어. 전체 사주서에서 열려." : `미리보기는 ${PREVIEW_OPEN_COUNT}챕터까지야.`}
           </p>
           {unlock}
           {TRIAL_PERIOD && <p data-testid="unlock-trial-note" className="mt-2 text-[12px] leading-relaxed text-[#e8dfca]/65 [word-break:keep-all]">{TRIAL_NOTICE}</p>}
@@ -1974,7 +1974,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
           <div data-testid="preview-blur-note" className={`rounded-2xl border ${HAIR} bg-[#e6c887]/[0.06] px-4 py-4 text-center`}>
             <p className={`text-[15px] font-bold ${GOLD}`}>🔒 여기서부터는 프리미엄에서 열려요</p>
             <p data-testid="blur-page-volume" className="mt-1 text-[13px] text-[#e8dfca]/70">이 쪽 {charsLabel(pageChars(page))} · 읽는 데 {minutesLabel(pageChars(page))}</p>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#e8dfca]/80">미리 보기에서는 1~4챕터만 전부 볼 수 있어. 내 사주의 진짜 이야기는 프리미엄 사주서에서 확인해 봐.</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#e8dfca]/80">미리 보기에서는 앞 {PREVIEW_OPEN_COUNT}챕터만 전부 볼 수 있어. 내 사주의 진짜 이야기는 프리미엄 사주서에서 확인해 봐.</p>
           </div>
         )}
       </article>

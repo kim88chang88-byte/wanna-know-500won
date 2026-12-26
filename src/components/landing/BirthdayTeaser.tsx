@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import Icon from "@/components/Icon";
 import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
@@ -385,7 +386,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
                     onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` }, q);
                   }}
                 />
-                <p className="mt-2 text-center text-[12px] text-[#e8dfca]">로그인하면 상담실에서 이어서 답해 줄게 · 하루 3번 무료</p>
+                <p className="mt-2 text-center text-[12px] text-[#e8dfca]">로그인하면 상담실에서 이어서 답해 줄게 · {FREE_DAILY_LINE}</p>
               </div>
             )}
             {onDraw && (

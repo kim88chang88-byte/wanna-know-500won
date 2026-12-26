@@ -6,6 +6,7 @@ import AskButtons from "@/components/chat/AskButtons";
 import { useChatEnabled } from "@/components/chat/ChatEntry";
 import { saveChatCtx, type ChatCtx } from "@/lib/chatContext";
 import { resultQuestions } from "@/lib/chatQuestions";
+import { freeRoomLine } from "@/lib/freeRules";
 import { track } from "@/lib/track";
 import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
 import { upsellFor } from "@/lib/upsell";
@@ -36,7 +37,7 @@ export default function NextSteps({ fortune, chat }: { fortune: string; /** 상�
           <button type="button" data-testid="next-chat-free" onClick={() => go()} className="mt-1 min-h-[44px] px-4 text-[13px] font-bold text-hanok-brown underline underline-offset-4">
             직접 물어보기
           </button>
-          <p className="text-xs text-hanok-muted">누르면 상담실에서 바로 답해 줄게. 이 풀이 방에서 5번 무료야.</p>
+          <p className="text-xs text-hanok-muted">누르면 상담실에서 바로 답해 줄게. {freeRoomLine(chat?.kind === "compat")}</p>
         </div>
       )}
       <div data-testid="next-premium" className={chatOn ? "mt-4 border-t border-hanok-line/70 pt-3.5" : "mt-3"}>

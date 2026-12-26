@@ -11,10 +11,8 @@ import type { BirthInput } from "@/lib/saju/types";
  *  - 뽑기 코인 1장 = 질문 5개 (무료를 다 쓴 뒤에 쓰여요)
  * 그 밖에 한 사람이 하루에 보낼 수 있는 전체 질문 수에도 위쪽 한도(DAY_CAP)를 둬요.
  */
-export const FREE_DAILY = 3;
-export const FREE_RESULT = 5;
-export const FREE_COMPAT = 10;
-export const BUY_AMOUNT = 5;
+import { FREE_DAILY, FREE_RESULT, FREE_COMPAT, BUY_AMOUNT } from "@/lib/freeRules";
+export { FREE_DAILY, FREE_RESULT, FREE_COMPAT, BUY_AMOUNT };
 export const DAY_CAP = 50;
 
 export const freeFor = (kind: ChatKind): number => (kind === "daily" ? FREE_DAILY : kind === "compat" ? FREE_COMPAT : FREE_RESULT);

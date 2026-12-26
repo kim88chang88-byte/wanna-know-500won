@@ -127,8 +127,13 @@ export function Header({ onOpenLogin, user = null, bubble = null, strip = null }
 
 /* ------------------------------------------------------------------ 지갑 줄 */
 
+/** 이 수 이상 모이기 전에는 방문자 카운터를 보여 주지 않아요 */
+export const VISITOR_SHOW_MIN = 3000;
+
 /** 로고 줄 아래에 같이 고정되는 한 줄: 출석 도장·충전 시계(status)와 방문자 수(왼쪽) + 내 조약돌·무료 뽑기(오른쪽, 로그인한 회원만). 둘 다 없으면 아무것도 안 그려요. */
 export function HeaderStrip({ visitors = null, wallet = null, status = null, onBuy }: { visitors?: { today: number; total: number } | null; wallet?: WalletValues | null; status?: ReactNode; onBuy?: () => void }) {
+  // 방문자 수가 아직 적을 때는 숨겨요(적은 숫자가 오히려 신뢰를 깎아요)
+  if (visitors && visitors.total < VISITOR_SHOW_MIN) visitors = null;
   if (!visitors && !wallet) return null;
   return (
     <div data-testid="header-strip" className="border-t border-hanok-line/60 bg-hanok-sand/95">
