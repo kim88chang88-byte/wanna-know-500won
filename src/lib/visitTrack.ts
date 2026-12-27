@@ -6,7 +6,7 @@ export type BalanceGameEvent = `balance_${(typeof BALANCE_GAMES)[number]}_${(typ
 /** 밸런스게임 게임별 단계 이벤트(예: balance_love_view). 위의 balance_* 는 게임 전체 합계로 계속 써요. */
 export const BALANCE_GAME_EVENTS: BalanceGameEvent[] = BALANCE_GAMES.flatMap((g) => BALANCE_STEPS.map((s) => `balance_${g}_${s}` as BalanceGameEvent));
 
-export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab", "home_consult_view", "menu_consult", "menu_consult_view", "home_follow_view", "result_top_view", "concern_love", "concern_work", "concern_money", "concern_people", "balance_view", "balance_start", "balance_done", "balance_draw", "balance_chat", "balance_close", ...BALANCE_GAME_EVENTS] as const;
+export const TRACK_EVENTS = ["bday_read", "draw_start", "draw_done", "login_click", "chat_login_click", "login_done", "signup", "pay_open", "pay_demo", "pay_notify", "share_card", "share_text", "ref_share", "invite_create", "invite_open", "invite_fill", "invite_view", "teaser_draw", "result_chat", "result_premium", "kakao_add", "home_vault", "topic_free", "topic_cta", "premium_start", "premium_preview", "premium_lock", "wallet_guest", "wallet_login", "teaser_ask", "result_ask", "vault_chat", "ask_done", "concern_ask", "home_follow", "result_top", "home_follow_go", "home_follow_new", "home_follow_close", "result_top_go", "result_top_q", "home_consult", "chat_tab", "home_consult_view", "menu_consult", "menu_consult_view", "home_follow_view", "result_top_view", "concern_love", "concern_work", "concern_money", "concern_people", "balance_view", "balance_start", "balance_done", "balance_draw", "balance_chat", "balance_close", "lp_view", "lp_done", "lp_premium", "lp_draw", "lp_chat", ...BALANCE_GAME_EVENTS] as const;
 export type TrackEvent = (typeof TRACK_EVENTS)[number];
 
 /** 관리자 화면에 보여 줄 순서와 이름 */
@@ -64,6 +64,11 @@ export const FUNNEL_STEPS: Array<{ key: "visit" | TrackEvent; label: string }> =
   { key: "balance_job_draw", label: "밸런스게임[직장 A/B] →500원 뽑기" },
   { key: "balance_job_chat", label: "밸런스게임[직장 A/B] →상담실" },
   { key: "balance_job_close", label: "밸런스게임[직장 A/B] 닫기" },
+  { key: "lp_view", label: "미리보기 랜딩 도착" },
+  { key: "lp_done", label: "미리보기 랜딩 생일 입력 완료" },
+  { key: "lp_premium", label: "미리보기 랜딩→프리미엄 미리보기" },
+  { key: "lp_draw", label: "미리보기 랜딩→500원 뽑기" },
+  { key: "lp_chat", label: "미리보기 랜딩→상담실" },
   { key: "chat_tab", label: "하단 도유상담실 탭 누름" },
   { key: "ask_done", label: "고른 질문에 답 받음" },
   { key: "result_premium", label: "결과→프리미엄" },
