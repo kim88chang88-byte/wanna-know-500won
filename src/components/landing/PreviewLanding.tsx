@@ -183,7 +183,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
 
             <section data-testid="preview-next" aria-label="다음 단계" className="flex flex-col gap-2.5">
               <Link
-                href="/chat"
+                href="/?chatLogin=1"
                 data-testid="preview-chat"
                 onClick={() => track("lp_chat")}
                 className="flex min-h-[84px] items-center gap-3 rounded-[40px] border-2 border-[#f5dc9c] bg-gradient-to-b from-[#ffe39a] to-[#f2b94d] px-3.5 py-3 text-[#4a2a0c] shadow-[0_8px_22px_rgba(240,170,60,0.45)] transition active:scale-[0.98]"
