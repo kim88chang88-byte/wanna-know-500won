@@ -51,3 +51,13 @@ describe("birthTraits", () => {
     expect(birthTraits({ year: { stem: "x", branch: "x" }, day: { stem: "丙", branch: "午" } })).toBeNull();
   });
 });
+
+describe("todayElement", () => {
+  it("오늘 일진의 천간 오행을 돌려줘요", async () => {
+    const { todayElement } = await import("@/lib/previewLanding");
+    expect(todayElement("丙午")?.name).toBe("불");
+    expect(todayElement("戊寅")?.hanja).toBe("土");
+    expect(todayElement("무인(戊寅)")?.name).toBe("흙");
+    expect(todayElement("??")).toBeNull();
+  });
+});

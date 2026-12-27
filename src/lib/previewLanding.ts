@@ -92,3 +92,21 @@ export function birthTraits(chart: Pick<SajuChart, "year" | "day">): BirthTraits
   const el = ELEMENT_LABEL[stem.element];
   return { animal: ZODIACS[bi]?.name ?? "", element: el.name, elementHanja: el.hanja, vibe: el.vibe };
 }
+
+export interface TodayElement {
+  name: string;
+  hanja: string;
+  /** 강조 글자색 (오행별) */
+  color: string;
+}
+
+const ELEMENT_COLOR: Record<Element, string> = { wood: "#2f9a52", fire: "#e0562a", earth: "#b8801a", metal: "#6a7a96", water: "#2a6ad6" };
+
+/** 오늘 일진(예: 戊寅)의 천간 오행으로 '오늘은 ○ 기운이 강해' 를 만들어요. 모르는 글자면 null */
+export function todayElement(ganzhi: string): TodayElement | null {
+  const stemChar = (ganzhi.match(/[\u4e00-\u9fff]/g) ?? [])[0];
+  const stem = STEMS.find((x) => x.hanja === stemChar);
+  if (!stem) return null;
+  const el = ELEMENT_LABEL[stem.element];
+  return { name: el.name, hanja: el.hanja, color: ELEMENT_COLOR[stem.element] };
+}
