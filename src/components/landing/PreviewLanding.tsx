@@ -90,7 +90,9 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
   return (
     <div data-testid="preview-landing" className="min-h-screen bg-gradient-to-b from-[#fdf6ea] via-[#eef4fd] to-[#d9e8fb] text-[#1f2f55]">
       <header className="mx-auto flex max-w-md items-center justify-between px-4 py-3.5">
-        <Link href="/" className="rounded-full bg-white/80 px-3.5 py-1.5 font-serifKr text-[16px] font-black text-[#2a4a9a] shadow-sm">✨ {SERVICE_NAME}</Link>
+        <Link href="/" aria-label={`${SERVICE_NAME} 홈`} data-testid="preview-logo">
+          <Image src="/images/logo.webp" alt={SERVICE_NAME} width={46} height={46} priority className="h-[46px] w-[46px] rounded-[13px] shadow-[0_3px_10px_rgba(60,80,160,0.28)]" />
+        </Link>
         <span className="rounded-full bg-white/70 px-2.5 py-1 text-[12px] font-semibold text-[#5a6f9a]">가입 없이 무료</span>
       </header>
 
