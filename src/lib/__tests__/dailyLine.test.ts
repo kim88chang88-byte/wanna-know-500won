@@ -24,6 +24,16 @@ describe("오늘의 도리 한마디", () => {
     expect(gradeOf(69)).toBe("쉬어가는 날");
     expect(gradeOf(58)).toBe("쉬어가는 날");
   });
+  it("새 한마디: 점수 → 오늘 오행(한글+한자) → 때 있는 행동, 같은 날엔 같다", () => {
+    for (const g of DAILY_GODS) {
+      const a = dailyLine(facts(g), "2026-10-23");
+      expect(a.statement.intro).toBe(`오늘의 행운은 ${a.luck}점이야.`);
+      expect(a.statement.element?.label).toBe("불(火) 기운");
+      expect(a.statement.rest.startsWith("이 강해. ")).toBe(true);
+      expect(a.statement.action).toMatch(/^(아침에|오후에|저녁에) ‘.+’ 한번 해 봐!$/);
+      expect(dailyLine(facts(g), "2026-10-23").statement).toEqual(a.statement);
+    }
+  });
   it("등급 분포: 쉬어가는 날은 가끔, 대부분은 길·소길", () => {
     const count: Record<string, number> = {};
     for (const g of DAILY_GODS) for (let i = 0; i < 60; i++) {

@@ -1,4 +1,6 @@
 import type { DailyFacts, TenGod } from "@/lib/ai/dailyFacts";
+import { todayElement } from "@/lib/previewLanding";
+import type { TodayStatement } from "./topicToday";
 import { colorOfGanzhi, fillTip, TIP_POOL, TIPS_PER_GOD } from "./tips";
 
 /*
@@ -117,7 +119,11 @@ export interface DailyLine {
   grade: LuckGrade;
   /** 따뜻한 응원 한 줄 */
   cheer: string;
+  /** 새 한마디: 점수 → 오늘 오행 기운과 이유 → 때를 정한 행동 (홈 카드에서 이걸 보여 줘요) */
+  statement: TodayStatement;
 }
+
+const ACTION_TIMES = ["아침에", "오후에", "저녁에"] as const;
 
 /** "YYYY-MM-DD" 로 날마다 달라지는 0~2 번호. 같은 날엔 항상 같아요. */
 export function variantOf(dayKey: string): number {
@@ -153,7 +159,16 @@ export function dailyLine(facts: DailyFacts, dayKey: string): DailyLine {
   const cheer = CHEERS[grade][hashOf(`${dayKey}|cheer`) % 3];
   const tip = `오늘의 작은 실천: ${fillTip(TIP_POOL[god][tipIndexOf(dayKey, god)][1], luck, colorOfGanzhi(facts.오늘일진))}`;
   const caution = CAUTIONS[god][hashOf(`${dayKey}|caution|${god}`) % 3];
-  return { god, line: extra ? `${base} ${extra}` : base, tip, caution, ganzhi: facts.오늘일진, luck, grade, cheer };
+  const line = extra ? `${base} ${extra}` : base;
+  const el = todayElement(facts.오늘일진);
+  const todo = tip.replace(/^오늘의 작은 실천:\s*/, "");
+  const statement: TodayStatement = {
+    intro: `오늘의 행운은 ${luck}점이야.`,
+    element: el ? { label: `${el.name}(${el.hanja}) 기운`, color: el.color } : null,
+    rest: el ? `이 강해. ${line}` : line,
+    action: `${ACTION_TIMES[hashOf(`${dayKey}|time|${god}`) % ACTION_TIMES.length]} ‘${todo}’ 한번 해 봐!`,
+  };
+  return { god, line, tip, caution, ganzhi: facts.오늘일진, luck, grade, cheer, statement };
 }
 
 export const DAILY_GODS = Object.keys(LINES) as TenGod[];
