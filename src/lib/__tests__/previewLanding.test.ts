@@ -41,3 +41,13 @@ describe("미리보기 랜딩 주제", () => {
     }
   });
 });
+
+describe("birthTraits", () => {
+  it("연주 지지로 띠를, 일간으로 오행을 돌려줘요", async () => {
+    const { birthTraits } = await import("@/lib/previewLanding");
+    const t = birthTraits({ year: { stem: "甲", branch: "辰" }, day: { stem: "丙", branch: "午" } });
+    expect(t?.animal).toBe("용");
+    expect(t?.element).toBe("불");
+    expect(birthTraits({ year: { stem: "x", branch: "x" }, day: { stem: "丙", branch: "午" } })).toBeNull();
+  });
+});

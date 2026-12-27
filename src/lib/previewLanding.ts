@@ -5,6 +5,9 @@
  */
 import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import type { ConcernRoomKey } from "@/lib/concernRooms";
+import { BRANCHES, STEMS, type Element } from "@/lib/saju/constants";
+import type { SajuChart } from "@/lib/saju/types";
+import { ZODIACS } from "@/lib/zodiac";
 
 export const PREVIEW_TOPICS = ["general", "love", "work", "money", "health", "study"] as const;
 export type PreviewTopic = (typeof PREVIEW_TOPICS)[number];
@@ -62,3 +65,30 @@ export const PREVIEW_LOGIN_NOTE = `500원 뽑기와 도유 상담실(${FREE_DAIL
 
 /** 랜딩 → 홈 뽑기 카드. 홈이 ?pick= 을 읽어 그 카드로 내려가요. */
 export const drawHref = (topic: PreviewTopic): string => `/?pick=${PREVIEW_TOPIC_INFO[topic].machine}`;
+
+const ELEMENT_LABEL: Record<Element, { name: string; hanja: string; vibe: string }> = {
+  wood: { name: "나무", hanja: "木", vibe: "쑥쑥 자라는 나무 기운" },
+  fire: { name: "불", hanja: "火", vibe: "환하게 타오르는 불 기운" },
+  earth: { name: "흙", hanja: "土", vibe: "듬직하게 받쳐 주는 흙 기운" },
+  metal: { name: "쇠", hanja: "金", vibe: "단단하고 또렷한 쇠 기운" },
+  water: { name: "물", hanja: "水", vibe: "유연하게 흐르는 물 기운" },
+};
+
+export interface BirthTraits {
+  /** 태어난 해의 띠 (예: 용) */
+  animal: string;
+  /** 타고난 기운(일간의 오행) 이름과 한자 (예: 나무, 木) */
+  element: string;
+  elementHanja: string;
+  /** 타고난 기운을 한 구절로 (예: 쑥쑥 자라는 나무 기운) */
+  vibe: string;
+}
+
+/** 결과 화면에 보여 줄 띠·오행. 띠는 연주, 오행은 일간 기준이에요. 모르는 글자면 null */
+export function birthTraits(chart: Pick<SajuChart, "year" | "day">): BirthTraits | null {
+  const bi = BRANCHES.findIndex((b) => b.hanja === chart.year.branch);
+  const stem = STEMS.find((x) => x.hanja === chart.day.stem);
+  if (bi < 0 || !stem) return null;
+  const el = ELEMENT_LABEL[stem.element];
+  return { animal: ZODIACS[bi]?.name ?? "", element: el.name, elementHanja: el.hanja, vibe: el.vibe };
+}
