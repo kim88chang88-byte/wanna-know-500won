@@ -2,6 +2,7 @@
 
 import { FREE_ALL_LINE } from "@/lib/freeRules";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { VaultFollowupBubble } from "@/components/landing/VaultFollowupBubble";
 import ChatApp from "@/components/chat/ChatApp";
@@ -48,6 +49,25 @@ export default function ChatHome() {
   const [delId, setDelId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const chatOn = useChatEnabled();
+  const router = useRouter();
+  /** 로그인하지 않은 채 주소로 들어왔으면 true: 상담실은 로그인해야 쓸 수 있어서 홈의 로그인 창으로 보내요 */
+  const [guest, setGuest] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/chat", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ loggedIn?: boolean }>) : null))
+      .then((d) => {
+        if (!alive || d?.loggedIn !== false) return;
+        setGuest(true);
+        router.replace("/?chatLogin=1");
+      })
+      .catch(() => {
+        /* 확인하지 못하면 그대로 둬요. 상담 API 가 로그인을 다시 확인해요 */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [router]);
   const ref = useRef<ChatRoom[]>([]);
 
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -236,6 +256,15 @@ export default function ChatHome() {
     commit(r.rooms);
     setOpen(r.id);
     setStarting(false);
+  }
+
+  if (guest) {
+    return (
+      <div data-testid="chat-login-gate" role="status" className="mx-auto flex min-h-[100dvh] w-full max-w-[34rem] flex-col items-center justify-center gap-2 bg-gradient-to-b from-hanok-cream to-[#fbe9c9] px-6 text-center text-sm text-hanok-muted">
+        <b className="text-hanok-ink">도유 상담실은 로그인하고 이용할 수 있어 ❄️</b>
+        <span>로그인 화면으로 이동할게…</span>
+      </div>
+    );
   }
 
   return (

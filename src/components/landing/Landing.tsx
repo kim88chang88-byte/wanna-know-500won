@@ -464,6 +464,22 @@ export default function Landing() {
     setLoginReason(`로그인하면 ${concernRoom(carried.key).who}가 네 사주로 바로 답해 줄게 ❄️`);
     setLoginOpen(true);
   }, [authReady, user, router]);
+  // 로그인 없이 상담실 주소로 들어온 사람(상담실 화면이 홈으로 보내요)·미리보기의 "도리에게 물어보기":
+  // 로그인한 회원은 상담실로, 아니면 로그인 창을 열어요. (로그인하고 돌아오면 상담실로 가요)
+  const chatGateRef = useRef(false);
+  useEffect(() => {
+    if (!authReady || chatGateRef.current) return;
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("chatLogin") !== "1") return;
+    chatGateRef.current = true;
+    u.searchParams.delete("chatLogin");
+    window.history.replaceState(window.history.state, "", u.toString());
+    if (user) {
+      router.push("/chat");
+      return;
+    }
+    openChatTabLogin();
+  }, [authReady, user, router, openChatTabLogin]);
   const openChatLogin = useCallback((chat: ChatCtx, ask?: string) => {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요
