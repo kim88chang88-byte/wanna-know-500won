@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { kstToday } from "@/lib/betaPopup";
 import { BALANCE_HIDE_KEY, BALANCE_SEEN_KEY, MIN_VOTES_TO_SHOW, percentOf, popupDelayMs, shouldShowBalance, type Counts, type Side } from "@/lib/balanceGame";
 import { AB_GAMES, ALLOC_AMOUNTS, ALLOC_TOTAL, LUCKS, allocResult, gameForVisitor, isValidAlloc, type AllocAvg, type GameId, type GameResult } from "@/lib/balanceGames";
-import { type ConcernRoomKey } from "@/lib/concernRooms";
+import { concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
 import { loadRooms } from "@/lib/chatRooms";
 import { getBrowserStorage, readCounts } from "@/lib/drawCounter";
 import { OPEN_NOTICE_KEY, shouldShowOpenNotice } from "@/lib/openNotice";
@@ -15,7 +15,7 @@ type Step = "view" | "start" | "done" | "draw" | "chat" | "close";
 
 /**
  * 첫 방문자에게 뜨는 밸런스게임 하단 시트(3종 중 방문자마다 1개). 게임과 결과까지는 로그인 없이 해 볼 수 있고,
- * 결과에서 "500원 뽑기"나 "도리에게 물어보기"를 누를 때만 기존 로그인 안내가 나와요.
+ * 결과에서 "내 운 뽑기"나 "물어보기"를 누를 때만 기존 로그인 안내가 나와요.
  * 다른 팝업(오픈 안내)이 떠 있거나 입력 중이면 띄우지 않고, 한 번 보여 준 기기에는 다시 보여 주지 않아요.
  */
 export default function BalancePopup({ onDraw, onChat }: { onDraw: (machineKey: string) => void; onChat: (key: ConcernRoomKey | null, question: string | null) => void }) {
@@ -142,7 +142,7 @@ export default function BalancePopup({ onDraw, onChat }: { onDraw: (machineKey: 
     mark("done");
   };
 
-  const btn = "min-h-[50px] w-full rounded-full text-[14.5px] font-bold active:scale-95";
+  const btn = "min-h-[50px] w-full rounded-full py-1.5 text-[14.5px] font-bold leading-snug active:scale-95";
   const ab = game === "alloc" ? null : AB_GAMES[game];
 
   return (
@@ -185,7 +185,8 @@ export default function BalancePopup({ onDraw, onChat }: { onDraw: (machineKey: 
               }}
               className={`${btn} chat-shine mt-2 bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] text-[#4a2a0c] shadow-sm`}
             >
-              🪙 500원으로 내 운 뽑기
+              🪙 로그인하고 내 운 뽑기
+              <span className="block text-[11.5px] font-semibold">첫 1회 무료</span>
             </button>
             <button
               type="button"
@@ -197,9 +198,10 @@ export default function BalancePopup({ onDraw, onChat }: { onDraw: (machineKey: 
               }}
               className={`${btn} mt-2 border border-[#f0cf85] bg-[#fffdf6] text-[#4a2a0c]`}
             >
-              💬 도리에게 하루 3번 무료로 물어보기
+              💬 로그인하고 {result.concern ? `${concernRoom(result.concern).who}에게` : "상담실에서"} 물어보기
+              <span className="block text-[11.5px] font-semibold">하루 3번 무료</span>
             </button>
-            {result.question && <p className="mt-2 text-center text-[11px] text-hanok-muted">&ldquo;{result.question}&rdquo;를 미리 채워 둘게</p>}
+            {result.question && <p className="mt-2 text-center text-[11px] text-hanok-muted [word-break:keep-all]">로그인하면 &ldquo;{result.question}&rdquo; 바로 물어봐 줄게</p>}
           </div>
         ) : game === "alloc" ? (
           <div className="mt-1">

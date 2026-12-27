@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { AFTER_LOGIN_CHAT_TTL_MS, AFTER_LOGIN_GO_CHAT_KEY, clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginGoChat } from "../afterLoginChat";
+import { AFTER_LOGIN_CHAT_TTL_MS, AFTER_LOGIN_GO_CHAT_KEY, clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginGoChat, concernFromSearch, peekAfterLoginConcern, saveAfterLoginConcern, takeAfterLoginConcern, withConcernParam } from "../afterLoginChat";
+import { CONCERN_KEYS, concernRoom, concernSummary } from "../concernRooms";
+import { roomCharacter } from "../chatRooms";
 import { DAILY_QUESTIONS } from "../chatQuestions";
 
 function mem() {
@@ -68,5 +70,36 @@ describe("하단 메뉴 도유상담실로 로그인한 뒤 이동", () => {
     saveAfterLoginGoChat(s, 1000);
     expect(takeAfterLoginChat(s, 1500)).not.toBeNull();
     expect(takeAfterLoginGoChat(s, 1500)).toBe(true);
+  });
+});
+
+describe("기본 브라우저로 넘길 때의 상담 질문", () => {
+  const q = concernRoom("work").questions[2];
+
+  it("주소에는 고민 이름과 번호만 실려요", () => {
+    const url = withConcernParam("https://www.doyusaju.com/?utm_source=ig", { key: "work", ask: q });
+    expect(url).toBe("https://www.doyusaju.com/?utm_source=ig&ask=work-2");
+    expect(concernFromSearch(new URL(url).search)).toEqual({ key: "work", ask: q });
+  });
+
+  it("정해 둔 것이 아니면 무시해요", () => {
+    expect(withConcernParam("https://www.doyusaju.com/", null)).toBe("https://www.doyusaju.com/");
+    expect(withConcernParam("https://www.doyusaju.com/", { key: "work", ask: "아무 말" })).toBe("https://www.doyusaju.com/");
+    for (const s of ["", "?ask=work-9", "?ask=health-0", "?ask=work", "?ask=%3Cx%3E"]) expect(concernFromSearch(s)).toBeNull();
+  });
+
+  it("보기만 하면 저장한 것이 남아 있어요", () => {
+    const m = new Map<string, string>();
+    const store = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+    saveAfterLoginConcern(store, "work", q, 1000);
+    expect(peekAfterLoginConcern(store, 2000)).toEqual({ key: "work", ask: q });
+    expect(takeAfterLoginConcern(store, 2000)).toEqual({ key: "work", ask: q });
+    expect(peekAfterLoginConcern(store, 2000)).toBeNull();
+  });
+});
+
+describe("팝업 버튼의 상담가 이름", () => {
+  it("버튼에 적는 이름과 실제 방의 상담가가 같아요", () => {
+    for (const key of CONCERN_KEYS) expect(roomCharacter({ kind: "reading", concern: key, summary: concernSummary(key) }).name).toBe(concernRoom(key).who);
   });
 });

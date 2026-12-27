@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import EmailLogin from "./EmailLogin";
+import { peekAfterLoginConcern, withConcernParam } from "@/lib/afterLoginChat";
+import { getBrowserStorage } from "@/lib/drawCounter";
 import { currentExternalTarget, detectInApp, kakaoExternalUrl, type InAppKind } from "@/lib/inAppBrowser";
+
+/** 기본 브라우저로 넘길 주소. 고른 상담 질문이 있으면 같이 실어 보내요. */
+function externalTarget(): string {
+  if (typeof window === "undefined") return currentExternalTarget(null);
+  return withConcernParam(currentExternalTarget(window.location), peekAfterLoginConcern(getBrowserStorage()));
+}
 
 /** 로그인 버튼 세 개 (카카오 · 구글 · 네이버 순서, 로그인 창과 보관함에서 같이 써요) */
 export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { className?: string }) {
@@ -17,7 +25,7 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
     setInApp(detectInApp(navigator.userAgent));
   }, []);
   async function copyLink() {
-    const url = currentExternalTarget(window.location);
+    const url = externalTarget();
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -60,7 +68,7 @@ export default function LoginButtons({ className = "flex flex-col gap-2.5" }: { 
         <div data-testid="google-inapp-note" className="rounded-2xl border border-hanok-line bg-hanok-sand/60 px-3 py-2.5 text-center text-[11.5px] leading-relaxed text-hanok-text">
           <p>이 앱 안에서는 구글 로그인이 막혀 있어. 카카오·네이버로 로그인하거나, 구글로 하려면 기본 브라우저로 열어 줘.</p>
           {inApp === "kakaotalk" ? (
-            <a href={kakaoExternalUrl(currentExternalTarget(typeof window === "undefined" ? null : window.location))} data-testid="open-external" className="mt-1.5 inline-block font-bold text-hanok-brown underline underline-offset-4">
+            <a href={kakaoExternalUrl(externalTarget())} data-testid="open-external" className="mt-1.5 inline-block font-bold text-hanok-brown underline underline-offset-4">
               기본 브라우저로 열기
             </a>
           ) : (

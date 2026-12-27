@@ -5,6 +5,7 @@ import StampStrip from "./StampStrip";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
 import BalancePopup from "./BalancePopup";
+import { BALANCE_SEEN_KEY } from "@/lib/balanceGame";
 import GuestChatEntry from "./GuestChatEntry";
 import HomeChatFollowup from "./HomeChatFollowup";
 import BottomTabs from "./BottomTabs";
@@ -28,9 +29,9 @@ import { grantTickets, readTickets, spendTicket, STREAK_FOR_TICKET } from "@/lib
 import { FREE_PER_DAY } from "@/lib/db/config";
 import { ensureVid, track } from "@/lib/track";
 import { clearPendingDraw, savePendingDraw, takePendingDraw } from "@/lib/pendingDraw";
-import { clearAfterLoginChat, saveAfterLoginChat, saveAfterLoginConcern, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginConcern, takeAfterLoginGoChat } from "@/lib/afterLoginChat";
+import { clearAfterLoginChat, concernFromSearch, CONCERN_PARAM, saveAfterLoginChat, saveAfterLoginConcern, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginConcern, takeAfterLoginGoChat } from "@/lib/afterLoginChat";
 import { savePreselect, saveChatCtx, type ChatCtx } from "@/lib/chatContext";
-import type { ConcernRoomKey } from "@/lib/concernRooms";
+import { concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
 import { useRouter } from "next/navigation";
 import { clearRef, isFinalRedeem, readRef, redeemMessage, refFromSearch, saveMyCode, saveRef } from "@/lib/referral";
 import { DailyLineCard } from "./DailyLineCard";
@@ -434,9 +435,34 @@ export default function Landing() {
     clearPendingDraw(getBrowserStorage());
     clearAfterLoginChat(getBrowserStorage());
     saveAfterLoginConcern(getBrowserStorage(), key, ask);
-    setLoginReason("로그인하면 도리가 네 사주로 바로 답해 줄게 ❄️");
+    setLoginReason(`로그인하면 ${concernRoom(key).who}가 네 사주로 바로 답해 줄게 ❄️`);
     setLoginOpen(true);
   }, [openChatTabLogin]);
+  // 앱 안 브라우저에서 기본 브라우저로 옮겨 온 경우: 주소에 실려 온 상담 질문을 이어받아요.
+  const carriedRef = useRef(false);
+  useEffect(() => {
+    if (!authReady || carriedRef.current) return;
+    carriedRef.current = true;
+    const carried = concernFromSearch(window.location.search);
+    if (!carried) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(CONCERN_PARAM);
+    window.history.replaceState(window.history.state, "", url.toString());
+    try {
+      getBrowserStorage()?.setItem(BALANCE_SEEN_KEY, "1"); // 이미 게임을 하고 온 사람에게 팝업을 또 띄우지 않아요
+    } catch {
+      /* 무시 */
+    }
+    if (user) {
+      savePreselect(carried.key, carried.ask);
+      router.push("/chat");
+      return;
+    }
+    clearAfterLoginChat(getBrowserStorage());
+    saveAfterLoginConcern(getBrowserStorage(), carried.key, carried.ask);
+    setLoginReason(`로그인하면 ${concernRoom(carried.key).who}가 네 사주로 바로 답해 줄게 ❄️`);
+    setLoginOpen(true);
+  }, [authReady, user, router]);
   const openChatLogin = useCallback((chat: ChatCtx, ask?: string) => {
     track("chat_login_click");
     clearAfterLoginChat(getBrowserStorage()); // 하단 메뉴로 남긴 이동 표시가 있었다면 지우고, 이 한마디로 이어가요

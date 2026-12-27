@@ -50,11 +50,8 @@ export function saveAfterLoginConcern(store: Store | null, key: ConcernRoomKey, 
   }
 }
 
-/** 꺼내면서 지워요. 있고 20분 안이고 우리가 정해 둔 고민 방·질문일 때만 돌려줘요. */
-export function takeAfterLoginConcern(store: Store | null, now: number = Date.now()): { key: ConcernRoomKey; ask: string } | null {
+function parseConcern(raw: string | null | undefined, now: number): { key: ConcernRoomKey; ask: string } | null {
   try {
-    const raw = store?.getItem(AFTER_LOGIN_CONCERN_KEY);
-    removeKey(store, AFTER_LOGIN_CONCERN_KEY);
     if (!raw) return null;
     const v = JSON.parse(raw) as { key?: unknown; ask?: unknown; at?: unknown };
     if (!isConcernKey(v.key) || typeof v.ask !== "string" || typeof v.at !== "number") return null;
@@ -63,6 +60,48 @@ export function takeAfterLoginConcern(store: Store | null, now: number = Date.no
   } catch {
     return null;
   }
+}
+
+/** 지우지 않고 보기만 해요. 있고 20분 안이고 우리가 정해 둔 고민 방·질문일 때만 돌려줘요. */
+export function peekAfterLoginConcern(store: Store | null, now: number = Date.now()): { key: ConcernRoomKey; ask: string } | null {
+  try {
+    return parseConcern(store?.getItem(AFTER_LOGIN_CONCERN_KEY), now);
+  } catch {
+    return null;
+  }
+}
+
+/** 꺼내면서 지워요. */
+export function takeAfterLoginConcern(store: Store | null, now: number = Date.now()): { key: ConcernRoomKey; ask: string } | null {
+  const found = peekAfterLoginConcern(store, now);
+  removeKey(store, AFTER_LOGIN_CONCERN_KEY);
+  return found;
+}
+
+/*
+ * 앱 안 브라우저에서 기본 브라우저로 옮기면 이 기기 저장소가 이어지지 않아서,
+ * 넘기는 주소에 "어느 고민의 몇 번째 질문인지"만 붙여요. (질문 글이나 개인정보는 넣지 않아요)
+ */
+export const CONCERN_PARAM = "ask";
+
+export function withConcernParam(url: string, concern: { key: ConcernRoomKey; ask: string } | null): string {
+  if (!concern) return url;
+  const i = concernRoom(concern.key).questions.indexOf(concern.ask);
+  if (i < 0) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set(CONCERN_PARAM, `${concern.key}-${i}`);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+export function concernFromSearch(search: string): { key: ConcernRoomKey; ask: string } | null {
+  const m = /^([a-z]+)-(\d)$/.exec(new URLSearchParams(search).get(CONCERN_PARAM) ?? "");
+  if (!m || !isConcernKey(m[1])) return null;
+  const ask = concernRoom(m[1]).questions[Number(m[2])];
+  return ask ? { key: m[1], ask } : null;
 }
 
 /** 하단 메뉴 "도유상담실"로 로그인하러 갈 때: 로그인하고 돌아오면 상담실로 가도록 표시해 둬요. */
