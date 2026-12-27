@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import { BALANCE_SEEN_KEY } from "@/lib/balanceGame";
 import { formatDateInput } from "@/lib/intake";
+import type { TodayStatement } from "@/lib/daily/topicToday";
 import { ganzhiMeaning } from "@/lib/ganzhiMeaning";
-import { drawHref, PREVIEW_LOGIN_NOTE, PREVIEW_TOPIC_INFO, todayElement, type BirthTraits, type PreviewTopic } from "@/lib/previewLanding";
+import { drawHref, PREVIEW_LOGIN_NOTE, PREVIEW_TOPIC_INFO,  type BirthTraits, type PreviewTopic } from "@/lib/previewLanding";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { ensureVid, track } from "@/lib/track";
@@ -18,6 +19,7 @@ interface Teaser {
   caution?: string;
   ganzhi: string;
   traits?: BirthTraits | null;
+  statement?: TodayStatement;
 }
 
 /**
@@ -64,7 +66,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
       const res = await fetch("/api/daily/try", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), calendar: "solar" }),
+        body: JSON.stringify({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), calendar: "solar", topic }),
       });
       const data = (await res.json().catch(() => null)) as (Teaser & { error?: string }) | null;
       if (!res.ok || !data?.line) throw new Error(data?.error ?? "");
@@ -83,9 +85,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
   const caution = result?.caution ? result.caution.replace(/^오늘 조심할 것:\s*/, "") : "";
   const today = result ? ganzhiMeaning(result.ganzhi, true) : null;
   const traits = result?.traits ?? null;
-  const todayEl = result ? todayElement(result.ganzhi) : null;
-  const birthYear = /^(\d{4})-/.exec(value)?.[1];
-  const greet = traits?.animal ? `${birthYear ? `${birthYear}년생 ` : ""}${traits.animal}띠님,` : "";
+  const st = result?.statement ?? null;
 
   return (
     <div data-testid="preview-landing" className="min-h-screen bg-gradient-to-b from-[#fdf6ea] via-[#eef4fd] to-[#d9e8fb] text-[#1f2f55]">
@@ -140,13 +140,17 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
             <div data-testid="preview-answer" className="flex items-end gap-1">
               <Image src="/images/friend-dori.webp" alt="도리" width={110} height={156} priority className="h-[150px] w-auto shrink-0 object-contain" />
               <div className="relative mb-4 min-w-0 flex-1 rounded-[22px] rounded-bl-[6px] border border-white bg-white/95 px-4 py-3.5 shadow-[0_8px_24px_rgba(80,120,190,0.2)]">
-                {greet && <p className="mb-1 text-[14px] font-bold text-[#2a4a9a]">{greet}</p>}
-                {todayEl && (
-                  <p data-testid="preview-element" className="mb-1.5 text-[17px] font-extrabold leading-snug text-[#14224a] [word-break:keep-all]">
-                    오늘은 <span className="rounded-md bg-[#fff1d6] px-1.5 py-0.5 text-[19px]" style={{ color: todayEl.color }}>{todayEl.name}({todayEl.hanja}) 기운</span>이 강해
-                  </p>
+                {st ? (
+                  <div data-testid="preview-statement" className="text-[15.5px] font-bold leading-relaxed text-[#14224a] [word-break:keep-all]">
+                    <p>
+                      {st.intro} {st.element && <span className="rounded-md bg-[#fff1d6] px-1 font-extrabold" style={{ color: st.element.color }}>{st.element.label}</span>}
+                      {st.rest}
+                    </p>
+                    <p className="mt-1.5">{st.action}</p>
+                  </div>
+                ) : (
+                  <p className="text-[15px] font-semibold leading-relaxed [word-break:keep-all]">“{result.line}”</p>
                 )}
-                <p className="text-[15px] font-semibold leading-relaxed [word-break:keep-all]">“{result.line}”</p>
                 {(traits || today) && (
                   <p data-testid="preview-today" className="mt-2 text-[12.5px] leading-relaxed text-[#5a6f9a] [word-break:keep-all]">
                     {traits ? `타고난 기운은 ${traits.element}(${traits.elementHanja}), ${traits.vibe}이야. ` : ""}

@@ -110,3 +110,13 @@ export function todayElement(ganzhi: string): TodayElement | null {
   const el = ELEMENT_LABEL[stem.element];
   return { name: el.name, hanja: el.hanja, color: ELEMENT_COLOR[stem.element] };
 }
+
+/** 미리보기 주제 → 오늘 점수 카드의 주제와 화면에서 부르는 이름. 학업·띠 운세는 성공운 점수를 써요. */
+export const PREVIEW_TODAY: Record<PreviewTopic, { topic: "success" | "money" | "love" | "health"; name: string }> = {
+  general: { topic: "success", name: "운세" },
+  work: { topic: "success", name: "성공운" },
+  study: { topic: "success", name: "학업운" },
+  love: { topic: "love", name: "연애운" },
+  money: { topic: "money", name: "재물운" },
+  health: { topic: "health", name: "건강운" },
+};

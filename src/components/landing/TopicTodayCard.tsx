@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { dayLabel, rememberDay, TODAY_SCORE_NAME, topicToday, type TodayTopic } from "@/lib/daily/topicToday";
+import { dayLabel, rememberDay, TODAY_SCORE_NAME, TODAY_TOPIC_NAME, todayStatement, topicToday, type TodayTopic } from "@/lib/daily/topicToday";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import type { BirthInput, SajuChart } from "@/lib/saju/types";
 
@@ -14,6 +14,7 @@ export default function TopicTodayCard({ chart, birth, topic, dayKey }: { chart:
     setPrevDay(rememberDay(getBrowserStorage(), person, topic, dayKey));
   }, [person, topic, dayKey]);
   const prev = prevDay ? topicToday(chart, birth.gender, topic, prevDay) : null;
+  const st = todayStatement(now, TODAY_TOPIC_NAME[topic], dayKey);
   const diff = prev ? now.score - prev.score : 0;
   return (
     <section data-testid="topic-today" aria-label="오늘의 운세" className="mb-4 rounded-[20px] border-2 border-[#f0cf85] bg-[#fffdf6] p-3.5 text-left shadow-[0_4px_14px_rgba(120,80,20,0.1)]">
@@ -25,9 +26,15 @@ export default function TopicTodayCard({ chart, birth, topic, dayKey }: { chart:
             <div className="mt-0.5 text-[9px] font-extrabold">{TODAY_SCORE_NAME[topic]}</div>
           </div>
         </div>
-        <p className="text-[15px] font-extrabold leading-[1.45] text-[#3a2412] [word-break:keep-all]">{now.reason}</p>
+        <div data-testid="topic-today-statement" className="text-[14.5px] font-extrabold leading-[1.5] text-[#3a2412] [word-break:keep-all]">
+          <p>
+            {st.intro} {st.element && <span style={{ color: st.element.color }}>{st.element.label}</span>}
+            {st.rest}
+          </p>
+          <p className="mt-1">{st.action}</p>
+        </div>
       </div>
-      {([["조심", "bg-[#fde3d3]", now.caution], ["할 일", "bg-[#e6f0d8]", now.todo]] as const).map(([tag, bg, text]) => (
+      {([["조심", "bg-[#fde3d3]", now.caution]] as const).map(([tag, bg, text]) => (
         <div key={tag} className="mt-2 flex items-start gap-2">
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-[#7a4a14] ${bg}`}>{tag}</span>
           <span className="text-[13px] font-semibold leading-normal text-[#3a2412] [word-break:keep-all]">{text}</span>
