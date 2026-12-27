@@ -7,8 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { describeTime, formatDateInput, formatTimeInput } from "@/lib/intake";
 import { ganzhiSentenceParts } from "@/lib/ganzhiMeaning";
 import type { ChatCtx } from "@/lib/chatContext";
-import { DAILY_QUESTIONS } from "@/lib/chatQuestions";
-import AskButtons from "@/components/chat/AskButtons";
+import AskCards from "./AskCards";
 import DoriStarMotion from "./DoriStarMotion";
 import TeaserShare from "./TeaserShare";
 
@@ -379,8 +378,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
             {onOpenLogin && (
               <div data-testid="teaser-ask" className="mb-1">
                 <p className="mb-3 text-center font-cute text-[19px] text-[#fff3d6]">도리에게 하나만 더 물어볼래?</p>
-                <AskButtons
-                  questions={DAILY_QUESTIONS}
+                <AskCards
                   onPick={(q) => {
                     track("teaser_ask");
                     onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` }, q);
