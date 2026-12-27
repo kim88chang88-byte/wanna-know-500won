@@ -270,8 +270,11 @@ function RefCodeEntry() {
     setMsg(null);
   }
   return (
-    <details data-testid="ref-entry" open={saved !== null} className="mb-3 rounded-2xl border border-hanok-line bg-hanok-sand px-3.5 py-2.5 text-left">
-      <summary className="cursor-pointer list-none text-xs font-bold text-hanok-ink">🎁 친구에게 받은 초대 코드가 있나? (선택)</summary>
+    <details data-testid="ref-entry" open={saved !== null} className="mb-3 rounded-[22px] border border-dashed border-hanok-amber/70 bg-hanok-cream px-4 py-2.5 text-left">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-hanok-brown">
+        <span>🎁 친구에게 받은 초대 코드가 있나요? (선택)</span>
+        <span aria-hidden="true">›</span>
+      </summary>
       {saved ? (
         <div className="mt-2">
           <p data-testid="ref-entry-saved" className="text-[11.5px] leading-relaxed text-hanok-ink">
@@ -339,14 +342,15 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
         </div>
       ) : (
         <div className="text-center mb-5">
-          <div className="w-16 h-16 flex items-center justify-center mx-auto mb-2">
-            <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="w-full h-full object-contain" fallback="🦦" fallbackClass="text-2xl" />
+          <div className="w-[72px] h-[72px] flex items-center justify-center mx-auto mb-3 overflow-hidden rounded-[20px] shadow-sm">
+            <SafeImage src={LOGO_IMAGE} alt="도유사주 로고" className="w-full h-full object-contain" fallback="🦦" fallbackClass="text-3xl" />
           </div>
-          <h4 id="login-title" className="font-cute font-normal text-lg text-hanok-ink">
+          <h4 id="login-title" className="font-cute font-normal text-xl text-hanok-ink">
             도유사주 로그인
           </h4>
-          <p className="text-xs text-hanok-muted mt-1 whitespace-pre-line">
-            {`${reason ? `${reason}\n` : ""}간편 가입하고 매일 첫 1회 무료 뽑기를 챙겨!\n${reason?.includes("결과를 저장") || reason?.includes("로그인하면") ? "" : "결과를 저장하고, 동물 친구들에게 이어서 물어볼 수 있어.\n"}도리가 생년월일시도 기억해서 다시 입력할 필요가 없어!`}
+          {reason && <p className="mt-1.5 whitespace-pre-line text-xs text-hanok-muted">{reason}</p>}
+          <p className="mt-1.5 text-[13px] text-hanok-text">
+            간편 가입하고 매일 첫 1회 <b className="font-bold text-hanok-amber">무료</b> 뽑기 챙겨!
           </p>
         </div>
       )}
@@ -475,8 +479,8 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
         </div>
       ) : (
         <>
+          <LoginButtons className="flex flex-col gap-3 mb-4" />
           <RefCodeEntry />
-          <LoginButtons className="flex flex-col gap-2.5 mb-4" />
         </>
       )}
 
@@ -487,8 +491,11 @@ export function LoginModal({ onClose, reason = null, user = null, result = null,
       )}
 
       {!user && (
-        <p className="text-center text-[10px] text-hanok-muted mb-1">
-          로그인하면 카카오·구글·네이버 계정의 고유번호와 닉네임(이름)만 받아. 이메일 로그인은 이메일 주소 원문 없이 암호화 값만 저장해. 자세한 내용은 개인정보처리방침을 확인해 줘.
+        <p className="text-center text-[10.5px] leading-relaxed text-hanok-muted mb-1">
+          로그인하면 카카오·네이버 계정의 고유번호와 닉네임(이름)만 받아요.{" "}
+          <a href="/privacy" className="underline underline-offset-2">
+            개인정보처리방침 ›
+          </a>
         </p>
       )}
     </ModalShell>
