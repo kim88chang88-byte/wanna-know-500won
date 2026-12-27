@@ -35,6 +35,7 @@ import { concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
 import { useRouter } from "next/navigation";
 import { clearRef, isFinalRedeem, readRef, redeemMessage, refFromSearch, saveMyCode, saveRef } from "@/lib/referral";
 import { DailyLineCard } from "./DailyLineCard";
+import DailyLineSetupCard from "./DailyLineSetupCard";
 import { MonthEntryCard } from "./MonthEntryCard";
 import { SituationEntry } from "./SituationPicker";
 import { FREE_PRICE_LABEL, MACHINES } from "./data";
@@ -607,6 +608,7 @@ export default function Landing() {
           stamps.refresh();
           syncReward();
         }} />}
+        {user && authReady && !profile && <DailyLineSetupCard />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
         <MonthEntryCard onOpen={(fortune) => handleSpin("month", fortune, FREE_PRICE_LABEL)} />
         <SituationEntry onPick={(question) => handleSpin("situation", question, FREE_PRICE_LABEL)} />
