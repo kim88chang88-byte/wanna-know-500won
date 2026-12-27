@@ -1,0 +1,64 @@
+/*
+ * 인스타 링크 스티커 등으로 들어오는 '미리보기 랜딩'(/preview)의 주제 규칙.
+ * 주소의 ?topic= 값으로 게시물 주제와 랜딩 문구를 맞춰요. 허용 목록에 없는 값은 기본(general)으로 봐요.
+ * 유입 경로는 같은 주소에 붙인 ?utm_source= 로 구분하고, 기존 방문 기록(visit_attr)이 처음 온 경로로 남겨요.
+ */
+import { FREE_DAILY_LINE } from "@/lib/freeRules";
+import type { ConcernRoomKey } from "@/lib/concernRooms";
+
+export const PREVIEW_TOPICS = ["general", "love", "work", "money", "health", "study"] as const;
+export type PreviewTopic = (typeof PREVIEW_TOPICS)[number];
+
+export interface PreviewTopicInfo {
+  key: PreviewTopic;
+  /** 랜딩 제목에 쓰는 이름 (게시물 주제와 같게) */
+  label: string;
+  headline: string;
+  /** 500원 뽑기 카드(홈의 ?pick= 값) */
+  machine: string;
+  /** 상담실에서 이어 갈 고민방. 맞는 방이 없으면 null */
+  concern: ConcernRoomKey | null;
+}
+
+export const PREVIEW_TOPIC_INFO: Record<PreviewTopic, PreviewTopicInfo> = {
+  general: { key: "general", label: "오늘의 운세", headline: "내 띠 운세 미리보기", machine: "machine-success", concern: null },
+  love: { key: "love", label: "연애운", headline: "내 연애운 미리보기", machine: "machine-love", concern: "love" },
+  work: { key: "work", label: "이직·성공운", headline: "내 이직운 미리보기", machine: "machine-success", concern: "work" },
+  money: { key: "money", label: "재물운", headline: "내 재물운 미리보기", machine: "machine-money", concern: "money" },
+  health: { key: "health", label: "건강운", headline: "내 건강운 미리보기", machine: "machine-health", concern: null },
+  study: { key: "study", label: "학업운", headline: "내 학업운 미리보기", machine: "machine-study", concern: null },
+};
+
+/** 게시물 쪽에서 쓰기 쉬운 별칭도 받아요. (이직→work, 연애→love 등) */
+const ALIASES: Record<string, PreviewTopic> = {
+  job: "work",
+  career: "work",
+  success: "work",
+  jobchange: "work",
+  이직: "work",
+  이직운: "work",
+  성공운: "work",
+  연애: "love",
+  연애운: "love",
+  재물: "money",
+  재물운: "money",
+  돈: "money",
+  건강: "health",
+  건강운: "health",
+  학업: "study",
+  학업운: "study",
+};
+
+export function parsePreviewTopic(v: unknown): PreviewTopic {
+  if (typeof v !== "string") return "general";
+  const s = v.trim().toLowerCase();
+  if ((PREVIEW_TOPICS as readonly string[]).includes(s)) return s as PreviewTopic;
+  const own = (k: string): PreviewTopic | undefined => (Object.prototype.hasOwnProperty.call(ALIASES, k) ? ALIASES[k] : undefined);
+  return own(s) ?? own(v.trim()) ?? "general";
+}
+
+/** 로그인이 필요한 다음 단계 안내 (결과 화면에서 미리 보여 줘요) */
+export const PREVIEW_LOGIN_NOTE = `500원 뽑기와 도유 상담실(${FREE_DAILY_LINE})은 카카오·구글 로그인이 필요해. 로그인은 10초면 끝나.`;
+
+/** 랜딩 → 홈 뽑기 카드. 홈이 ?pick= 을 읽어 그 카드로 내려가요. */
+export const drawHref = (topic: PreviewTopic): string => `/?pick=${PREVIEW_TOPIC_INFO[topic].machine}`;
