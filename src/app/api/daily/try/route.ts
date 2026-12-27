@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildDailyFacts, kstToday } from "@/lib/ai/dailyFacts";
-import { birthTraits } from "@/lib/previewLanding";
+import { topicToday, todayStatement } from "@/lib/daily/topicToday";
+import { birthTraits, parsePreviewTopic, PREVIEW_TODAY } from "@/lib/previewLanding";
 import { dailyLine } from "@/lib/daily/line";
 import { kstDay } from "@/lib/db/kst";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   const denied = await enforceLimits(request, { name: "daily-try", windowMs: 60000, ip: 12, user: 12 }, "잠시 뒤에 다시 시도해 줘.");
   if (denied) return denied;
 
-  const body = (await request.json().catch(() => null)) as { year?: unknown; month?: unknown; day?: unknown; hour?: unknown; minute?: unknown; calendar?: unknown; isLeapMonth?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { year?: unknown; month?: unknown; day?: unknown; hour?: unknown; minute?: unknown; calendar?: unknown; isLeapMonth?: unknown; topic?: unknown } | null;
   const year = Number(body?.year);
   const month = Number(body?.month);
   const day = Number(body?.day);
@@ -43,7 +44,10 @@ export async function POST(request: Request) {
     const chart = calculateSaju({ year, month, day, hour, minute, calendar: lunar ? "lunar" : "solar", isLeapMonth, gender: "female" });
     const now = new Date();
     const r = dailyLine(buildDailyFacts(chart, kstToday(now)), kstDay(now));
-    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, caution: r.caution, ganzhi: r.ganzhi, traits: birthTraits(chart) }, { headers: { "Cache-Control": "no-store" } });
+    // 미리보기 주제에 맞춰 '오늘의 ○○운은 N점이야' 문장을 만들어요. 성별을 모르니 연애운 가산점은 빼요.
+    const today = PREVIEW_TODAY[parsePreviewTopic(body?.topic)];
+    const statement = todayStatement(topicToday(chart, null, today.topic, kstDay(now)), today.name, kstDay(now));
+    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, caution: r.caution, ganzhi: r.ganzhi, traits: birthTraits(chart), statement }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     if (err instanceof SajuInputError) return NextResponse.json({ error: err.message }, { status: 400 });
     return NextResponse.json({ error: "한마디를 만들지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502 });

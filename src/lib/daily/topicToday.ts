@@ -1,4 +1,5 @@
 import { buildDailyFacts, kstToday, type TenGod } from "@/lib/ai/dailyFacts";
+import { todayElement } from "@/lib/previewLanding";
 import type { Gender, SajuChart } from "@/lib/saju/types";
 
 /*
@@ -104,7 +105,7 @@ export interface TopicToday {
 }
 
 /** dayKey 는 한국 날짜 "YYYY-MM-DD" */
-export function topicToday(chart: SajuChart, gender: Gender, topic: TodayTopic, dayKey: string): TopicToday {
+export function topicToday(chart: SajuChart, gender: Gender | null, topic: TodayTopic, dayKey: string): TopicToday {
   const [year, month, day] = dayKey.split("-").map(Number);
   const facts = buildDailyFacts(chart, { year, month, day });
   const god = facts.일간과의관계.십성;
@@ -112,10 +113,40 @@ export function topicToday(chart: SajuChart, gender: Gender, topic: TodayTopic, 
   // 같은 십성은 열흘마다 돌아와서, 돌아올 때마다 다른 문장이 나오게 열흘 단위로 번갈아 골라요.
   const turn = Math.floor(Date.UTC(year, month - 1, day) / 86_400_000 / 10) % 2;
   const move = facts.일간합충?.includes("합") ? 5 : facts.일간합충?.includes("충") ? -4 : 0;
-  const bonus = topic === "love" ? (LOVE_BONUS[gender][god] ?? 0) : 0;
+  // 성별을 모르는 화면(미리보기)에서는 연애운 가산점을 주지 않아요
+  const bonus = topic === "love" && gender ? (LOVE_BONUS[gender][god] ?? 0) : 0;
   const wobble = (hashOf(`${dayKey}|${topic}|${chart.day.stem}${chart.day.branch}`) % 7) - 3;
   const score = Math.max(55, Math.min(98, BASE[topic][god] + bonus + move + wobble));
   return { ganzhi: facts.오늘일진, score, keyword, reason, caution: turn ? c2 : c1, todo: turn ? t2 : t1 };
+}
+
+export interface TodayStatement {
+  /** "오늘의 성공운은 82점이야." */
+  intro: string;
+  /** 오늘 일진의 오행 ("불(火) 기운"). 알 수 없으면 null */
+  element: { label: string; color: string } | null;
+  /** 오행 뒤에 이어지는 말 ("이 강해 추진력이 빛나는 날이라 …") */
+  rest: string;
+  /** 구체 행동 한 문장 ("오후에 ‘…’ 한번 해 봐!") */
+  action: string;
+}
+
+const ACTION_TIMES = ["아침에", "오후에", "저녁에"] as const;
+
+/**
+ * 도리 한마디의 문구 구조: 점수 → 오늘 오행 기운과 이유 → 때를 정한 구체 행동. 모두 반말이고 띠는 부르지 않아요.
+ * 같은 사람·같은 날·같은 주제면 늘 같은 문장이 나와요. topicName 은 화면에서 부르는 이름("성공운", "학업운" 등).
+ */
+export function todayStatement(t: TopicToday, topicName: string, dayKey: string): TodayStatement {
+  const el = todayElement(t.ganzhi);
+  const reason = t.reason.replace(/[.!?]$/, "");
+  const time = ACTION_TIMES[hashOf(`${dayKey}|${topicName}|${t.keyword}`) % ACTION_TIMES.length];
+  return {
+    intro: `오늘의 ${topicName}은 ${t.score}점이야.`,
+    element: el ? { label: `${el.name}(${el.hanja}) 기운`, color: el.color } : null,
+    rest: el ? `이 강해 ${reason}.` : `${reason}.`,
+    action: `${time} ‘${t.todo}’ 한번 해 봐!`,
+  };
 }
 
 export function todayKey(now: Date = new Date()): string {
