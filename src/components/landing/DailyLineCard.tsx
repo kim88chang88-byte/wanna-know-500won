@@ -19,9 +19,10 @@ interface Daily {
   luck?: number;
   grade?: string;
   cheer?: string;
+  statement?: { intro: string; element: { label: string; color: string } | null; rest: string; action: string };
 }
 
-const KEY = "wanna500:daily:v1";
+const KEY = "wanna500:daily:v2";
 
 /** "庚午(경오)" → 한자 "庚午", 한글 "경오" (모양이 다르면 통째로 한자 칸에 보여 줘요) */
 function ganzhiParts(g: string): { hanja: string; hangul: string } {
@@ -104,7 +105,7 @@ export function DailyLineCard({ onOpened, birth }: { onOpened?: () => void; /** 
         <div role="status">
           <p className="px-2 pb-1.5 pt-1 text-xs font-bold text-[#ffd98a]"><DoriIcon />오늘의 도리 한마디</p>
           <div>
-            <DoriScene line={daily.line} tip={daily.tip} action={<ChatEntry warm hot ctx={{ kind: "daily", ...(birth ? { birth } : {}), summary: `오늘의 한마디: ${daily.line}\n오늘의 팁: ${daily.tip}\n오늘 일진: ${daily.ganzhi}${daily.luck ? `\n오늘의 행운 지수: ${daily.luck}점(${daily.grade})` : ""}` }} />} />
+            <DoriScene line={daily.line} tip={daily.tip} statement={daily.statement} action={<ChatEntry warm hot ctx={{ kind: "daily", ...(birth ? { birth } : {}), summary: `오늘의 한마디: ${daily.line}\n오늘의 팁: ${daily.tip}\n오늘 일진: ${daily.ganzhi}${daily.luck ? `\n오늘의 행운 지수: ${daily.luck}점(${daily.grade})` : ""}` }} />} />
           </div>
           {typeof daily.luck === "number" && daily.cheer && <LuckCoin luck={daily.luck} grade={daily.grade ?? ""} cheer={daily.cheer} />}
           <div data-testid="daily-ganzhi" className="mt-2 flex items-center gap-1.5 px-2 pb-1">
