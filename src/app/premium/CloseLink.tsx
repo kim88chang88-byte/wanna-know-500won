@@ -18,9 +18,9 @@ export default function CloseLink() {
       onClick={onClick}
       aria-label="닫고 홈으로 돌아가기"
       data-testid="premium-close"
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6c887]/40 text-[#e6c887] hover:bg-[#e6c887]/10 active:scale-95 transition-transform"
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e6c887]/20 text-[#e6c887]/60 hover:bg-[#e6c887]/10 active:scale-95 transition-transform"
     >
-      <Icon name="close" className="text-[22px]" />
+      <Icon name="close" className="text-[18px]" />
     </a>
   );
 }
