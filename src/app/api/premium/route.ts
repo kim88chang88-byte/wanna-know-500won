@@ -20,6 +20,8 @@ import { enableAdminAiCache } from "@/lib/ai/aiTools";
 import { previewBlank } from "@/lib/premium/book/lock";
 import { PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
+import { SAMPLE_CHAPTERS, SAMPLE_NOW } from "@/lib/premium/sampleBook";
+import { buildSamplePartner } from "@/lib/premium/samplePartner";
 
 export const maxDuration = 60;
 
@@ -48,10 +50,18 @@ export async function POST(request: Request) {
     try {
       const fixed = validatePremiumInput({ ...SAMPLE_PERSON, level: "full", topic: "프리미엄 사주 원국 리포트" });
       if (!fixed.ok) return NextResponse.json({ code: "bad_request", error: "샘플을 만들지 못했어." }, { status: 500 });
-      const full = buildPremiumReport(fixed.value, new Date(), "full", fixed.topic, false, fixed.concern, fixed.partner);
+      const full = buildPremiumReport(fixed.value, SAMPLE_NOW, "full", fixed.topic, false, fixed.concern, fixed.partner);
       const picked = SAMPLE_KEYS.map((k) => full.book.find((p) => p.key === k)).filter((p): p is NonNullable<typeof p> => !!p);
-      full.book = picked.map((p, i) => ({ ...p, no: i + 1 }));
+      // 실제 사주서처럼 장마다 AI 가 쓴 길이의 본문을 보여 줘요. (미리 써 둔 고정 본문이라 열 때마다 비용이 들지 않아요)
+      // 사주 vs 현실 비교·'나와 비슷해요' 확인 칸 같은 눌러 보는 칸은 원래 풀이의 것을 그대로 붙여요.
+      full.book = picked.map((p, i) => {
+        const long = SAMPLE_CHAPTERS[p.key as keyof typeof SAMPLE_CHAPTERS];
+        const keep = p.sections.filter((s) => s.reality || (s.checks && s.checks.length > 0));
+        return { ...p, no: i + 1, sections: long ? [...long, ...keep] : p.sections };
+      });
       full.viewerName = SAMPLE_NAME;
+      // 연애운 장에 붙는 '운명의 상대' 카드 (글은 규칙, 사진은 저장된 것만. AI 이미지는 만들지 않아요)
+      full.partnerImage = await buildSamplePartner(full, fixed.value, SAMPLE_NAME, SAMPLE_NOW).catch(() => null);
       return NextResponse.json(readingFirstDeep({ report: full, sampleOf: SAMPLE_TOTAL_KEYS }, KEEP_HANJA));
     } catch (err) {
       console.error("premium sample failed:", err instanceof Error ? err.message : "unknown");
