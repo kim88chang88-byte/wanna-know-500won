@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildDailyFacts, kstToday } from "@/lib/ai/dailyFacts";
 import { topicToday, todayStatement } from "@/lib/daily/topicToday";
+import { tasteAnswer, tasteQuestions } from "@/lib/chatTaste";
 import { birthTraits, parsePreviewTopic, PREVIEW_TODAY } from "@/lib/previewLanding";
 import { dailyLine } from "@/lib/daily/line";
 import { kstDay } from "@/lib/db/kst";
@@ -47,7 +48,10 @@ export async function POST(request: Request) {
     // 미리보기 주제에 맞춰 '오늘의 ○○운은 N점이야' 문장을 만들어요. 성별을 모르니 연애운 가산점은 빼요.
     const today = PREVIEW_TODAY[parsePreviewTopic(body?.topic)];
     const statement = todayStatement(topicToday(chart, null, today.topic, kstDay(now)), today.name, kstDay(now));
-    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, caution: r.caution, ganzhi: r.ganzhi, traits: birthTraits(chart), statement }, { headers: { "Cache-Control": "no-store" } });
+    const preview = parsePreviewTopic(body?.topic);
+    // 상담실 맛보기: 고를 수 있는 질문과 그 답 (AI 없이 계산)
+    const taste = tasteQuestions(preview).map((question, i) => ({ question, answer: tasteAnswer(chart, preview, i, kstToday(now)) }));
+    return NextResponse.json({ day: kstDay(now), line: r.line, tip: r.tip, caution: r.caution, ganzhi: r.ganzhi, traits: birthTraits(chart), statement, taste }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     if (err instanceof SajuInputError) return NextResponse.json({ error: err.message }, { status: 400 });
     return NextResponse.json({ error: "한마디를 만들지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502 });

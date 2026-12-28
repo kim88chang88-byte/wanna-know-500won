@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FREE_DAILY_LINE } from "@/lib/freeRules";
+import { roomCharacter } from "@/lib/chatRooms";
+import { tasteCtx, type Taste } from "@/lib/chatTaste";
 import { BALANCE_SEEN_KEY } from "@/lib/balanceGame";
 import { formatDateInput } from "@/lib/intake";
 import type { TodayStatement } from "@/lib/daily/topicToday";
@@ -20,12 +22,17 @@ interface Teaser {
   ganzhi: string;
   traits?: BirthTraits | null;
   statement?: TodayStatement;
+  taste?: Array<{ question: string; answer: string | null }>;
 }
+
+// 맛보기 화면은 상담실 코드를 함께 쓰기 때문에, 질문을 눌렀을 때만 받아요.
+const ChatTaste = dynamic(() => import("./ChatTaste"), { ssr: false });
 
 /**
  * 인스타 링크 스티커로 들어오는 미리보기 랜딩. 열자마자 생일 칸이 보이고, 로그인 없이 오늘의 한마디까지 봐요.
  * 그 다음에 프리미엄 미리보기(무료), 500원 뽑기, 상담실로 이어 가요. 뽑기·상담실은 로그인이 필요하다는 안내를 결과 화면에서 미리 보여 줘요.
- * 입력한 생일은 저장하지 않아요. (/api/daily/try 는 계산만 해요)
+ * 입력한 생일은 서버에 저장하지 않아요. (/api/daily/try 는 계산만 해요)
+ * 맛보기에서 "이어서 물어보기"를 누르면 로그인 뒤에 이어 가려고 생일·질문·답을 이 기기에만 20분 담아 둬요.
  */
 export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
   const info = PREVIEW_TOPIC_INFO[topic];
@@ -33,6 +40,8 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Teaser | null>(null);
+  const [taste, setTaste] = useState<Taste | null>(null);
+  const who = roomCharacter(tasteCtx(topic)).name;
 
   useEffect(() => {
     // 링크로 온 사람도 방문·유입 경로(?utm_source=)가 기록되게 홈과 같은 방식으로 알려요. 실패해도 화면엔 영향이 없어요.
@@ -133,7 +142,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
                   {loading ? "…" : "보기"}
                 </button>
               </div>
-              <p className="px-1 text-[11.5px] text-[#6a7ea8]">양력 기준이야 · 계산에만 쓰고 저장 안 해 · 태어난 시간은 몰라도 돼</p>
+              <p className="px-1 text-[11.5px] text-[#6a7ea8]">양력 기준이야 · 서버에 저장 안 해 · 태어난 시간은 몰라도 돼</p>
               {state === "error" && <p role="alert" className="px-1 text-xs text-hanok-err">{error}</p>}
             </form>
           </>
@@ -182,19 +191,27 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
             )}
 
             <section data-testid="preview-next" aria-label="다음 단계" className="flex flex-col gap-2.5">
-              <Link
-                href="/?chatLogin=1"
-                data-testid="preview-chat"
-                onClick={() => track("lp_chat")}
-                className="flex min-h-[84px] items-center gap-3 rounded-[40px] border-2 border-[#f5dc9c] bg-gradient-to-b from-[#ffe39a] to-[#f2b94d] px-3.5 py-3 text-[#4a2a0c] shadow-[0_8px_22px_rgba(240,170,60,0.45)] transition active:scale-[0.98]"
-              >
-                <Image src="/images/dori-face.webp" alt="" width={60} height={60} className="h-[60px] w-[60px] shrink-0 rounded-full border-2 border-white bg-white object-contain" />
-                <span className="flex min-w-0 flex-1 flex-col items-center">
-                  <span className="font-cute text-[24px] leading-tight">도리에게 물어보기</span>
-                  <span className="mt-0.5 rounded-full bg-white/50 px-3 py-0.5 text-[12.5px] font-bold text-[#7a4a14]">{FREE_DAILY_LINE}</span>
-                </span>
-                <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[18px] font-black text-[#c8741a]">›</span>
-              </Link>
+              <div className="text-center">
+                <p className="font-cute text-[20px] text-[#14224a]">{who}한테 하나만 물어볼래?</p>
+                <p className="mt-0.5 text-[12px] text-[#6a7ea8]">로그인 없이 한 번 맛볼 수 있어</p>
+              </div>
+              {(result.taste ?? []).map((t) =>
+                t.answer ? (
+                  <button
+                    key={t.question}
+                    type="button"
+                    data-testid="preview-question"
+                    onClick={() => {
+                      track("lp_taste");
+                      setTaste({ topic, question: t.question, answer: t.answer!, line: result.line });
+                    }}
+                    className="flex min-h-[52px] items-center justify-between gap-2 rounded-3xl border-2 border-[#f2c066] bg-[#fff7e3] px-4 py-2.5 text-left text-[14.5px] font-bold text-[#14224a] shadow-[0_4px_12px_rgba(240,170,60,0.22)] transition [word-break:keep-all] active:scale-[0.98]"
+                  >
+                    {t.question}
+                    <span aria-hidden className="text-[20px] font-black text-[#c8741a]">›</span>
+                  </button>
+                ) : null,
+              )}
 
               <Link
                 href={drawHref(topic)}
@@ -220,6 +237,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
           </>
         )}
       </main>
+      {taste && <ChatTaste taste={taste} birthDate={value} onClose={() => setTaste(null)} />}
     </div>
   );
 }

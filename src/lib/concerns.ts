@@ -19,7 +19,9 @@ export type ConcernId =
   // 건강(컨디션·마음)
   | "sleep" | "stress" | "routine" | "loneliness" | "habit"
   // 2027 신년운 (id는 기존 값 유지)
-  | "studyfocus" | "slump" | "major" | "abroad" | "pace" | "motivation";
+  | "studyfocus" | "slump" | "major" | "abroad" | "pace" | "motivation"
+  // 이번 달 운세
+  | "mflow" | "mspend" | "mwork" | "mjob" | "mpeople" | "mconfess" | "mcouple" | "mmeet" | "mbody" | "mdate";
 
 export interface ConcernChip {
   id: ConcernId;
@@ -79,10 +81,22 @@ export const CONCERN_CHIPS: readonly ConcernChip[] = [
   { id: "abroad", label: "이사·이직 등 환경을 바꿀지 고민이야", emoji: "🚚", topic: "study" },
   { id: "pace", label: "올해 재물 흐름이 궁금해", emoji: "💰", topic: "study" },
   { id: "motivation", label: "올해 인연·관계 흐름이 궁금해", emoji: "💞", topic: "study" },
+  // ── 이번 달 운세 (하나만 골라요. 결과 카드는 lib/daily/monthPick)
+  { id: "mflow", label: "돈이 들어오고 나가는 흐름", emoji: "💰", topic: "money" },
+  { id: "mspend", label: "큰 지출을 앞두고 있어", emoji: "🧾", topic: "money" },
+  { id: "mwork", label: "일·시험 결과가 걸려 있어", emoji: "💼", topic: "success" },
+  { id: "mjob", label: "이직·퇴사를 고민 중이야", emoji: "🚪", topic: "success" },
+  { id: "mpeople", label: "사람 때문에 신경 쓰여", emoji: "🤝", topic: "general" },
+  { id: "mconfess", label: "연락·고백 타이밍", emoji: "💭", topic: "love" },
+  { id: "mcouple", label: "지금 만나는 사람과의 분위기", emoji: "💘", topic: "love" },
+  { id: "mmeet", label: "새로운 만남이 있을지", emoji: "✨", topic: "love" },
+  { id: "mbody", label: "컨디션·체력이 걱정돼", emoji: "🔋", topic: "health" },
+  { id: "mdate", label: "중요한 날짜를 잡아야 해", emoji: "📅", topic: "general" },
 ];
 
 /** 풀이 종류(자판기·프리미엄 카드)마다 보여 줄 고민 항목. 이미 고른 종류와 상관없는 항목은 다시 보여주지 않아요. */
 const CHIPS_BY_KIND: Array<{ match: string; ids: ConcernId[] }> = [
+  { match: "월 운세", ids: ["mflow", "mspend", "mwork", "mjob", "mpeople", "mconfess", "mcouple", "mmeet", "mbody", "mdate"] },
   // 더 구체적인 이름을 먼저 확인해요. (예: '재물·직장 리포트'가 '재물운'보다 먼저)
   { match: "종합", ids: ["job", "career", "money", "relationship", "marriage", "stress", "burnout"] },
   { match: "궁합", ids: ["relationship", "crush", "marriage", "partner", "doubt", "breakup", "friends"] },

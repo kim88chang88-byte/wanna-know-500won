@@ -30,6 +30,8 @@ import { FREE_PER_DAY } from "@/lib/db/config";
 import { ensureVid, track } from "@/lib/track";
 import { clearPendingDraw, savePendingDraw, takePendingDraw } from "@/lib/pendingDraw";
 import { clearAfterLoginChat, concernFromSearch, CONCERN_PARAM, saveAfterLoginChat, saveAfterLoginConcern, saveAfterLoginGoChat, takeAfterLoginChat, takeAfterLoginConcern, takeAfterLoginGoChat } from "@/lib/afterLoginChat";
+import { takeTaste } from "@/lib/chatTaste";
+import { openTasteRoom } from "@/lib/tasteRoom";
 import { savePreselect, saveChatCtx, type ChatCtx } from "@/lib/chatContext";
 import { concernRoom, type ConcernRoomKey } from "@/lib/concernRooms";
 import { useRouter } from "next/navigation";
@@ -350,6 +352,22 @@ export default function Landing() {
             return;
           }
           savePreselect(concern.key, concern.ask);
+          router.push("/chat");
+        })
+        .catch(() => undefined);
+      return;
+    }
+    // /preview 의 상담실 맛보기를 보고 로그인했어요: 그 질문과 답을 담은 방을 만들어 이어 가요.
+    const taste = takeTaste(getBrowserStorage());
+    if (taste) {
+      fetch("/api/chat", { cache: "no-store" })
+        .then((r) => r.json() as Promise<{ enabled?: boolean }>)
+        .then((d) => {
+          if (d.enabled !== true) {
+            setNotice("도유 상담실은 곧 열려 ❄️");
+            return;
+          }
+          openTasteRoom(taste);
           router.push("/chat");
         })
         .catch(() => undefined);

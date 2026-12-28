@@ -22,11 +22,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** 내 정보 창에서 다른 사람(가족·친구·연인)을 직접 추가해 두는 작은 입력 폼이에요. */
 /** allowSessionOnly: 저장하지 않고 이번 대화에서만 쓰는 선택지를 보여 줘요(상담실에서 다른 사람을 고를 때). 이때 저장 안 한 사람은 id 가 "temp" 예요. */
-export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; edit?: { id: string; label: string; /** null 이면 내 정보를 처음 적는 거예요 */ birth: SavedProfile | null } | null }) {
+export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", defaultDate = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; /** 새로 적을 때 미리 채울 생년월일 (YYYY-MM-DD, 양력) */ defaultDate?: string; edit?: { id: string; label: string; /** null 이면 내 정보를 처음 적는 거예요 */ birth: SavedProfile | null } | null }) {
   // edit: 이미 기억해 둔 정보를 고칠 때 (id "me" 는 내 정보, 그 밖엔 기억해 둔 사람)
-  const [f, setF] = useState<BirthFields>(() => (edit?.birth ? { ...EMPTY_BIRTH, ...profileToForm(edit.birth) } : EMPTY_BIRTH));
+  const [f, setF] = useState<BirthFields>(() => (edit?.birth ? { ...EMPTY_BIRTH, ...profileToForm(edit.birth) } : defaultDate ? { ...EMPTY_BIRTH, ...dateTextToFields(defaultDate, "solar") } : EMPTY_BIRTH));
   const [dateText, setDateText] = useState(() => {
-    if (!edit?.birth) return "";
+    if (!edit?.birth) return defaultDate;
     const b = edit.birth;
     return `${String(b.year).padStart(4, "0")}-${String(b.month).padStart(2, "0")}-${String(b.day).padStart(2, "0")}`;
   });

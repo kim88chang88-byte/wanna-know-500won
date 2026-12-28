@@ -1,4 +1,5 @@
 import type { ChatCtx } from "@/lib/chatContext";
+import { TASTE_KEY } from "@/lib/chatTaste";
 import { isDailyQuestion } from "@/lib/chatQuestions";
 import { concernRoom, isConcernKey, type ConcernRoomKey } from "@/lib/concernRooms";
 
@@ -40,6 +41,7 @@ export function clearAfterLoginChat(store: Store | null): void {
   removeKey(store, AFTER_LOGIN_CHAT_KEY);
   removeKey(store, AFTER_LOGIN_GO_CHAT_KEY);
   removeKey(store, AFTER_LOGIN_CONCERN_KEY);
+  removeKey(store, TASTE_KEY);
 }
 
 export function saveAfterLoginConcern(store: Store | null, key: ConcernRoomKey, ask: string, now: number = Date.now()): void {

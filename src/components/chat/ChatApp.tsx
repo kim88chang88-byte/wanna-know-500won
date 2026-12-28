@@ -1188,7 +1188,7 @@ function ThinkingBubble({ who, scene }: { who: string; scene: string }) {
 }
 
 /** 내 질문 박스: 화면 폭 가득. 긴 질문은 3줄만 보여 주고 "전체 보기"를 누르면 펼쳐서(필요하면 스크롤) 다 보여 줘요. */
-function UserBubble({ text }: { text: string }) {
+export function UserBubble({ text }: { text: string }) {
   return (
     <div
       data-testid="user-bubble"
@@ -1259,7 +1259,7 @@ type BubbleItem = { k: "memo" } | { k: "text"; s: string } | { k: "cards" };
  * 글자는 왼쪽에서 오른쪽으로 차오르다 박스가 가득 차면 멈추고, 장면을 탭하면 다음 장으로 넘어가요.
  * 순서: (메모 카드) → 글 장들 → (그림·표·버튼 카드). 복사·도움 버튼은 마지막 글 장에 나와요.
  */
-function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, onDone, sticker, error, actions, cards }: { who: string; prevQ: string | null; text: string; emoji: string | null; memo: ChatMemo | null; fresh: boolean; typingOn: boolean; tap: number; onDone: () => void; sticker: string | null; error: boolean; actions: ReactNode; cards: ReactNode }) {
+export function CounselorBubble({ who, prevQ, text, emoji, memo, fresh, typingOn, tap, onDone, sticker, error, actions, cards }: { who: string; prevQ: string | null; text: string; emoji: string | null; memo: ChatMemo | null; fresh: boolean; typingOn: boolean; tap: number; onDone: () => void; sticker: string | null; error: boolean; actions: ReactNode; cards: ReactNode }) {
   const [items, setItems] = useState<BubbleItem[] | null>(null);
   const [p, setP] = useState(0);
   const [n, setN] = useState(0);
@@ -1510,7 +1510,7 @@ function IntroRow({ b }: { b: IntroBubble }) {
  * 상담가 그림. 표정이 바뀌면 이전 그림은 그대로 두고, 새 그림이 그 위로 천천히 겹쳐지며(약 0.9초) 바뀌어요.
  * (이전 그림을 먼저 지우지 않아서 깜빡이거나 어두운 배경이 비치지 않아요)
  */
-function SceneArt({ src, alt }: { src: string; alt: string }) {
+export function SceneArt({ src, alt }: { src: string; alt: string }) {
   const [base, setBase] = useState(src);
   const [top, setTop] = useState<string | null>(null);
   const [ready, setReady] = useState(false);

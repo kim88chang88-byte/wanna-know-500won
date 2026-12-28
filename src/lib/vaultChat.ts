@@ -5,6 +5,7 @@ import { summarizeReport, type ChatCtx } from "@/lib/chatContext";
 import type { VaultSnapshot } from "@/lib/vault";
 import { monthChatSummary, situationChatSummary } from "@/lib/daily/chatSummary";
 import { monthChartOf } from "@/lib/daily/monthly";
+import { isMonthPick } from "@/lib/daily/monthPick";
 
 /*
  * 보관함의 지난 풀이를 상담실로 이어 가기. 보관함에는 생년월일을 담지 않아서, 풀이에 남은 네 기둥이
@@ -50,7 +51,7 @@ export function vaultOwner(pillars: unknown, profile: SavedProfile | null, peopl
 function dailySummary(s: VaultSnapshot): string | null {
   const chart = s.month || s.situation ? monthChartOf(s.report.pillars) : null;
   if (!chart) return null;
-  if (s.month) return monthChatSummary(chart, s.month);
+  if (s.month) return monthChatSummary(chart, s.month, isMonthPick(s.monthPick) ? s.monthPick : null);
   return s.situation ? situationChatSummary(chart, s.situation.key, s.situation.day) : null;
 }
 
