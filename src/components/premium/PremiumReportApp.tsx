@@ -194,12 +194,9 @@ export default function PremiumReportApp() {
       </p>
     ) : null;
 
-  if (report) {
-    return (
-      <div ref={wrapRef} data-no-click-fx="" className="space-y-6 scroll-mt-4">
-        {aiGated && <AiNotice dark gated={aiGated} />}
-        <ManseReport report={report} previewBlur />
-        <section data-testid="sample-book" className="rounded-2xl border border-dashed border-[#e6c887]/60 bg-[#e6c887]/[0.06] p-4">
+  const sampleBlock = (
+    <>
+      <section data-testid="sample-book" className="rounded-2xl border border-dashed border-[#e6c887]/60 bg-[#e6c887]/[0.06] p-4">
           <p className="text-[15px] font-bold text-[#f0d9a0]">📖 샘플 사주서 보기 <span className="ml-1 rounded-full border border-[#e6c887]/70 px-2 py-0.5 text-[11px] font-bold">가상 인물 · 실제 이용자 아님</span></p>
           <p className="mt-1 text-[13.5px] leading-relaxed text-[#e8dfca]/80">프리미엄이 어느 정도 깊이인지 한눈에 볼 수 있게, 가상 인물 ‘달빛’의 재물운·연애운 두 장을 통째로 열어 뒀어. 내 결과가 아니라 예시야.</p>
           <button type="button" onClick={openSample} disabled={sampleBusy} className="mt-3 w-full rounded-full border border-[#e6c887]/60 py-2.5 text-[14px] font-bold text-[#f0d9a0] disabled:opacity-60 active:scale-95 transition-transform">
@@ -207,12 +204,22 @@ export default function PremiumReportApp() {
           </button>
           {sampleErr && <p role="alert" className="mt-2 text-center text-[13px] text-rose-200">샘플을 불러오지 못했어. 잠시 뒤에 다시 눌러 줘.</p>}
         </section>
+
         {sample && (
           <div data-testid="sample-book-body" className="space-y-3">
             <p className="rounded-xl bg-[#e6c887]/10 px-3 py-2 text-center text-[13px] font-bold text-[#f0d9a0]">샘플 사주서 · 가상 인물 ‘달빛’ · 전체 20챕터 중 2개 장 공개</p>
             <ManseReport report={sample} />
           </div>
         )}
+    </>
+  );
+
+  if (report) {
+    return (
+      <div ref={wrapRef} data-no-click-fx="" className="space-y-6 scroll-mt-4">
+        {aiGated && <AiNotice dark gated={aiGated} />}
+        <ManseReport report={report} previewBlur />
+        {sampleBlock}
         <button type="button" onClick={() => setReport(null)} className="w-full rounded-full border border-[#e6c887]/40 py-3 text-sm font-bold text-[#e6c887]">
           다시 입력하기
         </button>
@@ -221,6 +228,7 @@ export default function PremiumReportApp() {
   }
 
   return (
+    <>
     <form ref={formRef} onSubmit={onSubmit} onFocusCapture={() => track("premium_start")} onPointerDownCapture={() => track("premium_start")} noValidate className="scroll-mt-4 space-y-5 rounded-3xl bg-white/[0.04] border border-[#e6c887]/30 p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
       {remembered && <p data-testid="remembered-note" className="rounded-2xl bg-[#e6c887]/10 border border-[#e6c887]/30 px-4 py-2.5 text-xs text-[#e8dfca]">기억해 둔 내 정보를 불러왔어. 바꾸고 싶으면 아래에서 고쳐 줘.</p>}
       <div data-field="date">
@@ -241,9 +249,9 @@ export default function PremiumReportApp() {
             if (invalid === "date") setInvalid(null);
           }}
           aria-invalid={invalid === "date"}
-          className={`${field} placeholder:text-[#fbf3de]/40 ${invalid === "date" ? "!border-rose-300" : ""}`}
+          className={`${field} placeholder:text-[#fbf3de]/55 ${invalid === "date" ? "!border-rose-300" : ""}`}
         />
-        <p className="mt-1.5 text-xs text-[#e8dfca]/60">숫자만 적어도 돼. (예: 20000101)</p>
+        <p className="mt-1.5 text-[13px] text-[#e8dfca]/80">숫자만 적어도 돼. (예: 20000101)</p>
         <div className="mt-2 flex gap-2" role="group" aria-label="음양력">
           <button type="button" aria-pressed={!isLunar} onClick={() => setIsLunar(false)} className={seg(!isLunar)}>
             양력
@@ -284,7 +292,7 @@ export default function PremiumReportApp() {
           }}
           selectClassName={field}
           labelClassName="text-sm font-bold text-[#e6c887]"
-          noteClassName="text-xs text-[#e8dfca]/60"
+          noteClassName="text-[13px] leading-relaxed text-[#e8dfca]/80"
           checkClassName="text-sm text-[#e8dfca]/80"
         />
         {!timeUnknown && !time && fieldError("time")}
@@ -297,9 +305,11 @@ export default function PremiumReportApp() {
       )}
 
       <button type="submit" disabled={busy} className="w-full rounded-full bg-gradient-to-r from-[#f0d9a0] to-[#d3ac62] py-3.5 font-serifKr font-bold text-[#2a1a0e] shadow-md disabled:opacity-60 active:scale-95 transition-transform">
-        {busy ? "미리보기를 만드는 중…" : "내 사주 리포트 보기"}
+        {busy ? "미리보기를 만드는 중…" : "내 사주 리포트 무료로 보기"}
       </button>
       {busy && <div ref={progressRef}><PremiumProgress /></div>}
     </form>
+    <div className="space-y-6">{sampleBlock}</div>
+    </>
   );
 }
