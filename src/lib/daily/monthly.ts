@@ -88,7 +88,7 @@ function dayScore(chart: MonthChart, year: number, month: number, day: number): 
   return { day, score: clamp(score), god };
 }
 
-function scoreOfMonth(chart: MonthChart, key: string) {
+export function scoreOfMonth(chart: MonthChart, key: string) {
   const [year, month] = key.split("-").map(Number);
   const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const days = Array.from({ length }, (_, i) => dayScore(chart, year, month, i + 1));

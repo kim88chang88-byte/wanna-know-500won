@@ -18,6 +18,8 @@ export interface VaultSnapshotInput {
   folds?: object | null;
   heads?: object | null;
   note: string | null;
+  /** 월 운세에서 고른 고민 */
+  pick?: string | null;
 }
 
 type Status = "idle" | "saving" | "saved" | "full" | "error";

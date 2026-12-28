@@ -59,6 +59,7 @@ import TopicTodayCard from "./TopicTodayCard";
 import { dayLabel, TODAY_TOPIC_NAME, todayKey, todayTopicOf } from "@/lib/daily/topicToday";
 import { monthKeyOf, monthNumber } from "@/lib/daily/monthly";
 import MonthCard from "./MonthCard";
+import { isMonthPick } from "@/lib/daily/monthPick";
 import SituationCard from "./SituationCard";
 import { situationOf } from "@/lib/daily/situation";
 import { monthChatSummary, situationChatSummary } from "@/lib/daily/chatSummary";
@@ -542,6 +543,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   // 프리미엄 사주(궁합 제외)에서는 고민 다음, 동의 전에 MBTI 단계를 따로 둬요(고민 질문에 집중하도록).
   const steps: readonly AnyStepId[] = target.premium === true && !compat ? baseSteps.flatMap((x) => (x === "consent" ? (["mbti", x] as const) : [x])) : baseSteps;
   const firstAfterMe = steps.indexOf(compat ? "pdate" : "concern");
+  // 이번 달 운세는 고민을 하나만 골라요. 고른 고민은 결과의 카드와 상담실 버튼에 반영돼요.
+  const monthly = !target.premium && monthKeyOf(target.fortune) !== null;
   const [partner, setPartner] = useState<BirthFields>(EMPTY_BIRTH);
   // 기억해 둔 다른 사람 (로그인 회원 + 궁합일 때만 불러와요. 표가 아직 없으면 조용히 빈 목록)
   const [people, setPeople] = useState<SavedPerson[]>([]);
@@ -857,6 +860,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   function toggleConcern(id: ConcernId) {
     setForm((f) => {
       if (f.concernTags.includes(id)) return { ...f, concernTags: f.concernTags.filter((t) => t !== id) };
+      if (monthly) return { ...f, concernTags: [id] };
       if (f.concernTags.length >= MAX_CONCERN_TAGS) return f;
       return { ...f, concernTags: [...f.concernTags, id] };
     });
@@ -884,7 +888,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const monthTitle = !monthKey ? "" : `${(subject !== null || newPerson) && viewName?.trim() ? possessive(viewName) : "내"} ${monthNumber(monthKey)}월 운세`.replace(/^내 (\d+월) 운세$/, "$1의 내 운세");
   // "오늘 고백해도 될까?" 같은 상황 뽑기도 전용 카드만 보여줘요.
   const situation = !target.premium ? situationOf(target.fortune) : null;
-  const dailyChat = premiumReport && askInput && chart && (monthKey || situation) ? { kind: "reading" as const, summary: monthKey ? monthChatSummary(chart, monthKey) : situationChatSummary(chart, situation!, todayDay), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null;
+  const monthPick = form.concernTags.find(isMonthPick) ?? null;
+  const dailyChat = premiumReport && askInput && chart && (monthKey || situation) ? { kind: "reading" as const, summary: monthKey ? monthChatSummary(chart, monthKey, monthPick) : situationChatSummary(chart, situation!, todayDay), birth: askInput, name: viewName?.trim() || null, ...(subject !== null || newPerson ? { other: true as const } : {}) } : null;
   const resultTitle = phase === "result" && chart && premiumReport && (
     <div
       data-testid="result-title"
@@ -957,12 +962,12 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {monthKey || situation ? (
             <>
               {monthKey ? (
-                <MonthCard chart={chart} monthKey={monthKey} chat={dailyChat} />
+                <MonthCard chart={chart} monthKey={monthKey} chat={dailyChat} pick={monthPick} />
               ) : (
                 situation && <SituationCard chart={chart} situation={situation} dayKey={todayDay} chat={dailyChat} />
               )}
               {loggedIn && premiumReport && (
-                <VaultSaveBar autoSave={saveVault} ready snapshot={{ topic: target.fortune, premium: false, report: premiumReport, reading: null, kkotgeoji: null, reason: null, note: birthNote }} />
+                <VaultSaveBar autoSave={saveVault} ready snapshot={{ topic: target.fortune, premium: false, report: premiumReport, reading: null, kkotgeoji: null, reason: null, note: birthNote, pick: monthPick }} />
               )}
               <KakaoChannelCard />
             </>
@@ -1191,7 +1196,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           <div className="flex items-start gap-2.5 mb-4">
             <DoriSpeaker fortune={target.fortune} premium={target.premium} />
             <p className="flex-1 rounded-2xl rounded-tl-sm bg-hanok-sand border border-hanok-line/70 px-3.5 py-2.5 text-sm text-hanok-ink">
-              {step === "pdate" && partnerList ? "이번엔 궁합을 볼 상대방이야! 누구랑 볼까? 💞" : BUBBLE[step]}
+              {step === "pdate" && partnerList ? "이번엔 궁합을 볼 상대방이야! 누구랑 볼까? 💞" : step === "concern" && monthly ? "이번 달에 제일 신경 쓰이는 게 뭐야? 골라주면 그 일에 좋은 날을 같이 봐줄게 ❄️" : BUBBLE[step]}
             </p>
           </div>
 
@@ -1271,15 +1276,17 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {step === "concern" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-[11px] text-hanok-muted">
-                <span>최대 {MAX_CONCERN_TAGS}개까지 고를 수 있어 (건너뛰어도 돼)</span>
-                <span data-testid="concern-count" className="font-bold text-hanok-brown">
-                  {form.concernTags.length}/{MAX_CONCERN_TAGS}
-                </span>
+                <span>{monthly ? "하나만 골라 줘 (건너뛰어도 돼)" : `최대 ${MAX_CONCERN_TAGS}개까지 고를 수 있어 (건너뛰어도 돼)`}</span>
+                {!monthly && (
+                  <span data-testid="concern-count" className="font-bold text-hanok-brown">
+                    {form.concernTags.length}/{MAX_CONCERN_TAGS}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="요즘 고민 추천">
                 {chipsForFortune(target.fortune).map((c) => {
                   const on = form.concernTags.includes(c.id);
-                  const full = !on && form.concernTags.length >= MAX_CONCERN_TAGS;
+                  const full = !monthly && !on && form.concernTags.length >= MAX_CONCERN_TAGS;
                   return (
                     <button
                       key={c.id}
@@ -1295,27 +1302,31 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                   );
                 })}
               </div>
-              <div>
-                <label htmlFor="concern-text" className="block text-xs font-bold text-hanok-text mb-1">
-                  직접 적고 싶다면 (선택)
-                </label>
-                <textarea
-                  id="concern-text"
-                  name="concernText"
-                  rows={3}
-                  maxLength={MAX_CONCERN_TEXT}
-                  value={form.concernText}
-                  onChange={(e) => update({ concernText: e.target.value })}
-                  placeholder="예) 3년 다닌 회사를 옮길지 고민이야"
-                  className={`${INPUT} resize-none`}
-                />
-                <div className="mt-1 text-right text-[10px] text-hanok-muted" data-testid="concern-text-count">
-                  {form.concernText.length}/{MAX_CONCERN_TEXT}
-                </div>
-              </div>
-              <p className="text-[11px] text-hanok-muted leading-relaxed">
-                병원·약·투자 종목 같은 건 풀이에 쓰지 않아. 개인정보(이름·연락처 등)는 적지 말아 줘.
-              </p>
+              {!monthly && (
+                <>
+                  <div>
+                    <label htmlFor="concern-text" className="block text-xs font-bold text-hanok-text mb-1">
+                      직접 적고 싶다면 (선택)
+                    </label>
+                    <textarea
+                      id="concern-text"
+                      name="concernText"
+                      rows={3}
+                      maxLength={MAX_CONCERN_TEXT}
+                      value={form.concernText}
+                      onChange={(e) => update({ concernText: e.target.value })}
+                      placeholder="예) 3년 다닌 회사를 옮길지 고민이야"
+                      className={`${INPUT} resize-none`}
+                    />
+                    <div className="mt-1 text-right text-[10px] text-hanok-muted" data-testid="concern-text-count">
+                      {form.concernText.length}/{MAX_CONCERN_TEXT}
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-hanok-muted leading-relaxed">
+                    병원·약·투자 종목 같은 건 풀이에 쓰지 않아. 개인정보(이름·연락처 등)는 적지 말아 줘.
+                  </p>
+                </>
+              )}
             </div>
           )}
 

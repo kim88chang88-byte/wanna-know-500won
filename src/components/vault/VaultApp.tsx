@@ -25,6 +25,7 @@ import type { VaultSnapshot } from "@/lib/vault";
 import MonthCard from "@/components/landing/MonthCard";
 import SituationCard from "@/components/landing/SituationCard";
 import { monthChartOf } from "@/lib/daily/monthly";
+import { isMonthPick } from "@/lib/daily/monthPick";
 import { summarizeVault } from "@/lib/vaultStats";
 import { ALL_FOLDER, agoLabel, previousOf, filterRows, folderByKey, folderOf, groupByMonth, listFolders } from "@/lib/vaultFolders";
 
@@ -227,7 +228,7 @@ export default function VaultApp() {
         )}
         {dailyChart && (
           <div className="mt-3">
-            {s.month ? <MonthCard chart={dailyChart} monthKey={s.month} chat={null} /> : s.situation && <SituationCard chart={dailyChart} situation={s.situation.key} dayKey={s.situation.day} chat={null} />}
+            {s.month ? <MonthCard chart={dailyChart} monthKey={s.month} chat={null} pick={isMonthPick(s.monthPick) ? s.monthPick : null} /> : s.situation && <SituationCard chart={dailyChart} situation={s.situation.key} dayKey={s.situation.day} chat={null} />}
           </div>
         )}
         {!dailyChart && <div className={luxe ? "mt-3 rounded-3xl border border-[#e6c887]/40 bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#12101a] p-5 sm:p-6 text-[#f5efe0] shadow-[0_20px_60px_rgba(20,16,34,0.35)]" : "mt-3"}>

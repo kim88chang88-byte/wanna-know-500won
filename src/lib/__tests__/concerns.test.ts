@@ -7,7 +7,7 @@ const BIRTH = { year: 1995, month: 3, day: 14, hour: 9, minute: 30, calendar: "s
 
 describe("고민 입력 검사", () => {
   it("추천 버튼 id 중복 없음", () => {
-    expect(CONCERN_CHIPS.length).toBe(42);
+    expect(CONCERN_CHIPS.length).toBe(52);
     expect(new Set(CONCERN_CHIPS.map((c) => c.id)).size).toBe(CONCERN_CHIPS.length);
   });
   it("모르는 id·중복·초과는 버리고, 모양이 이상하면 빈 고민", () => {

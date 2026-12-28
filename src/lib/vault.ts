@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { PremiumReportView } from "@/lib/premium/types";
 import { normalizeTopic, TOPIC_LABEL } from "@/lib/ai/reading";
+import { isMonthPick, type MonthPickId } from "@/lib/daily/monthPick";
 import { monthChartOf, monthFortune, monthKeyOf, monthReport } from "@/lib/daily/monthly";
 import { SITUATIONS, situationOf, situationResult, type SituationKey } from "@/lib/daily/situation";
 import { todayKey } from "@/lib/daily/topicToday";
@@ -40,6 +41,8 @@ export interface VaultSnapshot {
   note: string | null;
   /** "이번 달 운세"면 "YYYY-MM" */
   month?: string;
+  /** 월 운세에서 고른 고민 */
+  monthPick?: MonthPickId;
   /** "상황 골라 뽑기"면 고른 상황과 뽑은 날(KST) */
   situation?: { key: SituationKey; day: string };
 }
@@ -104,6 +107,7 @@ export function parseVaultBody(raw: unknown, now: Date = new Date()): ParsedVaul
   };
   const month = monthKeyOf(raw.topic);
   if (month) snapshot.month = month;
+  if (month && isMonthPick(raw.pick)) snapshot.monthPick = raw.pick;
   const situation = situationOf(raw.topic);
   if (situation) snapshot.situation = { key: situation, day: todayKey(now) };
   const body = JSON.stringify(snapshot);
