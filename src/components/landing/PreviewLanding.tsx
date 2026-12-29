@@ -108,43 +108,42 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
       <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pb-12 pt-1">
         <div className="text-center">
           <span className="inline-block rounded-full bg-[#1f2f55] px-3 py-1 text-[12px] font-bold text-white">{info.label} ✦</span>
-          <h1 data-testid="preview-headline" className="mt-2 font-cute text-[30px] leading-tight text-[#14224a]">{info.headline}</h1>
-          {!result && <p className="mt-2 text-[14px] text-[#4a5f8a]">생일만 알려줘, 도리가 오늘의 한마디를 줄게!</p>}
+          <h1 data-testid="preview-headline" className="mt-2 font-cute text-[30px] leading-tight text-[#14224a] [word-break:keep-all]">{info.headline}</h1>
+          {!result && <p className="mt-2 text-[14px] text-[#4a5f8a]">10초면 돼. 로그인 안 해도 돼!</p>}
         </div>
 
         {!result ? (
           <>
             <div className="flex justify-center">
-              <Image src="/images/friend-dori.webp" alt="도리" width={120} height={170} priority className="h-[150px] w-auto object-contain" />
+              <Image src="/images/friend-dori.webp" alt="도리" width={120} height={170} priority className="h-[130px] w-auto object-contain" />
             </div>
             <form onSubmit={submit} className="flex flex-col gap-2 rounded-[26px] border border-white bg-white/85 p-3 shadow-[0_8px_24px_rgba(80,120,190,0.18)]">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  autoFocus
-                  aria-label="생년월일 (양력)"
-                  data-testid="preview-date"
-                  placeholder="생일  예) 2000-01-01"
-                  maxLength={10}
-                  value={value}
-                  disabled={loading}
-                  onChange={(e) => setValue(formatDateInput(e.target.value))}
-                  className="h-12 w-full min-w-0 flex-1 rounded-2xl border border-[#cfdcf3] bg-[#f3f7ff] px-3.5 text-[16px] text-[#1f2f55] placeholder:text-[#8a9bbd] focus:border-[#5a86d8] focus:bg-white focus:outline-none disabled:opacity-60"
-                />
-                <button
-                  type="submit"
-                  data-testid="preview-submit"
-                  disabled={loading}
-                  className="h-12 shrink-0 rounded-2xl bg-gradient-to-b from-[#ffd36e] to-[#f2a93b] px-5 font-cute text-[18px] text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.45)] transition active:scale-95 disabled:opacity-60"
-                >
-                  {loading ? "…" : "보기"}
-                </button>
-              </div>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+                aria-label="생년월일 (양력)"
+                data-testid="preview-date"
+                placeholder="생일 8자리  예) 20000101"
+                maxLength={10}
+                value={value}
+                disabled={loading}
+                onChange={(e) => setValue(formatDateInput(e.target.value))}
+                className="h-[60px] w-full rounded-2xl border border-[#cfdcf3] bg-[#f3f7ff] px-3.5 text-center text-[18px] text-[#1f2f55] placeholder:text-[#8a9bbd] focus:border-[#5a86d8] focus:bg-white focus:outline-none disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                data-testid="preview-submit"
+                disabled={loading}
+                className="h-[58px] w-full rounded-2xl bg-gradient-to-b from-[#ffd36e] to-[#f2a93b] px-5 font-cute text-[20px] text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.45)] transition active:scale-95 disabled:opacity-60"
+              >
+                {loading ? "여는 중…" : "내 오늘 운세 보기 ✨"}
+              </button>
               <p className="px-1 text-[11.5px] text-[#6a7ea8]">양력 기준이야 · 서버에 저장 안 해 · 태어난 시간은 몰라도 돼</p>
               {state === "error" && <p role="alert" className="px-1 text-xs text-hanok-err">{error}</p>}
             </form>
+            <p data-testid="preview-gets" className="text-center text-[12.5px] font-semibold text-[#5a6f9a]">🔮 오늘의 한마디 · 🌱 작은 실천 · 🛡️ 조심할 것까지 무료</p>
           </>
         ) : (
           <>

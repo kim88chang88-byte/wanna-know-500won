@@ -24,12 +24,12 @@ export interface PreviewTopicInfo {
 }
 
 export const PREVIEW_TOPIC_INFO: Record<PreviewTopic, PreviewTopicInfo> = {
-  general: { key: "general", label: "오늘의 운세", headline: "내 띠 운세 미리보기", machine: "machine-success", concern: null },
-  love: { key: "love", label: "연애운", headline: "내 연애운 미리보기", machine: "machine-love", concern: "love" },
-  work: { key: "work", label: "이직·성공운", headline: "내 이직운 미리보기", machine: "machine-success", concern: "work" },
-  money: { key: "money", label: "재물운", headline: "내 재물운 미리보기", machine: "machine-money", concern: "money" },
-  health: { key: "health", label: "건강운", headline: "내 건강운 미리보기", machine: "machine-health", concern: null },
-  study: { key: "study", label: "학업운", headline: "내 학업운 미리보기", machine: "machine-study", concern: null },
+  general: { key: "general", label: "오늘의 운세", headline: "오늘 나한테 좋은 일 있을까?", machine: "machine-success", concern: null },
+  love: { key: "love", label: "연애운", headline: "오늘 내 연애운은 어떨까?", machine: "machine-love", concern: "love" },
+  work: { key: "work", label: "이직·성공운", headline: "오늘 내 이직운은 어떨까?", machine: "machine-success", concern: "work" },
+  money: { key: "money", label: "재물운", headline: "오늘 돈 들어올 일 있을까?", machine: "machine-money", concern: "money" },
+  health: { key: "health", label: "건강운", headline: "오늘 내 컨디션은 어떨까?", machine: "machine-health", concern: null },
+  study: { key: "study", label: "학업운", headline: "오늘 공부운은 어떨까?", machine: "machine-study", concern: null },
 };
 
 /** 게시물 쪽에서 쓰기 쉬운 별칭도 받아요. (이직→work, 연애→love 등) */
