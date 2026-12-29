@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AdminStats } from "@/lib/admin/stats";
+import type { LandingFlow } from "@/lib/admin/landingFlow";
 import type { Overview } from "@/lib/admin/overview";
 import { ChatTab, PremiumTab, SummaryTab } from "./OverviewTabs";
 
@@ -72,6 +73,7 @@ export default function AdminDashboard() {
   const [hideError, setHideError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>("summary");
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [landing, setLanding] = useState<LandingFlow | null>(null);
   const [overviewErr, setOverviewErr] = useState<string | null>(null);
 
   const load = useCallback(async (d: number) => {
@@ -113,9 +115,12 @@ export default function AdminDashboard() {
     setOverviewErr(null);
     fetch(`/api/admin/overview?days=${days}`, { cache: "no-store" })
       .then(async (res) => {
-        const j = (await res.json().catch(() => null)) as { overview?: Overview; error?: string } | null;
+        const j = (await res.json().catch(() => null)) as { overview?: Overview; landing?: LandingFlow | null; error?: string } | null;
         if (!alive) return;
-        if (res.ok && j?.overview) setOverview(j.overview);
+        if (res.ok && j?.overview) {
+          setOverview(j.overview);
+          setLanding(j.landing ?? null);
+        }
         else setOverviewErr(j?.error ?? "요약을 불러오지 못했어.");
       })
       .catch(() => alive && setOverviewErr("요약을 불러오지 못했어."));
@@ -215,7 +220,7 @@ export default function AdminDashboard() {
 
             {tab !== "content" && !overview && !overviewErr && <p role="status" className={`${CARD} text-center text-sm text-gray-500`}>불러오는 중…</p>}
             {tab !== "content" && overviewErr && <p role="alert" data-testid="overview-error" className={`${CARD} text-sm text-red-600`}>{overviewErr}</p>}
-            {tab === "summary" && overview && <SummaryTab o={overview} days={state.stats.days} />}
+            {tab === "summary" && overview && <SummaryTab o={overview} days={state.stats.days} landing={landing} />}
             {tab === "chat" && overview && <ChatTab o={overview} />}
             {tab === "premium" && overview && <PremiumTab o={overview} />}
 
