@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminIds, isAdmin } from "@/lib/admin/auth";
+import { buildLandingFlow, LANDING_EVENTS } from "@/lib/admin/landingFlow";
 import { buildOverview } from "@/lib/admin/overview";
 import { sinceDayFor } from "@/lib/admin/stats";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   const db = createDb(cfg);
   const soft = <T,>(p: Promise<T>, fallback: T): Promise<T> => p.catch(() => fallback);
   try {
-    const [daily, signups, draws, totals, aiRows, coinRows, funnelRows, visitorRows, chatStats, chatUsers] = await Promise.all([
+    const [daily, signups, draws, totals, aiRows, coinRows, funnelRows, visitorRows, chatStats, chatUsers, landingEvents, payments] = await Promise.all([
       soft(db.visitDaily(wide), []),
       db.listSignups(`${wide}T00:00:00+09:00`),
       db.listDraws(wide),
@@ -38,6 +39,8 @@ export async function GET(request: Request) {
       soft(db.listVisitorsSince(since), { firstDays: [], visits: [] }),
       soft(db.listChatStats(wide), []),
       soft(db.countChatUsersSince(`${since}T00:00:00+09:00`, admins), 0),
+      soft<Awaited<ReturnType<typeof db.listVisitEvents>> | null>(db.listVisitEvents(since, LANDING_EVENTS), null),
+      soft<Awaited<ReturnType<typeof db.listPaymentTimes>> | null>(db.listPaymentTimes(`${since}T00:00:00+09:00`), null),
     ]);
     const overview = buildOverview({
       days,
@@ -54,7 +57,9 @@ export async function GET(request: Request) {
       chatUsers,
       budgetKrw: Number.isFinite(budget) && budget > 0 ? budget : null,
     });
-    return NextResponse.json({ overview }, { headers: NO_STORE });
+    // 둘 중 하나라도 못 읽으면 0 으로 보이지 않게 흐름표를 비워요
+    const landing = landingEvents && payments ? buildLandingFlow(landingEvents, payments, since) : null;
+    return NextResponse.json({ overview, landing }, { headers: NO_STORE });
   } catch (err) {
     console.error("admin overview failed:", err instanceof Error ? err.message : "unknown");
     return NextResponse.json({ error: "요약을 불러오지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });

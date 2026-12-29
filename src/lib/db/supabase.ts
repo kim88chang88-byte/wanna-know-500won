@@ -146,6 +146,14 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     listDraws(sinceDay: string, maxRows = 20000): Promise<Array<{ day: string; topic: string }>> {
       return fetchAll(`draws?select=day,topic&day=gte.${encodeURIComponent(sinceDay)}&order=day.asc`, maxRows);
     },
+    /** 관리자 흐름표: 해당 행동의 날짜·방문자(해시) 줄 */
+    listVisitEvents(sinceDay: string, events: readonly string[], maxRows = 20000): Promise<Array<{ day: string; vid: string; event: string }>> {
+      return fetchAll(`visit_events?select=day,vid,event&day=gte.${encodeURIComponent(sinceDay)}&event=in.(${events.map(encodeURIComponent).join(",")})&order=day.desc,vid.asc,event.asc`, maxRows);
+    },
+    /** 관리자 흐름표: 결제 시각과 취소 여부만(회원 값·금액은 가져오지 않아요) */
+    listPaymentTimes(sinceIso: string, maxRows = 5000): Promise<Array<{ paid_at: string; canceled_at: string | null }>> {
+      return fetchAll(`pay_records?select=paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    },
 
     /** 관리자 통계: 기간 안에 가입한 회원의 가입 시각 */
     listSignups(sinceIso: string, maxRows = 20000): Promise<Array<{ created_at: string }>> {

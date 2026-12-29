@@ -5,6 +5,8 @@ import type { Overview, Pair, Trend } from "@/lib/admin/overview";
 import type { ChannelStat } from "@/lib/admin/overview";
 import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
+import LandingFlowCard from "./LandingFlowCard";
+import type { LandingFlow } from "@/lib/admin/landingFlow";
 
 const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
 const H2 = "font-serifKr font-bold text-base text-hanok-ink";
@@ -194,7 +196,7 @@ function SnsChannels({ o, days }: { o: Overview; days: number }) {
 }
 
 /** ① 요약 */
-export function SummaryTab({ o, days }: { o: Overview; days: number }) {
+export function SummaryTab({ o, days, landing }: { o: Overview; days: number; landing: LandingFlow | null }) {
   const visit = o.funnel[0]?.n ?? 0;
   const worst = o.funnel.slice(1).reduce<{ i: number; drop: number } | null>((acc, s, idx) => {
     const prev = o.funnel[idx]?.n ?? 0;
@@ -260,6 +262,8 @@ export function SummaryTab({ o, days }: { o: Overview; days: number }) {
         )}
         <p className="mt-2 text-[11px] text-gray-400">사람 수가 {SMALL}명보다 적은 단계는 비율이 크게 흔들려서 흐리게 보여요.</p>
       </section>
+
+      <LandingFlowCard flow={landing} days={days} />
 
       <section className={CARD} data-testid="retention">
         <h2 className={H2}>다시 찾아오는 사람</h2>
