@@ -53,8 +53,9 @@ import { MACHINES } from "@/components/landing/data";
 import { TOPICS } from "@/lib/topics";
 
 describe("주제 검색 페이지 문구", () => {
-  it("세 페이지이고 주소가 겹치지 않으며 연결된 친구 메뉴가 실제로 있다", () => {
-    expect(TOPICS.map((t) => t.slug)).toEqual(["newyear", "compat", "love"]);
+  it("여섯 페이지이고 주소가 겹치지 않으며 연결된 친구 메뉴가 실제로 있다", () => {
+    expect(TOPICS.map((t) => t.slug)).toEqual(["newyear", "compat", "love", "money", "career", "health"]);
+    expect(new Set(TOPICS.map((t) => t.slug)).size).toBe(TOPICS.length);
     for (const t of TOPICS) {
       expect(MACHINES.some((m) => m.key === t.machine)).toBe(true);
       expect(t.description.length).toBeGreaterThan(30);
@@ -65,8 +66,26 @@ describe("주제 검색 페이지 문구", () => {
     expect(TOPICS[0].title).toContain("2027년 신년운세");
     expect(TOPICS[1].title).toContain("궁합");
     expect(TOPICS[2].title).toContain("연애운");
+    expect(TOPICS[3].title).toContain("재물운");
+    expect(TOPICS[4].title).toContain("직업운");
+    expect(TOPICS[5].title).toContain("건강운");
     const all = JSON.stringify(TOPICS);
     expect(/반드시|무조건|100%|틀림없이/.test(all)).toBe(false);
+  });
+  it("재물·직업·건강 페이지는 투자·의료·채용 결과를 약속하지 않고, 전문가 상담을 안내한다", () => {
+    const by = (s: string) => JSON.stringify(TOPICS.find((t) => t.slug === s));
+    expect(by("money")).toMatch(/전문가와 꼭 상의/);
+    expect(by("health")).toMatch(/의학적 진단이나 치료를 대신하지 않아요/);
+    expect(by("health")).toMatch(/병원이나 전문가/);
+    expect(by("career")).toMatch(/예언이 아니에요/);
+    expect(/수익|원금|보장|완치|치료해|합격합니다|승진합니다/.test(JSON.stringify(TOPICS.slice(3)).replace(/치료를 대신하지 않아요/g, ""))).toBe(false);
+  });
+  it("시리즈 주소가 사이트맵에 들어가고 연결 메뉴가 주제와 맞는다", async () => {
+    const sm = (await import("@/app/sitemap")).default().map((e) => e.url);
+    for (const s of ["money", "career", "health"]) expect(sm.some((u) => u.endsWith(`/${s}`)), s).toBe(true);
+    expect(TOPICS.find((t) => t.slug === "money")?.machine).toBe("machine-money");
+    expect(TOPICS.find((t) => t.slug === "career")?.machine).toBe("machine-success");
+    expect(TOPICS.find((t) => t.slug === "health")?.machine).toBe("machine-health");
   });
 });
 
