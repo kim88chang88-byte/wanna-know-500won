@@ -542,6 +542,9 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
                 {p.peak && !p.current && (
                   <text x={x(i)} y={y(val(p)) - 13} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? P.star : P.star2} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px " + P.star + ")" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
                 )}
+                {!asset && (p.current || p.peak === 1) && (
+                  <text x={x(i)} y={y(val(p)) + 17} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9" data-testid="index-label">{p.value}</text>
+                )}
                 {asset && amountLabelAt.has(i) && (
                   <text x={Math.min(Math.max(x(i), 26), W - 26)} y={y(val(p)) + (p.current || p.peak ? 17 : -9)} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{formatWon(p.amount ?? 0)}</text>
                 )}
@@ -554,7 +557,7 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
           </g>
         ))}
         <rect x={W / 2 - 120} y={H - 17} width="240" height="15" rx="7.5" fill="#ffffff" fillOpacity="0.07" />
-        {!love && <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>}
+        <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>
       </svg>
       <ul className="mt-2 space-y-1.5">
         {chart.callouts.map((c) => (
@@ -586,6 +589,7 @@ function MonthBars({ table }: { table: BookTable }) {
         {rows.map((r, i) => (
           <div key={`${r.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
             <span className="mb-0.5 h-3 text-[11.5px] leading-none text-[#f6dfa8]">{r.locked ? "🔒" : r.highlight ? "★" : ""}</span>
+            {!r.locked && <span data-testid="month-bar-value" className="mb-0.5 text-[10px] leading-none tabular-nums text-[#e8dfca]/85">{Math.round(Math.max(12, Math.min(100, r.bar ?? 40)))}</span>}
             {r.locked ? (
               <i className="block w-full rounded-t-[5px] border border-dashed border-white/30" style={{ height: "28%" }} />
             ) : (
@@ -629,7 +633,7 @@ function GodStone({ label }: { label: string }) {
       ) : (
         <span aria-hidden="true" className="absolute inset-0 rounded-[14px] bg-[#2d3466]" />
       )}
-      <span aria-hidden="true" className="relative font-serifKr text-[22px] font-black leading-none text-[#fff3cf] [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(10,8,20,0.85)] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+      <span aria-hidden="true" className="relative whitespace-nowrap font-serifKr text-[22px] font-black leading-none text-[#fff3cf] [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(10,8,20,0.85)] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
         {GOD_HANJA[label] ?? label[0]}
       </span>
     </div>
@@ -658,8 +662,8 @@ function GodBars({ table }: { table: BookTable }) {
                 )}
               </div>
               <div className="h-[1.5px] w-full bg-[#b9aa8a]" />
-              <div className="text-[14px] font-bold text-[#8a5a12]">{r.label}</div>
-              <div className="text-[18px] font-bold leading-none text-[#3a3020]">{r.locked ? "🔒" : r.n}<span className="text-[11px] font-normal text-[#3a3020]/60">{r.locked ? "" : "개"}</span></div>
+              <div className="whitespace-nowrap text-[14px] font-bold text-[#8a5a12] [word-break:keep-all]">{r.label}</div>
+              <div className="whitespace-nowrap text-[18px] font-bold leading-none text-[#3a3020]">{r.locked ? "🔒" : r.n}<span className="text-[11px] font-normal text-[#3a3020]/60">{r.locked ? "" : "개"}</span></div>
             </div>
           );
         })}
@@ -1118,7 +1122,7 @@ function StoneTile({ name }: { name: string }) {
       <div aria-hidden="true" className="absolute inset-0 mix-blend-soft-light" style={{ background: `rgb(${t.tint})`, opacity: t.strength }} />
       <div aria-hidden="true" className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 50%, rgba(${t.dark},0.45) 0, rgba(${t.dark},0) 65%)` }} />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/30 to-transparent" />
-      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-serifKr text-[26px] font-black leading-none text-white [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(20,10,8,0.9)] [text-shadow:0_2px_4px_rgba(0,0,0,0.4)]">
+      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center whitespace-nowrap font-serifKr text-[26px] font-black leading-none text-white [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(20,10,8,0.9)] [text-shadow:0_2px_4px_rgba(0,0,0,0.4)]">
         {STONE_HANJA[name]}
       </span>
     </div>
@@ -1161,8 +1165,8 @@ function ElementStones({ report }: { report: PremiumReportView }) {
                 )}
               </div>
               <div className="h-[1.5px] w-full bg-[#3a4380]" />
-              <div className={`text-[15px] font-bold ${GOLD}`}>{elName(e.name)}</div>
-              <div className="text-[18px] font-bold leading-none text-[#f5efe0]">{e.count}<span className="text-[11px] font-normal text-[#e8dfca]/70">개</span></div>
+              <div className={`whitespace-nowrap text-[15px] font-bold ${GOLD} [word-break:keep-all]`}>{elName(e.name)}</div>
+              <div className="whitespace-nowrap text-[18px] font-bold leading-none text-[#f5efe0]">{e.count}<span className="text-[11px] font-normal text-[#e8dfca]/70">개</span></div>
             </div>
           );
         })}
