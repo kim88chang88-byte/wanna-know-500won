@@ -10,7 +10,8 @@ import { BALANCE_SEEN_KEY } from "@/lib/balanceGame";
 import { formatDateInput } from "@/lib/intake";
 import type { TodayStatement } from "@/lib/daily/topicToday";
 import { ganzhiMeaning } from "@/lib/ganzhiMeaning";
-import { drawHref, PREVIEW_LOGIN_NOTE, PREVIEW_TOPIC_INFO,  type BirthTraits, type PreviewTopic } from "@/lib/previewLanding";
+import { drawHref, PREVIEW_LOGIN_NOTE, PREVIEW_TOPIC_INFO, zodiacHeadline, type BirthTraits, type PreviewTopic } from "@/lib/previewLanding";
+import { zodiacBySlug } from "@/lib/zodiac";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { ensureVid, track } from "@/lib/track";
@@ -34,8 +35,11 @@ const ChatTaste = dynamic(() => import("./ChatTaste"), { ssr: false });
  * 입력한 생일은 서버에 저장하지 않아요. (/api/daily/try 는 계산만 해요)
  * 맛보기에서 "이어서 물어보기"를 누르면 로그인 뒤에 이어 가려고 생일·질문·답을 이 기기에만 20분 담아 둬요.
  */
-export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
+export default function PreviewLanding({ topic, zodiac = null }: { topic: PreviewTopic; zodiac?: string | null }) {
   const info = PREVIEW_TOPIC_INFO[topic];
+  // 띠 링크로 왔고 주제를 따로 정하지 않았을 때만 제목을 띠에 맞춰요. 읽을 수 없으면 기존 문구 그대로예요.
+  const z = zodiac && topic === "general" ? zodiacBySlug(zodiac) : undefined;
+  const headline = z ? zodiacHeadline(z) : info.headline;
   const [value, setValue] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
@@ -108,7 +112,7 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
       <main className="mx-auto flex max-w-md flex-col gap-4 px-4 pb-12 pt-1">
         <div className="text-center">
           <span className="inline-block rounded-full bg-[#1f2f55] px-3 py-1 text-[12px] font-bold text-white">{info.label} ✦</span>
-          <h1 data-testid="preview-headline" className="mt-2 font-cute text-[30px] leading-tight text-[#14224a] [word-break:keep-all]">{info.headline}</h1>
+          <h1 data-testid="preview-headline" className="mt-2 font-cute text-[30px] leading-tight text-[#14224a] [word-break:keep-all]">{headline}</h1>
           {!result && <p className="mt-2 text-[14px] text-[#4a5f8a]">10초면 돼. 로그인 안 해도 돼!</p>}
         </div>
 
@@ -160,6 +164,9 @@ export default function PreviewLanding({ topic }: { topic: PreviewTopic }) {
                   </div>
                 ) : (
                   <p className="text-[15px] font-semibold leading-relaxed [word-break:keep-all]">“{result.line}”</p>
+                )}
+                {traits?.animal && (
+                  <p data-testid="preview-animal" className="mt-2 text-[13px] font-extrabold text-[#14224a]">네 띠는 {traits.animal}띠야.</p>
                 )}
                 {(traits || today) && (
                   <p data-testid="preview-today" className="mt-2 text-[12.5px] leading-relaxed text-[#5a6f9a] [word-break:keep-all]">

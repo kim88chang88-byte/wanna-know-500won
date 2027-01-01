@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import PreviewLanding from "@/components/landing/PreviewLanding";
-import { parsePreviewTopic, PREVIEW_TOPIC_INFO } from "@/lib/previewLanding";
+import { parsePreviewTopic, PREVIEW_TOPIC_INFO, zodiacFromUtm } from "@/lib/previewLanding";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 
 export const metadata: Metadata = {
@@ -10,9 +10,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function PreviewPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
+export default async function PreviewPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[]; utm_source?: string | string[] }> }) {
   const sp = await searchParams;
   const raw = Array.isArray(sp.topic) ? sp.topic[0] : sp.topic;
   const topic = parsePreviewTopic(raw);
-  return <PreviewLanding topic={PREVIEW_TOPIC_INFO[topic].key} />;
+  const utm = Array.isArray(sp.utm_source) ? sp.utm_source[0] : sp.utm_source;
+  return <PreviewLanding topic={PREVIEW_TOPIC_INFO[topic].key} zodiac={zodiacFromUtm(utm)?.slug ?? null} />;
 }

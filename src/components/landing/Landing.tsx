@@ -644,8 +644,8 @@ export default function Landing() {
         }} />}
         {user && authReady && !profile && <DailyLineSetupCard />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
-        <MonthEntryCard onOpen={(fortune) => handleSpin("month", fortune, FREE_PRICE_LABEL)} />
-        <SituationEntry onPick={(question) => handleSpin("situation", question, FREE_PRICE_LABEL)} />
+        <MonthEntryCard loggedIn={loggedIn} onOpen={(fortune) => handleSpin("month", fortune, FREE_PRICE_LABEL)} />
+        <SituationEntry loggedIn={loggedIn} onPick={(question) => handleSpin("situation", question, FREE_PRICE_LABEL)} />
         <MachinesSection onChatLogin={openChatTabLogin} startKey={startKey} onSpin={handleSpin} lastKey={lastKey} access={{ loggedIn, freeLeft: Math.max(0, FREE_PER_DAY - counts.today), tickets }} />
         <PremiumSection onSpin={handleSpin} />
         <SampleSection />

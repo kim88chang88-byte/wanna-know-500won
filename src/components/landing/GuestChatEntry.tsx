@@ -16,7 +16,7 @@ export default function GuestChatEntry({ onOpen }: { onOpen: () => void }) {
     <section ref={ref} data-testid="guest-chat-entry" aria-label="도유 상담실" className="relative mb-4 rounded-[22px] border border-[#f0cf85] bg-[#fff8ea] px-3.5 py-3.5 shadow-[0_4px_16px_rgba(120,80,20,0.12)]">
       <HotSticker className="-left-2 -top-[17px]" />
       <p className="text-[15px] font-bold text-hanok-ink"><DoriIcon small />고민이 있어? 도리에게 바로 물어봐</p>
-      <p className="mt-0.5 text-[12px] text-hanok-muted">내 사주로 답해 줘 · {FREE_DAILY_LINE} · 로그인하면 바로 이어져</p>
+      <p className="mt-0.5 text-[12px] text-hanok-muted">내 사주로 답해 줘 · 로그인하면 {FREE_DAILY_LINE}</p>
       <button
         type="button"
         data-testid="guest-chat-go"
