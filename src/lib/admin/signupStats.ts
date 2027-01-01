@@ -45,7 +45,7 @@ function dayList(days: number, now: Date): string[] {
 /** 가입자 원자료를 날짜별·성별·나이대 숫자로 묶어요. 개인을 알 수 있는 값은 결과에 넣지 않아요. */
 export function buildSignupStats(rows: SignupRow[], days: number, now: Date = new Date()): SignupStats {
   const list = dayList(days, now);
-  const perDay = new Map(list.map((d) => [d, 0] as const));
+  const perDay = new Map<string, number>(list.map((d) => [d, 0]));
   const stats: SignupStats = {
     days,
     total: 0,
