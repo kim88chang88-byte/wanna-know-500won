@@ -1080,3 +1080,15 @@ as $$
 $$;
 revoke all on function public.balance_alloc_avg(text) from public, anon, authenticated;
 grant execute on function public.balance_alloc_avg(text) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 결제 유입 경로 표: 결제가 어느 경로(utm 이름표 등)에서 왔는지 주문 번호와 함께 적어요. (관리자 "경로별 결제" 집계용)
+-- 경로 이름표(direct / friend / utm:이름 / web:도메인)만 들어가고 회원 값·이름·연락처는 없어요.
+-- 보관 대상인 pay_records 는 건드리지 않아요. 이 부분만 따로 Run 해도 안전해요. (없어도 결제는 그대로 되고, 경로만 "모름"으로 보여요)
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.pay_src (
+  order_id text primary key,
+  src text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.pay_src enable row level security;

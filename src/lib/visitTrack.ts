@@ -121,6 +121,14 @@ export function refererHost(referrer: string | null | undefined, ownHost: string
 
 const cleanTag = (v: unknown): string => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30) : "");
 
+/** 처음 온 경로 이름표를 담아 두는 쿠키. 결제가 끝날 때 "이 결제는 어느 경로에서 왔나"를 주문에 적는 데만 써요. 이름표 글자 말고는 아무것도 담지 않아요. */
+export const SRC_COOKIE = "wanna500_src";
+
+/** sourceLabel 이 만들 수 있는 모양인지 확인해요. (쿠키 값이나 DB 값을 믿기 전에 한 번 더 걸러요) */
+export function isSrcLabel(v: unknown): v is string {
+  return typeof v === "string" && /^(friend|direct|utm:[a-z0-9_.-]{1,30}|web:[a-z0-9.-]{3,60})$/.test(v);
+}
+
 /** 처음 온 경로 이름. 친구 초대 > utm_source > 레퍼러 도메인 > 직접 접속 */
 export function sourceLabel(input: { friend?: unknown; utm?: unknown; host?: unknown }): string {
   if (input.friend === true) return "friend";

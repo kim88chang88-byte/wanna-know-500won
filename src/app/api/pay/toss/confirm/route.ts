@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { isSrcLabel, SRC_COOKIE } from "@/lib/visitTrack";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
 import { coinsFor, confirmPayment, customerKeyFor, fetchPayment, grantChunks, grantRef, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig, TOSS_KIND } from "@/lib/tossPay";
@@ -55,6 +56,13 @@ export async function POST(request: Request) {
       await db.recordPayment(orderId, customerKeyFor(session.sub, process.env.AUTH_SECRET ?? ""), product, PAY_PRICES[product]);
     } catch (e) {
       console.error("pay-record failed:", orderId, e instanceof Error ? e.message : "unknown");
+    }
+    // 관리자 "경로별 결제" 집계용으로 이 주문이 온 경로 이름표를 적어 둬요. 실패해도 결제와 지급은 막지 않아요.
+    try {
+      const src = readCookie(request.headers.get("cookie"), SRC_COOKIE);
+      if (isSrcLabel(src)) await db.recordPaymentSource(orderId, src);
+    } catch (e) {
+      console.error("pay-src failed:", orderId, e instanceof Error ? e.message : "unknown");
     }
     let balance = 0;
     const chunks = grantChunks(coinsFor(product));
