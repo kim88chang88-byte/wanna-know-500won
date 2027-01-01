@@ -251,9 +251,13 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
               disabled={loading}
               className="h-12 shrink-0 rounded-2xl bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-5 font-cute text-[18px] text-[#4a2a0c] shadow-[0_4px_12px_rgba(240,154,43,0.5)] transition active:scale-95 disabled:opacity-60"
             >
-              {loading ? "…" : "보기"}
+              {loading ? "…" : "무료 보기"}
             </button>
           </div>
+          <p data-testid="teaser-nosave" className="flex items-center justify-center gap-1 px-1 text-[12px] font-semibold text-[#8a6a42]">
+            <Icon name="lock" className="text-[14px]" />
+            생일은 계산에만 쓰고 저장 안 해
+          </p>
           {showTime && (
             <input
               type="text"
@@ -274,7 +278,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
               {describeTime(time) ? `→ ${describeTime(time)}으로 볼게` : time.length >= 5 ? "시각이 맞는지 다시 확인해 줘 (예: 07:30)" : "숫자를 더 눌러 줘 (예: 730 → 07:30)"}
             </p>
           )}
-          <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center justify-center gap-2 px-1">
             <button
               type="button"
               data-testid="teaser-time-toggle"
@@ -287,10 +291,6 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
             >
               {showTime ? "태어난 시간 접기" : "+ 태어난 시간도 알면 더 정확해"}
             </button>
-            <span className="flex items-center gap-0.5 text-[11px] text-[#8a6a42]">
-              <Icon name="lock" className="text-[13px]" />
-              계산에만 쓰고 저장 안 해
-            </span>
           </div>
           {state === "error" && <p role="alert" className="px-1 text-xs text-hanok-err">{error}</p>}
         </form>
@@ -312,7 +312,7 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
         </div>
 
         <div className="relative mx-auto -mt-1 w-full max-w-md px-4 pb-3 pt-0">
-          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6]">생일만 알려줘, 오늘의 한마디를 줄게!</p>
+          <p className="mb-2 text-center font-cute text-[18px] text-[#fff3d6]">생일만 넣으면 오늘의 한마디가 무료!</p>
           {formEl}
           <button type="button" onClick={scrollToFriends} className="mx-auto mt-1.5 flex items-center gap-1 py-1.5 text-[12.5px] font-semibold text-[#fff3d6]/90">
             도리 친구들 먼저 보기

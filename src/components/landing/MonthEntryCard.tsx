@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { monthFortune, monthNumber, openMonthKey } from "@/lib/daily/monthly";
 
 /** 홈의 "N월의 내 운세" 입구. 달은 한국 날짜로 화면에서 정해요(25일부터 다음 달). */
-export function MonthEntryCard({ onOpen }: { onOpen: (fortune: string) => void }) {
+export function MonthEntryCard({ onOpen, loggedIn = false }: { onOpen: (fortune: string) => void; loggedIn?: boolean }) {
   const [key, setKey] = useState<string | null>(null);
   useEffect(() => setKey(openMonthKey()), []);
   if (!key) return null;
@@ -27,7 +27,7 @@ export function MonthEntryCard({ onOpen }: { onOpen: (fortune: string) => void }
         <button type="button" data-testid="month-entry-go" onClick={() => onOpen(monthFortune(key))} className="mt-3 min-h-[48px] w-full rounded-full bg-gradient-to-b from-[#ffc65a] to-[#f09a2b] px-4 text-[15px] font-extrabold text-[#4a2a0c] shadow-[0_5px_14px_rgba(240,154,43,0.4)] active:scale-95">
           {m}월 운세 보기
         </button>
-        <p className="mt-2 text-center text-[12px] font-bold text-[#6b5233] [word-break:keep-all]">하루 첫 1회 무료 · 그 뒤 조약돌 1개 (500원)</p>
+        <p className="mt-2 text-center text-[12px] font-bold text-[#6b5233] [word-break:keep-all]">{loggedIn ? "" : "로그인하면 "}하루 첫 1회 무료 · 그 뒤 조약돌 1개 (500원)</p>
       </div>
     </section>
   );

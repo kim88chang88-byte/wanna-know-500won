@@ -42,6 +42,9 @@ export default function TossCheckout() {
           <span>{it.price} <span className="text-xs font-semibold text-hanok-muted">({it.label})</span></span> <span className="float-right text-hanok-brown">{busy === it.id ? "여는 중…" : "선택"}</span>
         </button>
       ))}
+      <p data-testid="toss-refund-note" className="px-1 text-center text-[12px] text-hanok-muted">
+        결제 전에 <a href="/refund" target="_blank" rel="noreferrer" className="font-bold underline">환불 안내</a>를 확인해 줘.
+      </p>
       {msg && <p role="alert" className="text-sm font-bold text-hanok-err">{msg}</p>}
     </div>
   );

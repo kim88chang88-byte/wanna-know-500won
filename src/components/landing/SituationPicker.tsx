@@ -5,7 +5,7 @@ import { SITUATION_KEYS, SITUATIONS, type SituationKey } from "@/lib/daily/situa
 import { CloseButton, ModalShell } from "./Modals";
 
 /** 홈의 "지금 고민으로 뽑기" 입구와, 누르면 뜨는 상황 고르기 창. */
-export function SituationEntry({ onPick }: { onPick: (question: string) => void }) {
+export function SituationEntry({ onPick, loggedIn = false }: { onPick: (question: string) => void; loggedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<SituationKey>("confess");
   return (
@@ -46,7 +46,7 @@ export function SituationEntry({ onPick }: { onPick: (question: string) => void 
             >
               {SITUATIONS[picked].question} 뽑기
             </button>
-            <p className="mt-2 text-center text-[12px] font-bold text-[#6b5233]">하루 첫 1회 무료 · 그 뒤 조약돌 1개 (500원)</p>
+            <p className="mt-2 text-center text-[12px] font-bold text-[#6b5233]">{loggedIn ? "" : "로그인하면 "}하루 첫 1회 무료 · 그 뒤 조약돌 1개 (500원)</p>
           </div>
         </ModalShell>
       )}

@@ -7,7 +7,7 @@ import { FREE_DAILY_LINE } from "@/lib/freeRules";
 import type { ConcernRoomKey } from "@/lib/concernRooms";
 import { BRANCHES, STEMS, type Element } from "@/lib/saju/constants";
 import type { SajuChart } from "@/lib/saju/types";
-import { ZODIACS } from "@/lib/zodiac";
+import { ZODIAC_YEAR, ZODIACS, type ZodiacInfo } from "@/lib/zodiac";
 
 export const PREVIEW_TOPICS = ["general", "love", "work", "money", "health", "study"] as const;
 export type PreviewTopic = (typeof PREVIEW_TOPICS)[number];
@@ -58,6 +58,31 @@ export function parsePreviewTopic(v: unknown): PreviewTopic {
   if ((PREVIEW_TOPICS as readonly string[]).includes(s)) return s as PreviewTopic;
   const own = (k: string): PreviewTopic | undefined => (Object.prototype.hasOwnProperty.call(ALIASES, k) ? ALIASES[k] : undefined);
   return own(s) ?? own(v.trim()) ?? "general";
+}
+
+/** utm_source 에 영어로 적은 띠 이름 별칭 (sheep→양 등). 정확히 한 토막이 같을 때만 읽어요. */
+const ZODIAC_UTM_ALIASES: Record<string, string> = { mouse: "rat", cow: "ox", bull: "ox", chicken: "rooster", boar: "pig", sheep: "goat", ram: "goat" };
+
+/**
+ * 스토리·프로필 링크의 utm_source(예: ig_story_monkey_0101)에서 띠를 읽어요.
+ * 글자·숫자 덩어리로 나눠서 띠 이름과 정확히 같은 덩어리만 인정하고(box 안의 ox 같은 건 안 읽어요),
+ * "원숭이띠" 같은 한글 표기도 받아요. 읽을 수 없거나 띠가 둘 이상 섞여 있으면 null → 기존 문구를 그대로 써요.
+ */
+export function zodiacFromUtm(utm: unknown): ZodiacInfo | null {
+  if (typeof utm !== "string") return null;
+  const tokens = utm.toLowerCase().split(/[^a-z가-힣]+/).filter(Boolean);
+  const found = new Set<ZodiacInfo>();
+  for (const t of tokens) {
+    const slug = ZODIAC_UTM_ALIASES[t] ?? t;
+    const z = ZODIACS.find((x) => x.slug === slug || `${x.name}띠` === t);
+    if (z) found.add(z);
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+
+/** 띠 링크로 들어온 사람에게 보여 줄 첫 화면 제목. (예: 2027년 원숭이띠, 네 흐름은 어때?) */
+export function zodiacHeadline(z: ZodiacInfo): string {
+  return `${ZODIAC_YEAR}년 ${z.name}띠, 네 흐름은 어때?`;
 }
 
 /** 로그인이 필요한 다음 단계 안내 (결과 화면에서 미리 보여 줘요) */
