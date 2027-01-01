@@ -3,6 +3,7 @@ import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/sessi
 import { isSrcLabel, SRC_COOKIE } from "@/lib/visitTrack";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
 import { enforceLimits, guardOrigin } from "@/lib/guard";
+import { notifyOps } from "@/lib/payAlert";
 import { coinsFor, confirmPayment, customerKeyFor, fetchPayment, grantChunks, grantRef, PAY_PRICES, paymentMatches, productFromOrderId, tossConfig, TOSS_KIND } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     if (!paymentMatches(result.payment, orderId, product)) {
       // 돈이 승인됐는데 주문과 안 맞는 경우예요. 자동 지급하지 않고 기록만 남겨서 사람이 확인해요.
       console.error("toss-confirm mismatch:", orderId);
+      await notifyOps(`[도유사주] 결제 승인됐는데 주문과 안 맞아요. 확인이 필요해요. 주문 ${orderId}`);
       return NextResponse.json({ error: "mismatch" }, { status: 400, headers });
     }
 
@@ -65,16 +67,20 @@ export async function POST(request: Request) {
       console.error("pay-src failed:", orderId, e instanceof Error ? e.message : "unknown");
     }
     let balance = 0;
+    let firstGrant = false;
     const chunks = grantChunks(coinsFor(product));
     for (let i = 0; i < chunks.length; i++) {
       const g = await db.grantCoin(session.sub, TOSS_KIND, grantRef(orderId, i), chunks[i]);
       if (g.balance > 0) balance = g.balance;
+      if (i === 0 && g.granted) firstGrant = true;
     }
+    if (firstGrant) await notifyOps(`[도유사주] 새 결제 ${PAY_PRICES[product].toLocaleString("ko-KR")}원 (${product}) · 주문 ${orderId}`);
     if (balance === 0) balance = await db.getCoins(session.sub);
     return NextResponse.json({ ok: true, coins: coinsFor(product), balance }, { headers });
   } catch (err) {
     // 승인 후 지급 오류일 수 있어요. 주문 번호를 남겨 두면 같은 요청을 다시 보내거나 직접 확인할 수 있어요.
     console.error("toss-confirm failed:", orderId, err instanceof Error ? err.message : "unknown");
+    await notifyOps(`[도유사주] 결제 승인 뒤 지급 중 오류예요. 고객이 새로고침하면 복구돼요. 주문 ${orderId}`);
     return NextResponse.json({ error: "unavailable", retry: true }, { status: 503, headers });
   }
 }
