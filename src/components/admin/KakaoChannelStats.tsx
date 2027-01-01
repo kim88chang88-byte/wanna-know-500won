@@ -1,20 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { kakaoRates } from "@/lib/admin/kakaoStats";
+import { kakaoBySrc, kakaoRates, type KakaoSrcRow } from "@/lib/admin/kakaoStats";
 
 const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
 
 /** 관리자: 카카오 채널 카드를 본 사람 → 버튼을 누른 사람 (익명 방문자 기준, 실제 친구 추가 아님) */
 export default function KakaoChannelStats({ days }: { days: number }) {
   const [data, setData] = useState<ReturnType<typeof kakaoRates> | null>(null);
+  const [srcs, setSrcs] = useState<KakaoSrcRow[]>([]);
   useEffect(() => {
     let alive = true;
     setData(null);
     fetch(`/api/admin/funnel?days=${days}`, { cache: "no-store" })
       .then(async (res) => {
         const j = await res.json().catch(() => null);
-        if (alive && res.ok && Array.isArray(j?.rows)) setData(kakaoRates(j.rows));
+        if (alive && res.ok && Array.isArray(j?.rows)) {
+          setData(kakaoRates(j.rows));
+          setSrcs(kakaoBySrc(j.rows));
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -43,6 +47,19 @@ export default function KakaoChannelStats({ days }: { days: number }) {
           ))}
         </tbody>
       </table>
+      {srcs.length > 0 && (
+        <table className="mt-3 w-full text-xs tabular-nums" data-testid="kakao-by-src">
+          <thead><tr className="text-left text-gray-500"><th className="py-1">유입 경로</th><th className="text-right">본 사람</th><th className="text-right">누른 사람</th><th className="text-right">누른 비율</th></tr></thead>
+          <tbody>
+            {srcs.map((r) => (
+              <tr key={r.src} className="border-t border-hanok-line/60">
+                <td className="py-1">{r.src}</td><td className="text-right">{r.views}</td><td className="text-right">{r.clicks}</td>
+                <td className="text-right">{r.rate === null ? "-" : `${r.clicks}/${r.views} (${r.rate}%)`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }

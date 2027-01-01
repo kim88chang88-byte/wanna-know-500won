@@ -5,12 +5,16 @@ import { track } from "@/lib/track";
 
 export const KAKAO_CHANNEL_URL = "https://pf.kakao.com/_RCrDX";
 
-export type KakaoPlace = "result" | "chat";
+export type KakaoPlace = "result" | "chat" | "vault";
 
 const COPY: Record<KakaoPlace, { text: string; button: string }> = {
   result: { text: "카카오톡에 도유사주 채널을 추가해 두면, 다음에 카톡에서 바로 열 수 있어.", button: "카카오톡 채널 추가하기" },
   chat: { text: "도란톡을 자주 쓴다면 카톡에 채널을 추가해 둬. 카톡에서 바로 찾아올 수 있어.", button: "카카오톡 채널 추가하기" },
+  vault: { text: "보관해 둔 풀이를 다시 보러 오기 쉽게, 카톡에 채널을 추가해 둬.", button: "카카오톡 채널 추가하기" },
 };
+
+const VIEW_EVENT = { result: "kakao_view_result", chat: "kakao_view_chat", vault: "kakao_view_vault" } as const;
+const ADD_EVENT = { result: "kakao_add_result", chat: "kakao_add_chat", vault: "kakao_add_vault" } as const;
 
 /**
  * 카카오톡 채널 안내 카드. 다시 찾아올 길 하나만 가볍게 권해요.
@@ -19,11 +23,11 @@ const COPY: Record<KakaoPlace, { text: string; button: string }> = {
  */
 export default function KakaoChannelCard({ place = "result" }: { place?: KakaoPlace }) {
   const viewAll = useImpression<HTMLDivElement>("kakao_view");
-  const viewHere = useImpression<HTMLDivElement>(place === "chat" ? "kakao_view_chat" : "kakao_view_result");
+  const viewHere = useImpression<HTMLDivElement>(VIEW_EVENT[place]);
   const c = COPY[place];
   return (
     <div
-      data-testid={place === "chat" ? "chat-kakao" : "result-kakao"}
+      data-testid={`${place}-kakao`}
       ref={(el) => {
         viewAll.current = el;
         viewHere.current = el;
@@ -38,7 +42,7 @@ export default function KakaoChannelCard({ place = "result" }: { place?: KakaoPl
         data-testid="kakao-add"
         onClick={() => {
           track("kakao_add");
-          track(place === "chat" ? "kakao_add_chat" : "kakao_add_result");
+          track(ADD_EVENT[place]);
         }}
         className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#fee500] px-5 text-[13px] font-bold text-[#3c1e1e] active:scale-[0.98]"
       >
