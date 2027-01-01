@@ -27,7 +27,7 @@ describe("카카오 채널 친구 확보 측정", () => {
     const r = kakaoRates(rows);
     expect(r.places[0]).toMatchObject({ views: 50, clicks: 5, rate: 10 });
     expect(r.places[1]).toMatchObject({ views: 20, clicks: 1, rate: 5 });
-    expect(r.places[2]).toMatchObject({ views: 0, clicks: 3, rate: null });
+    expect(r.places.find((p) => p.place === "메뉴 버튼")).toMatchObject({ views: 0, clicks: 3, rate: null });
     expect(r.total).toMatchObject({ views: 60, clicks: 9, rate: 15 });
   });
   it("기록이 없으면 비율은 계산하지 않는다", () => {
