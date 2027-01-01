@@ -7,6 +7,7 @@ import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 import LandingFlowCard from "./LandingFlowCard";
 import SignupStatsSection from "./SignupStatsSection";
+import KakaoChannelStats from "./KakaoChannelStats";
 import MemberStatsSection from "./MemberStatsSection";
 import type { LandingFlow } from "@/lib/admin/landingFlow";
 
@@ -304,6 +305,8 @@ export function SummaryTab({ o, days, landing }: { o: Overview; days: number; la
       </section>
 
       <SignupStatsSection days={days} />
+
+      <KakaoChannelStats days={days} />
 
       <MemberStatsSection />
 

@@ -20,6 +20,7 @@ import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } 
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import MemoryFooter from "@/components/chat/MemoryPanel";
+import KakaoChannelCard from "@/components/landing/KakaoChannelCard";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
 function whenLabel(at: number, now = new Date()): string {
@@ -383,6 +384,7 @@ export default function ChatHome() {
         </div>
       )}
       {cloud && <MemoryFooter />}
+      {!open && ready && <div className="px-4 pb-24"><KakaoChannelCard place="chat" /></div>}
       <BottomTabs page="chat" />
     </div>
   );
