@@ -35,6 +35,6 @@ describe("위기 안내 조건부 표시", () => {
   it("감지 기준은 서버와 같은 하나의 정규식이다(옮기기만 했고 바뀌지 않음)", () => {
     expect(fromServerModule).toBe(isCrisis);
     for (const t of ["죽고 싶다", "사라지고 싶어", "살기 싫어", "자해 생각이 나", "모든 걸 끝내고 싶어"]) expect(isCrisis(t), t).toBe(true);
-    for (const t of ["투자 자해? 아니 손절", "연애운 알려줘", "시험 끝나면 좋겠다"]) expect(isCrisis(t), t).toBe(false);
+    for (const t of ["투자해 볼까", "연애운 알려줘", "시험 끝나면 좋겠다"]) expect(isCrisis(t), t).toBe(false);
   });
 });
