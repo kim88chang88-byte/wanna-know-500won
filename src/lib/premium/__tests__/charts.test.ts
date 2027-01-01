@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BirthInput } from "@/lib/saju/types";
 import { buildPremiumReport } from "../report";
 import { previewBlank } from "../book/lock";
-import { flattenFineChart, formatWon } from "../book/charts";
+import { flattenFineChart, formatWon, SCORE_NOTE } from "../book/charts";
 import type { BookChart } from "../types";
 
 const NOW = new Date("2026-10-18T00:00:00+09:00");
@@ -25,7 +25,9 @@ describe("나이별 기운 흐름 그래프", () => {
         }
         expect(pts.filter((p) => p.current).length).toBeLessThanOrEqual(1);
         expect(pts.filter((p) => p.peak === 1).length).toBe(1);
-        expect(pts.find((p) => p.peak === 1)!.value).toBe(Math.max(...pts.map((p) => p.value)));
+        // 재물(자산) 그래프는 금액이 늘지 않는 칸(20세 전)을 빼고 고르므로, 늘어난 칸 중 가장 높은 값이에요
+        const pool = chart!.mode === "asset" ? pts.filter((p, i) => (p.amount ?? 0) - (i > 0 ? (pts[i - 1].amount ?? 0) : 0) > 0) : pts;
+        expect(pts.find((p) => p.peak === 1)!.value).toBe(Math.max(...pool.map((p) => p.value)));
         expect(chart!.callouts[0].text).toMatch(/세/);
       }
     });
@@ -101,3 +103,33 @@ describe("formatWon", () => {
     expect(flat.caption).not.toBe("옛 설명");
   });
 });
+
+describe("재물 그래프: 순위·증가액·곡선이 모순 없다", () => {
+  const births = [1960, 1971, 1983, 1990, 1996, 2001, 2008];
+  for (const year of births) {
+    for (const gender of ["female", "male"] as const) {
+      it(`${year}년생 ${gender}: 좋은 시기의 증가액이 0원이 아니고 곡선과 같은 숫자다`, () => {
+        const r = buildPremiumReport({ ...base, year, gender }, NOW, "full", "재물운", false);
+        const chart = r.book.find((p) => p.key === "topic:money")!.chart!;
+        if (chart.mode !== "asset") return;
+        const pts = chart.points;
+        const gain = (i: number) => (pts[i].amount ?? 0) - (i > 0 ? (pts[i - 1].amount ?? 0) : 0);
+        for (const peak of [1, 2] as const) {
+          const i = pts.findIndex((p) => p.peak === peak);
+          if (i < 0) continue;
+          expect(gain(i), `peak${peak}`).toBeGreaterThan(0);
+          const call = chart.callouts.find((c) => c.text.includes(`${pts[i].age}~${pts[i].endAge}세`))!;
+          expect(call.text).toContain(`약 ${formatWon(gain(i))} 늘어`);
+        }
+        // 설명에 점수 만점 기준이 한 줄 들어 있다
+        expect(chart.caption).toContain(SCORE_NOTE.trim());
+      });
+    }
+  }
+
+  it("지수 그래프에도 점수 만점 기준이 있다", () => {
+    const r = buildPremiumReport(base, NOW, "full", "연애운", false);
+    expect(r.book.find((p) => p.key === "topic:love")!.chart!.caption).toMatch(/100점이 만점/);
+  });
+});
+
