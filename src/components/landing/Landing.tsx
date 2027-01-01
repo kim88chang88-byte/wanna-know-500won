@@ -2,6 +2,7 @@
 
 import Icon from "@/components/Icon";
 import StampStrip from "./StampStrip";
+import StampSavePrompt from "./StampSavePrompt";
 import StickyDrawCta from "./StickyDrawCta";
 import BirthdayTeaser from "./BirthdayTeaser";
 import BalancePopup from "./BalancePopup";
@@ -643,6 +644,7 @@ export default function Landing() {
           syncReward();
         }} />}
         {user && authReady && !profile && <DailyLineSetupCard />}
+        {user && <StampSavePrompt stamp={stamps.view} />}
         {user && <HomeVaultCard key={user.tag ?? "me"} />}
         <MonthEntryCard loggedIn={loggedIn} onOpen={(fortune) => handleSpin("month", fortune, FREE_PRICE_LABEL)} />
         <SituationEntry loggedIn={loggedIn} onPick={(question) => handleSpin("situation", question, FREE_PRICE_LABEL)} />
