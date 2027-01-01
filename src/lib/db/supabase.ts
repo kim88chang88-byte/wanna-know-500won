@@ -184,6 +184,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       });
     },
 
+    /**
+     * 관리자 회원 기준 지표용 원자료: 회원 번호와 날짜·숫자뿐이고 글·생년월일은 읽지 않아요.
+     * 서버 안에서 숫자로만 묶어 쓰고 화면에는 내보내지 않아요.
+     */
+    async listMemberSignals(sinceDay: string, maxRows = 50000) {
+      const [users, profiles, draws, chat, stamps] = await Promise.all([
+        fetchAll<{ id: string; created_at: string }>(`users?select=id,created_at&order=created_at.asc`, maxRows),
+        fetchAll<{ user_id: string }>(`profiles?select=user_id`, maxRows),
+        fetchAll<{ user_id: string; day: string }>(`draws?select=user_id,day&day=gte.${encodeURIComponent(sinceDay)}`, maxRows),
+        fetchAll<{ user_id: string; scope: string; free_left: number; updated_at: string }>(`chat_credits?select=user_id,scope,free_left,updated_at&updated_at=gte.${encodeURIComponent(`${sinceDay}T00:00:00+09:00`)}`, maxRows),
+        fetchAll<{ user_id: string; day: string }>(`visit_stamps?select=user_id,day&day=gte.${encodeURIComponent(sinceDay)}`, maxRows).catch(() => []),
+      ]);
+      return { users, profileIds: new Set(profiles.map((r) => r.user_id)), draws, chat, stamps };
+    },
+
+    /** 관리자: 결제 기록(되돌릴 수 없는 회원 값·금액·시각) 전체 */
+    async listPayRefs(maxRows = 20000): Promise<Array<{ user_ref: string; amount: number; paid_at: string; canceled_at: string | null }>> {
+      return fetchAll(`pay_records?select=user_ref,amount,paid_at,canceled_at&order=paid_at.asc`, maxRows);
+    },
+
     /** 관리자 통계: 기간 안에 가입한 회원의 가입 시각 */
     listSignups(sinceIso: string, maxRows = 20000): Promise<Array<{ created_at: string }>> {
       return fetchAll(`users?select=created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.asc`, maxRows);
