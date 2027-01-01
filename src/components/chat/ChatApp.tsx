@@ -1,6 +1,9 @@
 "use client";
 
 import { MemorySheet } from "@/components/chat/MemoryPanel";
+import { endingCostNote, endingOptions } from "@/lib/chatEnding";
+import { isLowMood, moodGreeting, readMood } from "@/lib/chatMood";
+import { getBrowserStorage as moodStore } from "@/lib/drawCounter";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
@@ -84,6 +87,16 @@ const STUDY_CHIPS = [
 
 /** 신년운에서 들어오면 풀이의 한 줄 결론을 넣어 "기억하고 있다"는 느낌을 줘요 */
 function greetingFor(ctx: ChatCtx, who: string): string {
+  // 오늘 기분을 골랐다면 그 기분에 맞춘 한 줄이 먼저 나와요. 힘든 기분이면 차분한 인사만 해요.
+  const mood = readMood(moodStore())?.level ?? null;
+  if (mood !== null) {
+    const line = moodGreeting(mood, who);
+    return isLowMood(mood) ? line : `${line}\n${greetingBody(ctx, who)}`;
+  }
+  return greetingBody(ctx, who);
+}
+
+function greetingBody(ctx: ChatCtx, who: string): string {
   if (ctx.concern) return `안녕, ${who}야! ${concernRoom(ctx.concern).label} 이야기, 편하게 물어봐. 네 사주로 같이 볼게 ❄️`;
   if (ctx.kind === "reading" && ctx.topic === "study") {
     const head = /한 줄 결론: (.+)/.exec(ctx.summary)?.[1]?.trim();
@@ -648,6 +661,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const sceneMsg = sceneIdx >= 0 ? msgs[sceneIdx] : null;
   const m = sceneMsg;
   const live = sceneIdx >= 0 && typing?.idx === sceneIdx;
+  // 답이 다 나온 뒤에만 다음 행동 버튼을 보여요 (마음이 힘든 답·오류·되묻기 답에는 안 보여요)
+  const endOpts = m && !live && !busy && !readOnly ? endingOptions({ left: leftNow, quiet: m.quiet, error: m.error, text: m.text, hasChoices: (m.choices?.length ?? 0) > 0 }) : [];
   const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
   // 내 질문 박스: 다음 질문을 보낼 때까지 그대로 남겨요
   const sceneUser = lastShown?.role === "user" ? lastShown : prevUser;
@@ -783,7 +798,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 )
               }
               cards={
-                !m.error && (m.visual || m.outfit || (m.links && m.links.length > 0) || (leftNow > 0 && m.choices && m.choices.length === 2)) ? (
+                !m.error && (m.visual || m.outfit || (m.links && m.links.length > 0) || (leftNow > 0 && m.choices && m.choices.length === 2) || endOpts.length > 0) ? (
                   <div className="space-y-2">
                     {m.visual && <VisualCard v={m.visual} onAsk={(q) => void send(q)} />}
                     {m.outfit && <OutfitCard pick={m.outfit} />}
@@ -794,6 +809,25 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                             📍 {l.label}
                           </a>
                         ))}
+                      </div>
+                    )}
+                    {endOpts.length > 0 && (
+                      <div data-testid="reply-ending" aria-label={`${who}와 다음에 할 일 고르기`}>
+                        <div className="flex flex-wrap gap-1.5">
+                          {endOpts.map((o) => (
+                            <button
+                              key={o.id}
+                              type="button"
+                              data-testid={`ending-${o.id}`}
+                              onClick={() => (o.ask ? void send(o.ask) : onBack())}
+                              className="rounded-full border border-hanok-line bg-hanok-cream px-3.5 py-1.5 text-[12.5px] font-bold text-hanok-brown active:scale-95"
+                            >
+                              {o.label}
+                              <span className="ml-1 text-[10.5px] font-normal text-hanok-muted">{o.cost === 1 ? "· 질문 1번" : "· 안 써"}</span>
+                            </button>
+                          ))}
+                        </div>
+                        {leftNow > 0 && <p className="mt-1 text-[10.5px] leading-snug text-hanok-muted" data-testid="ending-cost-note">{endingCostNote(leftNow)}</p>}
                       </div>
                     )}
                     {leftNow > 0 && m.choices && m.choices.length === 2 && (

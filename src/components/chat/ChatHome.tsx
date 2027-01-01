@@ -20,6 +20,9 @@ import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } 
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import MemoryFooter from "@/components/chat/MemoryPanel";
+import MoodCheckin from "@/components/chat/MoodCheckin";
+import YesterdayCard from "@/components/chat/YesterdayCard";
+import { closeYesterday, pickYesterday, yesterdayHello } from "@/lib/chatYesterday";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
 function whenLabel(at: number, now = new Date()): string {
@@ -48,6 +51,7 @@ export default function ChatHome() {
   const [roomLeft, setRoomLeft] = useState<Record<string, number>>({});
   const [delId, setDelId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [hideTick, setHideTick] = useState(0);
   const chatOn = useChatEnabled();
   const router = useRouter();
   /** 로그인하지 않은 채 주소로 들어왔으면 true: 상담실은 로그인해야 쓸 수 있어서 홈의 로그인 창으로 보내요 */
@@ -206,6 +210,8 @@ export default function ChatHome() {
   }, [ready, chatOn, open]);
 
   const room = open ? rooms.find((r) => r.id === open) : undefined;
+  // 어제 이어보기 카드: 이 기기에 이미 있는 대화방만 봐요 (숨기기를 누르면 hideTick 이 바뀌어 다시 골라요)
+  const yRoom = ready && !open ? (hideTick >= 0 ? pickYesterday(rooms, getBrowserStorage()) : null) : null;
   if (room) {
     return (
       <ChatApp
@@ -286,6 +292,22 @@ export default function ChatHome() {
       </header>
 
       <VaultFollowupBubble variant="chat" />
+
+      <MoodCheckin />
+      {ready && (
+        <YesterdayCard
+          room={yRoom}
+          onOpen={(r) => {
+            // 같은 방 기록이 그대로 남아 있어서, 도리가 먼저 안부를 물으면 어제 맥락이 이어져요
+            commit(withMsgs(ref.current, r.id, [...r.msgs, yesterdayHello(r)]));
+            setOpen(r.id);
+          }}
+          onHide={(r) => {
+            closeYesterday(getBrowserStorage(), r);
+            setHideTick((n) => n + 1);
+          }}
+        />
+      )}
 
       {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} />}
 
