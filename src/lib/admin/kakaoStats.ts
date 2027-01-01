@@ -7,8 +7,27 @@ export interface KakaoRow { place: string; views: number; clicks: number; rate: 
 const PLACES: Array<{ id: string; label: string; view: string | null; click: string }> = [
   { id: "result", label: "결과 끝 카드", view: "kakao_view_result", click: "kakao_add_result" },
   { id: "chat", label: "도란톡 카드", view: "kakao_view_chat", click: "kakao_add_chat" },
+  { id: "vault", label: "보관함 카드", view: "kakao_view_vault", click: "kakao_add_vault" },
   { id: "menu", label: "메뉴 버튼", view: null, click: "kakao_add_menu" },
 ];
+
+export interface KakaoSrcRow { src: string; views: number; clicks: number; rate: number | null }
+
+/** 유입 경로(UTM·direct)별로 카드를 본 사람과 누른 사람. 본 사람이 많은 순 상위 n개 */
+export function kakaoBySrc(rows: Array<{ src: string; event: string; n: number }>, top = 6): KakaoSrcRow[] {
+  const m = new Map<string, { views: number; clicks: number }>();
+  for (const r of rows) {
+    if (r.event !== "kakao_view" && r.event !== "kakao_add") continue;
+    const c = m.get(r.src) ?? { views: 0, clicks: 0 };
+    if (r.event === "kakao_view") c.views += r.n;
+    else c.clicks += r.n;
+    m.set(r.src, c);
+  }
+  return [...m.entries()]
+    .map(([src, c]) => ({ src, views: c.views, clicks: c.clicks, rate: c.views > 0 ? Math.round((c.clicks / c.views) * 1000) / 10 : null }))
+    .sort((a, b) => b.views - a.views || b.clicks - a.clicks)
+    .slice(0, top);
+}
 
 export function kakaoRates(rows: Array<{ src: string; event: string; n: number }>): { places: KakaoRow[]; total: KakaoRow } {
   const sum = (ev: string) => rows.filter((r) => r.event === ev).reduce((a, r) => a + r.n, 0);
