@@ -155,6 +155,18 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return fetchAll(`pay_records?select=paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
     },
 
+    /** 관리자 점검: 결제 보관 기록(주문 번호·시각·취소 여부만) */
+    listPaymentRecords(sinceIso: string, maxRows = 2000): Promise<Array<{ order_id: string; paid_at: string; canceled_at: string | null }>> {
+      return fetchAll(`pay_records?select=order_id,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    },
+    /** 관리자 점검: 주문 번호 중 조약돌이 실제로 지급된 것(첫 묶음 기록) */
+    async listGrantedOrderIds(orderIds: string[]): Promise<Set<string>> {
+      if (orderIds.length === 0) return new Set();
+      const list = orderIds.slice(0, 200).map((o) => encodeURIComponent(o.slice(0, 80))).join(",");
+      const rows = await fetchAll<{ ref?: unknown }>(`coin_log?select=ref&kind=eq.toss_pay&ref=in.(${list})`, 500);
+      return new Set(rows.map((r) => String(r.ref)));
+    },
+
     /** 관리자 통계: 기간 안에 가입한 회원의 가입 시각 */
     listSignups(sinceIso: string, maxRows = 20000): Promise<Array<{ created_at: string }>> {
       return fetchAll(`users?select=created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.asc`, maxRows);

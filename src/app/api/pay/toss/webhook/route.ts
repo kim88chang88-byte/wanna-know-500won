@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
+import { notifyOps } from "@/lib/payAlert";
 import { canceledEventFrom, fetchPayment, paymentCanceled, tossConfig } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       console.error("pay-record cancel mark failed:", ev.orderId, e instanceof Error ? e.message : "unknown");
     }
     const r = await db.revokeOrderCoins(ev.orderId);
+    await notifyOps(`[도유사주] 결제 취소(환불) 확인 · 주문 ${ev.orderId} · 회수 ${r?.taken ?? 0}/${r?.granted ?? 0}개`);
     // 잔액이 모자라 다 못 뺀 경우는 사람이 확인할 수 있게 주문 번호를 남겨요.
     if (r && r.taken < r.granted) console.error("toss-webhook shortfall:", ev.orderId, `granted=${r.granted} taken=${r.taken}`);
     return NextResponse.json({ ok: true, revoked: r?.taken ?? 0 }, { headers });
