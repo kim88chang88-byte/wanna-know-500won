@@ -16,7 +16,7 @@ type State =
 const PERIODS = [7, 30, 90] as const;
 const TABS = [
   { id: "summary", label: "요약" },
-  { id: "chat", label: "상담실" },
+  { id: "chat", label: "도란톡" },
   { id: "premium", label: "프리미엄·비용" },
   { id: "content", label: "콘텐츠" },
 ] as const;

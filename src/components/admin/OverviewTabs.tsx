@@ -325,7 +325,7 @@ export function ChatTab({ o }: { o: Overview }) {
   return (
     <div className="space-y-4" data-testid="tab-chat">
       <section className={CARD}>
-        <h2 className={H2}>상담실 건강도 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 관리자 제외)</span></h2>
+        <h2 className={H2}>도란톡 건강도 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 관리자 제외)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
           <Stat testId="chat-users" label="이용한 사람" value={n0(c.users)} />
           <Stat testId="chat-perUser" label="사람당 질문" value={c.users > 0 && c.hasStats ? (total / c.users).toFixed(1) : "-"} sub="답한 질문 전체 ÷ 이용한 사람" />

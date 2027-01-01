@@ -115,7 +115,7 @@ export default function ChatEvalApp() {
   };
 
   const asText = () =>
-    `# 상담실 점검 · ${current}\n\n` +
+    `# 도란톡 점검 · ${current}\n\n` +
     (summaryText() ? `${summaryText()}\n\n` : "") +
     rows
       .map((r, ri) => `${r.n}. [${ROUTE[r.route] ?? r.route}${r.expect ? ` / 기대:${r.expect}` : ""}${r.visual ? ` / 카드:${r.visual}` : ""}] ${r.q}\n${shown(r.answer)}${r.followups?.length && !r.answer.includes("▶") ? `\n(${[r.choices?.length ? `선택지: ${r.choices.join(" / ")}` : "", `다음 질문 칩: ${r.followups.join(" / ")}`].filter(Boolean).join(" · ")})` : ""}${findingsText(ri)}`)
@@ -133,7 +133,7 @@ export default function ChatEvalApp() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="font-cute text-xl">상담실 점검{current ? ` · ${current}` : ""}</h1>
+      <h1 className="font-cute text-xl">도란톡 점검{current ? ` · ${current}` : ""}</h1>
       <p className="mt-1 text-[13px] text-neutral-600">내 저장된 사주로 해당 풀이 방에서 묻는 것처럼 돌려요. 질문 횟수와 조약돌은 쓰지 않고, AI 비용은 조금 나가요. 한 시간에 120번까지 돌릴 수 있어요.</p>
       <div className="mt-3 space-y-3">
         {GROUPS.map((g) => {
