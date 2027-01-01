@@ -6,6 +6,7 @@ import type { ChannelStat } from "@/lib/admin/overview";
 import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 import LandingFlowCard from "./LandingFlowCard";
+import SignupStatsSection from "./SignupStatsSection";
 import type { LandingFlow } from "@/lib/admin/landingFlow";
 
 const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
@@ -300,6 +301,8 @@ export function SummaryTab({ o, days, landing }: { o: Overview; days: number; la
           </div>
         )}
       </section>
+
+      <SignupStatsSection days={days} />
 
       <details className={CARD} data-testid="funnel-more">
         <summary className="cursor-pointer text-sm font-bold text-gray-600">전체 행동 퍼널과 홍보 링크 만들기 (펼치기)</summary>
