@@ -6,6 +6,7 @@ import { ungrantedAlert, ungrantedOrders } from "@/lib/admin/payAlerts";
 import { sinceDayFor } from "@/lib/admin/stats";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
+import { customerKeyFor } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -64,7 +65,12 @@ export async function GET(request: Request) {
     try {
       const recs = await db.listPaymentRecords(`${since}T00:00:00+09:00`);
       const granted = await db.listGrantedOrderIds(recs.filter((r) => !r.canceled_at).map((r) => r.order_id));
-      const alert = ungrantedAlert(ungrantedOrders(recs, granted, now));
+      // 탈퇴한 회원의 결제 기록은 조약돌 기록이 함께 지워져서 미지급처럼 보여요. 남아 있는 회원 것만 점검해요.
+      // 회원 목록을 못 읽으면 null 로 넘겨 전처럼 모두 점검해요.
+      const ids = await db.listUserIds().catch(() => null);
+      const secret = process.env.AUTH_SECRET ?? "";
+      const memberRefs = ids ? new Set(ids.map((id) => customerKeyFor(id, secret))) : null;
+      const alert = ungrantedAlert(ungrantedOrders(recs, granted, now, memberRefs));
       if (alert) overview.alerts = [alert, ...overview.alerts.filter((a) => a.level !== "good")];
     } catch (e) {
       console.error("admin ungranted check failed:", e instanceof Error ? e.message : "unknown");

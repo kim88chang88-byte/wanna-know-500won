@@ -156,8 +156,13 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     },
 
     /** 관리자 점검: 결제 보관 기록(주문 번호·시각·취소 여부만) */
-    listPaymentRecords(sinceIso: string, maxRows = 2000): Promise<Array<{ order_id: string; paid_at: string; canceled_at: string | null }>> {
-      return fetchAll(`pay_records?select=order_id,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    listPaymentRecords(sinceIso: string, maxRows = 2000): Promise<Array<{ order_id: string; paid_at: string; canceled_at: string | null; user_ref: string | null }>> {
+      return fetchAll(`pay_records?select=order_id,paid_at,canceled_at,user_ref&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    },
+    /** 관리자 점검: 지금 남아 있는 회원 번호 전체(탈퇴한 회원의 결제 기록을 미지급 경고에서 빼는 데만 써요) */
+    async listUserIds(maxRows = 50000): Promise<string[]> {
+      const rows = await fetchAll<{ id: string }>(`users?select=id`, maxRows);
+      return rows.map((r) => String(r.id));
     },
     /** 관리자 점검: 주문 번호 중 조약돌이 실제로 지급된 것(첫 묶음 기록) */
     async listGrantedOrderIds(orderIds: string[]): Promise<Set<string>> {
