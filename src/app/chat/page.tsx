@@ -6,7 +6,7 @@ import { chatLoginRedirect } from "@/lib/chatGate";
 import { SERVICE_NAME } from "@/lib/siteInfo";
 
 export const metadata = {
-  title: `도유 상담실 · ${SERVICE_NAME}`,
+  title: `도란톡 · ${SERVICE_NAME}`,
   description: "방금 본 풀이를 도리에게 이어서 물어봐",
   robots: { index: false, follow: false },
 };

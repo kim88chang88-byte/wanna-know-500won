@@ -262,7 +262,7 @@ export default function ChatHome() {
   if (guest) {
     return (
       <div data-testid="chat-login-gate" role="status" className="mx-auto flex min-h-[100dvh] w-full max-w-[34rem] flex-col items-center justify-center gap-2 bg-gradient-to-b from-hanok-cream to-[#fbe9c9] px-6 text-center text-sm text-hanok-muted">
-        <b className="text-hanok-ink">도유 상담실은 로그인하고 이용할 수 있어 ❄️</b>
+        <b className="text-hanok-ink">도란톡은 로그인하고 이용할 수 있어 ❄️</b>
         <span>로그인 화면으로 이동할게…</span>
       </div>
     );
@@ -279,7 +279,7 @@ export default function ChatHome() {
           <img src="/images/counselors/group.webp" alt="" className="block h-auto w-full" />
           {/* 5명 얼굴은 그대로 두고, 글씨는 아래 나무 탁자 쪽에만 어둡게 깔아 가독성 확보 */}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2a1a0e]/95 from-20% to-transparent px-4 pb-2.5 pt-7 text-white">
-            <p className="font-cute text-[22px] leading-tight">도유 상담실</p>
+            <p className="font-cute text-[22px] leading-tight">도란톡</p>
             <p className="mt-0.5 text-[12px] text-white/90">동물 상담가와 마주 앉아 이야기해</p>
             <p className="mt-1 text-[10.5px] text-white/75">🔒 {cloud ? "대화는 30일 동안 보관돼" : "대화는 이 기기에만 저장돼"}</p>
           </div>

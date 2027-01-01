@@ -198,7 +198,7 @@ export default function BalancePopup({ onDraw, onChat }: { onDraw: (machineKey: 
               }}
               className={`${btn} mt-2 border border-[#f0cf85] bg-[#fffdf6] text-[#4a2a0c]`}
             >
-              💬 로그인하고 {result.concern ? `${concernRoom(result.concern).who}에게` : "상담실에서"} 물어보기
+              💬 로그인하고 {result.concern ? `${concernRoom(result.concern).who}에게` : "도란톡에서"} 물어보기
               <span className="block text-[11.5px] font-semibold">하루 3번 무료</span>
             </button>
             {result.question && <p className="mt-2 text-center text-[11px] text-hanok-muted [word-break:keep-all]">로그인하면 &ldquo;{result.question}&rdquo; 바로 물어봐 줄게</p>}

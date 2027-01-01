@@ -175,7 +175,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
             {dori && <DoriCardBack />}
             <ChatIcon />
             {dori ? <><DoriCardFront />{dots.chat && <span className="relative z-20"><Dot /></span>}</> : hot ? <HotSticker className="-top-[20px] left-[calc(50%+4px)]" /> : dots.chat && <Dot />}
-            도유상담실
+            도란톡
           </Link>
         ) : (
           <button
@@ -191,7 +191,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
             {dori && <DoriCardBack />}
             <ChatIcon />
             {dori && <DoriCardFront />}
-            도유상담실
+            도란톡
           </button>
         )}
         <Link href="/vault" className={`${base} ${page === "vault" ? "text-hanok-brown" : off}`} aria-current={page === "vault" ? "page" : undefined} onClick={() => seen("vault")}>
@@ -203,7 +203,7 @@ export default function BottomTabs({ page = false, onChatLogin }: { page?: "chat
       </div>
       {soon && (
         <p role="status" className="absolute -top-11 left-1/2 w-max -translate-x-1/2 rounded-full bg-hanok-ink/95 px-4 py-2 text-xs text-hanok-cream shadow-lg">
-          도유 상담실은 곧 열려 ❄️
+          도란톡은 곧 열려 ❄️
         </p>
       )}
     </nav>
