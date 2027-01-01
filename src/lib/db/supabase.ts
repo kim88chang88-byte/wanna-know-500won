@@ -167,6 +167,23 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       return new Set(rows.map((r) => String(r.ref)));
     },
 
+    /**
+     * 관리자 가입자 통계: 기간 안에 가입한 회원의 가입 시각과, 프로필(성별·태어난 해)을 저장했다면 그 두 값.
+     * 서버 안에서 숫자로만 묶어 쓰고, 화면에는 개인을 알 수 있는 값을 내보내지 않아요. (id 는 관리자 계정을 빼는 데만 써요)
+     */
+    async listSignupProfiles(sinceIso: string, maxRows = 20000): Promise<Array<{ id: string; created_at: string; profile: { gender: string | null; year: number | null } | null }>> {
+      const rows = await fetchAll<{ id: string; created_at: string; profiles: unknown }>(
+        `users?select=id,created_at,profiles(gender,year)&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.asc`,
+        maxRows,
+      );
+      return rows.map((r) => {
+        // users ↔ profiles 는 1:1 이라 보통 객체로 오지만, 배열로 와도 읽어요
+        const p = (Array.isArray(r.profiles) ? r.profiles[0] : r.profiles) as { gender?: unknown; year?: unknown } | null | undefined;
+        const profile = p && typeof p === "object" ? { gender: typeof p.gender === "string" ? p.gender : null, year: typeof p.year === "number" ? p.year : null } : null;
+        return { id: r.id, created_at: r.created_at, profile };
+      });
+    },
+
     /** 관리자 통계: 기간 안에 가입한 회원의 가입 시각 */
     listSignups(sinceIso: string, maxRows = 20000): Promise<Array<{ created_at: string }>> {
       return fetchAll(`users?select=created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.asc`, maxRows);
