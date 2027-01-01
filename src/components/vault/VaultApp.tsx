@@ -160,7 +160,7 @@ export default function VaultApp() {
       const res = await fetch(`/api/vault/${id}`, { cache: "no-store" });
       const data = (await res.json().catch(() => null)) as { item?: Detail; error?: string } | null;
       if (res.ok && data?.item?.chat) return goChat(data.item.chat);
-      setNotice(data?.error ?? "이 풀이는 상담실로 이어 가지 못했어.");
+      setNotice(data?.error ?? "이 풀이는 도란톡으로 이어 가지 못했어.");
     } catch {
       setNotice("열지 못했어. 인터넷 연결을 확인해 줘.");
     }
