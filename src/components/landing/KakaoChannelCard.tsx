@@ -15,7 +15,7 @@ const COPY: Record<KakaoPlace, { text: string; button: string }> = {
 /**
  * 카카오톡 채널 안내 카드. 다시 찾아올 길 하나만 가볍게 권해요.
  * 측정: 카드가 보인 사람(kakao_view·자리별)과 버튼을 누른 사람(kakao_add·자리별). 누른 것이지 실제로 친구가 된 건 아니에요.
- * 실제 친구 수는 카카오 채널 관리자센터의 친구 수 추이와 나란히 봐야 해요. 이 카드는 광고성 메시지를 보내지 않아요.
+ * 실제 친구 수는 카카오 채널 관리자센터의 친구 수 추이와 나란히 봐야 해요. 이 카드는 발송과 관계없이 링크만 열어요.
  */
 export default function KakaoChannelCard({ place = "result" }: { place?: KakaoPlace }) {
   const viewAll = useImpression<HTMLDivElement>("kakao_view");
