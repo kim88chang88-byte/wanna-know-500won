@@ -39,3 +39,30 @@ describe("카카오 채널 친구 확보 측정", () => {
     expect(readFileSync("src/components/chat/ChatHome.tsx", "utf8")).toContain('<KakaoChannelCard place="chat" />');
   });
 });
+
+describe("카카오 채널 후속: 보관함 카드·경로별 표", () => {
+  it("보관함 이벤트도 기록 규칙에 맞고 퍼널 라벨이 있다", () => {
+    for (const e of ["kakao_view_vault", "kakao_add_vault"]) {
+      expect(isTrackEvent(e), e).toBe(true);
+      expect(e).toMatch(/^[a-z_]{3,24}$/);
+      expect(FUNNEL_STEPS.some((s) => s.key === e), e).toBe(true);
+    }
+    expect(readFileSync("src/components/vault/VaultApp.tsx", "utf8")).toContain('<KakaoChannelCard place="vault" />');
+  });
+  it("자리별 표에 보관함이 들어가고, 경로별로는 본 사람 순으로 센다", async () => {
+    const { kakaoBySrc } = await import("@/lib/admin/kakaoStats");
+    const rows = [
+      { src: "direct", event: "kakao_view", n: 30 }, { src: "direct", event: "kakao_add", n: 3 },
+      { src: "utm:insta_story", event: "kakao_view", n: 50 }, { src: "utm:insta_story", event: "kakao_add", n: 10 },
+      { src: "direct", event: "kakao_view_vault", n: 99 },
+    ];
+    const by = kakaoBySrc(rows);
+    expect(by.map((r) => r.src)).toEqual(["utm:insta_story", "direct"]);
+    expect(by[0]).toMatchObject({ views: 50, clicks: 10, rate: 20 });
+    expect(kakaoRates([{ src: "d", event: "kakao_view_vault", n: 4 }, { src: "d", event: "kakao_add_vault", n: 1 }]).places.find((p) => p.place === "보관함 카드")).toMatchObject({ views: 4, clicks: 1, rate: 25 });
+  });
+  it("카카오 채널 추가를 광고 수신 동의로 다루는 코드가 없다(발송 경로 없음)", () => {
+    const card = readFileSync("src/components/landing/KakaoChannelCard.tsx", "utf8");
+    expect(card).not.toMatch(/consent|동의|fetch\(|sendMessage|알림톡|친구톡/);
+  });
+});
