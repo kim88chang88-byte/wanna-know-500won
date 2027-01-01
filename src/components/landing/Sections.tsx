@@ -17,7 +17,7 @@ import BrandLink from "./BrandLink";
 import DoriIcon from "./DoriIcon";
 import ReviewsSection from "./ReviewsSection";
 import { PREMIUM_PACK_SHORT } from "@/lib/priceCopy";
-import { PREMIUM_PRICE_LABEL, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
+import { PREMIUM_PRICE_LABEL, PREMIUM_PRICE_TEXT, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import ShareSiteBar from "./ShareSiteBar";
 import MenuChatLink from "./MenuChatLink";
 
@@ -270,7 +270,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                 </span>
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#e6c887]">
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
-                  조약돌 19개 ({PREMIUM_PRICE_LABEL})
+                  {PREMIUM_PRICE_TEXT}
                 </span>
                 {TRIAL_PERIOD && <span className="text-[11px] font-bold">{TRIAL_PRICE_NOTE}</span>}
               </span>

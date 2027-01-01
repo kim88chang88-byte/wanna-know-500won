@@ -30,7 +30,7 @@ import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
 import DoriIcon from "@/components/landing/DoriIcon";
 import { BODY_GROUPS, STATE_SHORT, STATE_TEXT, bodyElName, bodyStates, bodyWhy, dailyRoutine, monthlyCondition, monthlySummary, yearFocus, type BodyEl, type BodyState } from "@/lib/premium/bodyMap";
-import { PREMIUM_PRICE_LABEL, TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
+import { PREMIUM_PRICE_TEXT, TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 /*
  * 프리미엄 20페이지 리포트 리더. 한 번에 한 페이지씩 넘겨 보는 고급스러운 책 형태예요.
@@ -1577,7 +1577,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "조약돌 2개 (1,000원)" : `조약돌 19개 (${PREMIUM_PRICE_LABEL})`;
+  const won = report.compat ? "조약돌 2개 (1,000원)" : PREMIUM_PRICE_TEXT;
   const unlock = (
     <button
       type="button"

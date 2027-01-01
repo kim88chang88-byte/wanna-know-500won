@@ -5,7 +5,7 @@ import { SERVICE_NAME } from "@/lib/siteInfo";
 import { PREVIEW_OPEN_COUNT, PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
 import { PREMIUM_TOC } from "@/lib/premium/toc";
 import { PREMIUM_PACK_SHORT } from "@/lib/priceCopy";
-import { PREMIUM_PRICE_LABEL } from "@/lib/trialNotice";
+import { PREMIUM_PRICE_TEXT } from "@/lib/trialNotice";
 
 export const metadata = {
   title: `프리미엄 종합 사주 미리보기 · ${SERVICE_NAME}`,
@@ -34,12 +34,12 @@ export default function PremiumPage() {
           <h1 className="mt-4 font-serifKr font-bold text-2xl sm:text-3xl text-[#fbf3de]">프리미엄 종합 사주 미리보기</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#e8dfca]/85 [word-break:keep-all]">
             생년월일시만 넣으면 20챕터(약 100쪽) 사주서 중
-            <br />앞 {PREVIEW_OPEN_COUNT}챕터(서문·사주 원국·나의 성향 등)를 <b className="text-[#e6c887]">무료</b>로 미리 볼 수 있어.
+            <br />앞 {PREVIEW_OPEN_COUNT}챕터(서문·핵심 결론·나의 사주팔자)를 <b className="text-[#e6c887]">무료</b>로 미리 볼 수 있어.
           </p>
         </div>
         <div data-testid="premium-price-line" className="rounded-2xl border border-[#e6c887]/40 bg-[#e6c887]/10 px-4 py-3 text-center">
           <p className="text-[15px] font-bold text-[#fbf3de]">
-            조약돌 19개 ({PREMIUM_PRICE_LABEL}) · 앞 {PREVIEW_OPEN_COUNT}챕터 무료
+            {PREMIUM_PRICE_TEXT} · 앞 {PREVIEW_OPEN_COUNT}챕터 무료
           </p>
           <p className="mt-1 text-[12.5px] text-[#e8dfca]/80 [word-break:keep-all]">{PREMIUM_PACK_SHORT}</p>
         </div>
