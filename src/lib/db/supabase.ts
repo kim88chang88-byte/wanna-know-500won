@@ -708,6 +708,39 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       await call("rpc/visit_attr", { method: "POST", headers: headers(), body: JSON.stringify({ p_vid: vid, p_src: src }) });
     },
 
+    /** 이 방문자가 처음 온 경로 이름. 기록이 없거나 읽지 못하면 null (vid 는 이미 해시된 값) */
+    async getVisitSource(vid: string): Promise<string | null> {
+      const res = await call(`visitors?select=src&vid=eq.${encodeURIComponent(vid)}&limit=1`, { method: "GET", headers: headers() });
+      const rows = (await res.json().catch(() => [])) as Array<{ src?: unknown }>;
+      const src = Array.isArray(rows) ? rows[0]?.src : null;
+      return typeof src === "string" && src ? src : null;
+    },
+
+    /**
+     * 결제가 어느 유입 경로에서 왔는지 주문 번호와 함께 적어 둬요. (경로 이름표만, 회원 값은 없어요)
+     * 보관 대상인 pay_records 는 건드리지 않으려고 따로 둔 표예요. 같은 주문은 한 번만 들어가요.
+     * pay_src 표가 없으면 오류가 나니, 부르는 쪽에서 결제를 막지 않게 처리해요.
+     */
+    async recordPaymentSource(orderId: string, src: string): Promise<void> {
+      await call("pay_src?on_conflict=order_id", {
+        method: "POST",
+        headers: headers({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
+        body: JSON.stringify({ order_id: orderId.slice(0, 80), src: src.slice(0, 80) }),
+      });
+    },
+
+    /** 관리자: 기간 안 결제(주문 번호·금액·시각·취소 여부)에 경로 이름표를 붙여서 돌려줘요. 경로를 모르면 src 는 null. */
+    async listPaymentsWithSource(sinceIso: string, maxRows = 5000): Promise<Array<{ order_id: string; amount: number; paid_at: string; canceled_at: string | null; src: string | null }>> {
+      const pays = await fetchAll<{ order_id: string; amount: number; paid_at: string; canceled_at: string | null }>(
+        `pay_records?select=order_id,amount,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`,
+        maxRows,
+      );
+      // pay_src 표를 아직 안 만들었으면 경로는 모두 "모름"으로 보여요
+      const srcs = await fetchAll<{ order_id: string; src: string }>(`pay_src?select=order_id,src&order=created_at.desc`, maxRows).catch(() => []);
+      const map = new Map(srcs.map((r) => [r.order_id, r.src] as const));
+      return pays.map((p) => ({ ...p, src: map.get(p.order_id) ?? null }));
+    },
+
     /** 핵심 행동을 하루 한 번 기록해요. (vid 는 이미 해시된 값) */
     async recordVisitEvent(day: string, vid: string, event: string): Promise<void> {
       await call("rpc/visit_event", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_vid: vid, p_event: event }) });
