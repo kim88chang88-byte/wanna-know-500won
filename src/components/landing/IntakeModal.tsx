@@ -1117,7 +1117,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {phase === "result" && premiumReport && askInput && !(storyMode && !compat) && !monthKey && !situation && (
             <div className="mt-6 text-center">
               <p data-testid="chat-guide" className={`mb-3 text-[13.5px] leading-relaxed ${luxe ? "text-[#e8dfca]/85" : "text-hanok-text"}`}>
-                혹시 이번 장을 읽다가 조금 더 궁금하거나, 자잘하게라도 물어보고 싶은 게 있으면 도유 상담실로 와~
+                혹시 이번 장을 읽다가 조금 더 궁금하거나, 자잘하게라도 물어보고 싶은 게 있으면 도란톡으로 와~
               </p>
               <ChatEntry
                 luxe={luxe}

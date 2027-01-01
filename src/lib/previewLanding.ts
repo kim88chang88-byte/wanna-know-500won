@@ -86,7 +86,7 @@ export function zodiacHeadline(z: ZodiacInfo): string {
 }
 
 /** 로그인이 필요한 다음 단계 안내 (결과 화면에서 미리 보여 줘요) */
-export const PREVIEW_LOGIN_NOTE = `500원 뽑기와 도유 상담실(${FREE_DAILY_LINE})은 카카오·구글 로그인이 필요해. 로그인은 10초면 끝나.`;
+export const PREVIEW_LOGIN_NOTE = `500원 뽑기와 도란톡(${FREE_DAILY_LINE})은 카카오·구글 로그인이 필요해. 로그인은 10초면 끝나.`;
 
 /** 랜딩 → 홈 뽑기 카드. 홈이 ?pick= 을 읽어 그 카드로 내려가요. */
 export const drawHref = (topic: PreviewTopic): string => `/?pick=${PREVIEW_TOPIC_INFO[topic].machine}`;

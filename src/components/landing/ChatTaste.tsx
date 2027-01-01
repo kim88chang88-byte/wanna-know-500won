@@ -46,7 +46,7 @@ export default function ChatTaste({ taste, birthDate, onClose }: { taste: Taste;
   };
 
   return (
-    <div data-testid="chat-taste" role="dialog" aria-modal="true" aria-label="상담실 맛보기" className="fixed inset-0 z-[90] mx-auto flex max-w-[34rem] flex-col overflow-hidden bg-hanok-cream">
+    <div data-testid="chat-taste" role="dialog" aria-modal="true" aria-label="도란톡 맛보기" className="fixed inset-0 z-[90] mx-auto flex max-w-[34rem] flex-col overflow-hidden bg-hanok-cream">
       <div
         className="relative min-h-0 flex-1 overflow-hidden bg-[#2a1a0e]"
         onClick={(e) => {
@@ -60,7 +60,7 @@ export default function ChatTaste({ taste, birthDate, onClose }: { taste: Taste;
           </button>
           <p className="font-cute whitespace-nowrap rounded-full bg-hanok-cream/90 px-3 py-1.5 text-[13px] text-hanok-ink shadow">{who}와 상담</p>
           <span className="flex-1" />
-          <span className="whitespace-nowrap rounded-full bg-[#1f2f55] px-3 py-1.5 text-[12px] font-extrabold text-white shadow">상담실 맛보기</span>
+          <span className="whitespace-nowrap rounded-full bg-[#1f2f55] px-3 py-1.5 text-[12px] font-extrabold text-white shadow">도란톡 맛보기</span>
         </div>
         <CounselorBubble who={who} prevQ={null} text={taste.answer} emoji={null} memo={null} fresh typingOn tap={tap} onDone={() => setDone(true)} sticker={null} error={false} actions={null} cards={null} />
         <UserBubble text={taste.question} />

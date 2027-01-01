@@ -27,7 +27,7 @@ function kindLabel(kind: string, delta: number): string {
   if (kind === "toss_pay") return "조약돌 구매 (카드)";
   if (kind === "toss_revoke") return "결제 취소로 조약돌 회수";
   if (kind === "trial_reset") return "정식 오픈 전 체험 조약돌 초기화";
-  if (kind === "chat_buy") return "도유 상담실 질문 더하기";
+  if (kind === "chat_buy") return "도란톡 질문 더하기";
   if (kind === "spend") {
     const n = Math.abs(delta);
     return n === 1 ? "일반 풀이" : n === 2 ? "둘의 궁합" : n === 19 ? "프리미엄 종합 사주" : "풀이";

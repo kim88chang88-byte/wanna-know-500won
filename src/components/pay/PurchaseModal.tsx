@@ -29,8 +29,8 @@ interface Product {
 }
 
 export const PRODUCTS: Product[] = [
-  { id: "pack1", name: "조약돌 1개", price: 500, line: "", use: "일반 풀이 1회 (또는 상담실 질문 5번)" },
-  { id: "pack2", name: "조약돌 2개", price: 1000, line: "", use: "일반 풀이 2회 · 궁합 1회 (또는 상담실 질문 10번)" },
+  { id: "pack1", name: "조약돌 1개", price: 500, line: "", use: "일반 풀이 1회 (또는 도란톡 질문 5번)" },
+  { id: "pack2", name: "조약돌 2개", price: 1000, line: "", use: "일반 풀이 2회 · 궁합 1회 (또는 도란톡 질문 10번)" },
   { id: "pack7", name: "조약돌 7개", price: 3000, line: "", bonus: "진주 1개 + 보너스 조약돌 1개", use: "일반 풀이 7회 또는 궁합 3회 + 풀이 1회", hot: true },
   { id: "pack22", name: "조약돌 22개", price: 9000, line: "", bonus: "진주 3개 + 보너스 조약돌 4개", use: "프리미엄 종합 사주 1회(조약돌 19개) + 조약돌 3개", best: true },
 ];
@@ -123,7 +123,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
               <button type="button" onClick={onClose} aria-label="닫기" className="text-lg leading-none">✕</button>
             </div>
             {TRIAL_PERIOD && <p data-testid="demo-note" className="border-b border-hanok-warn-line bg-hanok-warn-bg px-4 py-2 text-center text-xs font-bold leading-relaxed text-hanok-warn">🧪 {TRIAL_NOTICE}</p>}
-            <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 뽑기 1회 또는 상담실 질문 5번</p>
+            <p className="bg-hanok-sand px-4 py-2.5 text-center text-xs font-semibold text-hanok-brown">조약돌 1개 = 500원 · 뽑기 1회 또는 도란톡 질문 5번</p>
             <div role="radiogroup" aria-label="상품 선택">
               {PRODUCTS.map((p) => (
                 <button
@@ -206,7 +206,7 @@ export default function PurchaseModal({ preselect, onClose, onContinue, continue
             <p className="text-center text-xl font-black text-hanok-ink">🎉 {pebbleText(gotCoins)} 분량이 들어왔어</p>
             <p role="status" className="rounded-xl border border-hanok-ok-line bg-hanok-ok-bg px-3 py-2.5 text-center text-sm font-bold text-hanok-ok">체험 구매로 받은 조약돌이야. 실제 결제는 없었어.</p>
             <DemoNote />
-            {balance > 0 && <p className="text-center text-[13px] text-hanok-text">내 잔액 <b>{pebbleText(balance)}</b> · 풀이 뽑기나 상담실 질문에 쓸 수 있어</p>}
+            {balance > 0 && <p className="text-center text-[13px] text-hanok-text">내 잔액 <b>{pebbleText(balance)}</b> · 풀이 뽑기나 도란톡 질문에 쓸 수 있어</p>}
             <button type="button" data-testid={onContinue ? "pay-continue" : undefined} onClick={onContinue ?? onClose} className="w-full rounded-2xl bg-gradient-to-b from-hanok-amber-light to-hanok-amber py-3 text-sm font-extrabold text-hanok-ink">
               {onContinue ? continueLabel : "확인"}
             </button>

@@ -607,7 +607,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   /** 보이는 말풍선 전부를 이름 붙인 글로 모아요 (복사·공유용) */
   function transcript(): string {
     const lines = msgs.filter((m) => !m.error && !m.log).map((m) => `${m.role === "user" ? "나" : who}: ${plainAnswer(m.text).replace(/\*\*/g, "")}`);
-    return [`[도유 상담실] ${who}와의 상담`, ...lines].join("\n\n");
+    return [`[도란톡] ${who}와의 상담`, ...lines].join("\n\n");
   }
 
   async function copyAll() {

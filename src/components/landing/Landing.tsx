@@ -348,7 +348,7 @@ export default function Landing() {
         .then((r) => r.json() as Promise<{ enabled?: boolean }>)
         .then((d) => {
           if (d.enabled !== true) {
-            setNotice("도유 상담실은 곧 열려 ❄️");
+            setNotice("도란톡은 곧 열려 ❄️");
             return;
           }
           savePreselect(concern.key, concern.ask);
@@ -364,7 +364,7 @@ export default function Landing() {
         .then((r) => r.json() as Promise<{ enabled?: boolean }>)
         .then((d) => {
           if (d.enabled !== true) {
-            setNotice("도유 상담실은 곧 열려 ❄️");
+            setNotice("도란톡은 곧 열려 ❄️");
             return;
           }
           openTasteRoom(taste);
@@ -380,7 +380,7 @@ export default function Landing() {
         .then((d) => {
           // 상담실이 아직 안 열린 계정이면 아무 말 없이 홈에 남지 않게 안내해요.
           if (d.enabled !== true) {
-            setNotice("도유 상담실은 곧 열려 ❄️");
+            setNotice("도란톡은 곧 열려 ❄️");
             return;
           }
           saveChatCtx(next.ctx, next.ask);
@@ -395,7 +395,7 @@ export default function Landing() {
         .then((r) => r.json() as Promise<{ enabled?: boolean }>)
         .then((d) => {
           if (d.enabled === true) router.push("/chat");
-          else setNotice("도유 상담실은 곧 열려 ❄️");
+          else setNotice("도란톡은 곧 열려 ❄️");
         })
         .catch(() => undefined);
       return;
@@ -440,7 +440,7 @@ export default function Landing() {
     clearAfterLoginChat(getBrowserStorage());
     saveAfterLoginGoChat(getBrowserStorage());
     track("chat_login_click");
-    setLoginReason("도유 상담실은 로그인하고 이용할 수 있어 ❄️");
+    setLoginReason("도란톡은 로그인하고 이용할 수 있어 ❄️");
     setLoginOpen(true);
   }, []);
   // 밸런스게임 결과에서 "도리에게 물어보기": 로그인하고 돌아오면 고른 고민 방을 질문과 함께 열어요.
