@@ -452,13 +452,13 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
     : { a: "#e6c887", guide: "#f6e29a", glow: "#f0c24d", line: "#f6c443", peakDot: "#f6dfa8", star: "#ffd45e", star2: "#ffe29a", ink: "#2a1d05" };
   const W = 320;
   const H = 216;
-  const padX = chart.axis ? 40 : 14;
+  const asset = chart.mode === "asset";
+  const padX = chart.axis || asset ? 40 : 14;
   const padR = 30; // 마지막 칸의 비스듬한 나이 글자가 잘리지 않게
   const top = 44;
   const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
   const x = (i: number) => padX + (i * (W - padX - padR)) / Math.max(1, n - 1);
-  const asset = chart.mode === "asset";
   const val = (p: BookChart["points"][number]) => (asset ? (p.amount ?? 0) : p.value);
   const maxV = asset ? Math.max(1, ...chart.points.map((p) => p.amount ?? 0)) : 100;
   const y = (v: number) => top + (1 - v / maxV) * (H - top - bottom);
@@ -466,6 +466,18 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
   const lastOpen = open.length ? open[open.length - 1].i : -1;
   const line = smoothPath(open.map((q) => [x(q.i), y(val(q.p))] as [number, number]));
   const last = open[open.length - 1];
+  // 자산 금액 글자: 같은 글자(예: 10억 두 번)가 겹쳐 나오지 않게 처음 한 번만 그려요
+  const amountLabelAt = new Set<number>();
+  {
+    const seen = new Set<string>();
+    for (const q of open) {
+      if (!asset || !(q.p.current || q.p.peak === 1 || q.i === lastOpen)) continue;
+      const t = formatWon(q.p.amount ?? 0);
+      if (seen.has(t)) continue;
+      seen.add(t);
+      amountLabelAt.add(q.i);
+    }
+  }
   const area = open.length > 1 ? `${line} L${x(last.i).toFixed(1)} ${(H - bottom).toFixed(1)} L${x(open[0].i).toFixed(1)} ${(H - bottom).toFixed(1)} Z` : "";
   return (
     <div data-testid="life-chart">
@@ -481,6 +493,13 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
         {[25, 50, 75].map((g) => (
           <line key={g} x1={padX} x2={W - padR} y1={y((g / 100) * maxV)} y2={y((g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
         ))}
+        {asset && (
+          <g fontSize="8.5" fill="#e8dfca" fillOpacity="0.75" data-testid="asset-yticks">
+            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+              <text key={f} x={padX - 5} y={y(f * maxV) + 3} textAnchor="end">{f === 0 ? "0" : formatWon(f * maxV)}</text>
+            ))}
+          </g>
+        )}
         {chart.axis && (
           <g fontSize="9" fontWeight="700">
             {([[0.9, chart.axis.high], [0.5, chart.axis.mid], [0.12, chart.axis.low]] as const).map(([lv, label]) => (
@@ -523,7 +542,7 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
                 {p.peak && !p.current && (
                   <text x={x(i)} y={y(val(p)) - 13} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? P.star : P.star2} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px " + P.star + ")" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
                 )}
-                {asset && (p.current || p.peak === 1 || i === lastOpen) && (
+                {asset && amountLabelAt.has(i) && (
                   <text x={Math.min(Math.max(x(i), 26), W - 26)} y={y(val(p)) + (p.current || p.peak ? 17 : -9)} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{formatWon(p.amount ?? 0)}</text>
                 )}
               </>
@@ -559,6 +578,7 @@ function MonthBars({ table }: { table: BookTable }) {
   const rows = table.rows;
   if (rows.length === 0) return null;
   const monthOf = (label: string) => `${label.match(/(\d+)월경/)?.[1] ?? "?"}월`;
+  const cur = rows.find((r) => r.current && !r.locked);
   return (
     <div data-testid="month-bars">
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>{table.title}</p>
@@ -588,7 +608,7 @@ function MonthBars({ table }: { table: BookTable }) {
       <p className="mt-2 flex flex-wrap gap-x-3 text-[13px] text-[#e8dfca]/80">
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#f6dfa8]" />포인트 달 ★</span>
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#e6c887]/40" />잔잔한 달</span>
-        <span>흰 테두리 = 지금</span>
+        {cur && <span data-testid="month-bars-now">흰 테두리 = 지금 ({monthOf(cur.label)}, 오늘이 든 절기 기준 달)</span>}
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">달마다 이 주제와 닿는 기운이 얼마나 힘을 받는지 보여 주는 상대 지수야. 높다고 꼭 좋은 일이 생긴다는 뜻은 아니고, 힘을 쏟기 좋은 때를 읽는 참고용 그림이야.</p>
     </div>
