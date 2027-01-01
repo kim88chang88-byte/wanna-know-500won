@@ -8,6 +8,7 @@ import FunnelSection from "./FunnelSection";
 import LandingFlowCard from "./LandingFlowCard";
 import SignupStatsSection from "./SignupStatsSection";
 import KakaoChannelStats from "./KakaoChannelStats";
+import PremiumReadStats from "./PremiumReadStats";
 import MemberStatsSection from "./MemberStatsSection";
 import type { LandingFlow } from "@/lib/admin/landingFlow";
 
@@ -366,6 +367,7 @@ export function PremiumTab({ o }: { o: Overview }) {
   const a = o.ai;
   return (
     <div className="space-y-4" data-testid="tab-premium">
+      <PremiumReadStats days={o.days} />
       <section className={CARD} data-testid="premium-open">
         <h2 className={H2}>프리미엄 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 조약돌 19개 사용 기준, 관리자 제외)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5">

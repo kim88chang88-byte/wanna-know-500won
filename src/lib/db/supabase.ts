@@ -857,6 +857,17 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       await call("rpc/chat_stat_add", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_kind: kind }) });
     },
 
+    /** 프리미엄 읽기 집계 한 칸을 1 올려요(익명 건수). 표가 없으면 조용히 실패해요. */
+    async addPremiumRead(day: string, kind: string, chapter: number, bucket: number): Promise<void> {
+      await call("rpc/premium_read_add", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_kind: kind, p_chapter: chapter, p_bucket: bucket }) });
+    },
+
+    /** 관리자 화면용: since(YYYY-MM-DD) 이후 프리미엄 읽기 집계 */
+    async listPremiumReads(since: string): Promise<Array<{ day: string; kind: string; chapter: number; bucket: number; n: number }>> {
+      const rows = await fetchAll<{ day?: unknown; kind?: unknown; chapter?: unknown; bucket?: unknown; n?: unknown }>(`premium_read_stats?select=day,kind,chapter,bucket,n&day=gte.${encodeURIComponent(since)}&order=day.asc`, 20000);
+      return rows.flatMap((r) => (typeof r.day === "string" && typeof r.kind === "string" && Number.isFinite(Number(r.chapter)) && Number.isFinite(Number(r.bucket)) && Number.isFinite(Number(r.n)) ? [{ day: r.day, kind: r.kind, chapter: Number(r.chapter), bucket: Number(r.bucket), n: Number(r.n) }] : []));
+    },
+
     /** 관리자 화면용: since(YYYY-MM-DD) 이후 상담실 지표 합계 */
     async listChatStats(since: string): Promise<Array<{ day: string; kind: string; n: number }>> {
       const rows = await fetchAll<{ day?: unknown; kind?: unknown; n?: unknown }>(`chat_stats?select=day,kind,n&day=gte.${encodeURIComponent(since)}&order=day.asc`, 5000);
