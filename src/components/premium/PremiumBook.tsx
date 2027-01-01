@@ -9,6 +9,9 @@ import { flattenDeep } from "@/lib/premium/deepMark";
 import { readRealityPick, saveRealityPick } from "@/lib/realityPick";
 import { ConfirmChoice } from "@/components/ConfirmChoice";
 import { PREVIEW_OPEN_COUNT, PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { dayKey } from "@/lib/drawCounter";
+import { readResume } from "@/lib/premiumRead";
+import { trackResume, useReadTracking } from "./useReadTracking";
 import { tidyBold } from "@/lib/premium/boldTidy";
 import { bookVolume, charsLabel, minutesLabel, pageChars } from "@/lib/premium/book/volume";
 import ConcernCard from "./ConcernCard";
@@ -1592,6 +1595,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   }, [reachedLock]);
 
   const page = pages[i];
+  // 읽기 기록(익명 건수): 어느 쪽을 열었나·얼마나 내려 읽었나·머문 시간. 누가 읽는지는 보내지 않아요.
+  useReadTracking(page?.no ?? null, pages.length, Boolean(page && previewBlur && page.no >= PREVIEW_OPEN_PAGES));
+  // 이어 읽기: 이 기기에 남겨 둔 마지막 쪽(7일 안). 첫 쪽에서만 권해요.
+  const [resumeNo, setResumeNo] = useState<number | null>(null);
+  useEffect(() => {
+    const no = readResume(getBrowserStorage(), dayKey(new Date()));
+    if (no && no <= pages.length && !(previewBlur && no >= PREVIEW_OPEN_PAGES)) setResumeNo(no);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!page) return null;
   // 미리 보기: 5쪽부터(서버도 같은 쪽부터 비워서 보내요) 본문·표·조언·근거를 흐리게. (제목과 도리의 말풍선은 그대로 둬서 궁금증을 남겨요)
   const blurred = previewBlur && page.no >= PREVIEW_OPEN_PAGES;
@@ -1830,6 +1842,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         </div>
       )}
 
+      {resumeNo && i === 0 && (
+        <div data-testid="book-resume" className={`mt-3 flex items-center justify-between gap-2 rounded-2xl border ${HAIR} bg-white/[0.04] px-3.5 py-2.5`}>
+          <span className="text-[13.5px] text-[#efe7d3]">지난번에 {resumeNo}쪽까지 읽었어.</span>
+          <span className="flex shrink-0 gap-2">
+            <button type="button" data-testid="book-resume-go" onClick={() => { trackResume(resumeNo); go(pages.findIndex((p) => p.no === resumeNo)); setResumeNo(null); }} className={`rounded-full border ${HAIR} px-3 py-1 text-[13px] font-bold ${GOLD}`}>이어 읽기</button>
+            <button type="button" onClick={() => setResumeNo(null)} className="px-1 text-[13px] text-[#e8dfca]/60">닫기</button>
+          </span>
+        </div>
+      )}
       <article aria-labelledby="book-title" data-testid="book-page" data-page={page.no} className="mt-4 flex flex-col gap-[18px]">
         <h3 id="book-title" className="sr-only">
           {page.title}

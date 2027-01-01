@@ -1092,3 +1092,35 @@ create table if not exists public.pay_src (
   created_at timestamptz not null default now()
 );
 alter table public.pay_src enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 프리미엄 사주서 읽기 집계(익명 건수). 어느 쪽(1~20)에서 얼마나 읽혔는지만 세요.
+-- 회원 번호·방문자 ID·생년월일·상담 내용·결제 정보는 넣지 않아요. 90일이 지난 집계는 새 건수가 들어올 때 함께 지워요.
+-- kind: open(열었음) / view(쪽 열람) / scroll(25·50·75·100%) / dwell(머문 시간 구간 1~5) / resume(이어 읽기) / complete(끝까지)
+-- 이 부분만 따로 Run 해도 안전해요. (없어도 사이트는 그대로 동작하고, 관리자 읽기 지표만 비어 있어요)
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.premium_read_stats (
+  day date not null,                             -- 한국 시간(KST) 기준 날짜
+  kind text not null,
+  chapter int not null default 0,
+  bucket int not null default 0,
+  n int not null default 0,
+  primary key (day, kind, chapter, bucket)
+);
+alter table public.premium_read_stats enable row level security;
+
+create or replace function public.premium_read_add(p_day date, p_kind text, p_chapter int, p_bucket int)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.premium_read_stats as c (day, kind, chapter, bucket, n) values (p_day, p_kind, p_chapter, p_bucket, 1)
+  on conflict (day, kind, chapter, bucket) do update set n = c.n + 1;
+  delete from public.premium_read_stats where day < p_day - 90;
+end;
+$$;
+
+revoke all on function public.premium_read_add(date, text, int, int) from public, anon, authenticated;
+grant execute on function public.premium_read_add(date, text, int, int) to service_role;
