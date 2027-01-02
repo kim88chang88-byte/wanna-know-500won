@@ -61,3 +61,39 @@ export function poseScene(scene: string, pose: PoseId | null | undefined): strin
 /** 직접 그림 요청에 쓰는 목록: 아직 없는 자세 그림(아스트로 제작 요청용) */
 export const REQUIRED_POSES: PoseId[] = ["greet", "listen", "surprise", "sleepy", "bye"];
 export const missingPoses = (name: string): PoseId[] => REQUIRED_POSES.filter((p) => !(POSE_AVAILABLE[name] ?? []).includes(p));
+
+/* ───────── 미세 애니메이션 프레임 ─────────
+ * 자세마다 정지 그림 대신(또는 더해서) 프레임 3~4장을 순서대로 반복해 영상처럼 보이게 해요.
+ * 파일: public/images/counselors/mood/<상담가>-<자세>-<번호>.webp  (번호는 1부터, 640×640 권장)
+ * 재생 순서: 4장이면 1→2→3→4→3→2, 3장이면 1→2→3→2 를 반복(0.2초 간격).
+ * 프레임이 아직 없는 자세는 정지 그림 그대로예요. 그림이 들어오면 POSE_FRAMES 에 장수만 적으면 켜져요.
+ */
+export const FRAME_MS = 200;
+/** 답이 나온 자세는 이 횟수만큼 돌고 기본 자세로 돌아가요(듣는 중·생각 중은 그 단계가 끝날 때까지 돌아요) */
+export const ANSWER_CYCLES = 3;
+/** 단계 자세(듣는 중·생각 중)는 너무 오래 돌지 않게 이 횟수까지만 돌아요 */
+export const PHASE_MAX_CYCLES = 25;
+/** 상담가별·자세별 프레임 장수(3 또는 4). 처음 적용 대상: 기쁨·응원(cheer), 듣는 중(listen), 생각 중(think) */
+export const POSE_FRAMES: Record<string, Partial<Record<PoseId, 3 | 4>>> = {};
+
+/** 한 바퀴의 프레임 번호 순서 */
+export function frameOrder(count: number): number[] {
+  if (count >= 4) return [1, 2, 3, 4, 3, 2];
+  if (count === 3) return [1, 2, 3, 2];
+  return [];
+}
+
+/** 한 바퀴 분량의 그림 경로. 프레임이 없으면 null */
+export function framesFor(scene: string, pose: PoseId | null | undefined): string[] | null {
+  const name = /\/images\/counselors\/([a-z]+)\.webp$/.exec(scene)?.[1];
+  const count = name && pose ? POSE_FRAMES[name]?.[pose] : undefined;
+  if (!name || !pose || !count) return null;
+  return frameOrder(count).map((n) => `/images/counselors/mood/${name}-${pose}-${n}.webp`);
+}
+
+/** 단계 자세(듣는 중·생각 중)인가: 답 하나에 묶이지 않고 그 단계가 끝날 때까지 돌아요 */
+export const isPhasePose = (p: PoseId | null | undefined) => p === "listen" || p === "think";
+
+/** 프레임 그림이 아직 없는 (상담가·자세) 목록. 아스트로 제작 요청용 */
+export const FRAME_TARGET_POSES: PoseId[] = ["cheer", "listen", "think", "laugh", "sad", "explain", "surprise", "greet", "bye", "sleepy"];
+export const missingFrames = (name: string): PoseId[] => FRAME_TARGET_POSES.filter((p) => !POSE_FRAMES[name]?.[p]);

@@ -19,7 +19,10 @@ import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
 import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
 import { cleanMood } from "@/lib/ai/moods";
-import { pickPose, poseScene } from "@/lib/ai/poses";
+import { framesFor, isPhasePose, pickPose, poseScene } from "@/lib/ai/poses";
+import { usePoseFrames } from "@/components/chat/usePoseFrames";
+import { motionAllowed, readMotionOff, writeMotionOff } from "@/lib/poseMotionPref";
+import { getBrowserStorage } from "@/lib/drawCounter";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -231,6 +234,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [about, setAbout] = useState<{ name: string; birth: BirthInput } | null>(() => (initialCtx.other && initialCtx.birth ? { name: initialCtx.name?.trim() || "그 사람", birth: initialCtx.birth } : null));
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** 자세 움직임 끄기(이 기기 저장). null 이면 기기의 '동작 줄이기' 설정을 따라요 */
+  const [motionOff, setMotionOff] = useState<boolean | null>(null);
+  useEffect(() => setMotionOff(readMotionOff(getBrowserStorage())), []);
   const [memOpen, setMemOpen] = useState(false);
   // 질문 속 주인공이 다른 사람이라 시트를 띄운 경우, 고른 뒤 다시 보낼 질문이에요
   const [pendingAsk, setPendingAsk] = useState<{ text: string; who: string } | null>(null);
@@ -665,10 +671,19 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     hour: new Date().getHours(),
   });
   // 자세 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요(크로스페이드는 SceneArt 가 맡아요)
-  const sceneSrc = poseScene(character.scene, pose);
+  const staticScene = poseScene(character.scene, pose);
   useEffect(() => {
-    if (sceneSrc) new window.Image().src = sceneSrc;
-  }, [sceneSrc]);
+    if (staticScene) new window.Image().src = staticScene;
+  }, [staticScene]);
+  // 미세 애니메이션: 프레임이 있는 자세만 0.2초 간격으로 돌려요. 답 자세는 이번 답에서만 돌고(방금 받은 답일 때만), 끝나면 기본 자세로 돌아가요.
+  const phasePose = isPhasePose(pose);
+  const motionOn = motionAllowed(motionOff, typeof window !== "undefined" && prefersReducedMotion());
+  const freshAnswer = phasePose || !m || Date.now() - m.at < 15000;
+  const frames = motionOn ? framesFor(character.scene, pose) : null;
+  const anim = usePoseFrames(frames, phasePose ? `phase:${pose}` : `${m?.at ?? "fresh"}:${pose}`, phasePose);
+  // 움직이는 자세가 끝났거나(또는 지난 답이면) 기본 자세
+  const settledToBase = frames !== null && !phasePose && (anim.done || !freshAnswer);
+  const sceneSrc = settledToBase ? character.scene : staticScene;
   return (
     <div
       className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"
@@ -684,7 +699,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         }}
       >
         {/* 상담가 그림: 배경은 같은 그림을 흐리게 깔고, 그 위에 정사각형 그림을 그대로 보여 줘요 */}
-        <SceneArt src={sceneSrc} alt={`${who} 상담가`} />
+        <SceneArt src={sceneSrc} alt={`${who} 상담가`} frame={freshAnswer ? anim.frame : null} fading={anim.fading} />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
           <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">
@@ -724,6 +739,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 </button>
                 <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setHistTab("saju"); setHistOpen(true); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
                   🔮 내 사주 풀이
+                </button>
+                <button type="button" role="menuitem" data-testid="motion-toggle" onClick={() => { const off = motionOn; writeMotionOff(getBrowserStorage(), off); setMotionOff(off); setMenuOpen(false); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
+                  🎞️ 자세 움직임 {motionOn ? "끄기" : "켜기"}
                 </button>
                 {skipBuyAsk && (
                   <button type="button" role="menuitem" data-testid="skip-buy-off" onClick={() => { setMenuOpen(false); setSkipPref(false); }} className="w-full rounded-lg px-3 py-2 text-left text-hanok-muted hover:bg-hanok-sand">
@@ -1521,7 +1539,7 @@ function IntroRow({ b }: { b: IntroBubble }) {
  * 상담가 그림. 표정이 바뀌면 이전 그림은 그대로 두고, 새 그림이 그 위로 천천히 겹쳐지며(약 0.9초) 바뀌어요.
  * (이전 그림을 먼저 지우지 않아서 깜빡이거나 어두운 배경이 비치지 않아요)
  */
-export function SceneArt({ src, alt }: { src: string; alt: string }) {
+export function SceneArt({ src, alt, frame = null, fading = false }: { src: string; alt: string; /** 미세 애니메이션의 지금 프레임(없으면 null) */ frame?: string | null; fading?: boolean }) {
   const [base, setBase] = useState(src);
   const [top, setTop] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -1563,6 +1581,11 @@ export function SceneArt({ src, alt }: { src: string; alt: string }) {
       {top && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={fade} src={top} alt="" aria-hidden="true" onLoad={() => setReady(true)} onAnimationEnd={done} className={`${fg} ${topCls}`} draggable={false} />
+      )}
+      {frame && (
+        // 프레임은 끊김 없이 바로 바꿔요(0.2초 간격). 끝나면 서서히 사라져요.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={frame} alt="" aria-hidden="true" data-testid="scene-frame" className={`${fg} transition-opacity duration-700 ${fading ? "opacity-0" : "opacity-100"}`} draggable={false} />
       )}
     </>
   );
