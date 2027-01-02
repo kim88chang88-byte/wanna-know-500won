@@ -43,7 +43,7 @@ export function monthKeyOf(fortune: unknown): string | null {
   return m ? `${m[1]}-${pad(Number(m[2]))}` : null;
 }
 
-const GOD_SCORE: Record<TenGod, number> = { 식신: 87, 정인: 85, 정관: 84, 정재: 83, 편재: 80, 비견: 76, 편인: 73, 상관: 71, 편관: 68, 겁재: 65 };
+export const GOD_SCORE: Record<TenGod, number> = { 식신: 87, 정인: 85, 정관: 84, 정재: 83, 편재: 80, 비견: 76, 편인: 73, 상관: 71, 편관: 68, 겁재: 65 };
 
 /** 그 달 전체의 한 줄 */
 const MONTH_LINE: Record<TenGod, string> = {

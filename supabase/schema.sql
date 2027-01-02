@@ -1124,3 +1124,10 @@ $$;
 
 revoke all on function public.premium_read_add(date, text, int, int) from public, anon, authenticated;
 grant execute on function public.premium_read_add(date, text, int, int) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 기억해 둔 사람의 "관계"(엄마·친구·연인)를 이름·별명(label)과 따로 저장해요. (없어도 null, 기존 행은 그대로)
+-- 코드를 배포하기 '전에' Run 하지 않아도 돼요: 이 칸이 없으면 label 에 "순자(엄마)"처럼 같이 남아서 똑같이 읽혀요.
+-- Run 하면 그때부터 관계가 별도 칸에도 저장돼요. 이 파일 전체를 다시 Run 해도 안전해요.
+-- ─────────────────────────────────────────────────────────────────────────────
+alter table public.saved_people add column if not exists relation text;

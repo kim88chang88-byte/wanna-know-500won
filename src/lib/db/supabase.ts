@@ -940,12 +940,13 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     },
 
     /** 다른 사람 한 명 저장 (동의한 회원만) */
-    async insertPerson(userId: string, label: string, p: SavedProfile, now: Date = new Date()): Promise<string | null> {
-      const res = await call("saved_people", {
+    async insertPerson(userId: string, label: string, p: SavedProfile, now: Date = new Date(), relation: string | null = null): Promise<string | null> {
+      const send = (withRelation: boolean) => call("saved_people", {
         method: "POST",
         headers: headers({ Prefer: "return=representation" }),
         body: JSON.stringify({
           user_id: safeId(userId),
+          ...(withRelation && relation ? { relation } : {}),
           label: label.slice(0, 20),
           calendar: p.calendar,
           year: p.year,
@@ -959,17 +960,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
           consented_at: now.toISOString(),
         }),
       });
+      // relation 칸이 아직 없는 DB 면 그 칸만 빼고 다시 저장해요. label 에 "순자(엄마)"로 같이 남아서 읽을 땐 똑같아요.
+      let res: Response;
+      try {
+        res = await send(true);
+      } catch (err) {
+        if (!relation) throw err;
+        res = await send(false);
+      }
       const rows = (await res.json().catch(() => [])) as Array<{ id?: unknown }>;
       return Array.isArray(rows) && typeof rows[0]?.id === "string" ? rows[0].id : null;
     },
 
     /** 기억해 둔 사람 한 명 고치기 (본인 것만) */
-    async updatePerson(userId: string, id: string, label: string, p: SavedProfile, now: Date = new Date()): Promise<void> {
+    async updatePerson(userId: string, id: string, label: string, p: SavedProfile, now: Date = new Date(), relation: string | null = null): Promise<void> {
       if (!UUID.test(id)) throw new DbError("invalid id");
-      await call(`saved_people?id=eq.${id}&user_id=eq.${safeId(userId)}`, {
+      const send = (withRelation: boolean) => call(`saved_people?id=eq.${id}&user_id=eq.${safeId(userId)}`, {
         method: "PATCH",
         headers: headers({ Prefer: "return=minimal" }),
         body: JSON.stringify({
+          ...(withRelation ? { relation } : {}),
           label: label.slice(0, 20),
           calendar: p.calendar,
           year: p.year,
@@ -983,6 +993,11 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
           consented_at: now.toISOString(),
         }),
       });
+      try {
+        await send(true);
+      } catch {
+        await send(false); // relation 칸이 아직 없는 DB: label 만 고쳐요
+      }
     },
 
     async deletePerson(userId: string, id: string): Promise<void> {

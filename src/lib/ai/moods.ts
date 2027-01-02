@@ -6,6 +6,7 @@ export const MOODS = [
   { id: "cheer", hint: "도전·시험·일을 응원하고 격려할 때(주먹 응원)" },
   { id: "explain", hint: "방법·근거를 풀어서 설명해 줄 때(손짓)" },
   { id: "think", hint: "판단 기준을 같이 따져 보거나 고민하며 되물을 때(턱 괴기)" },
+  { id: "surprise", hint: "예상 밖의 이야기·놀라운 소식에 깜짝 놀랄 때(두 손으로 볼 감싸기). 가벼운 놀람에만" },
 ] as const;
 
 export type MoodId = (typeof MOODS)[number]["id"];
@@ -32,6 +33,12 @@ export const MOOD_AVAILABLE: Record<string, MoodId[]> = {
   dragon: ["laugh", "sad", "stern", "cheer", "explain", "think"],
   premium: ["laugh", "sad", "stern", "cheer", "explain", "think"],
 };
+
+/**
+ * 그림이 실제로 있는 표정만 AI 가 고를 수 있게 해요. (없는 표정을 골라 평소 그림으로 돌아가는 일을 줄여요)
+ * 새 표정 그림이 MOOD_AVAILABLE 에 들어가면 자동으로 선택지에 더해져요.
+ */
+export const AI_MOODS = MOODS.filter((m) => Object.values(MOOD_AVAILABLE).some((a) => a.includes(m.id)));
 
 /** 상담가 그림 경로(/images/counselors/<name>.webp)와 표정으로, 보여 줄 그림 경로를 정해요. */
 export function moodScene(scene: string, mood: string | null | undefined): string {

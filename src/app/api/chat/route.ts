@@ -176,12 +176,13 @@ export async function POST(request: Request) {
     const reply = await chatDori(
       {
         future,
-        about: about && aboutName ? { name: aboutName, asker: askerChart, askerGender: genderWord(selfBirth.gender), askerBirthText: birthWord(selfBirth) } : null,
+        about: about && aboutName ? { name: aboutName, nickname: about.nickname, relation: about.relation, asker: askerChart, askerGender: genderWord(selfBirth.gender), askerBirthText: birthWord(selfBirth) } : null,
         gender: genderWord(birth.gender),
         birthText: birthWord(birth),
         kind: ctx.kind,
         concern: Boolean(ctx.concern),
-        name: ctx.name ?? (about ? null : session.nick ?? null),
+        // 로그인 닉네임에서 이름을 짐작해 부르지 않아요. 이용자가 정한 호칭(ctx.name)이 없으면 이름 없이 말해요.
+        name: about ? null : ctx.name ?? null,
         partnerName: ctx.partnerName,
         summary: ctx.summary,
         chart,
