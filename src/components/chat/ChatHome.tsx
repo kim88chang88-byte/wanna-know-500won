@@ -332,7 +332,6 @@ export default function ChatHome() {
         />
       )}
 
-      {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} />}
       {ready && chatOn && (
         <button type="button" data-testid="call-name-open" onClick={() => setNameOpen(true)} className="mx-auto mt-2 flex min-h-[36px] items-center gap-1 rounded-full border border-[#f0dcae] bg-[#fffdf6] px-3 text-[12px] text-hanok-muted active:scale-95">
           <span aria-hidden="true">🏷️</span> 불러줄 이름: <b className="text-hanok-brown">{callName ?? "정하지 않음"}</b> <span className="underline underline-offset-2">바꾸기</span>
