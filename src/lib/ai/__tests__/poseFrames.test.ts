@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ANSWER_CYCLES, FRAME_MS, FRAME_TARGET_POSES, POSE_CHARACTERS, POSE_FRAMES, frameOrder, framesFor, isPhasePose, missingFrames, missingStills } from "../poses";
 import { MOTION_OFF_KEY, motionAllowed, readMotionOff, writeMotionOff } from "@/lib/poseMotionPref";
 
@@ -9,8 +9,25 @@ const mem = () => {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
 };
 
-afterEach(() => {
+// 실제로 등록된 프레임은 따로 확인하고(아래), 각 시험은 빈 상태에서 시작해요
+const REAL_DORI = POSE_FRAMES.dori;
+beforeEach(() => {
   delete POSE_FRAMES.dori;
+});
+afterEach(() => {
+  POSE_FRAMES.dori = REAL_DORI;
+});
+
+describe("실제 등록된 프레임", () => {
+  it("도리 기쁨·응원 4장이 등록돼 있고 파일이 640×640 으로 있어요", () => {
+    expect(REAL_DORI).toEqual({ cheer: 4 });
+    for (let n = 1; n <= 4; n++) {
+      const b = readFileSync(`public/images/counselors/mood/dori-cheer-${n}.webp`);
+      expect(b.length).toBeGreaterThan(5000);
+      expect(b.readUInt16LE(26) & 0x3fff).toBe(640);
+      expect(b.readUInt16LE(28) & 0x3fff).toBe(640);
+    }
+  });
 });
 
 describe("미세 애니메이션 프레임", () => {

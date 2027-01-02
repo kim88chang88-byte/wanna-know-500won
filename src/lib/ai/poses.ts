@@ -74,7 +74,9 @@ export const ANSWER_CYCLES = 3;
 /** 단계 자세(듣는 중·생각 중)는 너무 오래 돌지 않게 이 횟수까지만 돌아요 */
 export const PHASE_MAX_CYCLES = 25;
 /** 상담가별·자세별 프레임 장수(3 또는 4). 처음 적용 대상: 기쁨·응원(cheer), 듣는 중(listen), 생각 중(think) */
-export const POSE_FRAMES: Record<string, Partial<Record<PoseId, 3 | 4>>> = {};
+export const POSE_FRAMES: Record<string, Partial<Record<PoseId, 3 | 4>>> = {
+  dori: { cheer: 4 }, // 2027-01-02 아스트로 제작 dori-cheer-1~4
+};
 
 /** 한 바퀴의 프레임 번호 순서 */
 export function frameOrder(count: number): number[] {
