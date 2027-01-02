@@ -1,6 +1,9 @@
+import { isCrisis } from "@/lib/crisisText";
 import { PALETTE, SPOTS } from "@/lib/visualPalette";
+import { vocative } from "@/lib/callName";
+import { isRelationLabel, scrubBannedPhrases } from "@/lib/relationWords";
 import { STICKERS, STICKER_IDS, cleanSticker, type StickerId } from "./stickers";
-import { MOODS, MOOD_IDS, cleanMood, type MoodId } from "./moods";
+import { AI_MOODS, cleanMood, type MoodId } from "./moods";
 import { SCENTS } from "@/lib/scents";
 import { HEALTH_Q, healthFacts } from "@/lib/ai/healthFacts";
 import { PROPS, PROP_TAGS, placeInQuestion, propCatalog, propFitsPlace } from "@/lib/props";
@@ -58,7 +61,7 @@ export const CHAT_SCHEMA = {
     newTopic: { type: "boolean", description: "이번 질문이 바로 앞 이야기를 이어 묻거나 파고드는 질문이면 false, 같은 큰 분야여도 다른 상황·대상·고민으로 넘어간 새 이야기이거나 대화의 첫 질문이면 true." },
     clarify: { type: "boolean", description: "사용자의 말이 두 가지로 읽혀 해답이 갈릴 때, 풀이 대신 공감 한 문장과 되묻는 한 문장만 썼으면 true(이때 choices 에 두 해석 2개). 그 밖에는 항상 false" },
     sticker: { type: "string", enum: ["none", ...STICKER_IDS], description: "답 끝에 붙이는 도리 스티커 이름. 어울릴 때만 하나 고르고 보통은 none(전체 답의 3분의 1 이하)." },
-    mood: { type: "string", enum: ["none", ...MOOD_IDS], description: `이번 답을 말하는 도리의 표정. 답의 분위기에 맞게 하나 고르고, 평소 말투면 none. ${MOODS.map((m) => `${m.id}=${m.hint}`).join(" / ")}. 위기·위험한 말에는 sad 나 none 만.` },
+    mood: { type: "string", enum: ["none", ...AI_MOODS.map((m) => m.id)], description: `이번 답을 말하는 도리의 표정. 답의 분위기에 맞게 하나 고르고, 평소 말투면 none. ${AI_MOODS.map((m) => `${m.id}=${m.hint}`).join(" / ")}. 위기·위험한 말에는 sad 나 none 만.` },
     visual: {
       type: "object",
       description: "답에 붙이는 큰 그림 카드. 필요 없으면 kind 를 none 으로 하고 나머지는 비워요.",
@@ -316,7 +319,7 @@ export function fixTypos(t: string): string {
  */
 export function limitNameInHighlight(answer: string, name: string, prevDori: string[]): string {
   const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const forms = [`${name}님`, callName(name)].map(esc).join("|");
+  const forms = [`${name}님`, callName(name)].filter(Boolean).map(esc).join("|");
   const inMark = new RegExp(`\\*\\*\\s*(?:${forms})[,，]?\\s*`);
   if (!inMark.test(answer)) return answer;
   if (!prevDori.some((t) => inMark.test(t))) return answer;
@@ -434,7 +437,7 @@ export function polishChatAnswer(answer: string, history: ChatMsg[], name?: stri
   const prevDori = history.filter((m) => m.role === "dori").slice(-2);
   if (n && prevDori.length > 0) {
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const forms = [`${n}님`, callName(n)];
+    const forms = [`${n}님`, callName(n)].filter(Boolean);
     // 답 맨 앞에 이모지가 있어도(🌿 같은) 그 뒤의 호명을 지워요. 이름은 첫 답에서만 불러요.
     const lead = new RegExp(`^((?:[^\\s\\p{L}\\p{N}]+\\s*)?)(?:${forms.map(esc).join("|")})[,，]?\\s*`, "u");
     if (lead.test(a)) {
@@ -459,7 +462,7 @@ export function polishChatAnswer(answer: string, history: ChatMsg[], name?: stri
   if (needsDownNote(history) && !/상담|전문가|병원/.test(a) && a.length + DOWN_NOTE.length + 2 <= CHAT_MAX) {
     a = `${a}\n\n${DOWN_NOTE}`;
   }
-  return tidyMarkup(scrubExampleName(stripInternalTerms(fixTypos(fixPossessive(a, n))), n, ...history.filter((m) => m.role === "user").map((m) => m.text)));
+  return scrubBannedPhrases(tidyMarkup(scrubExampleName(stripInternalTerms(fixTypos(fixPossessive(a, n))), n, ...history.filter((m) => m.role === "user").map((m) => m.text))));
 }
 
 const CAREER_OFFTOPIC_CHIP = /세운|십성|지출|소비|차\s?(마시|한\s?잔)|따뜻한\s?차|연말|날씨|맛집|음식|산책|기분\s?전환|음악/;
@@ -494,12 +497,7 @@ export function isValidClarify(r: Pick<ChatReply, "clarify" | "choices" | "answe
   return true;
 }
 
-/** 마음이 많이 힘들다는 말이 보이면 AI 를 부르지 않고 정해 둔 답으로 안내해요. */
-const CRISIS = /자살|죽고\s?싶|죽을래|죽어\s?버|(?<!투)자해|목숨(을\s?)?(끊|버리|던져|던질|포기|내놓)|사라지고\s?싶|없어지고\s?싶|살기\s?싫|살고\s?싶지|그만\s?살고|(힘들|지쳐|버티기|못\s?버티).{0,12}(다|모두|전부)\s?끝(내|낼)|(삶|인생|모든\s?걸|모든\s?것).{0,6}끝(내|낼)(?!주)|(나는|내가|난|그냥|차라리)\s?(사라졌으면|없어졌으면|죽었으면)|차라리\s?죽|내가\s?(없어지면|사라지면|죽으면|없으면|없는\s?게).{0,12}(편(하|해)|낫|나을|좋|행복|걱정\s?(없|안))|(사는|살)\s?(게\s?|것이?\s?)?(의미|이유|목적)(가|를|도|는)?\s?[가-힣\s]{0,6}(없|모르|몰라|잃)|(사는|(내가|나는|난|제가|이제)\s?살)\s?(게\s?|것이?\s?)?가치(가|를|도|는)?\s?[가-힣\s]{0,6}(없|모르|몰라|잃)|눈\s?(을\s?)?감(으면|고).{0,10}(안\s?떠|못\s?떠|뜨지\s?않)|(안|못)\s?떠졌으면|떠지지\s?(않았으면|말았으면)|깨어나지\s?(않았으면|말았으면)|(다시|영원히)\s?(안|못)\s?깨|태어나지\s?말(걸|았어야)|(더는|더\s?이상)\s?못\s?(버티|살)|모든\s?(게|것이?|걸|거)\s?(다\s?|그냥\s?)?(끝났으면|끝나버렸으면|끝나면\s?좋겠|멈췄으면)|사는\s?가치|(내가|나는|난|제가)\s?살\s?가치|왜\s?(사|살)(는|아야|까)|(나|내)\s?같은\s?(인간|놈|사람|건|게).{0,12}(왜\s?(사|살)|살\s?(가치|이유|자격)|있어\s?봐야|쓸모)|내가\s?없어도\s?(이\s?)?(세상|다들|모두|사람들)|(쓸모|가치)\s?없는\s?(인간|사람|존재)/;
-
-export function isCrisis(text: string): boolean {
-  return CRISIS.test(text);
-}
+export { isCrisis };
 
 export const CRISIS_ANSWER =
   "지금 마음이 많이 무거운 것 같아서 도리가 걱정돼. 사주 이야기는 잠깐 내려놓고, 혼자 버티지 말고 가까운 사람이나 전문 상담에 꼭 이야기해 줘.\n\n한국에서는 24시간 받는 자살예방 상담전화 109, 위기 상황이면 112·119에 바로 연락할 수 있어. 도리는 여기서 네 편으로 기다릴게 ❄️";
@@ -608,7 +606,7 @@ export interface ChatFactsInput {
   chart: SajuChart;
   core: CoreFacts | null;
   /** 사용자가 고른 "다른 사람" 풀이: chart·core 는 그 사람의 것이고, asker 는 질문한 사용자 본인의 사주 */
-  about?: { name: string; asker: SajuChart | null; askerGender?: string | null; askerBirthText?: string | null } | null;
+  about?: { name: string; nickname?: string | null; relation?: string | null; asker: SajuChart | null; askerGender?: string | null; askerBirthText?: string | null } | null;
   /** chart 주인의 성별("남성"/"여성"). 호칭(엄마·아빠 등)을 지레짐작하지 않게 사실로 알려 줘요 */
   gender?: string | null;
   /** chart 주인이 입력한 생년월일시 글(예: "1990년 3월 17일(양력), 태어난 시간 모름"). 본인이 "내 정보 맞혀봐" 하면 이걸로 답해요 */
@@ -795,7 +793,8 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
   const where = i.concern ? "상담실에서 고민 주제를 골라 바로 들어왔어요 (아직 읽은 풀이는 없음)" : i.kind === "daily" ? "오늘의 도리 한마디 카드에서 들어왔어요" : i.kind === "compat" ? "궁합 결과서를 읽고 들어왔어요" : "사주 풀이 결과서를 읽고 들어왔어요";
   const facts = {
     들어온곳: where,
-    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.name } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
+    호칭규칙: "엄마·친구·형님 아들 같은 관계 말은 이름이 아니야. 관계 말에 아/야를 붙여 부르지 마. 이름을 모르면 이름 없이 3인칭(\"엄마는\")으로 써.",
+    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.nickname || i.about.relation || i.about.name, ...(i.about.relation ? { 주인공_관계: i.about.relation } : {}), ...(i.about.nickname && !isRelationLabel(i.about.nickname) ? { 주인공_종류: `이름·별명(부를 때 써도 돼: ${vocative(i.about.nickname)})`, ...(i.about.relation ? { 관계말_사용: `${i.about.relation}은(는) 관계 말이야. 3인칭으로만 써(예: ${i.about.relation}는, ${i.about.relation}의). 부르는 말로 쓰지 마.` } : {}) } : { 주인공_종류: "관계 호칭만 있음(이름 아님). 부르지 말고 3인칭으로만: 예) 엄마는, 엄마의" }) } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
     ...(i.about ? { "주인공(사용자가 아닌 다른 사람)": { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) }, ...(i.about.asker ? { "질문한 사람(사용자)": { ...chartFacts(i.about.asker), ...(i.about.askerGender ? { 성별: i.about.askerGender } : {}), ...(i.about.askerBirthText ? { 입력한생년월일: i.about.askerBirthText } : {}) } } : {}) } : { 나: { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) } }),
     "이 대화에서 쓸 사주 기운": coreElements(i.chart).map((w) => `${w} 기운`),
     기운균형: elementBalance(i.chart),
@@ -936,5 +935,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, trace, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.name)}` : "너의"), q, history), q, i.kind) };
+  return { ...r, trace, followups: choices.length ? [] : followups.map((f) => scrubBannedPhrases(fixTypos(f))), choices: choices.map((c) => scrubBannedPhrases(fixTypos(c))), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.nickname || i.about.relation || i.about.name)}` : "너의"), q, history), q, i.kind) };
 }

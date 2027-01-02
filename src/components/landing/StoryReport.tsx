@@ -160,8 +160,13 @@ export function Pillars({ report, pillars, owner = "내", hint }: { report?: Pre
 export function Paras({ text, className = "", mark }: { text: string; className?: string; mark: string }) {
   return (
     <div className={`space-y-3.5 ${className}`}>
-      {toParagraphs(text).map((p, i) => (
+      {toParagraphs(text).map((p0, i) => {
+        // "3월 · 귀인이 붙는 달 — …" 꼴의 월별 문단은 달과 한 줄 요약을 굵게 보여 줘요 (올해와 이번 달의 흐름)
+        const mh = /^(\d{1,2}월 · [^—\n]{2,30}?) — ([\s\S]+)$/.exec(p0);
+        const p = mh ? mh[2] : p0;
+        return (
         <p key={i}>
+          {mh && <b className="text-hanok-ink">{mh[1]} — </b>}
           {splitBold(p).map((x, j) => (x.bold ? (
             <mark
               key={j}
@@ -174,7 +179,8 @@ export function Paras({ text, className = "", mark }: { text: string; className?
             <span key={j}>{x.text}</span>
           )))}
         </p>
-      ))}
+        );
+      })}
     </div>
   );
 }

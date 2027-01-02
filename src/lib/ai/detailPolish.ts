@@ -1,4 +1,5 @@
 import { givenName } from "@/lib/callName";
+import { isRelationLabel, scrubBannedPhrases } from "@/lib/relationWords";
 import type { Detail } from "./detail";
 import { fixPossessive } from "./nameRepair";
 
@@ -21,6 +22,7 @@ export function fixKkondae(t: string): string {
 
 /** "은혁은 …" "은혁이는 …"처럼 이름을 주어로 쓴 곳을 "너는"으로. 부르는 말("은혁아,")은 건드리지 않아요. */
 export function fixNameSubject(t: string, name: string | null | undefined): string {
+  if (isRelationLabel(name)) return t; // 관계 말("엄마는")은 그 사람 이야기라서 "너는"으로 바꾸지 않아요
   const g = givenName(name);
   if (!g || g.length < 2) return t;
   const esc = g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -93,7 +95,7 @@ export function headEndsWell(h: string): boolean {
 /** 접이식 글 일곱 편 + 요약 + 제목을 한 번에 다듬어요. */
 export function polishDetail(d: Detail, name?: string | null): Detail {
   const keys = Object.keys(d.folds) as Array<keyof Detail["folds"]>;
-  const base = (t: string) => softenPredictions(fixTypos(fixPossessive(fixNameSubject(fixKkondae(t), name), name)));
+  const base = (t: string) => scrubBannedPhrases(softenPredictions(fixTypos(fixPossessive(fixNameSubject(fixKkondae(t), name), name))));
   const texts = [...keys.map((k) => base(d.folds[k] ?? "")), d.story ? base(d.story) : ""];
   const limited = limitRepeats(texts);
   const folds: Detail["folds"] = {};
