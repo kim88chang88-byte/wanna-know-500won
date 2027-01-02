@@ -1,29 +1,55 @@
-/** 대문: 한복을 입은 도리와 친구들(도리·룡이·보름이·몽실이·호야) 단체 그림이에요. 상담실 배너와 같은 승인된 그림으로 만든 움직이는 GIF를 써요. */
-export const HERO_IMAGE = "/images/counselors/group.webp";
-/** 같은 그림을 살짝 움직이게 한 GIF(960×540, 36장, 2.5초 반복): 등불·별 구슬이 일렁이고 반짝임이 떠올라요. 캐릭터 얼굴은 움직이지 않아요. */
-export const HERO_GIF = "/images/counselors/group-hanbok.gif";
-export const HERO_ALT = "한복을 입은 수달 도사 도리와 룡이, 보름이, 몽실이, 호야가 책상에 둘러앉아 있어";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePauseOffscreen } from "./usePauseOffscreen";
 
 /**
- * 16:9 칸(640×360)에 꽉 채워요. 크기를 미리 알려 줘서 화면이 흔들리지 않아요.
- * "움직임 줄이기"(prefers-reduced-motion)를 켠 사람에게는 같은 그림의 정지 버전(webp)을 보여 줘요.
+ * 대문: 한복을 입고 새해 인사를 하는 도리와 친구들(호야·보름이·도리·룡이·몽실이) 영상이에요. (소리 없음, 반복)
+ * 영상이 오기 전과 "움직임 줄이기"·데이터 절약 설정에서는 첫 장면 그림(poster)만 보여요.
+ * 원본 영상의 둥근 검은 모서리는 잘라 냈어요(920×354).
  */
+export const HERO_POSTER = "/videos/hero-hanbok-newyear-poster.webp";
+export const HERO_WEBM = "/videos/hero-hanbok-newyear.webm";
+export const HERO_MP4 = "/videos/hero-hanbok-newyear.mp4";
+export const HERO_W = 920;
+export const HERO_H = 354;
+export const HERO_ALT = "한복을 입은 호야, 보름이, 도리, 룡이, 몽실이가 벚꽃과 등불 아래에서 복주머니를 들고 손을 흔들며 새해 인사를 해";
+
+/** 영상 원래 비율(920:354)로 보여 줘서 얼굴이 잘리거나 늘어나지 않고, 크기를 미리 잡아 두어 화면이 흔들리지 않아요. */
 export default function HeroMotion() {
+  const [play, setPlay] = useState(false);
+  const vid = useRef<HTMLVideoElement>(null);
+  usePauseOffscreen(vid, play);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    setPlay(!reduce && !saveData);
+  }, []);
+  useEffect(() => {
+    if (vid.current) vid.current.muted = true; // 일부 브라우저는 속성만으로는 소리를 못 끄는 경우가 있어요
+  }, [play]);
+  const box = "block h-auto w-full aspect-[920/354]";
+  if (!play) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={HERO_POSTER} alt={HERO_ALT} width={HERO_W} height={HERO_H} loading="eager" decoding="async" fetchPriority="high" data-testid="hero-poster" className={box} />;
+  }
   return (
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcSet={HERO_IMAGE} type="image/webp" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={HERO_GIF}
-        alt={HERO_ALT}
-        width={640}
-        height={360}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
-        data-testid="hero-image"
-        className="block aspect-video h-auto w-full object-cover"
-      />
-    </picture>
+    <video
+      ref={vid}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      poster={HERO_POSTER}
+      aria-label={HERO_ALT}
+      data-testid="hero-motion"
+      width={HERO_W}
+      height={HERO_H}
+      className={box}
+    >
+      <source src={HERO_WEBM} type="video/webm" />
+      <source src={HERO_MP4} type="video/mp4" />
+    </video>
   );
 }

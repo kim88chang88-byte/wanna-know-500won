@@ -1,47 +1,70 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const hero = readFileSync("src/components/landing/HeroMotion.tsx", "utf8");
 const sections = readFileSync("src/components/landing/Sections.tsx", "utf8");
+const MP4 = "public/videos/hero-hanbok-newyear.mp4";
+const WEBM = "public/videos/hero-hanbok-newyear.webm";
+const POSTER = "public/videos/hero-hanbok-newyear-poster.webp";
 
-describe("대문은 한복 단체 그림", () => {
-  it("승인된 한복 단체 그림(정지 webp)과 그 그림으로 만든 GIF 파일이 있어요", () => {
-    expect(hero).toContain('"/images/counselors/group.webp"');
-    expect(hero).toContain('"/images/counselors/group-hanbok.gif"');
-    expect(existsSync("public/images/counselors/group.webp")).toBe(true);
-    expect(existsSync("public/images/counselors/group-hanbok.gif")).toBe(true);
+/** MP4 안 tkhd 에서 영상 가로·세로(16.16 고정소수점)를 읽어요 */
+function mp4Size(b: Buffer): { w: number; h: number } | null {
+  const i = b.indexOf("tkhd");
+  if (i < 0) return null;
+  for (let at = i; at < b.length; ) {
+    const j = b.indexOf("tkhd", at);
+    if (j < 0) break;
+    const ver = b[j + 4];
+    const base = j + 4 + (ver === 1 ? 88 : 76); // 버전별 너비 위치
+    const w = b.readUInt32BE(base) / 65536;
+    const h = b.readUInt32BE(base + 4) / 65536;
+    if (w > 0 && h > 0) return { w, h };
+    at = j + 4;
+  }
+  return null;
+}
+
+describe("대문은 한복 새해 인사 영상", () => {
+  it("영상(mp4·webm)과 첫 장면 그림이 있고 가벼워요", () => {
+    for (const f of [MP4, WEBM, POSTER]) expect(existsSync(f), f).toBe(true);
+    expect(statSync(MP4).size).toBeLessThan(1.5 * 1024 * 1024);
+    expect(statSync(WEBM).size).toBeLessThan(1.5 * 1024 * 1024);
+    expect(statSync(POSTER).size).toBeLessThan(120 * 1024);
   });
-  it("GIF 는 움직이는 파일이고(여러 장, 무한 반복) 크기가 적당해요", () => {
-    const b = readFileSync("public/images/counselors/group-hanbok.gif");
-    expect(b.subarray(0, 6).toString("latin1")).toMatch(/^GIF8[79]a$/);
-    expect(b.readUInt16LE(6)).toBe(960);
-    expect(b.readUInt16LE(8)).toBe(540);
-    // 화면 설명 블록 수 = 장 수 (0x21 0xF9 0x04 ...)
-    let frames = 0;
-    for (let i = 0; i < b.length - 3; i++) if (b[i] === 0x21 && b[i + 1] === 0xf9 && b[i + 2] === 0x04) frames++;
-    expect(frames).toBeGreaterThanOrEqual(24);
-    // 무한 반복(NETSCAPE2.0 루프 0)
-    expect(b.includes(Buffer.from("NETSCAPE2.0"))).toBe(true);
-    expect(b.length).toBeLessThan(3 * 1024 * 1024);
+  it("mp4 는 920×354 이고 소리 트랙이 없어요", () => {
+    const b = readFileSync(MP4);
+    expect(b.subarray(4, 8).toString("latin1")).toBe("ftyp");
+    expect(mp4Size(b)).toEqual({ w: 920, h: 354 });
+    expect(hero).toContain("HERO_W = 920");
+    expect(hero).toContain("HERO_H = 354");
+    expect(b.includes(Buffer.from("soun"))).toBe(false); // 소리(handler) 없음
   });
-  it("움직임 줄이기를 켜면 정지 그림을 보여 줘요", () => {
+  it("재생 설정: 자동재생·소리 없음·반복·playsInline·컨트롤 없음·첫 장면 그림", () => {
+    expect(hero).toMatch(/<video[\s\S]*autoPlay[\s\S]*muted[\s\S]*loop[\s\S]*playsInline/);
+    expect(hero).not.toMatch(/\bcontrols\b/);
+    expect(hero).toContain("poster={HERO_POSTER}");
+    expect(hero).toContain("aria-label={HERO_ALT}");
+    expect(hero).toContain("vid.current.muted = true");
+    expect(hero).toContain("/videos/hero-hanbok-newyear.webm");
+    expect(hero).toContain("/videos/hero-hanbok-newyear.mp4");
+  });
+  it("움직임 줄이기·데이터 절약이면 영상 대신 첫 장면 그림", () => {
     expect(hero).toContain("prefers-reduced-motion: reduce");
-    expect(hero).toMatch(/<source[^>]*srcSet=\{HERO_IMAGE\}/);
-    expect(hero).toMatch(/<img[\s\S]*src=\{HERO_GIF\}/);
-    expect(hero).toContain('loading="eager"');
+    expect(hero).toContain("saveData");
+    expect(hero).toMatch(/if \(!play\)[\s\S]*<img src=\{HERO_POSTER\}/);
   });
-  it("크리스마스 영상·그림을 대문에서 쓰지 않아요", () => {
-    for (const src of [hero, sections]) {
-      expect(src).not.toMatch(/hero-motion|open-grand|hero\.jpg|snow\//);
-    }
-  });
-  it("대체 글과 크기(16:9, 640×360)가 있어요", () => {
+  it("원래 비율로 자리를 잡아 화면이 흔들리지 않고 잘라 내지 않아요", () => {
+    expect(hero).toContain("aspect-[920/354]");
+    expect(hero).not.toMatch(/object-cover|aspect-video/);
     expect(hero).toContain("한복");
-    expect(hero).toContain("width={640}");
-    expect(hero).toContain("height={360}");
-    expect(hero).toContain("aspect-video");
+    expect(hero).toContain("복주머니");
   });
-  it("대문 뒤 흐린 배경은 정지 그림이에요(흐려서 움직임이 필요 없어요)", () => {
-    expect(sections).toContain("src={HERO_IMAGE}");
+  it("옛 대문 자원(크리스마스·이전 시도)은 쓰지 않아요", () => {
+    for (const src of [hero, sections]) expect(src).not.toMatch(/hero-motion\.|open-grand|hero\.jpg|snow\/|group-hanbok|hero-hanbok-newyear\.jpg|54801/);
+    expect(existsSync("public/images/hero-hanbok-newyear.jpg")).toBe(false);
+    expect(existsSync("public/images/counselors/group-hanbok.gif")).toBe(false);
+  });
+  it("뒤 흐린 배경은 첫 장면 그림이에요", () => {
+    expect(sections).toContain("src={HERO_POSTER}");
   });
 });
