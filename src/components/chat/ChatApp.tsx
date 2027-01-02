@@ -18,7 +18,8 @@ import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
 import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
-import { cleanMood, moodScene } from "@/lib/ai/moods";
+import { cleanMood } from "@/lib/ai/moods";
+import { pickPose, poseScene } from "@/lib/ai/poses";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -651,13 +652,23 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
   // 내 질문 박스: 다음 질문을 보낼 때까지 그대로 남겨요
   const sceneUser = lastShown?.role === "user" ? lastShown : prevUser;
-  // 표정 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요
-  const lastMood = msgs[msgs.length - 1]?.mood;
+  // 자세: 입력 중=듣는 중, 답 기다리는 중=생각 중, 답이 오면 답의 분위기·밤 시간·작별 인사에 따라 한 번만 바뀌어요.
+  // 마음이 힘든 말에 안내한 답이 최근에 있었으면 차분한 자세만 써요.
+  const lastUserText = [...msgs].reverse().find((x) => x.role === "user" && !x.log)?.text ?? null;
+  const pose = pickPose({
+    typing: input.trim().length > 0,
+    busy,
+    answer: m ? { mood: m.mood, quiet: m.quiet, error: m.error } : null,
+    serious: msgs.slice(-8).some((x) => x.role === "dori" && x.quiet === true),
+    fresh: msgs.filter((x) => !x.log).length === 0,
+    lastUser: lastUserText,
+    hour: new Date().getHours(),
+  });
+  // 자세 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요(크로스페이드는 SceneArt 가 맡아요)
+  const sceneSrc = poseScene(character.scene, pose);
   useEffect(() => {
-    if (lastMood) new window.Image().src = moodScene(character.scene, lastMood);
-  }, [lastMood, character.scene]);
-  // 답이 시작될 때 상담가 표정이 한 번 바뀌어요. (위기 답·오류 답은 평소 표정)
-  const sceneSrc = moodScene(character.scene, m && !m.quiet && !m.error ? m.mood : null);
+    if (sceneSrc) new window.Image().src = sceneSrc;
+  }, [sceneSrc]);
   return (
     <div
       className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"

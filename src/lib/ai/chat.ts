@@ -1,6 +1,6 @@
 import { PALETTE, SPOTS } from "@/lib/visualPalette";
 import { STICKERS, STICKER_IDS, cleanSticker, type StickerId } from "./stickers";
-import { MOODS, MOOD_IDS, cleanMood, type MoodId } from "./moods";
+import { AI_MOODS, cleanMood, type MoodId } from "./moods";
 import { SCENTS } from "@/lib/scents";
 import { HEALTH_Q, healthFacts } from "@/lib/ai/healthFacts";
 import { PROPS, PROP_TAGS, placeInQuestion, propCatalog, propFitsPlace } from "@/lib/props";
@@ -58,7 +58,7 @@ export const CHAT_SCHEMA = {
     newTopic: { type: "boolean", description: "이번 질문이 바로 앞 이야기를 이어 묻거나 파고드는 질문이면 false, 같은 큰 분야여도 다른 상황·대상·고민으로 넘어간 새 이야기이거나 대화의 첫 질문이면 true." },
     clarify: { type: "boolean", description: "사용자의 말이 두 가지로 읽혀 해답이 갈릴 때, 풀이 대신 공감 한 문장과 되묻는 한 문장만 썼으면 true(이때 choices 에 두 해석 2개). 그 밖에는 항상 false" },
     sticker: { type: "string", enum: ["none", ...STICKER_IDS], description: "답 끝에 붙이는 도리 스티커 이름. 어울릴 때만 하나 고르고 보통은 none(전체 답의 3분의 1 이하)." },
-    mood: { type: "string", enum: ["none", ...MOOD_IDS], description: `이번 답을 말하는 도리의 표정. 답의 분위기에 맞게 하나 고르고, 평소 말투면 none. ${MOODS.map((m) => `${m.id}=${m.hint}`).join(" / ")}. 위기·위험한 말에는 sad 나 none 만.` },
+    mood: { type: "string", enum: ["none", ...AI_MOODS.map((m) => m.id)], description: `이번 답을 말하는 도리의 표정. 답의 분위기에 맞게 하나 고르고, 평소 말투면 none. ${AI_MOODS.map((m) => `${m.id}=${m.hint}`).join(" / ")}. 위기·위험한 말에는 sad 나 none 만.` },
     visual: {
       type: "object",
       description: "답에 붙이는 큰 그림 카드. 필요 없으면 kind 를 none 으로 하고 나머지는 비워요.",
