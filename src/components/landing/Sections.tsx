@@ -10,14 +10,14 @@ import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
 import type { ReactNode } from "react";
-import HeroMotion from "./HeroMotion";
+import HeroMotion, { HERO_POSTER } from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
 import DoriIcon from "./DoriIcon";
 import ReviewsSection from "./ReviewsSection";
 import { PREMIUM_PACK_SHORT } from "@/lib/priceCopy";
-import { PREMIUM_PRICE_LABEL, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
+import { PREMIUM_PRICE_LABEL, PREMIUM_PRICE_TEXT, TRIAL_PERIOD, TRIAL_PRICE_NOTE } from "@/lib/trialNotice";
 import ShareSiteBar from "./ShareSiteBar";
 import MenuChatLink from "./MenuChatLink";
 
@@ -168,8 +168,6 @@ export function HeaderStrip({ visitors = null, wallet = null, status = null, onB
 
 /* ------------------------------------------------------------------ 수달 도사 소개 */
 
-const HERO_POSTER = "/images/hero-motion-poster.webp";
-
 export function ShowcaseSection() {
   // 대문: 액자 없이 화면 가로 끝까지. 같은 그림을 흐리게 깔아 배경처럼 보이게 하고, 위아래는 페이지 색으로 이어요.
   const fade = "linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)";
@@ -270,7 +268,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                 </span>
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#e6c887]">
                   <img src="/images/coin-500.webp" alt="" className="h-4 w-4 object-contain" />
-                  조약돌 19개 ({PREMIUM_PRICE_LABEL})
+                  {PREMIUM_PRICE_TEXT}
                 </span>
                 {TRIAL_PERIOD && <span className="text-[11px] font-bold">{TRIAL_PRICE_NOTE}</span>}
               </span>

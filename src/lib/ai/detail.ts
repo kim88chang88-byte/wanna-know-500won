@@ -8,6 +8,8 @@ import type { Gender, SajuChart } from "@/lib/saju/types";
 import { callJson } from "./callJson";
 import { ReadingFailedError } from "./interpret";
 import { normalizeBold, stripSummaryLead, tidyFold, trimToLastSentence } from "@/lib/storyHelpers";
+import { buildMonthlyFlow, monthlyFlowPrompt } from "./monthlyFlow";
+import { factsNowFor } from "./coreFacts";
 import { detailAnchor } from "./detailAnchor";
 import { polishDetail } from "./detailPolish";
 import { buildUserMessage, type ExtraFacts } from "./prompt";
@@ -23,6 +25,9 @@ export interface Detail {
 }
 
 const MAX = { story: 1000, fold: 800, head: 60 } as const;
+/** 올해와 이번 달의 흐름은 월별 문단이 들어가서 다른 글보다 길어요. */
+const FLOW_MAX = 1200;
+const foldMax = (k: string): number => (k === "flow" ? FLOW_MAX : MAX.fold);
 const MIN = { story: 200, fold: 100, head: 6 } as const;
 
 const KEYS = ["elements", "self", "praise", "lack", "flow", "improve", "lucky"] as const;
@@ -37,7 +42,7 @@ const FULL_SCHEMA = {
     self: { type: "string", description: `'나는 어떤 사람인가?'. 성격·행동 습관·마음 쓰는 방식을 팩트처럼 짚어서 "아, 나 이런 사람이구나" 하고 스스로를 돌아보게 하는 글. 440~520자, 빈 줄(\\n\\n)로 3문단. ${MAX.fold}자 이내` },
     praise: { type: "string", description: `'이건 정말 칭찬해 줄게'. 이 사주의 진짜 강점·재능을 구체적인 장면으로 크게 칭찬하는 글. 440~520자, 빈 줄(\\n\\n)로 3문단. ${MAX.fold}자 이내` },
     lack: { type: "string", description: `'그렇지만 이건 아쉬워'. 치우친 부분을 근거(오행·십성)와 함께 구체적인 행동 패턴으로 팩트 위주로 또렷하게 짚는 따끔한 충고. 비난이 아니라 "너를 위한 말"이라는 걸 분명히. 440~520자, 빈 줄(\\n\\n)로 3문단. ${MAX.fold}자 이내` },
-    flow: { type: "string", description: `'올해와 이번 달의 흐름'. 입력의 사주핵심에 실제로 있는 세운·월운·대운 근거(연도·월)만으로 시기별 분위기와 고민과의 연결을 쓰는 글. 없는 연도·월은 지어내지 말고, 근거가 없으면 오늘의 일진 분위기로. 420~500자, 빈 줄(\\n\\n)로 3문단. ${MAX.fold}자 이내` },
+    flow: { type: "string", description: `'올해와 이번 달의 흐름'. 입력 [월별 근거]에 적힌 달·간지·합충만 근거로, 월별 운세를 구체적으로 쓴 글(없는 달·간지는 지어내지 마). 빈 줄(\\n\\n)로 문단을 나눠 이 순서로: ①올해 큰 흐름 한 문단(올해 세운과 일간의 관계, 2문장) ②좋은 달마다 한 문단 ③조심할 달 한 문단 ④전환점 달 한 문단 ⑤이번 달 한 문단(이번 달 월주와 원국의 관계, 이번 달 집중할 것 하나와 피할 것 하나, 절기 안내가 있으면 한 문장). 달 문단은 "3월 · 귀인이 붙는 달 — ..."처럼 달과 한 줄 요약으로 시작해 그 달에 유리한 일, 조심할 점, 이렇게 해 보자를 주제에 맞춰 구체적으로. [월별 근거]가 없으면 오늘의 일진 분위기로 3문단. 신년운이면 ⑤는 쓰지 마. 700~950자, ${FLOW_MAX}자 이내` },
     improve: { type: "string", description: `'이렇게 개선해 보자'. 앞의 아쉬운 점을 채우는 구체적이고 작은 행동 2~3가지를 이야기로 이어서. 440~520자, 빈 줄(\\n\\n)로 3문단. ${MAX.fold}자 이내` },
     lucky: { type: "string", description: `'행운 처방'. 필요한 오행 기운을 채우는 생활 습관을 이야기로. 구체적인 색·방향 이름은 쓰지 말기. 250~340자, 빈 줄(\\n\\n)로 2문단. ${MAX.fold}자 이내` },
     heads: { type: "object", properties: headSchema, required: [...KEYS], additionalProperties: false },
@@ -83,7 +88,7 @@ export const DETAIL_SYSTEM_PROMPT = `너는 "도리"야. 오늘의 운을 쪽지
 - 친한 친구에게 수다 떨듯 귀엽고 깜찍한 반말. 예: "~거든!", "~이야 💕", "완전 좋은 신호야", "두근두근", "~해 보자!", "꼭 기억해 줘 ✨"
 - 모든 글이 같은 말투여야 해. 처음부터 끝까지 반말(~해, ~이야, ~거든, ~지!, ~해 보자)로만 쓰고, 해요체(~해요, ~이에요)나 합쇼체(~합니다)는 섞지 마. 글이 여러 번에 나눠 쓰여도 말투는 똑같이.
 - 글마다 이모지는 1~2개만(단, 4번 lack 글은 0개)(💖❄️✨🌷🍀 같은 부드러운 것). 너무 유치한 아기말투나 억지 의성어는 쓰지 마.
-- 글 하나는 3문단이야. 내용 전개가 바뀌는 곳(예: 큰 그림 → 일상 장면 → 한마디 응원)에서 빈 줄 하나(줄바꿈 두 번)로 문단을 나눠. 한 문단은 2~3문장만, 너무 다닥다닥 붙이지 마. 문단 안에서는 짧은 문장 여러 개가 "그래서", "근데 말이야", "덕분에", "그러니까" 같은 이음말로 한 줄기 이야기처럼 이어져야 해. 항목 나열·번호·불릿·제목 금지.
+- 글 하나는 3문단이야(단, 5번 flow 글만 월별 문단이 있어 5~6문단이고 달 문단은 '3월 · 한 줄 요약 —'으로 시작해). 내용 전개가 바뀌는 곳(예: 큰 그림 → 일상 장면 → 한마디 응원)에서 빈 줄 하나(줄바꿈 두 번)로 문단을 나눠. 한 문단은 2~3문장만, 너무 다닥다닥 붙이지 마. 문단 안에서는 짧은 문장 여러 개가 "그래서", "근데 말이야", "덕분에", "그러니까" 같은 이음말로 한 줄기 이야기처럼 이어져야 해. 항목 나열·번호·불릿·제목 금지(단, flow 글의 '3월 · 한 줄 요약 —' 달 문단 머리는 예외).
 - 모든 글은 마지막 문장까지 온전히 마침표(또는 !, ?, 이모지)로 끝내. 문장 중간에서 끊지 마. 요약 문단도 "요약하자면"으로 시작하지 마(제목이 따로 있어).
 - 각 글의 제목("그렇지만 이건 아쉬워" 같은 말)은 화면에 따로 나오니까 글 첫 문장에서 제목을 그대로 따라 쓰지 마. 바로 본론으로 시작해.
 - 핵심 강조: 글 하나(요약 포함)마다 가장 중요한 구절 2~4곳을 **이렇게** 별표 두 개로 감싸. 문단마다 하나쯤이 좋아. 감싸는 건 4~20자의 짧은 구절(예: **불 기운이 필요한 사주**, **작은 약속 하나부터**, **하반기에 힘이 붙는 흐름**)이고, 문장 전체나 이모지, 항목 제목(heads)은 감싸지 마. 한 문단에 두 번 넘게 쓰지 마.
@@ -115,12 +120,12 @@ export const DETAIL_SYSTEM_PROMPT = `너는 "도리"야. 오늘의 운을 쪽지
 4) lack 그렇지만 이건 아쉬워: 이 글만은 MBTI의 T(사고형)처럼 감정 빼고 팩트 위주로, 따끔하게 짚어. 다만 "진심으로 너를 생각해서 하는 얘기"라는 따뜻함이 바닥에 깔려 있어야 해(훈계하는 꼰대 느낌은 절대 안 돼). 말투는 이 글만 조금 단호한 반말로(예: "사실부터 말할게.", "이건 짚고 넘어가야 해.", "둘 중 하나야.", "아깝잖아."). 귀여운 의성어·이모지는 쓰지 마(이 글은 이모지 0개).
    3문단 구성: ① 근거(오행·십성) → 그래서 생기는 실제 행동 패턴을 결론부터 말하기 ② 그 패턴이 낳기 쉬운 결과를 "둘 중 하나야" 식으로 담담하게 짚기("~하기 쉬워" 정도로. 손해·구멍·잃는다·큰일 같은 겁주는 말, "지금 바로 ~해야 해" 같은 재촉은 쓰지 마) ③ (정확히 세 번째, 마지막 문단. 첫 문단이나 둘째 문단을 이 문장으로 시작하면 안 돼) 이 문단은 반드시 "이건 진심으로 너를 생각하는 마음에서 하는 얘기야 (나 절대 꼰대 아님!)"라는 귀여운 한 줄로 시작해(문장 그대로, 이모지는 붙이지 마). 그다음 문장부터, 사주 근거와 이어지는 구체적인 충고를 하나 더 보태(예: 신중·완벽 성향이면 "조금만 더 다듬고" 하며 마감을 미루는 버릇, 기운이 센 사람이면 상대 말을 끊고 결론부터 몰아가는 버릇 등 이 사람 기운에 맞는 것으로. 모든 사람에게 같은 충고를 쓰지 마), 마지막은 이번 주에 해 볼 작은 행동 하나로 끝내.
    선은 지켜: 제목(heads)도 "~고쳐야 해", "~해야 해" 같은 훈계로 끝내지 말고 사실을 짚는 말("~하기 쉬운 결이야")로 써. 겁주기·저주·단정 금지, 죽음·질병·이혼·파산 같은 무거운 이야기 금지, 근거 없는 비난 금지. 따끔하되 사람을 깎아내리지 마.
-5) flow 올해와 이번 달의 흐름: 사주핵심의 올해세운·이번달월운·지금대운·올해월운에 실제로 있는 시기(연도·월)만 짚어서 언제 마음을 쓰면 좋은지 말해. 정보에 없는 연도·월·합충은 쓰지 마.
+5) flow 올해와 이번 달의 흐름: 입력 [월별 근거]에 적힌 좋은 달·조심할 달·전환점 달·이번 달만 골라 월별 운세를 구체적으로 풀어. 문단 순서는 ①올해 큰 흐름 한 문단(올해 세운과 일간의 관계를 근거로, 위 "장별 표현"의 결로) ②좋은 달 문단들 ③조심할 달 ④전환점 달 ⑤이번 달. 달 문단은 "3월 · 귀인이 붙는 달 — …"처럼 달과 한 줄 요약으로 시작하고, 이어서 그 달에 유리한 일, 조심할 점, 이렇게 행동해 보자를 위 lens 의 주제 초점에 맞춰 누구에게 무엇을 언제 하면 좋은지까지 구체적으로 말해. 근거는 그 달의 월주 간지와 원국과의 합충 중 하나를 쉬운 말로 한 번 풀어(예: "월주 계묘(癸卯)가 네 일지와 어울려서"). 십성 이름은 쓰지 마. 이번 달 문단은 "이번 달(10월)은"으로 시작해 이번 달 월주와 원국의 관계, 이번 달 집중할 것 하나와 피할 것 하나를 말해(입력에 절기 안내가 있으면 한 문장으로 짚어). "이미 지난 달"이라고 적힌 달은 "지난 3월"처럼 돌아보는 말로만 쓰고 앞으로 할 일을 권하지 마. 달마다 권하는 행동은 서로 달라야 해. 2027 신년운이면 이번 달 문단은 쓰지 마. [월별 근거]가 없으면 사주핵심의 올해세운·이번달월운에 실제로 있는 시기만 짚고 월별 나열은 하지 마.
 6) improve 이렇게 개선해 보자: 4번을 채우는 오늘·이번 주 할 수 있는 작은 행동 2~3가지. 5번의 시기와 고민과 연결해.
 7) lucky 행운 처방: 필요한 오행 기운을 채우는 생활 습관(색·방향 이름은 쓰지 마).
 - heads: 위 일곱 글 각각을 한 줄로 요약한 제목이야. 18~32자, 그 사람의 사주 특징이 드러나는 한 문장. 끝은 반드시 본문과 같은 귀엽고 다정한 반말로 해(예: "~네!", "~이야", "~거든", "~구나", "~해 보자", "~지!". 7개 모두. "~네요", "~죠", "~어요" 같은 해요체나 "~입니다" 같은 합쇼체, "~이다", "~한다" 같은 딱딱한 말투는 금지. 4번 아쉬움 제목도 마찬가지로 반말이되 귀여운 의성어는 쓰지 마). 누구에게나 맞는 제목 금지, 이모지·따옴표 금지. 글 첫 문장을 그대로 복사하지 마. 일곱 제목에서 같은 낱말(예: 든든한, 추진력, 뜨거운 열정, 묵직한)을 두 번 이상 쓰지 말고, 서로 다른 면을 짚어.
 - story 요약하자면: 마지막에 쓰는 글이야. 이 사람의 사주 정보 전체를 바탕으로, 두괄식으로 써줘. 첫 문단은 결론: 올해 흐름 → 개선 → 응원을 한데 묶어 "그래서 어떻게 되고, 무엇을 하면 좋은지"를 먼저 말해(고민이 있으면 그 고민에 대한 답이 여기에 와야 해). 둘째 문단은 그 결론의 근거: 오행 큰 그림 → 나의 모습 → 칭찬을 "왜냐하면", "이유를 말해 줄게" 식으로 이어 줘. 마지막 문단은 아쉬움: "다만", "그래도 하나만 조심하면" 식으로 이어서 짚되 따뜻하게 마무리해. 3~4문단(문단마다 2~3문장), 500~700자. 문장을 그대로 복사하지 말고 다시 풀어서. "요약하자면", "결론부터 말하면" 같은 머리말은 쓰지 마.
-- 길이: 1~6번은 각 440~520자(5번은 420~500자), 7번은 250~340자.
+- 길이: 1~6번은 각 440~520자(5번 flow는 700~950자), 7번은 250~340자.
 
 반드시 지정된 JSON 형식으로만 답해.`;
 
@@ -160,8 +165,8 @@ export function parseDetail(value: unknown): Detail | null {
   for (const k of KEYS) {
     // 모델이 길게 쓰면 버리지 않고 마지막 온전한 문장까지만 살려요. (Gemini 처럼 글자 수를 덜 지키는 모델 대비)
     let src = o[k];
-    if (typeof src === "string" && src.trim().length > MAX.fold) src = trimToLastSentence(src.trim().slice(0, MAX.fold));
-    const raw = clean(src, MAX.fold, MIN.fold);
+    if (typeof src === "string" && src.trim().length > foldMax(k)) src = trimToLastSentence(src.trim().slice(0, foldMax(k)));
+    const raw = clean(src, foldMax(k), MIN.fold);
     const t = raw ? tidyFold(k, raw) : null;
     if (o[k] !== undefined && !(t && t.length >= MIN.fold)) {
       const v = typeof o[k] === "string" ? (o[k] as string) : "";
@@ -218,9 +223,12 @@ function mergeDetail(parts: (Detail | null)[]): Detail | null {
   };
 }
 
-export async function interpretDetail(chart: SajuChart, o: { topic: ReadingTopic; gender: Gender; concern?: Concern | null; extra?: ExtraFacts; apiKey?: string; model?: string; fetchImpl?: typeof fetch }): Promise<Detail> {
+export async function interpretDetail(chart: SajuChart, o: { topic: ReadingTopic; gender: Gender; concern?: Concern | null; extra?: ExtraFacts; /** 올해·이번 달을 정하는 기준 시각(테스트용). 없으면 지금 */ now?: Date; apiKey?: string; model?: string; fetchImpl?: typeof fetch }): Promise<Detail> {
   const errs: string[] = [];
   const t0 = Date.now();
+  // 월별 근거: 올해(한국 날짜 기준)의 달마다 월주·십성·합충을 코드가 계산해서 흐름 글(C 호출)에만 넘겨요.
+  const monthly = buildMonthlyFlow(chart, o.topic, o.gender, factsNowFor(o.topic, o.now ?? new Date()), o.extra?.core?.용신);
+  const monthlyBlock = monthly ? monthlyFlowPrompt(monthly, o.topic) : "";
   const run = async (schema: object, askTail: string, need: readonly (typeof KEYS)[number][]): Promise<Detail | null> => {
     const first = await runOnce(schema, askTail);
     // 일부 글이 검사에서 빠졌으면 한 번 더 받아 빈 칸만 채워요.
@@ -253,7 +261,7 @@ export async function interpretDetail(chart: SajuChart, o: { topic: ReadingTopic
   const [a, b, c, d] = await Promise.all([
     run(DETAIL_SCHEMA_A, "이번 호출에서는 두 글만 써줘: 오행(elements)·나(self). 그리고 이 두 글의 항목 제목(heads)을 써줘.", ["elements", "self"]),
     run(DETAIL_SCHEMA_B, "이번 호출에서는 두 글만 써줘: 칭찬(praise)·아쉬움(lack). 그리고 이 두 글의 항목 제목(heads)을 써줘.", ["praise", "lack"]),
-    run(DETAIL_SCHEMA_C, "이번 호출에서는 두 글만 써줘: 흐름(flow)·개선(improve). 그리고 이 두 글의 항목 제목(heads)을 써줘.", ["flow", "improve"]),
+    run(DETAIL_SCHEMA_C, `이번 호출에서는 두 글만 써줘: 흐름(flow)·개선(improve). 그리고 이 두 글의 항목 제목(heads)을 써줘.${monthlyBlock ? `\n${monthlyBlock}\nflow 글은 위 [월별 근거]를 따라 쓰고, improve 글은 flow 글에서 쓴 행동과 겹치지 않게 써줘.` : ""}`, ["flow", "improve"]),
     run(DETAIL_SCHEMA_D, "이번 호출에서는 행운 처방(lucky)과 그 항목 제목(heads)을 쓴 뒤, 마지막에 요약하자면(story)을 써줘. 요약하자면은 두괄식으로, 첫 문단에 결론(흐름 → 개선 → 응원), 이어서 근거(오행 → 나 → 칭찬), 마지막에 아쉬움을 3~4문단으로 녹여 줘.", ["lucky"]),
   ]);
   const merged0 = mergeDetail([a, b, c, d]);

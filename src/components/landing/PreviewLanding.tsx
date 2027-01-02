@@ -197,46 +197,45 @@ export default function PreviewLanding({ topic, zodiac = null }: { topic: Previe
             )}
 
             <section data-testid="preview-next" aria-label="다음 단계" className="flex flex-col gap-2.5">
-              <div className="text-center">
-                <p className="font-cute text-[20px] text-[#14224a]">{who}한테 하나만 물어볼래?</p>
-                <p className="mt-0.5 text-[12px] text-[#6a7ea8]">로그인 없이 한 번 맛볼 수 있어</p>
-              </div>
-              {(result.taste ?? []).map((t) =>
-                t.answer ? (
-                  <button
-                    key={t.question}
-                    type="button"
-                    data-testid="preview-question"
-                    onClick={() => {
-                      track("lp_taste");
-                      setTaste({ topic, question: t.question, answer: t.answer!, line: result.line });
-                    }}
-                    className="flex min-h-[52px] items-center justify-between gap-2 rounded-3xl border-2 border-[#f2c066] bg-[#fff7e3] px-4 py-2.5 text-left text-[14.5px] font-bold text-[#14224a] shadow-[0_4px_12px_rgba(240,170,60,0.22)] transition [word-break:keep-all] active:scale-[0.98]"
-                  >
-                    {t.question}
-                    <span aria-hidden className="text-[20px] font-black text-[#c8741a]">›</span>
-                  </button>
-                ) : null,
-              )}
-
+              {/* 다음 행동은 뽑기 하나예요. 도리에게 묻기는 접어 두고, 프리미엄 안내는 이 화면에서 뺐어요. */}
               <Link
                 href={drawHref(topic)}
                 data-testid="preview-draw"
                 onClick={() => track("lp_draw")}
-                className="flex min-h-[54px] items-center justify-between gap-2 rounded-3xl border-2 border-[#cfe0fa] bg-white/90 px-4 py-2.5 transition active:scale-[0.98]"
+                className="flex min-h-[60px] items-center justify-center gap-2 rounded-3xl bg-gradient-to-b from-[#ffd36e] to-[#f2a93b] px-5 py-3 font-cute text-[21px] text-[#4a2a0c] shadow-[0_6px_16px_rgba(240,154,43,0.5)] transition active:scale-[0.98]"
               >
-                <span className="text-[16px] font-extrabold text-[#2a4a9a]"><span className="text-[#1a56d6]">500원</span>으로 {info.label} 뽑기</span>
-                <span aria-hidden className="text-[20px] font-black text-[#8aa6d8]">›</span>
+                {info.label} 뽑기 ✨ <span className="text-[14px] font-bold text-[#7a4a14]">500원</span>
               </Link>
 
-              <Link
-                href="/premium"
-                data-testid="preview-premium"
-                onClick={() => track("lp_premium")}
-                className="py-1 text-center text-[13px] font-semibold text-[#7a6a3a]"
+              <details
+                data-testid="preview-ask"
+                className="text-center"
+                onToggle={(e) => {
+                  if ((e.currentTarget as HTMLDetailsElement).open) track("lp_ask_open");
+                }}
               >
-                👑 프리미엄 종합 사주 미리보기 ›
-              </Link>
+                <summary className="cursor-pointer list-none py-2 text-[13px] font-semibold text-[#5a6f9a] underline underline-offset-4">먼저 {who}한테 하나 물어보고 싶으면 ›</summary>
+                <div className="flex flex-col gap-2.5 pt-1">
+                  <p className="text-[12px] text-[#6a7ea8]">로그인 없이 한 번 맛볼 수 있어</p>
+                  {(result.taste ?? []).map((t) =>
+                    t.answer ? (
+                      <button
+                        key={t.question}
+                        type="button"
+                        data-testid="preview-question"
+                        onClick={() => {
+                          track("lp_taste");
+                          setTaste({ topic, question: t.question, answer: t.answer!, line: result.line });
+                        }}
+                        className="flex min-h-[48px] items-center justify-between gap-2 rounded-3xl border border-[#f2c066] bg-[#fff7e3] px-4 py-2 text-left text-[14px] font-bold text-[#14224a]"
+                      >
+                        {t.question}
+                        <span aria-hidden className="text-[20px] font-black text-[#c8741a]">›</span>
+                      </button>
+                    ) : null,
+                  )}
+                </div>
+              </details>
 
               <p data-testid="preview-login-note" className="text-center text-[12px] text-[#6a7ea8]">{PREVIEW_LOGIN_NOTE}</p>
             </section>

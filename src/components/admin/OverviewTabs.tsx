@@ -7,6 +7,9 @@ import AiUsageSection from "./AiUsageSection";
 import FunnelSection from "./FunnelSection";
 import LandingFlowCard from "./LandingFlowCard";
 import SignupStatsSection from "./SignupStatsSection";
+import KakaoChannelStats from "./KakaoChannelStats";
+import PremiumReadStats from "./PremiumReadStats";
+import MemberStatsSection from "./MemberStatsSection";
 import type { LandingFlow } from "@/lib/admin/landingFlow";
 
 const CARD = "rounded-2xl bg-white border border-hanok-line p-4 sm:p-5 shadow-[0_4px_20px_rgba(120,80,20,0.08)]";
@@ -304,6 +307,10 @@ export function SummaryTab({ o, days, landing }: { o: Overview; days: number; la
 
       <SignupStatsSection days={days} />
 
+      <KakaoChannelStats days={days} />
+
+      <MemberStatsSection />
+
       <details className={CARD} data-testid="funnel-more">
         <summary className="cursor-pointer text-sm font-bold text-gray-600">전체 행동 퍼널과 홍보 링크 만들기 (펼치기)</summary>
         <div className="mt-3"><FunnelSection days={days} /></div>
@@ -319,7 +326,7 @@ export function ChatTab({ o }: { o: Overview }) {
   return (
     <div className="space-y-4" data-testid="tab-chat">
       <section className={CARD}>
-        <h2 className={H2}>상담실 건강도 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 관리자 제외)</span></h2>
+        <h2 className={H2}>도란톡 건강도 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 관리자 제외)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
           <Stat testId="chat-users" label="이용한 사람" value={n0(c.users)} />
           <Stat testId="chat-perUser" label="사람당 질문" value={c.users > 0 && c.hasStats ? (total / c.users).toFixed(1) : "-"} sub="답한 질문 전체 ÷ 이용한 사람" />
@@ -360,6 +367,7 @@ export function PremiumTab({ o }: { o: Overview }) {
   const a = o.ai;
   return (
     <div className="space-y-4" data-testid="tab-premium">
+      <PremiumReadStats days={o.days} />
       <section className={CARD} data-testid="premium-open">
         <h2 className={H2}>프리미엄 <span className="text-[11px] font-normal text-gray-400">(최근 {o.days}일 · 조약돌 19개 사용 기준, 관리자 제외)</span></h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5">

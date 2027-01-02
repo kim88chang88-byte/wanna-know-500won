@@ -9,6 +9,9 @@ import { flattenDeep } from "@/lib/premium/deepMark";
 import { readRealityPick, saveRealityPick } from "@/lib/realityPick";
 import { ConfirmChoice } from "@/components/ConfirmChoice";
 import { PREVIEW_OPEN_COUNT, PREVIEW_OPEN_PAGES } from "@/lib/premium/config";
+import { dayKey } from "@/lib/drawCounter";
+import { readResume } from "@/lib/premiumRead";
+import { trackResume, useReadTracking } from "./useReadTracking";
 import { tidyBold } from "@/lib/premium/boldTidy";
 import { bookVolume, charsLabel, minutesLabel, pageChars } from "@/lib/premium/book/volume";
 import ConcernCard from "./ConcernCard";
@@ -30,7 +33,7 @@ import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
 import DoriIcon from "@/components/landing/DoriIcon";
 import { BODY_GROUPS, STATE_SHORT, STATE_TEXT, bodyElName, bodyStates, bodyWhy, dailyRoutine, monthlyCondition, monthlySummary, yearFocus, type BodyEl, type BodyState } from "@/lib/premium/bodyMap";
-import { PREMIUM_PRICE_LABEL, TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
+import { PREMIUM_PRICE_TEXT, TRIAL_NOTICE, TRIAL_PERIOD } from "@/lib/trialNotice";
 
 /*
  * 프리미엄 20페이지 리포트 리더. 한 번에 한 페이지씩 넘겨 보는 고급스러운 책 형태예요.
@@ -452,13 +455,13 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
     : { a: "#e6c887", guide: "#f6e29a", glow: "#f0c24d", line: "#f6c443", peakDot: "#f6dfa8", star: "#ffd45e", star2: "#ffe29a", ink: "#2a1d05" };
   const W = 320;
   const H = 216;
-  const padX = chart.axis ? 40 : 14;
+  const asset = chart.mode === "asset";
+  const padX = chart.axis || asset ? 40 : 14;
   const padR = 30; // 마지막 칸의 비스듬한 나이 글자가 잘리지 않게
   const top = 44;
   const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
   const x = (i: number) => padX + (i * (W - padX - padR)) / Math.max(1, n - 1);
-  const asset = chart.mode === "asset";
   const val = (p: BookChart["points"][number]) => (asset ? (p.amount ?? 0) : p.value);
   const maxV = asset ? Math.max(1, ...chart.points.map((p) => p.amount ?? 0)) : 100;
   const y = (v: number) => top + (1 - v / maxV) * (H - top - bottom);
@@ -466,6 +469,18 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
   const lastOpen = open.length ? open[open.length - 1].i : -1;
   const line = smoothPath(open.map((q) => [x(q.i), y(val(q.p))] as [number, number]));
   const last = open[open.length - 1];
+  // 자산 금액 글자: 같은 글자(예: 10억 두 번)가 겹쳐 나오지 않게 처음 한 번만 그려요
+  const amountLabelAt = new Set<number>();
+  {
+    const seen = new Set<string>();
+    for (const q of open) {
+      if (!asset || !(q.p.current || q.p.peak === 1 || q.i === lastOpen)) continue;
+      const t = formatWon(q.p.amount ?? 0);
+      if (seen.has(t)) continue;
+      seen.add(t);
+      amountLabelAt.add(q.i);
+    }
+  }
   const area = open.length > 1 ? `${line} L${x(last.i).toFixed(1)} ${(H - bottom).toFixed(1)} L${x(open[0].i).toFixed(1)} ${(H - bottom).toFixed(1)} Z` : "";
   return (
     <div data-testid="life-chart">
@@ -481,6 +496,13 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
         {[25, 50, 75].map((g) => (
           <line key={g} x1={padX} x2={W - padR} y1={y((g / 100) * maxV)} y2={y((g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
         ))}
+        {asset && (
+          <g fontSize="8.5" fill="#e8dfca" fillOpacity="0.75" data-testid="asset-yticks">
+            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+              <text key={f} x={padX - 5} y={y(f * maxV) + 3} textAnchor="end">{f === 0 ? "0" : formatWon(f * maxV)}</text>
+            ))}
+          </g>
+        )}
         {chart.axis && (
           <g fontSize="9" fontWeight="700">
             {([[0.9, chart.axis.high], [0.5, chart.axis.mid], [0.12, chart.axis.low]] as const).map(([lv, label]) => (
@@ -523,7 +545,10 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
                 {p.peak && !p.current && (
                   <text x={x(i)} y={y(val(p)) - 13} textAnchor="middle" fontSize={p.peak === 1 ? 15 : 13} fontWeight="700" fill={p.peak === 1 ? P.star : P.star2} style={p.peak === 1 ? { filter: "drop-shadow(0 0 4px " + P.star + ")" } : undefined}>{p.peak === 1 ? "★" : "☆"}</text>
                 )}
-                {asset && (p.current || p.peak === 1 || i === lastOpen) && (
+                {!asset && (p.current || p.peak === 1) && (
+                  <text x={x(i)} y={y(val(p)) + 17} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9" data-testid="index-label">{p.value}</text>
+                )}
+                {asset && amountLabelAt.has(i) && (
                   <text x={Math.min(Math.max(x(i), 26), W - 26)} y={y(val(p)) + (p.current || p.peak ? 17 : -9)} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#f3e7c9">{formatWon(p.amount ?? 0)}</text>
                 )}
               </>
@@ -535,7 +560,7 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
           </g>
         ))}
         <rect x={W / 2 - 120} y={H - 17} width="240" height="15" rx="7.5" fill="#ffffff" fillOpacity="0.07" />
-        {!love && <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>}
+        <text x={W / 2} y={H - 6.5} textAnchor="middle" fontSize="9" fill="#e8dfca" fillOpacity="0.8">{asset ? "● 점 하나 = 그 10년 구간 · 세로: 가상 누적 자산" : "● 점 하나 = 그 10년(대운) 구간 전체의 종합 기운 흐름"}</text>
       </svg>
       <ul className="mt-2 space-y-1.5">
         {chart.callouts.map((c) => (
@@ -559,6 +584,7 @@ function MonthBars({ table }: { table: BookTable }) {
   const rows = table.rows;
   if (rows.length === 0) return null;
   const monthOf = (label: string) => `${label.match(/(\d+)월경/)?.[1] ?? "?"}월`;
+  const cur = rows.find((r) => r.current && !r.locked);
   return (
     <div data-testid="month-bars">
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>{table.title}</p>
@@ -566,6 +592,7 @@ function MonthBars({ table }: { table: BookTable }) {
         {rows.map((r, i) => (
           <div key={`${r.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
             <span className="mb-0.5 h-3 text-[11.5px] leading-none text-[#f6dfa8]">{r.locked ? "🔒" : r.highlight ? "★" : ""}</span>
+            {!r.locked && <span data-testid="month-bar-value" className="mb-0.5 text-[10px] leading-none tabular-nums text-[#e8dfca]/85">{Math.round(Math.max(12, Math.min(100, r.bar ?? 40)))}</span>}
             {r.locked ? (
               <i className="block w-full rounded-t-[5px] border border-dashed border-white/30" style={{ height: "28%" }} />
             ) : (
@@ -588,7 +615,7 @@ function MonthBars({ table }: { table: BookTable }) {
       <p className="mt-2 flex flex-wrap gap-x-3 text-[13px] text-[#e8dfca]/80">
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#f6dfa8]" />포인트 달 ★</span>
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#e6c887]/40" />잔잔한 달</span>
-        <span>흰 테두리 = 지금</span>
+        {cur && <span data-testid="month-bars-now">흰 테두리 = 지금 ({monthOf(cur.label)}, 오늘이 든 절기 기준 달)</span>}
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">달마다 이 주제와 닿는 기운이 얼마나 힘을 받는지 보여 주는 상대 지수야. 높다고 꼭 좋은 일이 생긴다는 뜻은 아니고, 힘을 쏟기 좋은 때를 읽는 참고용 그림이야.</p>
     </div>
@@ -609,7 +636,7 @@ function GodStone({ label }: { label: string }) {
       ) : (
         <span aria-hidden="true" className="absolute inset-0 rounded-[14px] bg-[#2d3466]" />
       )}
-      <span aria-hidden="true" className="relative font-serifKr text-[22px] font-black leading-none text-[#fff3cf] [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(10,8,20,0.85)] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+      <span aria-hidden="true" className="relative whitespace-nowrap font-serifKr text-[22px] font-black leading-none text-[#fff3cf] [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(10,8,20,0.85)] [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
         {GOD_HANJA[label] ?? label[0]}
       </span>
     </div>
@@ -638,8 +665,8 @@ function GodBars({ table }: { table: BookTable }) {
                 )}
               </div>
               <div className="h-[1.5px] w-full bg-[#b9aa8a]" />
-              <div className="text-[14px] font-bold text-[#8a5a12]">{r.label}</div>
-              <div className="text-[18px] font-bold leading-none text-[#3a3020]">{r.locked ? "🔒" : r.n}<span className="text-[11px] font-normal text-[#3a3020]/60">{r.locked ? "" : "개"}</span></div>
+              <div className="whitespace-nowrap text-[14px] font-bold text-[#8a5a12] [word-break:keep-all]">{r.label}</div>
+              <div className="whitespace-nowrap text-[18px] font-bold leading-none text-[#3a3020]">{r.locked ? "🔒" : r.n}<span className="text-[11px] font-normal text-[#3a3020]/60">{r.locked ? "" : "개"}</span></div>
             </div>
           );
         })}
@@ -1098,7 +1125,7 @@ function StoneTile({ name }: { name: string }) {
       <div aria-hidden="true" className="absolute inset-0 mix-blend-soft-light" style={{ background: `rgb(${t.tint})`, opacity: t.strength }} />
       <div aria-hidden="true" className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 50%, rgba(${t.dark},0.45) 0, rgba(${t.dark},0) 65%)` }} />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/30 to-transparent" />
-      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-serifKr text-[26px] font-black leading-none text-white [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(20,10,8,0.9)] [text-shadow:0_2px_4px_rgba(0,0,0,0.4)]">
+      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center whitespace-nowrap font-serifKr text-[26px] font-black leading-none text-white [paint-order:stroke_fill] [-webkit-text-stroke:3px_rgba(20,10,8,0.9)] [text-shadow:0_2px_4px_rgba(0,0,0,0.4)]">
         {STONE_HANJA[name]}
       </span>
     </div>
@@ -1141,8 +1168,8 @@ function ElementStones({ report }: { report: PremiumReportView }) {
                 )}
               </div>
               <div className="h-[1.5px] w-full bg-[#3a4380]" />
-              <div className={`text-[15px] font-bold ${GOLD}`}>{elName(e.name)}</div>
-              <div className="text-[18px] font-bold leading-none text-[#f5efe0]">{e.count}<span className="text-[11px] font-normal text-[#e8dfca]/70">개</span></div>
+              <div className={`whitespace-nowrap text-[15px] font-bold ${GOLD} [word-break:keep-all]`}>{elName(e.name)}</div>
+              <div className="whitespace-nowrap text-[18px] font-bold leading-none text-[#f5efe0]">{e.count}<span className="text-[11px] font-normal text-[#e8dfca]/70">개</span></div>
             </div>
           );
         })}
@@ -1428,8 +1455,8 @@ export const TENGODS_BUBBLE = "사주팔자의 개별 글자들에 대해서 알
 export const PILLARS_BUBBLE = "먼저 네가 태어난 해·달·날·시간, 네 개의 기둥부터 하나씩 살펴볼게. 그중 ‘날의 기둥’인 ‘일주’가 바로 나를 뜻하는 기둥이야.";
 
 /** 서문 첫 말풍선: 이름을 부르며 시작해요. 이름이 없으면 "안녕!" 으로 시작해요. */
-export const prefaceBubble = (name?: string | null) => `안녕${name ? ` ${callName(name)}` : ""}! 내가 너의 사주팔자에 대해서 자세하게 분석하고 풀이해 볼게~ 그 전에 사주팔자가 뭔지만 알기 쉽게 설명해 줄게.`;
-export const openingBubble = (name?: string | null) => `${name ? `${callName(name)}, ` : ""}${OPENING_BODY}`;
+export const prefaceBubble = (name?: string | null) => `안녕${name && callName(name) ? ` ${callName(name)}` : ""}! 내가 너의 사주팔자에 대해서 자세하게 분석하고 풀이해 볼게~ 그 전에 사주팔자가 뭔지만 알기 쉽게 설명해 줄게.`;
+export const openingBubble = (name?: string | null) => `${name && callName(name) ? `${callName(name)}, ` : ""}${OPENING_BODY}`;
 const OPENING_BODY = "여기까지 사주가 뭔지, 네 사주가 어떻게 생겼는지 한눈에 봤어. 이제 네 고민부터 얘기해 볼게. 먼저 결론부터 말하고, 그다음에 분야별로 하나씩 깊게 들어가 보자. 자, 렛츠 시작! 🚀";
 
 const BUBBLE =
@@ -1568,6 +1595,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   }, [reachedLock]);
 
   const page = pages[i];
+  // 읽기 기록(익명 건수): 어느 쪽을 열었나·얼마나 내려 읽었나·머문 시간. 누가 읽는지는 보내지 않아요.
+  useReadTracking(page?.no ?? null, pages.length, Boolean(page && previewBlur && page.no >= PREVIEW_OPEN_PAGES));
+  // 이어 읽기: 이 기기에 남겨 둔 마지막 쪽(7일 안). 첫 쪽에서만 권해요.
+  const [resumeNo, setResumeNo] = useState<number | null>(null);
+  useEffect(() => {
+    const no = readResume(getBrowserStorage(), dayKey(new Date()));
+    if (no && no <= pages.length && !(previewBlur && no >= PREVIEW_OPEN_PAGES)) setResumeNo(no);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!page) return null;
   // 미리 보기: 5쪽부터(서버도 같은 쪽부터 비워서 보내요) 본문·표·조언·근거를 흐리게. (제목과 도리의 말풍선은 그대로 둬서 궁금증을 남겨요)
   const blurred = previewBlur && page.no >= PREVIEW_OPEN_PAGES;
@@ -1577,7 +1613,7 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
   const volume = bookVolume(pages);
   const lockedTotal = pages.reduce((a, p) => a + p.sections.filter((x) => x.locked).length, 0);
   const lockedHere = page.sections.filter((x) => x.locked).length;
-  const won = report.compat ? "조약돌 2개 (1,000원)" : `조약돌 19개 (${PREMIUM_PRICE_LABEL})`;
+  const won = report.compat ? "조약돌 2개 (1,000원)" : PREMIUM_PRICE_TEXT;
   const unlock = (
     <button
       type="button"
@@ -1806,6 +1842,15 @@ export default function PremiumBook({ report, flush = false, finale, previewBlur
         </div>
       )}
 
+      {resumeNo && i === 0 && (
+        <div data-testid="book-resume" className={`mt-3 flex items-center justify-between gap-2 rounded-2xl border ${HAIR} bg-white/[0.04] px-3.5 py-2.5`}>
+          <span className="text-[13.5px] text-[#efe7d3]">지난번에 {resumeNo}쪽까지 읽었어.</span>
+          <span className="flex shrink-0 gap-2">
+            <button type="button" data-testid="book-resume-go" onClick={() => { trackResume(resumeNo); go(pages.findIndex((p) => p.no === resumeNo)); setResumeNo(null); }} className={`rounded-full border ${HAIR} px-3 py-1 text-[13px] font-bold ${GOLD}`}>이어 읽기</button>
+            <button type="button" onClick={() => setResumeNo(null)} className="px-1 text-[13px] text-[#e8dfca]/60">닫기</button>
+          </span>
+        </div>
+      )}
       <article aria-labelledby="book-title" data-testid="book-page" data-page={page.no} className="mt-4 flex flex-col gap-[18px]">
         <h3 id="book-title" className="sr-only">
           {page.title}

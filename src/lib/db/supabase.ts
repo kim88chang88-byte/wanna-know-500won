@@ -150,14 +150,19 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     listVisitEvents(sinceDay: string, events: readonly string[], maxRows = 20000): Promise<Array<{ day: string; vid: string; event: string }>> {
       return fetchAll(`visit_events?select=day,vid,event&day=gte.${encodeURIComponent(sinceDay)}&event=in.(${events.map(encodeURIComponent).join(",")})&order=day.desc,vid.asc,event.asc`, maxRows);
     },
-    /** 관리자 흐름표: 결제 시각과 취소 여부만(회원 값·금액은 가져오지 않아요) */
-    listPaymentTimes(sinceIso: string, maxRows = 5000): Promise<Array<{ paid_at: string; canceled_at: string | null }>> {
-      return fetchAll(`pay_records?select=paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    /** 관리자 흐름표: 결제 시각·취소 여부·주문번호·금액만(회원 값은 가져오지 않고, 화면에는 숫자로만 묶어 보여요) */
+    listPaymentTimes(sinceIso: string, maxRows = 5000): Promise<Array<{ paid_at: string; canceled_at: string | null; order_id: string; amount: number }>> {
+      return fetchAll(`pay_records?select=order_id,amount,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
     },
 
     /** 관리자 점검: 결제 보관 기록(주문 번호·시각·취소 여부만) */
-    listPaymentRecords(sinceIso: string, maxRows = 2000): Promise<Array<{ order_id: string; paid_at: string; canceled_at: string | null }>> {
-      return fetchAll(`pay_records?select=order_id,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    listPaymentRecords(sinceIso: string, maxRows = 2000): Promise<Array<{ order_id: string; paid_at: string; canceled_at: string | null; user_ref: string | null }>> {
+      return fetchAll(`pay_records?select=order_id,paid_at,canceled_at,user_ref&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    },
+    /** 관리자 점검: 지금 남아 있는 회원 번호 전체(탈퇴한 회원의 결제 기록을 미지급 경고에서 빼는 데만 써요) */
+    async listUserIds(maxRows = 50000): Promise<string[]> {
+      const rows = await fetchAll<{ id: string }>(`users?select=id`, maxRows);
+      return rows.map((r) => String(r.id));
     },
     /** 관리자 점검: 주문 번호 중 조약돌이 실제로 지급된 것(첫 묶음 기록) */
     async listGrantedOrderIds(orderIds: string[]): Promise<Set<string>> {
@@ -182,6 +187,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
         const profile = p && typeof p === "object" ? { gender: typeof p.gender === "string" ? p.gender : null, year: typeof p.year === "number" ? p.year : null } : null;
         return { id: r.id, created_at: r.created_at, profile };
       });
+    },
+
+    /**
+     * 관리자 회원 기준 지표용 원자료: 회원 번호와 날짜·숫자뿐이고 글·생년월일은 읽지 않아요.
+     * 서버 안에서 숫자로만 묶어 쓰고 화면에는 내보내지 않아요.
+     */
+    async listMemberSignals(sinceDay: string, maxRows = 50000) {
+      const [users, profiles, draws, chat, stamps] = await Promise.all([
+        fetchAll<{ id: string; created_at: string }>(`users?select=id,created_at&order=created_at.asc`, maxRows),
+        fetchAll<{ user_id: string }>(`profiles?select=user_id`, maxRows),
+        fetchAll<{ user_id: string; day: string }>(`draws?select=user_id,day&day=gte.${encodeURIComponent(sinceDay)}`, maxRows),
+        fetchAll<{ user_id: string; scope: string; free_left: number; updated_at: string }>(`chat_credits?select=user_id,scope,free_left,updated_at&updated_at=gte.${encodeURIComponent(`${sinceDay}T00:00:00+09:00`)}`, maxRows),
+        fetchAll<{ user_id: string; day: string }>(`visit_stamps?select=user_id,day&day=gte.${encodeURIComponent(sinceDay)}`, maxRows).catch(() => []),
+      ]);
+      return { users, profileIds: new Set(profiles.map((r) => r.user_id)), draws, chat, stamps };
+    },
+
+    /** 관리자: 결제 기록(되돌릴 수 없는 회원 값·금액·시각) 전체 */
+    async listPayRefs(maxRows = 20000): Promise<Array<{ user_ref: string; amount: number; paid_at: string; canceled_at: string | null }>> {
+      return fetchAll(`pay_records?select=user_ref,amount,paid_at,canceled_at&order=paid_at.asc`, maxRows);
     },
 
     /** 관리자 통계: 기간 안에 가입한 회원의 가입 시각 */
@@ -837,6 +862,17 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
       await call("rpc/chat_stat_add", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_kind: kind }) });
     },
 
+    /** 프리미엄 읽기 집계 한 칸을 1 올려요(익명 건수). 표가 없으면 조용히 실패해요. */
+    async addPremiumRead(day: string, kind: string, chapter: number, bucket: number): Promise<void> {
+      await call("rpc/premium_read_add", { method: "POST", headers: headers(), body: JSON.stringify({ p_day: day, p_kind: kind, p_chapter: chapter, p_bucket: bucket }) });
+    },
+
+    /** 관리자 화면용: since(YYYY-MM-DD) 이후 프리미엄 읽기 집계 */
+    async listPremiumReads(since: string): Promise<Array<{ day: string; kind: string; chapter: number; bucket: number; n: number }>> {
+      const rows = await fetchAll<{ day?: unknown; kind?: unknown; chapter?: unknown; bucket?: unknown; n?: unknown }>(`premium_read_stats?select=day,kind,chapter,bucket,n&day=gte.${encodeURIComponent(since)}&order=day.asc`, 20000);
+      return rows.flatMap((r) => (typeof r.day === "string" && typeof r.kind === "string" && Number.isFinite(Number(r.chapter)) && Number.isFinite(Number(r.bucket)) && Number.isFinite(Number(r.n)) ? [{ day: r.day, kind: r.kind, chapter: Number(r.chapter), bucket: Number(r.bucket), n: Number(r.n) }] : []));
+    },
+
     /** 관리자 화면용: since(YYYY-MM-DD) 이후 상담실 지표 합계 */
     async listChatStats(since: string): Promise<Array<{ day: string; kind: string; n: number }>> {
       const rows = await fetchAll<{ day?: unknown; kind?: unknown; n?: unknown }>(`chat_stats?select=day,kind,n&day=gte.${encodeURIComponent(since)}&order=day.asc`, 5000);
@@ -904,12 +940,13 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     },
 
     /** 다른 사람 한 명 저장 (동의한 회원만) */
-    async insertPerson(userId: string, label: string, p: SavedProfile, now: Date = new Date()): Promise<string | null> {
-      const res = await call("saved_people", {
+    async insertPerson(userId: string, label: string, p: SavedProfile, now: Date = new Date(), relation: string | null = null): Promise<string | null> {
+      const send = (withRelation: boolean) => call("saved_people", {
         method: "POST",
         headers: headers({ Prefer: "return=representation" }),
         body: JSON.stringify({
           user_id: safeId(userId),
+          ...(withRelation && relation ? { relation } : {}),
           label: label.slice(0, 20),
           calendar: p.calendar,
           year: p.year,
@@ -923,17 +960,26 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
           consented_at: now.toISOString(),
         }),
       });
+      // relation 칸이 아직 없는 DB 면 그 칸만 빼고 다시 저장해요. label 에 "순자(엄마)"로 같이 남아서 읽을 땐 똑같아요.
+      let res: Response;
+      try {
+        res = await send(true);
+      } catch (err) {
+        if (!relation) throw err;
+        res = await send(false);
+      }
       const rows = (await res.json().catch(() => [])) as Array<{ id?: unknown }>;
       return Array.isArray(rows) && typeof rows[0]?.id === "string" ? rows[0].id : null;
     },
 
     /** 기억해 둔 사람 한 명 고치기 (본인 것만) */
-    async updatePerson(userId: string, id: string, label: string, p: SavedProfile, now: Date = new Date()): Promise<void> {
+    async updatePerson(userId: string, id: string, label: string, p: SavedProfile, now: Date = new Date(), relation: string | null = null): Promise<void> {
       if (!UUID.test(id)) throw new DbError("invalid id");
-      await call(`saved_people?id=eq.${id}&user_id=eq.${safeId(userId)}`, {
+      const send = (withRelation: boolean) => call(`saved_people?id=eq.${id}&user_id=eq.${safeId(userId)}`, {
         method: "PATCH",
         headers: headers({ Prefer: "return=minimal" }),
         body: JSON.stringify({
+          ...(withRelation ? { relation } : {}),
           label: label.slice(0, 20),
           calendar: p.calendar,
           year: p.year,
@@ -947,6 +993,11 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
           consented_at: now.toISOString(),
         }),
       });
+      try {
+        await send(true);
+      } catch {
+        await send(false); // relation 칸이 아직 없는 DB: label 만 고쳐요
+      }
     },
 
     async deletePerson(userId: string, id: string): Promise<void> {

@@ -18,6 +18,8 @@ export interface StampView {
   filled: number;
   /** 아직 계정에 저장하지 않았고 저장할 도장이 있을 때만 */
   onSave?: () => void;
+  /** 이 기기에 모아 둔 도장 날짜 수 (저장 권유 카드에만 써요) */
+  localCount?: number;
 }
 
 async function send(days: string[], consent: boolean): Promise<{ saved: boolean; days: string[] } | null> {
@@ -91,7 +93,7 @@ export function useStamps(tag: string | null): { view: StampView | null; refresh
     const today = dayKey(new Date());
     const len = currentRun(days, today).length;
     const filled = len === 0 ? 0 : ((len - 1) % STREAK_FOR_TICKET) + 1;
-    setView({ text: stampLine(days, today), filled, onSave });
+    setView({ text: stampLine(days, today), filled, onSave, localCount: local.length });
   }, [tag, server, tick]);
 
   return { view, refresh };

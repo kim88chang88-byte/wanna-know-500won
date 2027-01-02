@@ -47,7 +47,7 @@ import CompatStory from "./CompatStory";
 import CompatAsk from "./CompatAsk";
 import { josa } from "@/lib/premium/josa";
 import { birthSummary, isStoryReport, readingKind } from "@/lib/storyHelpers";
-import { VaultSaveBar } from "./VaultSaveBar";
+import { VaultSaveBar, type VaultSaveStatus } from "./VaultSaveBar";
 import { profileSummary, profileToForm, sameBirth, type SavedProfile } from "@/lib/profile";
 import { MAX_LABEL, MAX_PEOPLE, type SavedPerson } from "@/lib/people";
 import InvitePanel from "./InvitePanel";
@@ -73,6 +73,8 @@ import PurchaseModal from "@/components/pay/PurchaseModal";
 import type { PremiumReportView } from "@/lib/premium/types";
 import type { BirthInput } from "@/lib/saju/types";
 import SpendConfirm from "./SpendConfirm";
+import PersonNameFields from "./PersonNameFields";
+import { cleanNickname, cleanRelation, composeLabel, resolvePersonName, shortName, splitLabel } from "@/lib/personName";
 import { loadingVideoFor } from "@/lib/loadingVideos";
 import { readingCoinCost, spendPlan, type SpendWallet } from "@/lib/spendPlan";
 
@@ -549,7 +551,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   // 기억해 둔 다른 사람 (로그인 회원 + 궁합일 때만 불러와요. 표가 아직 없으면 조용히 빈 목록)
   const [people, setPeople] = useState<SavedPerson[]>([]);
   const [savePerson, setSavePerson] = useState(false); // 기본은 꺼짐: 이용자가 직접 켜야 저장해요 (로그인한 회원만 보여요)
-  const [personLabel, setPersonLabel] = useState("");
+  const [personRel, setPersonRel] = useState("");
+  const [personNick, setPersonNick] = useState("");
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
   /** 궁합 상대: 기억해 둔 사람 목록에서 "새로 입력"을 눌렀는지 */
   const [partnerNew, setPartnerNew] = useState(false);
@@ -557,14 +560,15 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const [fromInvite, setFromInvite] = useState(false);
   // 궁합이 아닌 풀이에서, 지금 적은 정보가 다른 사람 것일 때 기억해 두기 (선택 동의, 기본은 꺼짐)
   const [saveOther, setSaveOther] = useState(false);
-  const [otherLabel, setOtherLabel] = useState("");
+  const [otherRel, setOtherRel] = useState("");
+  const [otherNick, setOtherNick] = useState("");
   // 다른 사람을 기억해 둘 때: 이름(실명 가능)과 정보를 저장해도 되는 사람이라는 확인 (둘 다 같이 써요)
   const [personOk, setPersonOk] = useState(false);
   /** 결과 화면에 보여 줄 상대방 정보 (궁합일 때만) */
   const [resultPartner, setResultPartner] = useState<{ birth: BirthInput; name: string } | null>(null);
   const [meKey, setMeKey] = useState(0);
   // 누구의 운세인지: null 이면 "나", 아니면 고른 다른 사람(이름이 없으면 name 은 null). 궁합은 두 사람이 정해져 있어서 고르지 않아요.
-  const [subject, setSubject] = useState<{ name: string | null } | null>(null);
+  const [subject, setSubject] = useState<{ name: string | null; relation: string | null } | null>(null);
   const [newPerson, setNewPerson] = useState(false); // "다른 사람을 새로 입력"으로 들어온 경우
   const [whoDone, setWhoDone] = useState(false);
   const [stepIndex, setStepIndex] = useState(() => (savedProfile ? firstAfterMe : 0));
@@ -573,6 +577,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const [shareConcern, setShareConcern] = useState(false); // 고민을 적었을 때만 보이고, 기본은 꺼짐
   // 보던 풀이를 내 보관함에 저장 (로그인한 회원이 선택. 기본은 꺼짐)
   const [saveVault, setSaveVault] = useState(false);
+  const [vaultStatus, setVaultStatus] = useState<VaultSaveStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [freeUsed, setFreeUsed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -647,7 +652,10 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     setNewPerson(false);
     setSaveOther(false);
     pickForMe(p);
-    setSubject({ name: p.label !== autoLabel(p.birth) ? p.label : null });
+    {
+      const pn = resolvePersonName(p.label, p.relation);
+      setSubject(p.label !== autoLabel(p.birth) ? { name: pn.nickname, relation: pn.relation } : { name: null, relation: null });
+    }
     setWhoDone(true);
   }
   function chooseNew() {
@@ -662,8 +670,14 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     setStepIndex(0);
     setWhoDone(true);
   }
+  /** 궁합 상대의 짧은 이름(이름·별명 > 관계). 고른 사람이면 저장된 값, 새로 적었으면 입력값 */
+  function partnerShortName(): string {
+    const picked = people.find((x) => x.id === pickedPerson);
+    if (picked) return shortName(resolvePersonName(picked.label, picked.relation)) ?? "";
+    return shortName({ relation: cleanRelation(personRel), nickname: cleanNickname(personNick) }) ?? "";
+  }
   /** 보여 줄 이름: 다른 사람의 운세면 그 사람 이름, 아니면 내 닉네임 */
-  const viewName: string | null = subject ? subject.name : newPerson ? otherLabel.trim() || null : nickname;
+  const viewName: string | null = subject ? subject.name ?? subject.relation : newPerson ? cleanNickname(otherNick) ?? cleanRelation(otherRel) : nickname;
 
   /** 기억해 둔 사람을 고르면 상대방 질문을 건너뛰고 고민 단계로 가요. */
   function pickPerson(p: SavedPerson) {
@@ -681,7 +695,11 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     setFromInvite(true);
     setSavePerson(false);
     setPersonOk(false);
-    setPersonLabel(name ?? "");
+    {
+      const pn = splitLabel(name);
+      setPersonRel(pn.relation ?? "");
+      setPersonNick(pn.nickname ?? "");
+    }
     setError(null);
     setStepIndex(steps.indexOf("concern"));
   }
@@ -727,19 +745,19 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
     const wantSave = loggedIn && saveProfile && !saveOther && !sameBirth(savedProfile, input);
     // 상대방을 기억해 두기 (선택 동의. 풀이와 따로 보내고, 실패해도 풀이엔 영향 없어요)
     if (compat && loggedIn && !fromInvite && savePerson && personOk && !pickedPerson && partnerInput && people.length < MAX_PEOPLE) {
-      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: personLabel.trim() || autoLabel(partnerInput), birth: partnerInput }) }).catch(() => {});
+      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ relation: cleanRelation(personRel), nickname: cleanNickname(personNick), label: composeLabel({ relation: cleanRelation(personRel), nickname: cleanNickname(personNick) }) || autoLabel(partnerInput), birth: partnerInput }) }).catch(() => {});
     }
     // 궁합이 아닌 풀이에서 다른 사람 것을 기억해 두기 (풀이와 따로 보내고, 실패해도 풀이엔 영향 없어요)
     if (!compat && loggedIn && saveOther && personOk && people.length < MAX_PEOPLE && !people.some((x) => sameBirth(x.birth, input)) && !sameBirth(savedProfile, input)) {
-      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: otherLabel.trim() || autoLabel(input), birth: input }) }).catch(() => {});
+      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick), label: composeLabel({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick) }) || autoLabel(input), birth: input }) }).catch(() => {});
     }
     const wantShare = shareConcern && concern !== null;
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
       // 사주 리포트도 함께 받아요. 프리미엄은 전체, 일반 자판기는 기본(원국·오행·신강신약). 실패해도 기본 풀이는 그대로 보여줘요.
-      const partnerLabel = compat ? ((l) => (l && partnerInput && l !== autoLabel(partnerInput) ? l : null))(people.find((x) => x.id === pickedPerson)?.label || personLabel.trim()) : null;
-      const callAs = subject ? (subject.name ?? "") : newPerson ? otherLabel.trim() : null; // 다른 사람이면 그 사람 이름(없으면 빈 값 = 이름 없이)
+      const partnerLabel = compat ? ((l) => (l && partnerInput && l !== autoLabel(partnerInput) ? l : null))(partnerShortName()) : null;
+      const callAs = subject ? (subject.name ?? "") : newPerson ? cleanNickname(otherNick) ?? "" : null; // 부를 수 있는 이름·별명만(관계 말은 보내지 않아요) // 다른 사람이면 그 사람 이름(없으면 빈 값 = 이름 없이)
       const premiumPromise = fetchPremiumReport(input, target.premium && !compat ? "full" : "basic", target.fortune, concern, partnerInput, ctrl.signal, partnerLabel, callAs);
       const res = await fetch("/api/reading", {
         method: "POST",
@@ -773,7 +791,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       void Promise.allSettled([imgDone, restDone]).then(() => { if (!ctrl.signal.aborted) setRestPending(false); });
       setChart(data.chart);
       setAskInput(input);
-      setResultPartner(partnerInput ? { birth: partnerInput, name: ((l) => (l && l !== autoLabel(partnerInput) ? l : "상대방"))(people.find((x) => x.id === pickedPerson)?.label || personLabel.trim()) } : null);
+      setResultPartner(partnerInput ? { birth: partnerInput, name: ((l) => (l && l !== autoLabel(partnerInput) ? l : "상대방"))(partnerShortName()) } : null);
       setBirthNote([data.birthAdjustNote, data.boundaryNote].filter(Boolean).join("\n") || null);
       setReading(data.reading ?? null);
       setReadingStatus(status);
@@ -981,6 +999,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 <VaultSaveBar
                   luxe={luxe}
                   autoSave={saveVault}
+                  onStatus={setVaultStatus}
                   ready={!restPending}
                   snapshot={{ topic: target.fortune, premium: target.premium === true && !compat, report: premiumReport, reading, kkotgeoji: reading?.kkotgeoji ?? null, reason: reading?.reason ?? null, story: reading?.story ?? null, folds: reading?.folds ?? null, heads: reading?.heads ?? null, note: birthNote }}
                 />
@@ -989,6 +1008,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {!target.premium && (
                 <TopChatEntry
                   fortune={target.fortune}
+                  vault={vaultStatus === "saved" ? "saved" : vaultStatus === "saving" ? "saving" : "none"}
                   chat={storyMode && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) } : null}
                 />
               )}
@@ -1203,30 +1223,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
           {newPerson && !compat && stepIndex === 0 && (
             <div data-testid="other-who" className="mb-4 rounded-xl border border-hanok-line/70 bg-hanok-cream px-3 py-3 space-y-2">
               <p className="text-xs font-bold text-hanok-ink">이 사람은 누구야? <span className="font-normal text-hanok-muted">(선택)</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {["엄마", "아빠", "배우자", "연인", "자녀", "친구", "직장 동료"].map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    data-testid="other-rel"
-                    onClick={() => setOtherLabel(w)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-bold ${otherLabel === w ? "border-hanok-amber bg-hanok-sand0 text-white" : "border-hanok-line bg-hanok-cream text-hanok-brown hover:bg-hanok-sand"}`}
-                  >
-                    {w}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                name="otherLabel"
-                data-testid="other-label"
-                value={otherLabel}
-                maxLength={MAX_LABEL}
-                onChange={(e) => setOtherLabel(e.target.value)}
-                placeholder="나와의 관계나 이름·별명 (예: 엄마, 내 짝꿍, 민수)"
-                className="w-full rounded-xl border border-hanok-line px-3 py-2 text-sm"
-              />
-              <p className="text-[11px] text-hanok-muted">적어 주면 풀이와 상담에서 이 이름으로 불러 줄게.</p>
+              <PersonNameFields relation={otherRel} nickname={otherNick} onRelation={setOtherRel} onNickname={setOtherNick} quick={["엄마", "아빠", "배우자", "연인", "자녀", "친구", "직장 동료"]} />
+              <p className="text-[11px] text-hanok-muted">이름·별명을 적으면 풀이와 상담에서 그 이름으로 불러 줄게. 관계만 적으면 "엄마는 …"처럼 말해 줄게.</p>
             </div>
           )}
 
@@ -1385,16 +1383,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                     이 상대방의 생년월일시·성별도 기억해 둘까? 다음 궁합이나 운세를 볼 때 눌러서 바로 고를 수 있어서 편해. 로그인 창에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.
                   </OptRow>
                   {savePerson && (
-                    <input
-                      type="text"
-                      name="personLabel"
-                      data-testid="person-label"
-                      value={personLabel}
-                      maxLength={MAX_LABEL}
-                      onChange={(e) => setPersonLabel(e.target.value)}
-                      placeholder="이름 또는 별명 (선택, 예: 내 짝꿍)"
-                      className="w-full rounded-xl border border-hanok-line px-3 py-2 text-xs"
-                    />
+                    <PersonNameFields relation={personRel} nickname={personNick} onRelation={setPersonRel} onNickname={setPersonNick} quick={["엄마", "아빠", "배우자", "연인", "자녀", "친구", "직장 동료"]} />
                   )}
                   {savePerson && <PersonOkCheck checked={personOk} onChange={setPersonOk} />}
                 </div>

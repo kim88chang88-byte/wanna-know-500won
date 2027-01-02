@@ -1,4 +1,5 @@
 import { pillarsOf } from "@/lib/premium/report";
+import { resolvePersonName, shortName } from "@/lib/personName";
 import type { SavedPerson } from "@/lib/people";
 import type { SavedProfile } from "@/lib/profile";
 import { summarizeReport, type ChatCtx } from "@/lib/chatContext";
@@ -44,7 +45,7 @@ export function vaultOwner(pillars: unknown, profile: SavedProfile | null, peopl
   if (!saved) return null;
   if (profile && matches(saved, profile)) return { birth: profile, name: null, other: false };
   const p = people.find((x) => matches(saved, x.birth));
-  return p ? { birth: p.birth, name: p.label, other: true } : null;
+  return p ? { birth: p.birth, name: shortName(resolvePersonName(p.label, p.relation)) ?? p.label, other: true } : null;
 }
 
 /** 월 운세·상황 뽑기로 저장한 풀이면 그 결과를 요약으로 써요(상담가도 그 주제를 따라가요). */

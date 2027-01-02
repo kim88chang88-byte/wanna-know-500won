@@ -66,7 +66,7 @@ export default function FunnelSection({ days }: { days: number }) {
   const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
   return (
     <section className={CARD} data-testid="funnel-section">
-      <h2 className="font-serifKr font-bold text-base text-hanok-ink mb-1">방문 → 행동 퍼널 (최근 {days}일)</h2>
+      <h2 className="font-serifKr font-bold text-base text-hanok-ink mb-1">방문 → 행동 퍼널 (최근 {days}일) <span className="ml-1 rounded-full bg-gray-100 px-2 py-0.5 align-middle text-[10px] font-bold text-gray-600">익명 방문자 기준</span></h2>
       <p className="text-[11px] text-gray-400 mb-3">익명 ID 기준 사람 수야. 같은 사람이 같은 날 여러 번 해도 한 번으로 세고, 회원 번호와는 연결하지 않아.</p>
       {err && <p className="text-xs text-gray-500">{err}</p>}
       {!err && rows === null && <p className="text-xs text-gray-400">불러오는 중…</p>}

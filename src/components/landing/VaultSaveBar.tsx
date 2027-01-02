@@ -23,6 +23,7 @@ export interface VaultSnapshotInput {
 }
 
 type Status = "idle" | "saving" | "saved" | "full" | "error";
+export type VaultSaveStatus = Status;
 
 /** 결과 화면의 "내 보관함에 저장" 줄. autoSave 면 결과가 뜰 때 한 번 저장하고, 아니면 버튼을 눌러 저장해요. */
 /** 운명의 짝 그림(PNG 수백 KB)은 보관함에 그대로 넣기엔 커서, 작은 JPEG 로 줄여서 저장해요. 실패하면 그림 없이 저장해요. */
@@ -44,10 +45,14 @@ async function shrinkImage(src: string, maxW = 480): Promise<string | null> {
   }
 }
 
-export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true }: { snapshot: VaultSnapshotInput; autoSave: boolean; luxe?: boolean; /** false 면 아직 풀이를 받는 중이라 자동 저장을 미뤄 */ ready?: boolean }) {
+export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true, onStatus }: { snapshot: VaultSnapshotInput; autoSave: boolean; luxe?: boolean; /** false 면 아직 풀이를 받는 중이라 자동 저장을 미뤄 */ ready?: boolean; /** 저장 상태가 바뀔 때 알려 줘요 (풀이 위쪽 상담 입구가 "보관함에 저장돼 있어"를 말해도 되는지 알아야 해요) */ onStatus?: (s: VaultSaveStatus) => void }) {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const tried = useRef(false);
+  useEffect(() => {
+    onStatus?.(status);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
 
   async function save() {
     setStatus("saving");

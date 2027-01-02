@@ -16,6 +16,29 @@ describe("ungrantedOrders", () => {
   });
 });
 
+describe("ungrantedOrders: 탈퇴 회원 제외", () => {
+  const withRef = (id: string, ref: string | null, minAgo = 60) => ({ ...row(id, minAgo), user_ref: ref });
+  it("(a) 탈퇴한 회원의 결제 기록(지급 기록 없음)은 경고하지 않아요", () => {
+    const rows = [withRef("gone", "c_gone")];
+    expect(ungrantedOrders(rows, new Set(), now, new Set(["c_alive"]))).toEqual([]);
+  });
+  it("(b) 남아 있는 회원이 결제했는데 지급이 없으면 그대로 경고해요", () => {
+    const rows = [withRef("live", "c_alive"), withRef("gone", "c_gone")];
+    expect(ungrantedOrders(rows, new Set(), now, new Set(["c_alive"]))).toEqual(["live"]);
+  });
+  it("(c) 정상 지급된 주문은 경고하지 않아요", () => {
+    expect(ungrantedOrders([withRef("ok", "c_alive")], new Set(["ok"]), now, new Set(["c_alive"]))).toEqual([]);
+  });
+  it("회원 목록을 못 읽었거나 회원 값이 없으면 제외하지 않고 경고해요", () => {
+    expect(ungrantedOrders([withRef("x", "c_gone")], new Set(), now, null)).toEqual(["x"]);
+    expect(ungrantedOrders([withRef("y", null)], new Set(), now, new Set(["c_alive"]))).toEqual(["y"]);
+  });
+  it("취소·최근 결제는 전처럼 제외해요", () => {
+    const rows = [{ ...withRef("c", "c_alive"), canceled_at: "2027-01-01T00:30:00Z" }, withRef("new", "c_alive", 2)];
+    expect(ungrantedOrders(rows, new Set(), now, new Set(["c_alive"]))).toEqual([]);
+  });
+});
+
 describe("notifyOps", () => {
   it("주소가 없으면 호출하지 않아요", async () => {
     const f = vi.fn();

@@ -31,12 +31,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (list.some((p) => p.id !== id && samePerson(p, parsed.birth))) {
       return NextResponse.json({ error: "이미 기억해 둔 다른 사람과 생년월일시·성별이 똑같아. 확인해 줘." }, { status: 409, headers: NO_STORE });
     }
-    await db.updatePerson(session.sub, id, parsed.label, parsed.birth);
+    await db.updatePerson(session.sub, id, parsed.label, parsed.birth, new Date(), parsed.relation);
   } catch (err) {
     console.error("updatePerson failed:", err instanceof Error ? err.message : "unknown");
     return NextResponse.json({ error: "저장하지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });
   }
-  return NextResponse.json({ person: { id, label: parsed.label, birth: parsed.birth } }, { headers: NO_STORE });
+  return NextResponse.json({ person: { id, label: parsed.label, relation: parsed.relation, nickname: parsed.nickname, birth: parsed.birth } }, { headers: NO_STORE });
 }
 
 /** 기억해 둔 사람 지우기 (본인 것만) */

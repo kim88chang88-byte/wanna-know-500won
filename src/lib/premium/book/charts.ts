@@ -30,6 +30,9 @@ function weightsFor(kind: ChartKind, female: boolean): { w: Weights; focus: Grou
     : { w: { 재성: 26, 식상: 5, 관성: 2, 인성: 0, 비겁: -8 }, focus: "재성" };
 }
 
+/** 점수 기준 한 줄: 만점과 산정 근거 */
+export const SCORE_NOTE = " 지수는 0~100점이고 100점이 만점이야. 그 10년 대운의 천간·지지 십성이 이 기운과 얼마나 맞는지에, 원국 바탕 점수를 더해 계산해.";
+
 const ASSET_CAPTION = "10년 단위 대운마다 재물 기운이 얼마나 힘을 받는지를 바탕으로, 20세부터 쌓여 가는 자산을 가상으로 그려 본 재미 시나리오야. 금액은 사주 흐름의 높낮이를 비율로 바꾼 참고 값이고, 실제 수입·재산이나 투자 결과를 예측하는 것이 아니야.";
 
 const TEXT: Record<ChartKind, { title: string; caption: string; peak1: string; peak2: string; now: string }> = {
@@ -102,21 +105,28 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
     value: score(base, w, d.stemTenGod, d.branchTenGod),
     ...(cur !== null && d.startAge === cur.startAge ? { current: true } : {}),
   }));
+  const t = TEXT[kind];
+  const asset = kind === "money";
+  // 재물 그래프는 금액(곡선)과 구간 증가액을 같은 계산(applyAssets)에서 한 번에 만들어요. 순위를 고르기 전에 먼저 계산해야 해요.
+  if (asset) applyAssets(points);
+  const hasAsset = asset && points.some((p) => (p.amount ?? 0) > 0);
+  const gain = (i: number) => (points[i].amount ?? 0) - (i > 0 ? (points[i - 1].amount ?? 0) : 0);
+  // 자산 그래프에서는 20~80세 밖이라 금액이 늘지 않는 칸(증가액 0원)은 "좋은 시기" 후보에서 빼요.
+  const eligible = (i: number) => !hasAsset || gain(i) > 0;
   // 가장 높은 두 시기(값이 같으면 앞쪽)
-  const ranked = points.map((p, i) => ({ p, i })).sort((a, b) => b.p.value - a.p.value || a.i - b.i);
-  const first = ranked[0];
+  const ranked = points.map((p, i) => ({ p, i })).filter((x) => eligible(x.i)).sort((a, b) => b.p.value - a.p.value || a.i - b.i);
+  const first = ranked[0] ?? { p: points[0], i: 0 };
   const second = ranked.find((x) => x.p.value >= first.p.value - 25 && Math.abs(x.i - first.i) >= 2);
   points[first.i].peak = 1;
   if (second) points[second.i].peak = 2;
-  const t = TEXT[kind];
-  const asset = kind === "money";
-  if (asset) applyAssets(points);
-  const hasAsset = asset && points.some((p) => (p.amount ?? 0) > 0);
   const range = (p: BookChartPoint) => `${p.age}~${p.endAge}세 (${p.ganzhi} 대운)`;
-  const gain = (i: number) => (points[i].amount ?? 0) - (i > 0 ? (points[i - 1].amount ?? 0) : 0);
   const peakText = (i: number) => (hasAsset ? `${range(points[i])} · 이 시기에 약 ${formatWon(gain(i))} 늘어` : range(points[i]));
   const callouts = [{ label: t.peak1, text: peakText(first.i) }];
-  if (second) callouts.push({ label: t.peak2, text: peakText(second.i) });
+  if (second) {
+    // 순위는 기운 지수 기준이라, 증가액은 기간 길이 때문에 순서가 바뀔 수 있어요. 그럴 땐 이유를 적어 줘요.
+    const why = hasAsset && gain(second.i) > gain(first.i) ? " (기운 지수는 앞 시기가 더 높지만, 이 시기는 기간이 길어 늘어난 금액은 더 커)" : "";
+    callouts.push({ label: t.peak2, text: peakText(second.i) + why });
+  }
   const curP = points.find((p) => p.current);
   if (curP) callouts.push({ label: t.now, text: hasAsset ? `${range(curP)} · 이 시기가 끝날 때 약 ${formatWon(curP.amount ?? 0)}` : `${range(curP)} · 지수 ${curP.value}` });
   const lastP = points[points.length - 1];
@@ -124,7 +134,7 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
     const at80 = points.find((p) => p.endAge >= ASSET_TO) ?? lastP;
     callouts.push({ label: "80세 무렵", text: `약 ${formatWon(at80.amount ?? 0)}` });
   }
-  return { mode: hasAsset ? "asset" : "index", ...(kind === "love" ? { tone: "love" as const } : {}), title: hasAsset ? "나이별 재물 흐름과 예상 자산" : t.title, caption: hasAsset ? ASSET_CAPTION : t.caption, points, callouts };
+  return { mode: hasAsset ? "asset" : "index", ...(kind === "love" ? { tone: "love" as const } : {}), title: hasAsset ? "나이별 재물 흐름과 예상 자산" : t.title, caption: (hasAsset ? ASSET_CAPTION : t.caption) + SCORE_NOTE, points, callouts };
 }
 
 /**

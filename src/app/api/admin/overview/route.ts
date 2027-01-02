@@ -4,8 +4,10 @@ import { buildLandingFlow, LANDING_EVENTS } from "@/lib/admin/landingFlow";
 import { buildOverview } from "@/lib/admin/overview";
 import { ungrantedAlert, ungrantedOrders } from "@/lib/admin/payAlerts";
 import { sinceDayFor } from "@/lib/admin/stats";
+import { testOrderMatcher } from "@/lib/admin/testPayments";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import { createDb, loadDbConfig } from "@/lib/db/supabase";
+import { customerKeyFor } from "@/lib/tossPay";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -59,12 +61,17 @@ export async function GET(request: Request) {
       budgetKrw: Number.isFinite(budget) && budget > 0 ? budget : null,
     });
     // 둘 중 하나라도 못 읽으면 0 으로 보이지 않게 흐름표를 비워요
-    const landing = landingEvents && payments ? buildLandingFlow(landingEvents, payments, since) : null;
+    const landing = landingEvents && payments ? buildLandingFlow(landingEvents, payments, since, testOrderMatcher(process.env)) : null;
     // 결제는 됐는데 조약돌이 안 들어간 주문. 못 읽으면 경고를 만들지 않아요.
     try {
       const recs = await db.listPaymentRecords(`${since}T00:00:00+09:00`);
       const granted = await db.listGrantedOrderIds(recs.filter((r) => !r.canceled_at).map((r) => r.order_id));
-      const alert = ungrantedAlert(ungrantedOrders(recs, granted, now));
+      // 탈퇴한 회원의 결제 기록은 조약돌 기록이 함께 지워져서 미지급처럼 보여요. 남아 있는 회원 것만 점검해요.
+      // 회원 목록을 못 읽으면 null 로 넘겨 전처럼 모두 점검해요.
+      const ids = await db.listUserIds().catch(() => null);
+      const secret = process.env.AUTH_SECRET ?? "";
+      const memberRefs = ids ? new Set(ids.map((id) => customerKeyFor(id, secret))) : null;
+      const alert = ungrantedAlert(ungrantedOrders(recs, granted, now, memberRefs));
       if (alert) overview.alerts = [alert, ...overview.alerts.filter((a) => a.level !== "good")];
     } catch (e) {
       console.error("admin ungranted check failed:", e instanceof Error ? e.message : "unknown");

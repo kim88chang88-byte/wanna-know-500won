@@ -14,3 +14,6 @@ export const TRIAL_PRICE_NOTE = "체험 기간, 실제 청구 없음";
 
 /** 프리미엄 종합 사주 한 권 가격: 진주 3개(9,000원) + 조약돌 1개(500원) */
 export const PREMIUM_PRICE_LABEL = "9,500원";
+
+/** 프리미엄 가격 표기 한 줄: 화면마다 따로 쓰지 않고 이 문장을 그대로 써요. */
+export const PREMIUM_PRICE_TEXT = `조약돌 19개 (${PREMIUM_PRICE_LABEL})`;

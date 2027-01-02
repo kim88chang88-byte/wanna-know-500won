@@ -1,3 +1,5 @@
+import { isRelationLabel, relationPossessive, relationSubject } from "@/lib/relationWords";
+
 /**
  * AI 가 이름을 한두 글자 잘못 쓰는 일이 있어요(예: 장은혁 → 장능혁, 장이름님, 상은혁님).
  * 이름이 한글 세 글자일 때, "세 글자 + 님" 중 이름과 한 글자만 다르거나 "성+이름님"(자리표시를 그대로 쓴 것)인 말을
@@ -17,6 +19,7 @@ function hamming(a: string, b: string): number {
  */
 export function fixPossessive(text: string, name: string | null | undefined): string {
   const n = (name ?? "").trim();
+  if (isRelationLabel(n)) return text; // 관계 말에는 "이의" 를 붙이지 않아요
   const g = givenName(n);
   const forms = [...new Set([n, g].filter((x) => x.length >= 2 && hasBatchim(x)))];
   if (forms.length === 0) return text;
@@ -46,15 +49,18 @@ export function hasBatchim(word: string): boolean {
   return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
 }
 export function callName(name: string): string {
+  if (isRelationLabel(name)) return ""; // 관계 말은 이름이 아니라서 부르지 않아요
   const g = givenName(name);
   return g + (hasBatchim(g) ? "아" : "야");
 }
 /** "재홍이의" / "지수의". 글 속에서 "○○의 사주"처럼 쓸 때 */
 export function possessiveName(name: string): string {
+  if (isRelationLabel(name)) return relationPossessive(name);
   const g = givenName(name);
   return g + (hasBatchim(g) ? "이의" : "의");
 }
 export function subjName(name: string): string {
+  if (isRelationLabel(name)) return relationSubject(name);
   const g = givenName(name);
   return g + (hasBatchim(g) ? "이는" : "는");
 }
@@ -102,7 +108,7 @@ export function fixWrongVocative(text: string, name: string | null | undefined, 
   const [whole, lead, token] = m;
   if (NOT_A_NAME.test(token)) return text;
   const n = (name ?? "").trim();
-  const given = n ? givenName(n) : "";
+  const given = n && !isRelationLabel(n) ? givenName(n) : "";
   if (given && (token === given || token === n || given.endsWith(token) || token.endsWith(given))) return text;
   if (seen.some((s) => (s ?? "").includes(token))) return text;
   const rest = text.slice(whole.length);

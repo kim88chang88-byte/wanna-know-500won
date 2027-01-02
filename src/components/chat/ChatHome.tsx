@@ -15,6 +15,8 @@ import { useChatEnabled } from "@/components/chat/ChatEntry";
 import { followupHello } from "@/lib/chatFollowup";
 import { concernSummary, type ConcernRoomKey } from "@/lib/concernRooms";
 import { track } from "@/lib/track";
+import CallNameSheet from "@/components/chat/CallNameSheet";
+import { readCallName, wasAskedCallName, writeCallName } from "@/lib/callNamePref";
 import type { BirthInput } from "@/lib/saju/types";
 import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } from "@/lib/chatRoomsSync";
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
@@ -23,6 +25,7 @@ import MemoryFooter from "@/components/chat/MemoryPanel";
 import MoodCheckin from "@/components/chat/MoodCheckin";
 import YesterdayCard from "@/components/chat/YesterdayCard";
 import { closeYesterday, pickYesterday, yesterdayHello } from "@/lib/chatYesterday";
+import KakaoChannelCard from "@/components/landing/KakaoChannelCard";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
 function whenLabel(at: number, now = new Date()): string {
@@ -52,6 +55,9 @@ export default function ChatHome() {
   const [delId, setDelId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [hideTick, setHideTick] = useState(0);
+  /** 도리가 불러 줄 이름(이 기기에 저장). 정하지 않았으면 null */
+  const [callName, setCallName] = useState<string | null>(null);
+  const [nameOpen, setNameOpen] = useState(false);
   const chatOn = useChatEnabled();
   const router = useRouter();
   /** 로그인하지 않은 채 주소로 들어왔으면 true: 상담실은 로그인해야 쓸 수 있어서 홈의 로그인 창으로 보내요 */
@@ -161,6 +167,10 @@ export default function ChatHome() {
       if (needPush) schedulePush();
       // 상담실을 열었으니 하단 메뉴의 빨간 점을 꺼요
       markNavSeen(getBrowserStorage(), "chat", new Date());
+      // 불러 줄 이름: 저장된 게 있으면 쓰고, 한 번도 안 물어봤고 목록 화면이면 처음 한 번 물어요
+      const st = getBrowserStorage();
+      setCallName(readCallName(st));
+      if (!c && !wasAskedCallName(st) && !readCallName(st)) setNameOpen(true);
       pingNav();
     })();
     return () => {
@@ -209,14 +219,24 @@ export default function ChatHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, chatOn, open]);
 
+  const saveCallName = (name: string | null) => {
+    writeCallName(getBrowserStorage(), name);
+    setCallName(name);
+    setNameOpen(false);
+  };
+  const nameSheet = nameOpen ? <CallNameSheet current={callName} onSave={saveCallName} onClose={() => { writeCallName(getBrowserStorage(), callName); setNameOpen(false); }} /> : null;
+
   const room = open ? rooms.find((r) => r.id === open) : undefined;
   // 어제 이어보기 카드: 이 기기에 이미 있는 대화방만 봐요 (숨기기를 누르면 hideTick 이 바뀌어 다시 골라요)
   const yRoom = ready && !open ? (hideTick >= 0 ? pickYesterday(rooms, getBrowserStorage()) : null) : null;
   if (room) {
     return (
+      <>
       <ChatApp
         key={room.id}
         initialCtx={room.ctx}
+        callName={callName}
+        onEditCallName={() => setNameOpen(true)}
         initialMsgs={room.msgs}
         onChange={(msgs: RoomMsg[]) => commit(withMsgs(ref.current, room.id, msgs))}
         autoAsk={autoAsk}
@@ -227,6 +247,8 @@ export default function ChatHome() {
         introSeen={room.introSeen === true}
         onIntroSeen={() => commit(ref.current.map((r) => (r.id === room.id && !r.introSeen ? { ...r, introSeen: true } : r)))}
       />
+      {nameSheet}
+      </>
     );
   }
 
@@ -242,10 +264,11 @@ export default function ChatHome() {
   }
 
   /** 고민과 질문을 골랐어요: 그 고민의 방을 열고 질문을 바로 보내요 */
-  async function startConcern(key: ConcernRoomKey, question: string) {
+  async function startConcern(key: ConcernRoomKey, question: string | null) {
     if (starting) return;
     setStarting(true);
-    track("concern_ask");
+    // question 이 null 이면 "직접 물어보기": 질문을 보내지 않고 방만 열어요(입력창에 자유롭게 쓰면 그때부터 횟수가 줄어요)
+    track(question === null ? "concern_free" : "concern_ask");
     const birth = await myBirth();
     const r = upsertRoom(ref.current, { kind: "reading", concern: key, summary: concernSummary(key), ...(birth ? { birth } : {}) });
     commit(r.rooms);
@@ -310,6 +333,13 @@ export default function ChatHome() {
       )}
 
       {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} />}
+      {ready && chatOn && (
+        <button type="button" data-testid="call-name-open" onClick={() => setNameOpen(true)} className="mx-auto mt-2 flex min-h-[36px] items-center gap-1 rounded-full border border-[#f0dcae] bg-[#fffdf6] px-3 text-[12px] text-hanok-muted active:scale-95">
+          <span aria-hidden="true">🏷️</span> 불러줄 이름: <b className="text-hanok-brown">{callName ?? "정하지 않음"}</b> <span className="underline underline-offset-2">바꾸기</span>
+        </button>
+      )}
+
+      {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} onFree={(k) => void startConcern(k, null)} />}
 
       <details data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
         <summary className="cursor-pointer py-1">
@@ -405,6 +435,8 @@ export default function ChatHome() {
         </div>
       )}
       {cloud && <MemoryFooter />}
+      {!open && ready && <div className="px-4 pb-24"><KakaoChannelCard place="chat" /></div>}
+      {nameSheet}
       <BottomTabs page="chat" />
     </div>
   );

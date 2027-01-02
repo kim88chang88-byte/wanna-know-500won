@@ -1,6 +1,7 @@
 import { calculateSaju as ssajuCalculate } from "ssaju";
 import { STEMS } from "@/lib/saju/constants";
 import { resolveBirth } from "@/lib/saju/birthPlace";
+import { calculateSaju as localSaju } from "@/lib/saju/calculate";
 import type { BirthInput } from "@/lib/saju/types";
 import { tenGodOf } from "@/lib/ai/dailyFacts";
 import { hiddenGods, mainStemOf, interactions, natalRelations, POS_LABEL, type PosKey } from "@/lib/premium/book/insight";
@@ -93,12 +94,24 @@ function addInteractionFacts(facts: CoreFacts, r: SsajuLike, hourKnown: boolean,
       const t = texts("대운", r.daeun.current.ganzhi);
       if (t.length) facts.대운과원국 = t;
     }
-    // 이번 달 월운 (절기가 매달 7일 무렵 바뀌어서, 그 전이면 지난달로 봐요. r.wolun[0] 은 양력 2월경 寅월)
+    // 이번 달 월운. 월주는 절기(입춘·경칩…)에 바뀌어서, 한국 날짜로 실제 월주를 계산해 맞춰요.
+    // (ssaju 의 올해 월운 목록은 1월이 "다음 해 丑월"이라, 1월 초에는 月干이 한 해 어긋나요 — 예: 2027년 1월은 癸丑이 아니라 辛丑)
     const k = new Date(now.getTime() + 9 * 3600 * 1000);
     const day = k.getUTCDate();
     const solar = k.getUTCMonth() + 1;
     const eff = day >= 7 ? solar : solar === 1 ? 12 : solar - 1;
-    const w = r.wolun?.[eff >= 2 ? eff - 2 : 11];
+    let w = r.wolun?.[eff >= 2 ? eff - 2 : 11];
+    try {
+      const tp = localSaju({ year: k.getUTCFullYear(), month: solar, day, hour: 12, minute: 0, gender: "female", calendar: "solar" }).month;
+      const hit = r.wolun?.find((x) => x.ganzhi?.[1] === tp.branch);
+      if (hit?.ganzhi) {
+        w = hit.ganzhi === tp.stem + tp.branch
+          ? hit
+          : { month: hit.month, ganzhi: tp.stem + tp.branch, stemTenGod: tenGodOf(dayStem, tp.stem), branchTenGod: tenGodOf(dayStem, mainStemOf(tp.branch)) };
+      }
+    } catch {
+      /* 실제 월주를 못 구하면 ssaju 목록 그대로 써요 */
+    }
     if (w?.ganzhi) {
       const t = texts("이번 달", w.ganzhi);
       facts.이번달월운 = {
@@ -141,7 +154,7 @@ export function extractCoreFacts(r: SsajuLike, hourKnown: boolean, now: Date = n
     if (dae?.startAge !== undefined && dae.endAge !== undefined) facts.지금대운나이 = `${dae.startAge}~${dae.endAge}세`;
     const months = (r.wolun ?? [])
       .filter((m) => m.ganzhi)
-      .map((m) => `${(m.month % 12) + 1}월경 ${m.ganzhi}(${m.stemTenGod ?? ""}/${m.branchTenGod ?? ""})`);
+      .map((m) => `${m.month === 12 ? "다음 해 1월경" : `${m.month + 1}월경`} ${m.ganzhi}(${m.stemTenGod ?? ""}/${m.branchTenGod ?? ""})`);
     if (months.length) facts.올해월운 = months;
   }
   if (!hourKnown) facts.참고 = "태어난 시간을 몰라서 신강/신약과 용신은 참고용이야";

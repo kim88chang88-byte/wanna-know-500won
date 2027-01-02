@@ -4,6 +4,7 @@ import { MemorySheet } from "@/components/chat/MemoryPanel";
 import { endingCostNote, endingOptions } from "@/lib/chatEnding";
 import { isLowMood, moodGreeting, readMood } from "@/lib/chatMood";
 import { getBrowserStorage as moodStore } from "@/lib/drawCounter";
+import { crisisNoticeOn, inputPlaceholder } from "@/lib/crisisNotice";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
@@ -21,7 +22,12 @@ import type { BirthInput } from "@/lib/saju/types";
 import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
 import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
-import { cleanMood, moodScene } from "@/lib/ai/moods";
+import { cleanMood } from "@/lib/ai/moods";
+import { withCallName } from "@/lib/callNamePref";
+import { framesFor, isPhasePose, pickPose, poseScene } from "@/lib/ai/poses";
+import { usePoseFrames } from "@/components/chat/usePoseFrames";
+import { motionAllowed, readMotionOff, writeMotionOff } from "@/lib/poseMotionPref";
+import { getBrowserStorage } from "@/lib/drawCounter";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -29,6 +35,15 @@ import ElementTile from "@/components/ElementTile";
 import TermTip from "@/components/chat/TermTip";
 import { splitTerms } from "@/lib/termGloss";
 import type { Element } from "@/lib/saju/constants";
+import { composeLabel, resolvePersonName, splitLabel } from "@/lib/personName";
+
+/** 상담 중인 "다른 사람": name 은 부를 수 있는 이름·별명(없으면 빈 글), relation 은 관계(부르는 말로 쓰지 않아요), label 은 화면에 보이는 이름 */
+type AboutPick = { name: string; relation?: string | null; label: string; birth: BirthInput };
+function aboutFromLabel(raw: string | null | undefined, birth: BirthInput): AboutPick {
+  const pn = splitLabel(raw);
+  return { name: pn.nickname ?? "", relation: pn.relation, label: composeLabel(pn) || "그 사람", birth };
+}
+
 
 const greeting = (kind: ChatKind, who: string): string =>
   kind === "daily"
@@ -229,9 +244,10 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
 
 const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
 
-export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen, autoAsk = null, onAutoAsked }: { /** 추천 질문을 눌러 들어왔을 때 바로 보낼 질문 */ autoAsk?: string | null; onAutoAsked?: () => void; initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
+export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen, autoAsk = null, onAutoAsked, callName = null, onEditCallName }: { /** 도리가 불러 줄 이름(이용자가 정한 것). 없으면 이름 없이 말해요 */ callName?: string | null; onEditCallName?: () => void; /** 추천 질문을 눌러 들어왔을 때 바로 보낼 질문 */ autoAsk?: string | null; onAutoAsked?: () => void; initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
-  const [ctx] = useState<ChatCtx>(initialCtx);
+  // 이용자가 정한 호칭을 방의 name 으로 실어 보내요(다른 사람 방은 그 사람 이름 그대로)
+  const ctx = useMemo<ChatCtx>(() => withCallName(initialCtx, callName), [initialCtx, callName]);
   const character = roomCharacter(ctx);
   const who = character.name;
   const [msgs, setMsgs] = useState<Bubble[]>(initialMsgs);
@@ -240,9 +256,12 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [ready, setReady] = useState(false);
   /** 사용자가 고른 "다른 사람"(이 대화에서만 쓰고 저장하지 않아요) */
   // 다른 사람의 풀이에서 넘어왔으면 처음부터 그 사람 사주로 상담해요(위 알림 칸에서 내 얘기로 되돌릴 수 있어요)
-  const [about, setAbout] = useState<{ name: string; birth: BirthInput } | null>(() => (initialCtx.other && initialCtx.birth ? { name: initialCtx.name?.trim() || "그 사람", birth: initialCtx.birth } : null));
+  const [about, setAbout] = useState<AboutPick | null>(() => (initialCtx.other && initialCtx.birth ? aboutFromLabel(initialCtx.name, initialCtx.birth) : null));
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** 자세 움직임 끄기(이 기기 저장). null 이면 기기의 '동작 줄이기' 설정을 따라요 */
+  const [motionOff, setMotionOff] = useState<boolean | null>(null);
+  useEffect(() => setMotionOff(readMotionOff(getBrowserStorage())), []);
   const [memOpen, setMemOpen] = useState(false);
   // 질문 속 주인공이 다른 사람이라 시트를 띄운 경우, 고른 뒤 다시 보낼 질문이에요
   const [pendingAsk, setPendingAsk] = useState<{ text: string; who: string } | null>(null);
@@ -305,7 +324,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [payOpen, setPayOpen] = useState(false);
   // 사주 소개 말풍선: 처음 여는 방에서는 첫 인사 뒤에 하나씩 이어서 보여 주고, 다 본 뒤에는 방에 "봤다"고 남겨요.
   // 다시 들어오거나 대화가 이미 있는 방에서는 애니메이션 없이 맨 위에 그대로 보여 줘요.
-  const intro = useMemo<IntroBubble[]>(() => buildIntro(initialCtx), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const intro = useMemo<IntroBubble[]>(() => buildIntro(withCallName(initialCtx, callName)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const seenAtStart = introSeen || initialMsgs.length > 0;
   const [introShown, setIntroShown] = useState(seenAtStart ? intro.length : 0);
   const scroller = useRef<HTMLDivElement>(null);
@@ -472,7 +491,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   }, [msgs, ctx.kind, ctx.topic, ctx.concern]);
   const typingNow = typing !== null;
 
-  async function send(raw: string, opts: { noAsk?: boolean; about?: { name: string; birth: BirthInput } | null } = {}) {
+  async function send(raw: string, opts: { noAsk?: boolean; about?: AboutPick | null } = {}) {
     const useAbout = opts.about !== undefined ? opts.about : about;
     const text = raw.trim().slice(0, MSG_MAX);
     // 질문이 0번이어도 보내 볼 수 있어요: 서버가 위기 문장은 질문을 쓰지 않고 안내로 답하고, 그 밖의 말은 402 로 돌려보내요
@@ -493,7 +512,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ctx, ...(useAbout ? { about: useAbout } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
+        body: JSON.stringify({ ctx, ...(useAbout ? { about: { name: useAbout.name, relation: useAbout.relation ?? null, birth: useAbout.birth } } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
       });
       const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; mood?: unknown; newTopic?: boolean; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
       if (res.status === 402 && data?.code === "quota") {
@@ -653,6 +672,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     .filter(Boolean);
   // 안내(안전) 답 바로 아래에는 결제 카드를 보이지 않아요
   const lastShown = msgs.filter((m) => !m.log).slice(-1)[0];
+  // 힘든 마음 안내(109·112·119)는 그런 신호가 있을 때만 보여요. 서버는 횟수와 상관없이 이런 말을 언제나 안내로 받아요.
+  const crisisOn = crisisNoticeOn(msgs, input);
   const afterSafe = lastShown?.role === "dori" && lastShown.quiet === true;
   const showEnd = !readOnly && leftNow === 0 && !busy && !typingNow && !afterSafe;
 
@@ -666,13 +687,32 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const prevUser = sceneIdx > 0 ? [...msgs.slice(0, sceneIdx)].reverse().find((x) => x.role === "user" && !x.log) : null;
   // 내 질문 박스: 다음 질문을 보낼 때까지 그대로 남겨요
   const sceneUser = lastShown?.role === "user" ? lastShown : prevUser;
-  // 표정 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요
-  const lastMood = msgs[msgs.length - 1]?.mood;
+  // 자세: 입력 중=듣는 중, 답 기다리는 중=생각 중, 답이 오면 답의 분위기·밤 시간·작별 인사에 따라 한 번만 바뀌어요.
+  // 마음이 힘든 말에 안내한 답이 최근에 있었으면 차분한 자세만 써요.
+  const lastUserText = [...msgs].reverse().find((x) => x.role === "user" && !x.log)?.text ?? null;
+  const pose = pickPose({
+    typing: input.trim().length > 0,
+    busy,
+    answer: m ? { mood: m.mood, quiet: m.quiet, error: m.error } : null,
+    serious: msgs.slice(-8).some((x) => x.role === "dori" && x.quiet === true),
+    fresh: msgs.filter((x) => !x.log).length === 0,
+    lastUser: lastUserText,
+    hour: new Date().getHours(),
+  });
+  // 자세 그림은 미리 받아 둬서 바뀔 때 깜빡이지 않게 해요(크로스페이드는 SceneArt 가 맡아요)
+  const staticScene = poseScene(character.scene, pose);
   useEffect(() => {
-    if (lastMood) new window.Image().src = moodScene(character.scene, lastMood);
-  }, [lastMood, character.scene]);
-  // 답이 시작될 때 상담가 표정이 한 번 바뀌어요. (위기 답·오류 답은 평소 표정)
-  const sceneSrc = moodScene(character.scene, m && !m.quiet && !m.error ? m.mood : null);
+    if (staticScene) new window.Image().src = staticScene;
+  }, [staticScene]);
+  // 미세 애니메이션: 프레임이 있는 자세만 0.2초 간격으로 돌려요. 답 자세는 이번 답에서만 돌고(방금 받은 답일 때만), 끝나면 기본 자세로 돌아가요.
+  const phasePose = isPhasePose(pose);
+  const motionOn = motionAllowed(motionOff, typeof window !== "undefined" && prefersReducedMotion());
+  const freshAnswer = phasePose || !m || Date.now() - m.at < 15000;
+  const frames = motionOn ? framesFor(character.scene, pose) : null;
+  const anim = usePoseFrames(frames, phasePose ? `phase:${pose}` : `${m?.at ?? "fresh"}:${pose}`, phasePose);
+  // 움직이는 자세가 끝났거나(또는 지난 답이면) 기본 자세
+  const settledToBase = frames !== null && !phasePose && (anim.done || !freshAnswer);
+  const sceneSrc = settledToBase ? character.scene : staticScene;
   return (
     <div
       className="relative mx-auto flex w-full max-w-[34rem] flex-col overflow-hidden bg-hanok-cream"
@@ -688,7 +728,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
         }}
       >
         {/* 상담가 그림: 배경은 같은 그림을 흐리게 깔고, 그 위에 정사각형 그림을 그대로 보여 줘요 */}
-        <SceneArt src={sceneSrc} alt={`${who} 상담가`} />
+        <SceneArt src={sceneSrc} alt={`${who} 상담가`} frame={freshAnswer ? anim.frame : null} fading={anim.fading} />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-3">
           <button type="button" onClick={onBack} aria-label="대화방 목록" className="grid h-9 w-9 place-items-center rounded-full bg-hanok-cream/90 text-xl text-hanok-text shadow active:scale-95">
@@ -728,6 +768,14 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 </button>
                 <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setHistTab("saju"); setHistOpen(true); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
                   🔮 내 사주 풀이
+                </button>
+                {onEditCallName && (
+                  <button type="button" role="menuitem" data-testid="call-name-menu" onClick={() => { setMenuOpen(false); onEditCallName(); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
+                    🏷️ 불러줄 이름 바꾸기
+                  </button>
+                )}
+                <button type="button" role="menuitem" data-testid="motion-toggle" onClick={() => { const off = motionOn; writeMotionOff(getBrowserStorage(), off); setMotionOff(off); setMenuOpen(false); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
+                  🎞️ 자세 움직임 {motionOn ? "끄기" : "켜기"}
                 </button>
                 {skipBuyAsk && (
                   <button type="button" role="menuitem" data-testid="skip-buy-off" onClick={() => { setMenuOpen(false); setSkipPref(false); }} className="w-full rounded-lg px-3 py-2 text-left text-hanok-muted hover:bg-hanok-sand">
@@ -890,7 +938,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <button type="button" onClick={onBack} className="mt-2 text-xs font-bold text-hanok-brown">
               대화 목록으로
             </button>
-            <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
+            {crisisOn && (
+              <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
+            )}
           </section>
         )}
       </div>
@@ -1007,7 +1057,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <img src="/images/swap-person.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] shrink-0 select-none" draggable={false} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               <span className="shrink-0 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10px] font-extrabold text-hanok-ink">다른 사람</span>
-              <b className="min-w-0 truncate text-[13px]">{about.name}</b>
+              <b className="min-w-0 truncate text-[13px]">{about.label}</b>
               <span className="shrink-0 text-[11px] text-hanok-muted">사주로 상담 중</span>
             </span>
             <button type="button" onClick={() => setAboutOpen(true)} className="shrink-0 rounded-full border border-hanok-line px-2.5 py-1.5 text-[12px] font-bold text-hanok-brown active:scale-95">
@@ -1054,7 +1104,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               }
             }}
             rows={1}
-            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 물어봐…`}
+            placeholder={inputPlaceholder({ left: leftNow, who, crisis: crisisOn })}
             aria-label={`${who}에게 보낼 질문`}
             className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-hanok-amber disabled:bg-hanok-sand"
           />
@@ -1109,7 +1159,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             }
           }}
           onPick={(p) => {
-            const picked = { name: p.label, birth: p.birth };
+            const pn = resolvePersonName(p.label, p.relation);
+            const picked: AboutPick = { name: p.nickname ?? pn.nickname ?? "", relation: p.relation ?? pn.relation, label: composeLabel(pn) || p.label, birth: p.birth };
             setAbout(picked);
             setAboutOpen(false);
             if (pendingAsk) {
@@ -1544,7 +1595,7 @@ function IntroRow({ b }: { b: IntroBubble }) {
  * 상담가 그림. 표정이 바뀌면 이전 그림은 그대로 두고, 새 그림이 그 위로 천천히 겹쳐지며(약 0.9초) 바뀌어요.
  * (이전 그림을 먼저 지우지 않아서 깜빡이거나 어두운 배경이 비치지 않아요)
  */
-export function SceneArt({ src, alt }: { src: string; alt: string }) {
+export function SceneArt({ src, alt, frame = null, fading = false }: { src: string; alt: string; /** 미세 애니메이션의 지금 프레임(없으면 null) */ frame?: string | null; fading?: boolean }) {
   const [base, setBase] = useState(src);
   const [top, setTop] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -1586,6 +1637,11 @@ export function SceneArt({ src, alt }: { src: string; alt: string }) {
       {top && (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={fade} src={top} alt="" aria-hidden="true" onLoad={() => setReady(true)} onAnimationEnd={done} className={`${fg} ${topCls}`} draggable={false} />
+      )}
+      {frame && (
+        // 프레임은 끊김 없이 바로 바꿔요(0.2초 간격). 끝나면 서서히 사라져요.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={frame} alt="" aria-hidden="true" data-testid="scene-frame" className={`${fg} transition-opacity duration-700 ${fading ? "opacity-0" : "opacity-100"}`} draggable={false} />
       )}
     </>
   );

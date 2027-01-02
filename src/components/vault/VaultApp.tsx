@@ -10,6 +10,7 @@ import { track } from "@/lib/track";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { markNavSeen, pingNav } from "@/lib/navDots";
 import BottomTabs from "@/components/landing/BottomTabs";
+import KakaoChannelCard from "@/components/landing/KakaoChannelCard";
 import { DoriOnButton, HotSticker } from "@/components/landing/ChatTabSticker";
 import LoginButtons from "@/components/landing/LoginButtons";
 import { ListSkeleton, LoadError } from "@/components/ListState";
@@ -451,6 +452,7 @@ export default function VaultApp() {
         </>
       )}
       <p className="mt-4 text-center text-[11px] text-hanok-muted">최대 300개까지 보관할 수 있어.</p>
+      <KakaoChannelCard place="vault" />
       <div aria-hidden="true" className="h-24 lg:hidden" />
       <BottomTabs page="vault" />
     </div>

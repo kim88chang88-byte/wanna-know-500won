@@ -39,6 +39,21 @@ export function visibleStampDays(saved: boolean, server: string[], local: string
   return [...new Set([...server, ...(owned ? local : [])])].sort();
 }
 
+export const STAMP_PROMPT_KEY = "wanna500:stamp-prompt:v1";
+export const STAMP_PROMPT_MIN_DAYS = 2;
+export const STAMP_PROMPT_QUIET_DAYS = 14;
+
+/**
+ * 도장 저장을 권하는 카드를 보여줄지. 계정에 아직 저장하지 않았고(onSave 가 있을 때), 이 기기에 모아 둔 도장이 2일 이상이고,
+ * '나중에'를 누른 지 14일이 지났을 때만. 권유는 저장 결정을 강요하지 않게 한 번 넘기면 한동안 조용히 있어요.
+ */
+export function shouldOfferStampSave(localCount: number, dismissedDay: string | null, today: string): boolean {
+  if (localCount < STAMP_PROMPT_MIN_DAYS) return false;
+  if (!dismissedDay || !VALID.test(dismissedDay)) return true;
+  const gap = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${dismissedDay}T00:00:00Z`)) / 86_400_000;
+  return !(gap >= 0 && gap < STAMP_PROMPT_QUIET_DAYS);
+}
+
 /** 홈 상단 한 줄. 보너스 뽑기와 같은 기준(하루도 안 빠진 연속)으로 세요. */
 export function stampLine(days: string[], today: string): string {
   const run = currentRun(days, today);

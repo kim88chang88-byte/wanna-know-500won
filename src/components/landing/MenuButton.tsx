@@ -42,7 +42,7 @@ const MACHINE_GROUPS: readonly MenuGroup[] = [
   {
     items: [
       { href: "/wallet", label: "내 지갑", emoji: "👛", image: "/images/coin-500.webp", bg: "#e8eefc" },
-      { href: KAKAO_CHANNEL_URL, label: "카카오톡 채널 추가", emoji: "💬", bg: "#fee500", external: true, onSelect: () => track("kakao_add") },
+      { href: KAKAO_CHANNEL_URL, label: "카카오톡 채널 추가", emoji: "💬", bg: "#fee500", external: true, onSelect: () => { track("kakao_add"); track("kakao_add_menu"); } },
     ],
   },
   {
