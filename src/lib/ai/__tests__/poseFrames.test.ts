@@ -119,6 +119,14 @@ describe("전 캐릭터 적용(도리·룡이·보름이·몽실이·호야)", (
     const rooms = read("src/lib/chatRooms.ts");
     for (const key of ["dori", "dragon", "rabbit", "panda", "fox"]) expect(rooms).toContain(`scene("${key}")`);
   });
+  it("캐릭터 특징이 정정된 실제 자산 기준이에요", () => {
+    const by = Object.fromEntries(POSE_CHARACTERS.map((c) => [c.key, c.note]));
+    expect(by.dragon).toContain("흰 구름 목도리");
+    expect(by.rabbit).toContain("꽃 머리띠");
+    expect(by.panda).toContain("빨간 리본");
+    expect(by.fox).toContain("나뭇잎");
+    for (const n of Object.values(by)) expect(n).toContain("안경");
+  });
   it("아직 없는 정지 그림(새 자세)은 캐릭터마다 같은 목록이에요", () => {
     const sets = POSE_CHARACTERS.map((c) => missingStills(c.key).join(","));
     expect(new Set(sets).size).toBe(1);

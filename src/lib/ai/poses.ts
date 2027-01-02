@@ -97,13 +97,13 @@ export const isPhasePose = (p: PoseId | null | undefined) => p === "listen" || p
 /** 자세 시트 9종(기본 인사·듣는 중·생각 중·놀람·기쁨·응원·위로·설명 중·졸림·하품·배웅 인사)의 코드 이름 */
 export const FRAME_TARGET_POSES: PoseId[] = ["greet", "listen", "think", "surprise", "cheer", "sad", "explain", "sleepy", "bye"];
 
-/** 자세 시스템이 적용되는 상담가 5명: 대화방 이름 → 그림 파일에 쓰는 이름 (프리미엄 도리는 도리와 같은 캐릭터라 별도 제작 없이 도리를 써요) */
+/** 자세 시스템이 적용되는 상담가 5명(특징은 실제 자산 public/images/counselors/<key>.webp 기준. 2027-01-02 재홍 정정): 대화방 이름 → 그림 파일에 쓰는 이름 (프리미엄 도리는 도리와 같은 캐릭터라 별도 제작 없이 도리를 써요) */
 export const POSE_CHARACTERS = [
   { name: "도리", key: "dori", note: "파란 수달, 동그란 안경, 초승달 머리장식, 남색 한복" },
-  { name: "룡이", key: "dragon", note: "노란 용, 뿔, 흰 구름 목도리, 남색 한복" },
-  { name: "보름이", key: "rabbit", note: "흰 토끼, 긴 귀, 보름달 머리핀, 보라색 한복" },
-  { name: "몽실이", key: "panda", note: "판다, 분홍 리본, 분홍 한복" },
-  { name: "호야", key: "fox", note: "주황 여우, 안경, 붉은 한복" },
+  { name: "룡이", key: "dragon", note: "노란 용, 뿔, 안경, 흰 구름 목도리, 어두운 조끼" },
+  { name: "보름이", key: "rabbit", note: "흰 토끼, 긴 귀, 꽃 머리띠, 안경, 연보라 한복" },
+  { name: "몽실이", key: "panda", note: "판다, 빨간 리본, 안경, 크림·자주 한복" },
+  { name: "호야", key: "fox", note: "주황 여우, 머리 위 나뭇잎, 안경, 초록 조끼" },
 ] as const;
 
 /** 프레임 그림이 아직 없는 자세 목록(상담가별). 아스트로 제작 요청용 */
