@@ -1,4 +1,6 @@
 import { isAdmin } from "@/lib/admin/auth";
+import { cleanNickname, cleanRelation } from "@/lib/personName";
+import { isRelationLabel } from "@/lib/relationWords";
 import { readCookie, SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 import type { ChatCtx, ChatKind } from "@/lib/chatContext";
 import { isConcernKey, type ConcernRoomKey } from "@/lib/concernRooms";
@@ -82,14 +84,19 @@ export function parseCtx(raw: unknown): ParsedCtx | null {
 }
 
 /** 사용자가 고른 "다른 사람"(이름과 생년월일시). 이상하면 null */
-export function parseAbout(raw: unknown): { name: string; birth: BirthInput } | null {
+export function parseAbout(raw: unknown): { name: string; nickname: string | null; relation: string | null; birth: BirthInput } | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const a = raw as { name?: unknown; birth?: unknown };
+  const a = raw as { name?: unknown; relation?: unknown; birth?: unknown };
   const b = a.birth as { year?: unknown; month?: unknown; day?: unknown; gender?: unknown } | null;
   const birth = typeof b === "object" && b !== null && typeof b.year === "number" && typeof b.month === "number" && typeof b.day === "number" && (b.gender === "male" || b.gender === "female") ? validBirth(a.birth) : null;
   const name = typeof a.name === "string" ? a.name.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 20) : "";
   if (!birth) return null;
-  return { name: name || "그 사람", birth };
+  // 관계와 이름·별명을 따로 받아요. 예전 요청처럼 name 에 "엄마" 같은 관계 말이 들어오면 관계로 옮겨요(부르는 이름으로 쓰지 않아요).
+  const given = cleanRelation(a.relation);
+  const legacy = name && isRelationLabel(name) ? name : null;
+  const relation = given ?? legacy;
+  const nickname = name && !legacy ? cleanNickname(name) : null;
+  return { name: nickname ?? relation ?? "그 사람", nickname, relation, birth };
 }
 
 export function dbOrNull(): Db | null {

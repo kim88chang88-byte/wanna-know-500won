@@ -26,6 +26,15 @@ import ElementTile from "@/components/ElementTile";
 import TermTip from "@/components/chat/TermTip";
 import { splitTerms } from "@/lib/termGloss";
 import type { Element } from "@/lib/saju/constants";
+import { composeLabel, resolvePersonName, splitLabel } from "@/lib/personName";
+
+/** 상담 중인 "다른 사람": name 은 부를 수 있는 이름·별명(없으면 빈 글), relation 은 관계(부르는 말로 쓰지 않아요), label 은 화면에 보이는 이름 */
+type AboutPick = { name: string; relation?: string | null; label: string; birth: BirthInput };
+function aboutFromLabel(raw: string | null | undefined, birth: BirthInput): AboutPick {
+  const pn = splitLabel(raw);
+  return { name: pn.nickname ?? "", relation: pn.relation, label: composeLabel(pn) || "그 사람", birth };
+}
+
 
 const greeting = (kind: ChatKind, who: string): string =>
   kind === "daily"
@@ -227,7 +236,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [ready, setReady] = useState(false);
   /** 사용자가 고른 "다른 사람"(이 대화에서만 쓰고 저장하지 않아요) */
   // 다른 사람의 풀이에서 넘어왔으면 처음부터 그 사람 사주로 상담해요(위 알림 칸에서 내 얘기로 되돌릴 수 있어요)
-  const [about, setAbout] = useState<{ name: string; birth: BirthInput } | null>(() => (initialCtx.other && initialCtx.birth ? { name: initialCtx.name?.trim() || "그 사람", birth: initialCtx.birth } : null));
+  const [about, setAbout] = useState<AboutPick | null>(() => (initialCtx.other && initialCtx.birth ? aboutFromLabel(initialCtx.name, initialCtx.birth) : null));
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [memOpen, setMemOpen] = useState(false);
@@ -459,7 +468,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   }, [msgs, ctx.kind, ctx.topic, ctx.concern]);
   const typingNow = typing !== null;
 
-  async function send(raw: string, opts: { noAsk?: boolean; about?: { name: string; birth: BirthInput } | null } = {}) {
+  async function send(raw: string, opts: { noAsk?: boolean; about?: AboutPick | null } = {}) {
     const useAbout = opts.about !== undefined ? opts.about : about;
     const text = raw.trim().slice(0, MSG_MAX);
     // 질문이 0번이어도 보내 볼 수 있어요: 서버가 위기 문장은 질문을 쓰지 않고 안내로 답하고, 그 밖의 말은 402 로 돌려보내요
@@ -480,7 +489,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ctx, ...(useAbout ? { about: useAbout } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
+        body: JSON.stringify({ ctx, ...(useAbout ? { about: { name: useAbout.name, relation: useAbout.relation ?? null, birth: useAbout.birth } } : {}), ...(opts.noAsk ? { noAsk: true } : {}), messages: next.filter((m) => !m.log).map(({ role, text: t }) => ({ role, text: t })) }),
       });
       const data = (await res.json().catch(() => null)) as { answer?: string; followups?: unknown; visual?: ChatVisual | null; outfit?: OutfitPick | null; sticker?: unknown; mood?: unknown; newTopic?: boolean; choices?: unknown; clarify?: boolean; links?: unknown; memo?: ChatMemo | null; safe?: boolean; needSubject?: boolean; who?: string; error?: string; code?: string; left?: number } | null;
       if (res.status === 402 && data?.code === "quota") {
@@ -973,7 +982,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <img src="/images/swap-person.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] shrink-0 select-none" draggable={false} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               <span className="shrink-0 rounded-full bg-gradient-to-b from-hanok-amber-light to-hanok-amber px-2 py-0.5 text-[10px] font-extrabold text-hanok-ink">다른 사람</span>
-              <b className="min-w-0 truncate text-[13px]">{about.name}</b>
+              <b className="min-w-0 truncate text-[13px]">{about.label}</b>
               <span className="shrink-0 text-[11px] text-hanok-muted">사주로 상담 중</span>
             </span>
             <button type="button" onClick={() => setAboutOpen(true)} className="shrink-0 rounded-full border border-hanok-line px-2.5 py-1.5 text-[12px] font-bold text-hanok-brown active:scale-95">
@@ -1075,7 +1084,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             }
           }}
           onPick={(p) => {
-            const picked = { name: p.label, birth: p.birth };
+            const pn = resolvePersonName(p.label, p.relation);
+            const picked: AboutPick = { name: p.nickname ?? pn.nickname ?? "", relation: p.relation ?? pn.relation, label: composeLabel(pn) || p.label, birth: p.birth };
             setAbout(picked);
             setAboutOpen(false);
             if (pendingAsk) {
