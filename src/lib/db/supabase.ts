@@ -5,6 +5,18 @@ import { parsePersonRow, type SavedPerson } from "@/lib/people";
 import { parseProfileRow, type SavedProfile } from "@/lib/profile";
 import { kstDay, kstMonthRange } from "./kst";
 
+export interface FeedbackRow {
+  id: number;
+  category: string;
+  body: string;
+  user_id: string | null;
+  contact: string | null;
+  page_path: string | null;
+  user_agent: string | null;
+  status: string;
+  created_at: string;
+}
+
 export interface DbConfig {
   /** 예: https://abcd1234.supabase.co */
   url: string;
@@ -355,6 +367,45 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     async setReviewHidden(id: number, hidden: boolean): Promise<void> {
       if (!Number.isInteger(id) || id < 1) throw new DbError("invalid id");
       await call(`reviews?id=eq.${id}`, { method: "PATCH", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify({ hidden }) });
+    },
+
+    /** 도리에게 한마디(제안·민원) 저장. 로그인한 경우에만 userId 를 남겨요. */
+    async insertFeedback(row: { userId: string | null; category: string; text: string; contact: string | null; path: string | null; userAgent: string | null }): Promise<void> {
+      await call("feedback", {
+        method: "POST",
+        headers: headers({ Prefer: "return=minimal" }),
+        body: JSON.stringify({
+          user_id: row.userId ? safeId(row.userId) : null,
+          category: row.category,
+          body: row.text,
+          contact: row.contact,
+          page_path: row.path,
+          user_agent: row.userAgent,
+        }),
+      });
+    },
+
+    /** 관리자: 제안·민원 목록 (최신순). category 를 주면 그 종류만 */
+    async listFeedback(category: string | null, limit = 200): Promise<FeedbackRow[]> {
+      const n = Math.max(1, Math.min(500, Math.floor(limit)));
+      const cat = category && /^[a-z]{3,20}$/.test(category) ? `&category=eq.${category}` : "";
+      const res = await call(`feedback?select=id,category,body,user_id,contact,page_path,user_agent,status,created_at&order=id.desc&limit=${n}${cat}`, { method: "GET", headers: headers() });
+      const rows = (await res.json().catch(() => [])) as FeedbackRow[];
+      return Array.isArray(rows) ? rows : [];
+    },
+
+    /** 관리자: 새 글 개수 (최대 1000까지만 세요) */
+    async countNewFeedback(): Promise<number> {
+      const res = await call("feedback?select=id&status=eq.new&limit=1000", { method: "GET", headers: headers() });
+      const rows = (await res.json().catch(() => [])) as unknown[];
+      return Array.isArray(rows) ? rows.length : 0;
+    },
+
+    /** 관리자: 상태 바꾸기 (new/seen/done) */
+    async setFeedbackStatus(id: number, status: string): Promise<void> {
+      if (!Number.isInteger(id) || id < 1) throw new DbError("invalid id");
+      if (status !== "new" && status !== "seen" && status !== "done") throw new DbError("invalid status");
+      await call(`feedback?id=eq.${id}`, { method: "PATCH", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify({ status }) });
     },
 
     /** 로그인할 때 회원을 만들거나(처음) 마지막 로그인 시각·닉네임을 갱신해요. */
