@@ -46,7 +46,7 @@ export function wealthLabel(p: MonthPlan, score: number): string {
 export function buildWealthCalendar(r: SajuResult, hourUnknown: boolean, now: Date): BookTable | null {
   const natal: Partial<Record<PosKey, string>> = { year: r.pillars.year, month: r.pillars.month, day: r.pillars.day };
   if (!hourUnknown) natal.hour = r.pillars.hour;
-  const plans = buildMonthTimeline({ natal, dayStem: r.dayStem, yongsinEls: yongsinEls(r), now, count: 12 });
+  const plans = buildMonthTimeline({ natal, dayStem: r.dayStem, yongsinEls: yongsinEls(r), now, count: 12, fromCalendarMonth: true });
   if (plans.length === 0) return null;
   const rows: BookRow[] = plans.map((p) => {
     const score = wealthScore(p);

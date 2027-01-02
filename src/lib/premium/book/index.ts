@@ -427,7 +427,7 @@ export function buildBook(r: SajuResult, ctx: BookContext): BookPage[] {
     .filter((s) => s.year >= year - 1 && s.year <= year + 3)
     .map((s) => ({ label: `${s.year}년`, value: s.ganzhi, note: groupLabel(s.tenGodStem, s.tenGodBranch), highlight: s.year === year, bar: flowScore(topicGroup, s.tenGodStem, s.tenGodBranch), current: s.year === year }));
   // 지금부터 12개월 시기표: 월운 간지·십성·원국 합충·용신 관계를 코드로 계산해요(올해 2~1월이 아니라 지금 달부터 12개월).
-  const plans = buildMonthTimeline({ natal, dayStem, yongsinEls, now: ctx.now ?? new Date(), count: 12 });
+  const plans = buildMonthTimeline({ natal, dayStem, yongsinEls, now: ctx.now ?? new Date(), count: 12, fromCalendarMonth: true });
   const monthRows: BookRow[] = timelineRows(plans, { hit: (p) => groupsOf(p.stemGod, p.branchGod).includes(topicGroup), label: insight.label });
   const hitMonths = plans.filter((p) => groupsOf(p.stemGod, p.branchGod).includes(topicGroup)).map((p) => `${p.month}월경`);
   const yearSections: BookSection[] = [];

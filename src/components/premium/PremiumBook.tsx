@@ -27,7 +27,7 @@ import { MORE_LABELS, SENTENCE_LABELS } from "@/lib/premium/partnerProfile";
 import { DAYMASTER_BRIEF, MBTI_BRIEF, cleanMbti } from "@/lib/mbtiBrief";
 import { fillLetterMbti, mbtiDecadeLine } from "@/lib/mbtiLine";
 import { MBTI_MARK } from "@/lib/premium/book/lifeFlow";
-import { flattenFineChart, formatWon } from "@/lib/premium/book/charts";
+import { flattenFineChart, formatWon, niceScale } from "@/lib/premium/book/charts";
 import { callName } from "@/lib/ai/nameRepair";
 import { possessive } from "@/lib/callName";
 import BodyFigure from "./BodyFigure";
@@ -456,14 +456,15 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
   const W = 320;
   const H = 216;
   const asset = chart.mode === "asset";
-  const padX = chart.axis || asset ? 40 : 14;
+  const padX = 40; // 세로 눈금 글자가 들어갈 자리
   const padR = 30; // 마지막 칸의 비스듬한 나이 글자가 잘리지 않게
   const top = 44;
   const bottom = 58; // 아래에 "11~20세"를 비스듬히 쓸 자리
   const n = chart.points.length;
   const x = (i: number) => padX + (i * (W - padX - padR)) / Math.max(1, n - 1);
   const val = (p: BookChart["points"][number]) => (asset ? (p.amount ?? 0) : p.value);
-  const maxV = asset ? Math.max(1, ...chart.points.map((p) => p.amount ?? 0)) : 100;
+  const ns = asset ? niceScale(Math.max(1, ...chart.points.map((p) => p.amount ?? 0))) : null;
+  const maxV = ns ? ns.max : 100;
   const y = (v: number) => top + (1 - v / maxV) * (H - top - bottom);
   const open = chart.points.map((p, i) => ({ p, i })).filter((q) => !q.p.locked);
   const lastOpen = open.length ? open[open.length - 1].i : -1;
@@ -493,14 +494,25 @@ function LifeChart({ chart: rawChart }: { chart: BookChart }) {
             <stop offset="100%" stopColor={P.a} stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[25, 50, 75].map((g) => (
-          <line key={g} x1={padX} x2={W - padR} y1={y((g / 100) * maxV)} y2={y((g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
+        {(ns ? ns.ticks.slice(1, -1) : [25, 50, 75]).map((g) => (
+          <line key={g} x1={padX} x2={W - padR} y1={y(ns ? g : (g / 100) * maxV)} y2={y(ns ? g : (g / 100) * maxV)} stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="3 4" />
         ))}
-        {asset && (
+        {asset && ns && (
           <g fontSize="8.5" fill="#e8dfca" fillOpacity="0.75" data-testid="asset-yticks">
-            {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-              <text key={f} x={padX - 5} y={y(f * maxV) + 3} textAnchor="end">{f === 0 ? "0" : formatWon(f * maxV)}</text>
+            {ns.ticks.map((v) => (
+              <text key={v} x={padX - 5} y={y(v) + 3} textAnchor="end">{v === 0 ? "0" : formatWon(v)}</text>
             ))}
+          </g>
+        )}
+        {!asset && !chart.axis && (
+          <g data-testid="index-yticks">
+            <line x1={padX} x2={W - padR} y1={y(100)} y2={y(100)} stroke={P.guide} strokeOpacity="0.55" strokeDasharray="5 3" />
+            <g fontSize="8.5" fill="#e8dfca" fillOpacity="0.8">
+              {[0, 25, 50, 75, 100].map((v) => (
+                <text key={v} x={padX - 4} y={y(v) + 3} textAnchor="end">{v}</text>
+              ))}
+            </g>
+            <text x={W - padR} y={y(100) - 3} textAnchor="end" fontSize="8.5" fontWeight="700" fill={P.guide}>만점 100</text>
           </g>
         )}
         {chart.axis && (
@@ -615,7 +627,7 @@ function MonthBars({ table }: { table: BookTable }) {
       <p className="mt-2 flex flex-wrap gap-x-3 text-[13px] text-[#e8dfca]/80">
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#f6dfa8]" />포인트 달 ★</span>
         <span><b aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#e6c887]/40" />잔잔한 달</span>
-        {cur && <span data-testid="month-bars-now">흰 테두리 = 지금 ({monthOf(cur.label)}, 오늘이 든 절기 기준 달)</span>}
+        {cur && <span data-testid="month-bars-now">흰 테두리 = 지금 (오늘이 든 {monthOf(cur.label)})</span>}
       </p>
       <p className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">달마다 이 주제와 닿는 기운이 얼마나 힘을 받는지 보여 주는 상대 지수야. 높다고 꼭 좋은 일이 생긴다는 뜻은 아니고, 힘을 쏟기 좋은 때를 읽는 참고용 그림이야.</p>
     </div>
@@ -981,6 +993,14 @@ function PartnerRows({ rows }: { rows: Array<{ label: string; tags: string[] }> 
 
 /** 재물 달력: 12달을 타일로. 지수가 높은 달은 금빛, 잠긴 달은 자물쇠 */
 function WealthCalendar({ table }: { table: BookTable }) {
+  // 본문이 말하는 "좋은 달 순서"와 같은 기준(지수 높은 순, 같으면 앞 달)으로 1~3위를 표시해요
+  const rank = new Map<number, number>();
+  table.rows
+    .map((r, i) => ({ i, bar: r.locked ? -1 : (r.bar ?? -1) }))
+    .filter((x) => x.bar >= 0)
+    .sort((a, b) => b.bar - a.bar || a.i - b.i)
+    .slice(0, 3)
+    .forEach((x, k) => rank.set(x.i, k + 1));
   return (
     <div data-testid="wealth-calendar" className="mt-6">
       <p className={`text-[14px] font-bold tracking-[0.12em] ${GOLD}`}>🗓️ 앞으로 12달 재물 달력</p>
@@ -992,7 +1012,7 @@ function WealthCalendar({ table }: { table: BookTable }) {
               key={`${r.label}-${i}`}
               className={`rounded-xl border px-2 py-2.5 text-center ${r.current ? "outline outline-2 outline-offset-1 outline-white" : ""} ${hi ? "border-[#e6c887]/70 bg-[#e6c887]/15" : "border-white/10 bg-white/[0.04]"}`}
             >
-              <div className="text-[12px] text-[#e8dfca]/70">{r.label}</div>
+              <div className="text-[12px] text-[#e8dfca]/70">{r.label}{rank.has(i) && <b data-testid="wealth-rank" className="ml-1 rounded-full bg-[#e6c887] px-1.5 text-[10.5px] font-extrabold text-[#2a1a0e]">{rank.get(i)}위</b>}</div>
               {r.locked ? (
                 <div className="mt-1 text-[18px] leading-none">🔒</div>
               ) : (
@@ -1005,7 +1025,7 @@ function WealthCalendar({ table }: { table: BookTable }) {
           );
         })}
       </ul>
-      <p className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">달마다 재물 기운이 얼마나 힘을 받는지 보여 주는 상대 지수야. 높다고 꼭 돈이 들어온다는 뜻은 아니고, 계획과 지출의 속도를 정하는 참고용 달력이야. 금빛 칸이 힘이 실리는 달, 흰 테두리가 이번 달이야.</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-[#e8dfca]/60">달마다 재물 기운이 얼마나 힘을 받는지 보여 주는 0~100점(만점 100)의 상대 지수야. 흰 테두리는 오늘이 든 달, 금빛 칸은 75점 이상, 1~3위는 본문에서 말하는 좋은 달 순서야. 높다고 꼭 돈이 들어온다는 뜻은 아니고, 계획과 지출의 속도를 정하는 참고용 달력이야. 금빛 칸이 힘이 실리는 달, 흰 테두리가 이번 달이야.</p>
     </div>
   );
 }
@@ -1099,6 +1119,14 @@ function WealthCard({ w }: { w: NonNullable<BookPage["wealth"]> }) {
         <path d={`M${art.cx - 40} ${art.cy - art.ry - 6} q-14 -30 0 -52 M${art.cx} ${art.cy - art.ry - 10} q-14 -34 0 -60 M${art.cx + 40} ${art.cy - art.ry - 6} q-14 -30 0 -52`} fill="none" stroke="#f6dfa8" strokeOpacity={0.15 + 0.35 * t} strokeWidth="5" strokeLinecap="round" />
         <text x="300" y="500" textAnchor="middle" fontSize="22" fill="#e8dfca" fillOpacity=".75">그릇 크기 {w.bowl.size} · 지금 물높이 {w.bowl.fill}</text>
       </svg>
+      <div data-testid="bowl-gauge" className="mx-auto mt-2 w-full max-w-[320px] text-left">
+        <div className="relative h-3 rounded-full bg-white/10">
+          <i aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#e6c887]/70 to-[#f6dfa8]" style={{ width: `${Math.min(100, Math.max(0, w.bowl.fill))}%` }} />
+          {[25, 50, 75].map((g) => <i key={g} aria-hidden="true" className="absolute inset-y-0 w-px bg-white/35" style={{ left: `${g}%` }} />)}
+        </div>
+        <div className="mt-0.5 flex justify-between text-[10.5px] tabular-nums text-[#e8dfca]/70"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 만점</span></div>
+        <p className="mt-0.5 text-center text-[12px] text-[#e8dfca]/80">지금 물높이 <b className={GOLD}>{w.bowl.fill}</b> / 100 · 50 안팎이 보통, 75 이상이면 물이 넉넉한 때야</p>
+      </div>
       <p className="mt-1 text-[17px] font-bold text-[#f6dfa8]">{w.bowl.tier}</p>
       <p className="mt-0.5 text-[13px] text-[#e8dfca]/70">평생 재물 기운으로 본 그릇이야. 크다고 부자가 된다는 뜻이 아니라 재물 기운의 높낮이를 보는 참고용 그림이야.</p>
     </div>

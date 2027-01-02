@@ -98,6 +98,8 @@ export interface TimelineInput {
   yongsinEls: string[];
   now: Date;
   count?: number;
+  /** true 면 오늘이 든 "양력 달"부터 시작해요(절기 전 며칠은 지난 절기 달로 치지 않아요). 화면 달력·막대용 */
+  fromCalendarMonth?: boolean;
 }
 
 function toneOf(score: number): MonthTone {
@@ -151,7 +153,11 @@ export function planMonth(input: Omit<TimelineInput, "now" | "count">, year: num
 /** 지금부터 count(기본 12)개월의 시기표 */
 export function buildMonthTimeline(input: TimelineInput): MonthPlan[] {
   const count = input.count ?? 12;
-  const start = currentSajuMonth(input.now);
+  let start = currentSajuMonth(input.now);
+  if (input.fromCalendarMonth) {
+    const k = new Date(input.now.getTime() + 9 * 3600 * 1000);
+    start = { year: k.getUTCFullYear(), month: k.getUTCMonth() + 1 };
+  }
   const out: MonthPlan[] = [];
   let y = start.year;
   let m = start.month;
