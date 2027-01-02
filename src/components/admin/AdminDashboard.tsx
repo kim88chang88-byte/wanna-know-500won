@@ -1,5 +1,6 @@
 "use client";
 
+import FeedbackSection from "./FeedbackSection";
 import { useCallback, useEffect, useState } from "react";
 import type { AdminStats } from "@/lib/admin/stats";
 import type { LandingFlow } from "@/lib/admin/landingFlow";
@@ -226,6 +227,8 @@ export default function AdminDashboard() {
 
             {tab === "content" && (
             <>
+            <FeedbackSection />
+
             <section className={CARD} data-testid="reviews-section">
               <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                 <h2 className="font-serifKr font-bold text-base text-hanok-ink">사용후기 (최근 {state.stats.days}일)</h2>

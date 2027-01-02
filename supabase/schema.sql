@@ -1131,3 +1131,24 @@ grant execute on function public.premium_read_add(date, text, int, int) to servi
 -- Run 하면 그때부터 관계가 별도 칸에도 저장돼요. 이 파일 전체를 다시 Run 해도 안전해요.
 -- ─────────────────────────────────────────────────────────────────────────────
 alter table public.saved_people add column if not exists relation text;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 도리에게 한마디(제안·민원): 이용자가 사이트 안에서 남기는 운영용 창구예요. 후기와 달리 공개하지 않아요.
+-- RLS 를 켜고 정책을 만들지 않아서, 일반 이용자(anon·authenticated)는 읽기·쓰기 모두 못 해요. (서버의 service_role 키로만 접근)
+-- 로그인하지 않아도 남길 수 있어요(user_id 는 null). 회원을 지우면(탈퇴) 함께 지워져요.
+-- ※ 코드를 켜기(NEXT_PUBLIC_FEEDBACK_ON=1) '전에' 먼저 Run 해 주세요. 이 파일 전체를 다시 Run 해도 안전해요.
+-- ─────────────────────────────────────────────────────────────────────────────
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  user_id text references public.users(id) on delete cascade,
+  category text not null check (category in ('uncomfortable', 'suggestion', 'payment', 'other')),
+  body text not null check (char_length(body) between 2 and 1000),
+  contact text check (contact is null or char_length(contact) <= 100),   -- 선택 입력
+  page_path text,                                -- 남긴 화면의 경로(주소 뒤 ?…·#… 제외)
+  user_agent text,                               -- 기기 정보(앞 200자)
+  status text not null default 'new' check (status in ('new', 'seen', 'done')),
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_status_idx on public.feedback (status, id desc);
+create index if not exists feedback_category_idx on public.feedback (category, id desc);
+alter table public.feedback enable row level security;
