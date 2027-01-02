@@ -70,7 +70,7 @@ export function summarizeBook(pages: BookPage[], kind: "compat" | "personal", co
   const payload = {
     ...(letter ? { 편지재료: letter } : {}),
     리포트종류: kind === "compat" ? "둘의 궁합 리포트" : "개인 사주 리포트",
-    ...(name ? { 부르는이름: callName(name) } : {}),
+    ...(name && callName(name) ? { 부르는이름: callName(name) } : {}),
     ...(hasConcern(concern) ? { 고민: { 고른항목: concern.tags.map(concernLabel), 직접쓴말: concern.text || "없음" } } : {}),
     쪽: pages.map((p) => ({
       no: p.no,

@@ -1,4 +1,5 @@
 import { PALETTE, SPOTS } from "@/lib/visualPalette";
+import { isRelationLabel, scrubBannedPhrases } from "@/lib/relationWords";
 import { STICKERS, STICKER_IDS, cleanSticker, type StickerId } from "./stickers";
 import { MOODS, MOOD_IDS, cleanMood, type MoodId } from "./moods";
 import { SCENTS } from "@/lib/scents";
@@ -316,7 +317,7 @@ export function fixTypos(t: string): string {
  */
 export function limitNameInHighlight(answer: string, name: string, prevDori: string[]): string {
   const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const forms = [`${name}님`, callName(name)].map(esc).join("|");
+  const forms = [`${name}님`, callName(name)].filter(Boolean).map(esc).join("|");
   const inMark = new RegExp(`\\*\\*\\s*(?:${forms})[,，]?\\s*`);
   if (!inMark.test(answer)) return answer;
   if (!prevDori.some((t) => inMark.test(t))) return answer;
@@ -434,7 +435,7 @@ export function polishChatAnswer(answer: string, history: ChatMsg[], name?: stri
   const prevDori = history.filter((m) => m.role === "dori").slice(-2);
   if (n && prevDori.length > 0) {
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const forms = [`${n}님`, callName(n)];
+    const forms = [`${n}님`, callName(n)].filter(Boolean);
     // 답 맨 앞에 이모지가 있어도(🌿 같은) 그 뒤의 호명을 지워요. 이름은 첫 답에서만 불러요.
     const lead = new RegExp(`^((?:[^\\s\\p{L}\\p{N}]+\\s*)?)(?:${forms.map(esc).join("|")})[,，]?\\s*`, "u");
     if (lead.test(a)) {
@@ -459,7 +460,7 @@ export function polishChatAnswer(answer: string, history: ChatMsg[], name?: stri
   if (needsDownNote(history) && !/상담|전문가|병원/.test(a) && a.length + DOWN_NOTE.length + 2 <= CHAT_MAX) {
     a = `${a}\n\n${DOWN_NOTE}`;
   }
-  return tidyMarkup(scrubExampleName(stripInternalTerms(fixTypos(fixPossessive(a, n))), n, ...history.filter((m) => m.role === "user").map((m) => m.text)));
+  return scrubBannedPhrases(tidyMarkup(scrubExampleName(stripInternalTerms(fixTypos(fixPossessive(a, n))), n, ...history.filter((m) => m.role === "user").map((m) => m.text))));
 }
 
 const CAREER_OFFTOPIC_CHIP = /세운|십성|지출|소비|차\s?(마시|한\s?잔)|따뜻한\s?차|연말|날씨|맛집|음식|산책|기분\s?전환|음악/;
@@ -795,7 +796,8 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
   const where = i.concern ? "상담실에서 고민 주제를 골라 바로 들어왔어요 (아직 읽은 풀이는 없음)" : i.kind === "daily" ? "오늘의 도리 한마디 카드에서 들어왔어요" : i.kind === "compat" ? "궁합 결과서를 읽고 들어왔어요" : "사주 풀이 결과서를 읽고 들어왔어요";
   const facts = {
     들어온곳: where,
-    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.name } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
+    호칭규칙: "엄마·친구·형님 아들 같은 관계 말은 이름이 아니야. 관계 말에 아/야를 붙여 부르지 마. 이름을 모르면 이름 없이 3인칭(\"엄마는\")으로 써.",
+    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.name, ...(isRelationLabel(i.about.name) ? { 주인공_종류: "관계 호칭(이름 아님). 부르지 말고 3인칭으로만: 예) 엄마는, 엄마의" } : {}) } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
     ...(i.about ? { "주인공(사용자가 아닌 다른 사람)": { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) }, ...(i.about.asker ? { "질문한 사람(사용자)": { ...chartFacts(i.about.asker), ...(i.about.askerGender ? { 성별: i.about.askerGender } : {}), ...(i.about.askerBirthText ? { 입력한생년월일: i.about.askerBirthText } : {}) } } : {}) } : { 나: { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) } }),
     "이 대화에서 쓸 사주 기운": coreElements(i.chart).map((w) => `${w} 기운`),
     기운균형: elementBalance(i.chart),
@@ -936,5 +938,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, trace, followups: choices.length ? [] : followups.map(fixTypos), choices: choices.map(fixTypos), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.name)}` : "너의"), q, history), q, i.kind) };
+  return { ...r, trace, followups: choices.length ? [] : followups.map((f) => scrubBannedPhrases(fixTypos(f))), choices: choices.map((c) => scrubBannedPhrases(fixTypos(c))), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.name)}` : "너의"), q, history), q, i.kind) };
 }

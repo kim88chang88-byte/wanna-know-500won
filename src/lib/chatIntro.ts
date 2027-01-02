@@ -5,6 +5,7 @@ import type { BirthInput } from "@/lib/saju/types";
 import { resolveBirth } from "@/lib/saju/birthPlace";
 import type { ChatCtx } from "@/lib/chatContext";
 import { givenName, hasBatchim } from "@/lib/ai/nameRepair";
+import { isRelationLabel } from "@/lib/relationWords";
 
 /*
  * 상담방을 처음 열 때 도리가 먼저 건네는 "정리" 말풍선들.
@@ -103,7 +104,7 @@ function chartBubbles(chart: NonNullable<ReturnType<typeof safeChart>>, who: str
 export function buildIntro(ctx: ChatCtx): IntroBubble[] {
   const out: IntroBubble[] = [];
   // 반말로 일관되게: "은혁이 너의 사주 기둥이야" (이름이 없으면 "너의")
-  const given = ctx.name?.trim() ? givenName(ctx.name.trim()) : "";
+  const given = ctx.name?.trim() && !isRelationLabel(ctx.name) ? givenName(ctx.name.trim()) : "";
   const who = given ? `${given}${hasBatchim(given) ? "이" : ""} 너의` : "너의";
 
   if (ctx.kind === "daily") {
