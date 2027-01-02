@@ -3,7 +3,9 @@
 import { useState } from "react";
 import BirthTimeSelect from "@/components/BirthTimeSelect";
 import { buildBirthFields, dateTextToFields, EMPTY_BIRTH, formatDateInput, type BirthFields } from "@/lib/intake";
-import { MAX_LABEL, type SavedPerson } from "@/lib/people";
+import PersonNameFields from "@/components/landing/PersonNameFields";
+import { type SavedPerson } from "@/lib/people";
+import { cleanNickname, cleanRelation, composeLabel, resolvePersonName, splitLabel } from "@/lib/personName";
 import { profileToForm, type SavedProfile } from "@/lib/profile";
 
 const INPUT = "w-full rounded-xl border border-hanok-line bg-hanok-cream px-3 py-2 text-xs text-hanok-ink focus:outline-none focus:ring-2 focus:ring-hanok-amber";
@@ -22,7 +24,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** 내 정보 창에서 다른 사람(가족·친구·연인)을 직접 추가해 두는 작은 입력 폼이에요. */
 /** allowSessionOnly: 저장하지 않고 이번 대화에서만 쓰는 선택지를 보여 줘요(상담실에서 다른 사람을 고를 때). 이때 저장 안 한 사람은 id 가 "temp" 예요. */
-export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", defaultDate = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; /** 새로 적을 때 미리 채울 생년월일 (YYYY-MM-DD, 양력) */ defaultDate?: string; edit?: { id: string; label: string; /** null 이면 내 정보를 처음 적는 거예요 */ birth: SavedProfile | null } | null }) {
+export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = false, defaultLabel = "", defaultDate = "", edit = null }: { onAdded: (p: SavedPerson) => void; onCancel: () => void; allowSessionOnly?: boolean; defaultLabel?: string; /** 새로 적을 때 미리 채울 생년월일 (YYYY-MM-DD, 양력) */ defaultDate?: string; edit?: { id: string; label: string; relation?: string | null; nickname?: string | null; /** null 이면 내 정보를 처음 적는 거예요 */ birth: SavedProfile | null } | null }) {
   // edit: 이미 기억해 둔 정보를 고칠 때 (id "me" 는 내 정보, 그 밖엔 기억해 둔 사람)
   const [f, setF] = useState<BirthFields>(() => (edit?.birth ? { ...EMPTY_BIRTH, ...profileToForm(edit.birth) } : defaultDate ? { ...EMPTY_BIRTH, ...dateTextToFields(defaultDate, "solar") } : EMPTY_BIRTH));
   const [dateText, setDateText] = useState(() => {
@@ -30,7 +32,10 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
     const b = edit.birth;
     return `${String(b.year).padStart(4, "0")}-${String(b.month).padStart(2, "0")}-${String(b.day).padStart(2, "0")}`;
   });
-  const [label, setLabel] = useState(edit ? edit.label : defaultLabel);
+  // 관계와 이름·별명을 따로 받아요. 예전에 한 칸으로 저장한 값은 나눠서 채워요("엄마"는 관계로).
+  const init = edit ? resolvePersonName(edit.label, edit.relation) : splitLabel(defaultLabel);
+  const [relation, setRelation] = useState(edit ? edit.relation ?? init.relation ?? "" : init.relation ?? "");
+  const [nickname, setNickname] = useState(edit ? edit.nickname ?? init.nickname ?? "" : init.nickname ?? "");
   const [agree, setAgree] = useState(false);
   const [keep, setKeep] = useState(!allowSessionOnly);
   const [busy, setBusy] = useState(false);
@@ -52,6 +57,11 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
       setError("생년월일, 성별, 태어난 시간을 다시 확인해 줘.");
       return;
     }
+    /** 관계·이름·별명을 따로 보내요. 둘 다 비면 날짜로 된 이름을 붙여요. */
+    const personBody = () => {
+      const pn = { relation: cleanRelation(relation), nickname: cleanNickname(nickname) };
+      return { ...pn, label: composeLabel(pn) || `${birth.year}.${pad(birth.month)}.${pad(birth.day)}` };
+    };
     if (edit) {
       setBusy(true);
       setError(null);
@@ -60,7 +70,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
         const res = await fetch(me ? "/api/profile" : `/api/people/${edit.id}`, {
           method: me ? "PUT" : "PATCH",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(me ? { birth } : { label: label.trim() || `${birth.year}.${pad(birth.month)}.${pad(birth.day)}`, birth }),
+          body: JSON.stringify(me ? { birth } : { ...personBody(), birth }),
         });
         const j = (await res.json().catch(() => null)) as { person?: SavedPerson | null; profile?: SavedProfile | null; error?: string } | null;
         if (res.ok && me && j?.profile) {
@@ -79,12 +89,12 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
       return;
     }
     if (allowSessionOnly && !keep) {
-      const name = label.trim() || "그 사람";
-      onAdded({ id: "temp", label: name, birth });
+      const pn = { relation: cleanRelation(relation), nickname: cleanNickname(nickname) };
+      onAdded({ id: "temp", label: composeLabel(pn) || "그 사람", ...pn, birth });
       return;
     }
     if (!agree) {
-      setError("이름 아래 확인란을 체크해 줘. (이름과 정보를 저장해도 괜찮은 사람)");
+      setError("아래 확인란을 체크해 줘. (이름과 정보를 저장해도 괜찮은 사람)");
       return;
     }
     setBusy(true);
@@ -93,7 +103,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
       const res = await fetch("/api/people", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ label: label.trim() || `${birth.year}.${pad(birth.month)}.${pad(birth.day)}`, birth }),
+        body: JSON.stringify({ ...personBody(), birth }),
       });
       const j = (await res.json().catch(() => null)) as { person?: SavedPerson | null; error?: string } | null;
       if (res.ok && j?.person) {
@@ -109,16 +119,7 @@ export default function AddPersonForm({ onAdded, onCancel, allowSessionOnly = fa
 
   return (
     <div data-testid="add-person-form" className="mt-2 space-y-2.5 rounded-xl border border-hanok-line bg-hanok-cream p-3 text-left">
-      {!(edit && edit.id === "me") && <input
-        type="text"
-        name="addLabel"
-        data-testid="add-person-label"
-        value={label}
-        maxLength={MAX_LABEL}
-        onChange={(e) => setLabel(e.target.value)}
-        placeholder="이름 또는 별명 (예: 엄마, 내 짝꿍)"
-        className={INPUT}
-      />}
+      {!(edit && edit.id === "me") && <PersonNameFields relation={relation} nickname={nickname} onRelation={(v) => setRelation(v)} onNickname={(v) => setNickname(v)} quick={["엄마", "아빠", "배우자", "연인", "자녀", "친구", "직장 동료"]} />}
       {allowSessionOnly && (
         <label className="flex items-start gap-2 text-[11px] leading-relaxed text-hanok-text">
           <input type="checkbox" name="addKeep" data-testid="add-person-keep" className="mt-0.5" checked={keep} onChange={(e) => setKeep(e.target.checked)} />

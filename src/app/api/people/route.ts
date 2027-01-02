@@ -53,8 +53,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `기억해 둔 사람이 가득 찼어. (최대 ${MAX_PEOPLE}명) 안 쓰는 사람을 지우고 다시 저장해 줘.`, code: "full" }, { status: 409, headers: NO_STORE });
     }
     await db.ensureUser(session.sub, session.nick);
-    const id = await db.insertPerson(session.sub, parsed.label, parsed.birth);
-    return NextResponse.json({ person: id ? { id, label: parsed.label, birth: parsed.birth } : null }, { headers: NO_STORE });
+    const id = await db.insertPerson(session.sub, parsed.label, parsed.birth, new Date(), parsed.relation);
+    return NextResponse.json({ person: id ? { id, label: parsed.label, relation: parsed.relation, nickname: parsed.nickname, birth: parsed.birth } : null }, { headers: NO_STORE });
   } catch (err) {
     console.error("insertPerson failed:", err instanceof Error ? err.message : "unknown");
     return NextResponse.json({ error: "저장하지 못했어. 잠시 뒤에 다시 시도해 줘." }, { status: 502, headers: NO_STORE });

@@ -1,4 +1,5 @@
 import { PALETTE, SPOTS } from "@/lib/visualPalette";
+import { vocative } from "@/lib/callName";
 import { isRelationLabel, scrubBannedPhrases } from "@/lib/relationWords";
 import { STICKERS, STICKER_IDS, cleanSticker, type StickerId } from "./stickers";
 import { MOODS, MOOD_IDS, cleanMood, type MoodId } from "./moods";
@@ -609,7 +610,7 @@ export interface ChatFactsInput {
   chart: SajuChart;
   core: CoreFacts | null;
   /** 사용자가 고른 "다른 사람" 풀이: chart·core 는 그 사람의 것이고, asker 는 질문한 사용자 본인의 사주 */
-  about?: { name: string; asker: SajuChart | null; askerGender?: string | null; askerBirthText?: string | null } | null;
+  about?: { name: string; nickname?: string | null; relation?: string | null; asker: SajuChart | null; askerGender?: string | null; askerBirthText?: string | null } | null;
   /** chart 주인의 성별("남성"/"여성"). 호칭(엄마·아빠 등)을 지레짐작하지 않게 사실로 알려 줘요 */
   gender?: string | null;
   /** chart 주인이 입력한 생년월일시 글(예: "1990년 3월 17일(양력), 태어난 시간 모름"). 본인이 "내 정보 맞혀봐" 하면 이걸로 답해요 */
@@ -797,7 +798,7 @@ export function buildChatPrompt(i: ChatFactsInput, history: ChatMsg[], now: Date
   const facts = {
     들어온곳: where,
     호칭규칙: "엄마·친구·형님 아들 같은 관계 말은 이름이 아니야. 관계 말에 아/야를 붙여 부르지 마. 이름을 모르면 이름 없이 3인칭(\"엄마는\")으로 써.",
-    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.name, ...(isRelationLabel(i.about.name) ? { 주인공_종류: "관계 호칭(이름 아님). 부르지 말고 3인칭으로만: 예) 엄마는, 엄마의" } : {}) } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
+    이름: i.about ? { 나: i.name?.trim() || "(없음)", 주인공: i.about.nickname || i.about.relation || i.about.name, ...(i.about.relation ? { 주인공_관계: i.about.relation } : {}), ...(i.about.nickname && !isRelationLabel(i.about.nickname) ? { 주인공_종류: `이름·별명(부를 때 써도 돼: ${vocative(i.about.nickname)})`, ...(i.about.relation ? { 관계말_사용: `${i.about.relation}은(는) 관계 말이야. 3인칭으로만 써(예: ${i.about.relation}는, ${i.about.relation}의). 부르는 말로 쓰지 마.` } : {}) } : { 주인공_종류: "관계 호칭만 있음(이름 아님). 부르지 말고 3인칭으로만: 예) 엄마는, 엄마의" }) } : { 나: i.name?.trim() || "(없음)", ...(i.kind === "compat" ? { 상대: i.partnerName?.trim() || "상대" } : {}) },
     ...(i.about ? { "주인공(사용자가 아닌 다른 사람)": { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) }, ...(i.about.asker ? { "질문한 사람(사용자)": { ...chartFacts(i.about.asker), ...(i.about.askerGender ? { 성별: i.about.askerGender } : {}), ...(i.about.askerBirthText ? { 입력한생년월일: i.about.askerBirthText } : {}) } } : {}) } : { 나: { ...chartFacts(i.chart), ...(i.gender ? { 성별: i.gender } : {}), ...(i.birthText ? { 입력한생년월일: i.birthText } : {}) } }),
     "이 대화에서 쓸 사주 기운": coreElements(i.chart).map((w) => `${w} 기운`),
     기운균형: elementBalance(i.chart),
@@ -938,5 +939,5 @@ export async function chatDori(
   const careerCtx = CAREER_Q.test(`${q} ${history.slice(-2).map((m) => m.text).join(" ")}`);
   const followups0 = careerCtx && !MONEY_WORDS.test(q) ? r.followups.filter((c) => !CAREER_OFFTOPIC_CHIP.test(c)) : r.followups;
   const followups = varyFollowups(followups0, history, q);
-  return { ...r, trace, followups: choices.length ? [] : followups.map((f) => scrubBannedPhrases(fixTypos(f))), choices: choices.map((c) => scrubBannedPhrases(fixTypos(c))), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.name)}` : "너의"), q, history), q, i.kind) };
+  return { ...r, trace, followups: choices.length ? [] : followups.map((f) => scrubBannedPhrases(fixTypos(f))), choices: choices.map((c) => scrubBannedPhrases(fixTypos(c))), visual, answer: addCompatNote(addTravelNotes(polishChatAnswer(stripUnknownSongs(answerText), history, i.name, i.kind === "compat" ? null : i.about ? `${possessiveName(i.about.nickname || i.about.relation || i.about.name)}` : "너의"), q, history), q, i.kind) };
 }

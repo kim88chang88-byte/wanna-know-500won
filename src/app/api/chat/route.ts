@@ -176,7 +176,7 @@ export async function POST(request: Request) {
     const reply = await chatDori(
       {
         future,
-        about: about && aboutName ? { name: aboutName, asker: askerChart, askerGender: genderWord(selfBirth.gender), askerBirthText: birthWord(selfBirth) } : null,
+        about: about && aboutName ? { name: aboutName, nickname: about.nickname, relation: about.relation, asker: askerChart, askerGender: genderWord(selfBirth.gender), askerBirthText: birthWord(selfBirth) } : null,
         gender: genderWord(birth.gender),
         birthText: birthWord(birth),
         kind: ctx.kind,
