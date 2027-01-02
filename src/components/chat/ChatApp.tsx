@@ -1,6 +1,7 @@
 "use client";
 
 import { MemorySheet } from "@/components/chat/MemoryPanel";
+import { crisisNoticeOn, inputPlaceholder } from "@/lib/crisisNotice";
 import { outfitByKey, outfitSrc, type OutfitPick } from "@/lib/outfits";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PurchaseModal from "@/components/pay/PurchaseModal";
@@ -656,6 +657,8 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
     .filter(Boolean);
   // 안내(안전) 답 바로 아래에는 결제 카드를 보이지 않아요
   const lastShown = msgs.filter((m) => !m.log).slice(-1)[0];
+  // 힘든 마음 안내(109·112·119)는 그런 신호가 있을 때만 보여요. 서버는 횟수와 상관없이 이런 말을 언제나 안내로 받아요.
+  const crisisOn = crisisNoticeOn(msgs, input);
   const afterSafe = lastShown?.role === "dori" && lastShown.quiet === true;
   const showEnd = !readOnly && leftNow === 0 && !busy && !typingNow && !afterSafe;
 
@@ -894,7 +897,9 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
             <button type="button" onClick={onBack} className="mt-2 text-xs font-bold text-hanok-brown">
               대화 목록으로
             </button>
-            <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
+            {crisisOn && (
+              <p className="mt-3 text-[11px] leading-relaxed text-hanok-muted">마음이 많이 힘들다면 언제든 아래 입력창에 적어도 돼. 지금 당장 도움이 필요하면 자살예방 상담전화 109(24시간)·112·119</p>
+            )}
           </section>
         )}
       </div>
@@ -1058,7 +1063,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
               }
             }}
             rows={1}
-            placeholder={leftNow === 0 ? "질문은 끝났지만, 힘든 마음은 여기에 적어도 돼" : `${who}에게 물어봐…`}
+            placeholder={inputPlaceholder({ left: leftNow, who, crisis: crisisOn })}
             aria-label={`${who}에게 보낼 질문`}
             className="max-h-[120px] min-h-[42px] flex-1 resize-none rounded-[22px] border-[1.5px] border-hanok-line bg-hanok-cream px-4 py-[10px] text-[14px] leading-snug outline-none focus:border-hanok-amber disabled:bg-hanok-sand"
           />
