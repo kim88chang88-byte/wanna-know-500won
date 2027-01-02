@@ -7,6 +7,7 @@ import { usePauseOffscreen } from "./usePauseOffscreen";
  * 대문: 한복을 입고 새해 인사를 하는 도리와 친구들(호야·보름이·도리·룡이·몽실이) 영상이에요. (소리 없음, 반복)
  * 영상이 오기 전과 "움직임 줄이기"·데이터 절약 설정에서는 첫 장면 그림(poster)만 보여요.
  * 원본 영상의 둥근 검은 모서리는 잘라 냈어요(920×354).
+ * poster 는 같은 영상의 4.0초 장면(다섯 명이 모두 눈을 뜨고 손을 흔드는 순간)을 같은 방식으로 잘라 만든 그림이에요.
  */
 export const HERO_POSTER = "/videos/hero-hanbok-newyear-poster.webp";
 export const HERO_WEBM = "/videos/hero-hanbok-newyear.webm";

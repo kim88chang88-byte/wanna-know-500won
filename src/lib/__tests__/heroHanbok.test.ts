@@ -24,7 +24,25 @@ function mp4Size(b: Buffer): { w: number; h: number } | null {
   return null;
 }
 
+/** WebP(VP8 손실) 가로·세로 */
+function webpSize(b: Buffer): { w: number; h: number } | null {
+  if (b.subarray(0, 4).toString("latin1") !== "RIFF" || b.subarray(8, 12).toString("latin1") !== "WEBP") return null;
+  if (b.subarray(12, 16).toString("latin1") !== "VP8 ") return null;
+  return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+}
+
 describe("대문은 한복 새해 인사 영상", () => {
+  it("첫 장면/대체 그림은 영상에서 뽑은 장면(4.0초, 모두 눈 뜸)이고 영상과 같은 크기·비율이에요", () => {
+    const s = webpSize(readFileSync(POSTER));
+    expect(s).toEqual({ w: 920, h: 354 });
+    expect(s!.w / s!.h).toBeCloseTo(920 / 354, 3);
+    expect(hero).toContain("4.0초");
+  });
+  it("세배 그림(정지 jpg·첨부 gif)은 파일도 참조도 없어요", () => {
+    expect(existsSync("public/images/hero-hanbok-newyear.jpg")).toBe(false);
+    expect(existsSync("public/images/counselors/54801_25_28gj.gif")).toBe(false);
+    for (const src of [hero, sections]) expect(src).not.toMatch(/\.jpg|\.jpeg|54801|\.gif/);
+  });
   it("영상(mp4·webm)과 첫 장면 그림이 있고 가벼워요", () => {
     for (const f of [MP4, WEBM, POSTER]) expect(existsSync(f), f).toBe(true);
     expect(statSync(MP4).size).toBeLessThan(1.5 * 1024 * 1024);
