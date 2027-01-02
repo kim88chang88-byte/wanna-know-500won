@@ -79,7 +79,7 @@ export function CloseButton({ onClose, luxe = false }: { onClose: () => void; lu
         onClick={onClose}
         type="button"
         aria-label="닫기"
-        className={`absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm ${luxe ? "bg-[#12101a]/70 text-[#e6c887]/80 hover:text-[#e6c887]" : "bg-hanok-cream/80 text-hanok-muted hover:text-hanok-text"}`}
+        className={`absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-8 w-8 items-center justify-center rounded-full ${luxe ? "bg-[#12101a]/70 text-[#e6c887]/80 hover:text-[#e6c887]" : "bg-hanok-cream/80 text-hanok-muted hover:text-hanok-text"}`}
       >
         <Icon name="close" className="text-[20px]" />
       </button>

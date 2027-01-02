@@ -1049,7 +1049,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
           void send(input);
         }}
         data-no-click-fx=""
-        className="z-20 border-t border-hanok-line/70 bg-hanok-cream/90 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 backdrop-blur"
+        className="z-20 border-t border-hanok-line/70 bg-hanok-cream/95 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2"
       >
         {about && !readOnly && (
           <div data-testid="about-banner" role="status" className="z-10 mx-1 mb-2 flex items-center gap-1.5 rounded-full border-2 border-hanok-amber bg-hanok-cream py-1 pl-2.5 pr-1.5 text-xs text-hanok-ink shadow-[0_2px_8px_rgba(58,36,18,0.12)]">

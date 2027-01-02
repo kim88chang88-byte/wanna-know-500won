@@ -93,6 +93,10 @@ body {
   will-change: transform, opacity;
 }
 .snow-box { contain: layout paint size; }
+/* 폰 화면에서는 눈송이·장식을 3개 중 1개만 보여 줘서(약 1/3) 스크롤이 가벼워져요. display:none 이라 애니메이션도 돌지 않아요 */
+@media (max-width: 640px) {
+  .snow-box > .snow-item:not(:nth-child(3n + 1)) { display: none; }
+}
 .snow-box[data-scrolling="true"] .snow-item { animation-play-state: paused; }
 
 /* 눈 사이에 같이 날리는 크리스마스 장식: 눈 모양 배경/광채를 끄고, 색을 살짝 빼서 은은하게 */

@@ -56,7 +56,7 @@ export default function HeaderMenu({
         buttonRef.current?.focus();
       }
     };
-    // 헤더는 backdrop-blur 때문에 fixed 요소의 기준이 되어 버려서, 전체 화면 덮개 대신 바깥 클릭을 직접 감지해요.
+    // 헤더가 sticky 라서 fixed 요소의 기준이 되어 버려서, 전체 화면 덮개 대신 바깥 클릭을 직접 감지해요.
     const onPointerDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     };

@@ -9,6 +9,7 @@ import { FAQ_ITEMS } from "./faq";
 import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
+import OffscreenVideo from "./OffscreenVideo";
 import type { ReactNode } from "react";
 import HeroMotion, { HERO_POSTER } from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
@@ -60,7 +61,7 @@ export function firstGlyph(nickname: string | null | undefined): string {
 export function Header({ onOpenLogin, user = null, bubble = null, strip = null }: { onOpenLogin: () => void; user?: AuthUser | null; bubble?: React.ReactNode; strip?: React.ReactNode }) {
   return (
     <>
-      <HideOnScrollHeader className="sticky top-0 z-40 bg-hanok-cream/[0.98] backdrop-blur-sm border-b border-hanok-line/80 shadow-[0_2px_15px_rgba(58,36,18,0.08)]">
+      <HideOnScrollHeader className="sticky top-0 z-40 bg-hanok-cream/[0.98] border-b border-hanok-line/80 shadow-[0_2px_15px_rgba(58,36,18,0.08)]">
         <div className="max-w-[34rem] lg:max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           {/* 왼쪽 위: 로고 */}
           <div className="flex flex-col items-start gap-1 min-w-0">
@@ -236,7 +237,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
               <div>
                 <div className={`w-full aspect-[16/9] rounded-2xl flex items-center justify-center overflow-hidden mb-3.5 border ${p.imageBox}`}>
                   {/* 도리와 다섯 친구가 살아 움직이는 5초 영상(무음 반복). 재생 전·실패 시에는 첫 장면 그림이 보여요. */}
-                  <video
+                  <OffscreenVideo
                     data-testid="premium-card-video"
                     role="img"
                     aria-label={p.title}
@@ -250,7 +251,7 @@ export function PremiumSection({ onSpin }: SpinProps) {
                   >
                     <source src="/videos/premium-main.mp4" type="video/mp4" />
                     <source src="/videos/premium-main.webm" type="video/webm" />
-                  </video>
+                  </OffscreenVideo>
                 </div>
 
                 <p className="text-center text-[10.5px] font-bold tracking-[0.32em] text-[#a07d2c]">THE PREMIUM EDITION</p>
