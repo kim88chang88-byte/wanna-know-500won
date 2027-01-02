@@ -1,29 +1,27 @@
-/** 대문: 한복을 입은 도리와 친구들(도리·룡이·보름이·몽실이·호야) 단체 그림이에요. 상담실 배너와 같은 승인된 그림으로 만든 움직이는 GIF를 써요. */
-export const HERO_IMAGE = "/images/counselors/group.webp";
-/** 같은 그림을 살짝 움직이게 한 GIF(960×540, 36장, 2.5초 반복): 등불·별 구슬이 일렁이고 반짝임이 떠올라요. 캐릭터 얼굴은 움직이지 않아요. */
-export const HERO_GIF = "/images/counselors/group-hanbok.gif";
-export const HERO_ALT = "한복을 입은 수달 도사 도리와 룡이, 보름이, 몽실이, 호야가 책상에 둘러앉아 있어";
-
 /**
- * 16:9 칸(640×360)에 꽉 채워요. 크기를 미리 알려 줘서 화면이 흔들리지 않아요.
- * "움직임 줄이기"(prefers-reduced-motion)를 켠 사람에게는 같은 그림의 정지 버전(webp)을 보여 줘요.
+ * 대문: 한복을 입고 새해 인사를 하는 도리와 친구들(호야·보름이·도리·룡이·몽실이) 그림이에요.
+ * 첨부로 받은 파일 이름은 .gif 였지만 실제로는 움직이지 않는 JPEG(720×309)라서, 올바른 확장자(.jpg)로 두고 정지 그림으로 보여 줘요.
+ * 움직이는 파일이 오면 HERO_SRC 만 바꾸면 돼요(움직임 줄이기용 정지 그림은 그때 <picture> 로 붙여요).
  */
+export const HERO_SRC = "/images/hero-hanbok-newyear.jpg";
+export const HERO_W = 720;
+export const HERO_H = 309;
+export const HERO_ALT = "한복을 입은 호야, 보름이, 도리, 룡이, 몽실이가 벚꽃과 등불 아래에서 복주머니를 들고 손을 흔들며 새해 인사를 해";
+
+/** 그림의 원래 비율(720:309)로 보여 줘서 얼굴이 잘리거나 늘어나지 않아요. 크기를 미리 알려 줘서 화면이 흔들리지 않아요. */
 export default function HeroMotion() {
   return (
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcSet={HERO_IMAGE} type="image/webp" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={HERO_GIF}
-        alt={HERO_ALT}
-        width={640}
-        height={360}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
-        data-testid="hero-image"
-        className="block aspect-video h-auto w-full object-cover"
-      />
-    </picture>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={HERO_SRC}
+      alt={HERO_ALT}
+      width={HERO_W}
+      height={HERO_H}
+      loading="eager"
+      decoding="async"
+      fetchPriority="high"
+      data-testid="hero-image"
+      className="block h-auto w-full"
+    />
   );
 }
