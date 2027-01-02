@@ -47,7 +47,7 @@ import CompatStory from "./CompatStory";
 import CompatAsk from "./CompatAsk";
 import { josa } from "@/lib/premium/josa";
 import { birthSummary, isStoryReport, readingKind } from "@/lib/storyHelpers";
-import { VaultSaveBar } from "./VaultSaveBar";
+import { VaultSaveBar, type VaultSaveStatus } from "./VaultSaveBar";
 import { profileSummary, profileToForm, sameBirth, type SavedProfile } from "@/lib/profile";
 import { MAX_LABEL, MAX_PEOPLE, type SavedPerson } from "@/lib/people";
 import InvitePanel from "./InvitePanel";
@@ -577,6 +577,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
   const [shareConcern, setShareConcern] = useState(false); // 고민을 적었을 때만 보이고, 기본은 꺼짐
   // 보던 풀이를 내 보관함에 저장 (로그인한 회원이 선택. 기본은 꺼짐)
   const [saveVault, setSaveVault] = useState(false);
+  const [vaultStatus, setVaultStatus] = useState<VaultSaveStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [freeUsed, setFreeUsed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -998,6 +999,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
                 <VaultSaveBar
                   luxe={luxe}
                   autoSave={saveVault}
+                  onStatus={setVaultStatus}
                   ready={!restPending}
                   snapshot={{ topic: target.fortune, premium: target.premium === true && !compat, report: premiumReport, reading, kkotgeoji: reading?.kkotgeoji ?? null, reason: reading?.reason ?? null, story: reading?.story ?? null, folds: reading?.folds ?? null, heads: reading?.heads ?? null, note: birthNote }}
                 />
@@ -1006,6 +1008,7 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {!target.premium && (
                 <TopChatEntry
                   fortune={target.fortune}
+                  vault={vaultStatus === "saved" ? "saved" : vaultStatus === "saving" ? "saving" : "none"}
                   chat={storyMode && askInput ? { kind: "reading", summary: summarizeReport(premiumReport), birth: askInput, name: viewName?.trim() || null, ...(!compat && (subject !== null || newPerson) ? { other: true as const } : {}), ...(isStudy ? { topic: "study" as const } : {}) } : null}
                 />
               )}
