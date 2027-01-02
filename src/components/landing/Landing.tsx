@@ -15,6 +15,8 @@ import { splitPearls } from "@/lib/currency";
 import PurchaseModal from "@/components/pay/PurchaseModal";
 import { takePayResume } from "@/lib/payResume";
 import OpenNoticePopup from "./OpenNoticePopup";
+import WelcomePopup from "./WelcomePopup";
+import { WELCOME_GO_MACHINE } from "@/lib/welcomePopup";
 import PremiumSoonPopup from "./PremiumSoonPopup";
 import { PREMIUM_SOON } from "@/lib/premiumSoon";
 import PaywallPopup, { type PaywallInfo } from "./PaywallPopup";
@@ -660,6 +662,16 @@ export default function Landing() {
       <BottomTabs onChatLogin={openChatTabLogin} />
 
       <OpenNoticePopup />
+      {/* 로그인한 사람에게만, 하루 한 번. 다른 모달·팝업이 떠 있는 동안은 기다려요(겹치지 않아요). 로그아웃 상태에서는 렌더하지 않아요. */}
+      {authReady && user && (
+        <WelcomePopup
+          modalOpen={Boolean(intake || loginOpen || ritual || payOpen || paywall || paywallPay || premiumSoon)}
+          onGoToday={() => {
+            setStartKey(WELCOME_GO_MACHINE);
+            window.setTimeout(() => document.getElementById("machines")?.scrollIntoView({ block: "start", behavior: "smooth" }), 150);
+          }}
+        />
+      )}
       {authReady && !user && !likelyLoggedIn && (
         <BalancePopup
           onDraw={(machineKey) => {
