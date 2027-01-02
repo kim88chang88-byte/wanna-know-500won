@@ -258,10 +258,11 @@ export default function ChatHome() {
   }
 
   /** 고민과 질문을 골랐어요: 그 고민의 방을 열고 질문을 바로 보내요 */
-  async function startConcern(key: ConcernRoomKey, question: string) {
+  async function startConcern(key: ConcernRoomKey, question: string | null) {
     if (starting) return;
     setStarting(true);
-    track("concern_ask");
+    // question 이 null 이면 "직접 물어보기": 질문을 보내지 않고 방만 열어요(입력창에 자유롭게 쓰면 그때부터 횟수가 줄어요)
+    track(question === null ? "concern_free" : "concern_ask");
     const birth = await myBirth();
     const r = upsertRoom(ref.current, { kind: "reading", concern: key, summary: concernSummary(key), ...(birth ? { birth } : {}) });
     commit(r.rooms);
@@ -315,7 +316,7 @@ export default function ChatHome() {
         </button>
       )}
 
-      {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} />}
+      {ready && chatOn && <ConcernPicker disabled={starting} onAsk={(k, q) => void startConcern(k, q)} onFree={(k) => void startConcern(k, null)} />}
 
       <details data-testid="chat-free-hint" className="mx-4 mt-3 text-[12px] leading-relaxed text-hanok-muted">
         <summary className="cursor-pointer py-1">
