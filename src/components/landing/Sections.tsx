@@ -10,7 +10,7 @@ import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
 import type { ReactNode } from "react";
-import HeroMotion from "./HeroMotion";
+import HeroMotion, { HERO_IMAGE } from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
@@ -168,8 +168,6 @@ export function HeaderStrip({ visitors = null, wallet = null, status = null, onB
 
 /* ------------------------------------------------------------------ 수달 도사 소개 */
 
-const HERO_POSTER = "/images/hero-motion-poster.webp";
-
 export function ShowcaseSection() {
   // 대문: 액자 없이 화면 가로 끝까지. 같은 그림을 흐리게 깔아 배경처럼 보이게 하고, 위아래는 페이지 색으로 이어요.
   const fade = "linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent)";
@@ -177,7 +175,7 @@ export function ShowcaseSection() {
     <section id="hero-showcase" className="relative -mx-4 sm:-mx-6 lg:-mx-8 mb-6 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={HERO_POSTER}
+        src={HERO_IMAGE}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl"
