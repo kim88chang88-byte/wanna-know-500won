@@ -150,9 +150,9 @@ export function createDb(config: DbConfig, fetchImpl: FetchLike = fetch) {
     listVisitEvents(sinceDay: string, events: readonly string[], maxRows = 20000): Promise<Array<{ day: string; vid: string; event: string }>> {
       return fetchAll(`visit_events?select=day,vid,event&day=gte.${encodeURIComponent(sinceDay)}&event=in.(${events.map(encodeURIComponent).join(",")})&order=day.desc,vid.asc,event.asc`, maxRows);
     },
-    /** 관리자 흐름표: 결제 시각과 취소 여부만(회원 값·금액은 가져오지 않아요) */
-    listPaymentTimes(sinceIso: string, maxRows = 5000): Promise<Array<{ paid_at: string; canceled_at: string | null }>> {
-      return fetchAll(`pay_records?select=paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
+    /** 관리자 흐름표: 결제 시각·취소 여부·주문번호·금액만(회원 값은 가져오지 않고, 화면에는 숫자로만 묶어 보여요) */
+    listPaymentTimes(sinceIso: string, maxRows = 5000): Promise<Array<{ paid_at: string; canceled_at: string | null; order_id: string; amount: number }>> {
+      return fetchAll(`pay_records?select=order_id,amount,paid_at,canceled_at&paid_at=gte.${encodeURIComponent(sinceIso)}&order=paid_at.asc`, maxRows);
     },
 
     /** 관리자 점검: 결제 보관 기록(주문 번호·시각·취소 여부만) */
