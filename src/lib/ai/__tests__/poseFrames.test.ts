@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { ANSWER_CYCLES, FRAME_MS, POSE_FRAMES, frameOrder, framesFor, isPhasePose, missingFrames } from "../poses";
+import { ANSWER_CYCLES, FRAME_MS, FRAME_TARGET_POSES, POSE_CHARACTERS, POSE_FRAMES, frameOrder, framesFor, isPhasePose, missingFrames, missingStills } from "../poses";
 import { MOTION_OFF_KEY, motionAllowed, readMotionOff, writeMotionOff } from "@/lib/poseMotionPref";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -35,8 +35,9 @@ describe("미세 애니메이션 프레임", () => {
     expect(isPhasePose("listen") && isPhasePose("think")).toBe(true);
     expect(isPhasePose("cheer") || isPhasePose("sleepy") || isPhasePose(null)).toBe(false);
   });
-  it("아직 없는 프레임 목록(아스트로용)은 상담가마다 자세 10종이에요", () => {
-    expect(missingFrames("dori")).toHaveLength(10);
+  it("아직 없는 프레임 목록(아스트로용)은 상담가마다 자세 9종이에요", () => {
+    expect(FRAME_TARGET_POSES).toHaveLength(9);
+    expect(missingFrames("dori")).toHaveLength(9);
     POSE_FRAMES.dori = { cheer: 4 };
     expect(missingFrames("dori")).not.toContain("cheer");
   });
@@ -101,5 +102,25 @@ describe("프레임 그림 규격 점검(그림이 들어오면 자동으로 검
     const frameLine = app.split("\n").find((l) => l.includes('data-testid="scene-frame"')) ?? "";
     expect(frameLine).toContain("${fg} ");
     expect(app).toContain('data-testid="scene-img" className={fg}');
+  });
+});
+
+describe("전 캐릭터 적용(도리·룡이·보름이·몽실이·호야)", () => {
+  it("5명 모두 같은 시스템과 같은 파일 이름 규칙을 써요", () => {
+    expect(POSE_CHARACTERS.map((c) => c.key)).toEqual(["dori", "dragon", "rabbit", "panda", "fox"]);
+    expect(POSE_CHARACTERS.map((c) => c.name)).toEqual(["도리", "룡이", "보름이", "몽실이", "호야"]);
+    for (const c of POSE_CHARACTERS) {
+      expect(missingFrames(c.key)).toHaveLength(9);
+      expect(framesFor(`/images/counselors/${c.key}.webp`, "cheer")).toBeNull(); // 그림이 들어오기 전에는 정지 그림
+    }
+  });
+  it("각 캐릭터의 기본 장면 그림이 실제로 있고 상담가 이름과 연결돼요", () => {
+    for (const c of POSE_CHARACTERS) expect(readFileSync(`public/images/counselors/${c.key}.webp`).length).toBeGreaterThan(1000);
+    const rooms = read("src/lib/chatRooms.ts");
+    for (const key of ["dori", "dragon", "rabbit", "panda", "fox"]) expect(rooms).toContain(`scene("${key}")`);
+  });
+  it("아직 없는 정지 그림(새 자세)은 캐릭터마다 같은 목록이에요", () => {
+    const sets = POSE_CHARACTERS.map((c) => missingStills(c.key).join(","));
+    expect(new Set(sets).size).toBe(1);
   });
 });
