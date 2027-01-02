@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { READ_FIRST_VAULT_BODY, READ_FIRST_VAULT_GO } from "@/lib/readFirst";
+import ReadFirstConfirm from "./ReadFirstConfirm";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import { markVaultNew, pingNav } from "@/lib/navDots";
 import { useEffect, useRef, useState } from "react";
@@ -49,6 +52,8 @@ export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true, o
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const tried = useRef(false);
+  const router = useRouter();
+  const [confirm, setConfirm] = useState(false);
   useEffect(() => {
     onStatus?.(status);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,7 +107,16 @@ export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true, o
         {(status === "error" || status === "full") && <span className={luxe ? "text-[#f6dfa8]" : "text-hanok-brown"}>{message}</span>}
       </span>
       {status === "saved" ? (
-        <Link href="/vault" className={`shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-3 py-[7px] font-bold active:scale-95 ${luxe ? "border-[#e6c887] text-[#e6c887]" : "border-hanok-amber text-hanok-brown"}`}>
+        <Link
+          href="/vault"
+          data-testid="vault-go"
+          // 바로 이동하지 않고, 풀이를 끝까지 읽었는지 먼저 물어요. (이동은 확인 창의 "보관함으로 이동하기"에서만)
+          onClick={(e) => {
+            e.preventDefault();
+            setConfirm(true);
+          }}
+          className={`shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-3 py-[7px] font-bold active:scale-95 ${luxe ? "border-[#e6c887] text-[#e6c887]" : "border-hanok-amber text-hanok-brown"}`}
+        >
           보관함으로 이동 ›
         </Link>
       ) : (
@@ -113,6 +127,7 @@ export function VaultSaveBar({ snapshot, autoSave, luxe = false, ready = true, o
           </button>
         )
       )}
+      {confirm && <ReadFirstConfirm vault="saved" body={READ_FIRST_VAULT_BODY} goLabel={READ_FIRST_VAULT_GO} onStay={() => setConfirm(false)} onGo={() => router.push("/vault")} />}
     </div>
   );
 }
