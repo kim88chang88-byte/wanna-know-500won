@@ -25,7 +25,7 @@ export function ContactList() {
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <div data-testid="legal-sticky-back" className="sticky top-0 z-30 border-b border-hanok-line/70 bg-hanok-cream/95 backdrop-blur">
+      <div data-testid="legal-sticky-back" className="sticky top-0 z-30 border-b border-hanok-line/70 bg-hanok-cream/95">
         <div className="mx-auto max-w-2xl px-4 py-2.5">
           <Link href="/" className="inline-flex items-center gap-1 rounded-full border border-hanok-line bg-[#fffdf6] px-3 py-1 text-xs font-bold text-hanok-brown active:translate-y-0.5">
             ← 처음으로

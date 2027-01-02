@@ -55,7 +55,13 @@ const ORNAMENTS = Array.from({ length: ORNAMENT_COUNT }, (_, i) => {
   };
 });
 
+/** 시즌이 끝나면 Vercel 환경변수 NEXT_PUBLIC_SNOW_OFF=1 로 끌 수 있어요. (코드를 지우려면 Landing.tsx 의 <SnowBackground /> 한 줄과 이 파일을 지우면 돼요) */
 export default function SnowBackground() {
+  if (process.env.NEXT_PUBLIC_SNOW_OFF === "1") return null;
+  return <SnowLayer />;
+}
+
+function SnowLayer() {
   const box = useRef<HTMLDivElement>(null);
   // 스크롤하는 동안에는 눈을 잠깐 멈춰서 스크롤이 매끄럽게 해요 (멈추면 다시 내려요)
   useEffect(() => {

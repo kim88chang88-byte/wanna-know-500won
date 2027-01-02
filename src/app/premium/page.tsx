@@ -15,7 +15,7 @@ export const metadata = {
 export default function PremiumPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#1d1a28] via-[#171520] to-[#0f0d16] text-[#f5efe0]">
-      <header className="sticky top-0 z-40 border-b border-[#e6c887]/20 bg-[#14121c]/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[#e6c887]/20 bg-[#14121c]/95">
         <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link href="/" className="font-serifKr font-black text-lg text-[#e6c887]">
             🌙 {SERVICE_NAME}
