@@ -22,6 +22,9 @@ import { pullRooms, pushRooms, mergeRooms, readSynced, sameRooms, writeSynced } 
 import { dayChip, isStaleDaily, leftLabel, loadRooms, removeRoom, roomCharacter, roomColor, saveRooms, upsertRoom, withMsgs, type ChatRoom, type RoomMsg } from "@/lib/chatRooms";
 import { getBrowserStorage } from "@/lib/drawCounter";
 import MemoryFooter from "@/components/chat/MemoryPanel";
+import MoodCheckin from "@/components/chat/MoodCheckin";
+import YesterdayCard from "@/components/chat/YesterdayCard";
+import { closeYesterday, pickYesterday, yesterdayHello } from "@/lib/chatYesterday";
 import KakaoChannelCard from "@/components/landing/KakaoChannelCard";
 
 /** 도유 상담실 첫 화면: 대화방 목록. 결과서에서 넘어오면 그 풀이의 방으로 바로 들어가요. */
@@ -51,6 +54,7 @@ export default function ChatHome() {
   const [roomLeft, setRoomLeft] = useState<Record<string, number>>({});
   const [delId, setDelId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [hideTick, setHideTick] = useState(0);
   /** 도리가 불러 줄 이름(이 기기에 저장). 정하지 않았으면 null */
   const [callName, setCallName] = useState<string | null>(null);
   const [nameOpen, setNameOpen] = useState(false);
@@ -223,6 +227,8 @@ export default function ChatHome() {
   const nameSheet = nameOpen ? <CallNameSheet current={callName} onSave={saveCallName} onClose={() => { writeCallName(getBrowserStorage(), callName); setNameOpen(false); }} /> : null;
 
   const room = open ? rooms.find((r) => r.id === open) : undefined;
+  // 어제 이어보기 카드: 이 기기에 이미 있는 대화방만 봐요 (숨기기를 누르면 hideTick 이 바뀌어 다시 골라요)
+  const yRoom = ready && !open ? (hideTick >= 0 ? pickYesterday(rooms, getBrowserStorage()) : null) : null;
   if (room) {
     return (
       <>
@@ -309,6 +315,22 @@ export default function ChatHome() {
       </header>
 
       <VaultFollowupBubble variant="chat" />
+
+      <MoodCheckin />
+      {ready && (
+        <YesterdayCard
+          room={yRoom}
+          onOpen={(r) => {
+            // 같은 방 기록이 그대로 남아 있어서, 도리가 먼저 안부를 물으면 어제 맥락이 이어져요
+            commit(withMsgs(ref.current, r.id, [...r.msgs, yesterdayHello(r)]));
+            setOpen(r.id);
+          }}
+          onHide={(r) => {
+            closeYesterday(getBrowserStorage(), r);
+            setHideTick((n) => n + 1);
+          }}
+        />
+      )}
 
       {ready && chatOn && (
         <button type="button" data-testid="call-name-open" onClick={() => setNameOpen(true)} className="mx-auto mt-2 flex min-h-[36px] items-center gap-1 rounded-full border border-[#f0dcae] bg-[#fffdf6] px-3 text-[12px] text-hanok-muted active:scale-95">
