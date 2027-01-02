@@ -10,7 +10,7 @@ import { READ_FIRST_GO, READ_FIRST_STAY, READ_FIRST_TITLE, readFirstBody, type R
  * "도란톡으로 넘어가기"를 눌렀을 때만 onGo 로 원래의 이동을 해요.
  * 결과 화면의 등장 애니메이션 안에서는 fixed 가 화면이 아니라 긴 결과 영역에 붙어서, 창은 body 에 바로 띄워요.
  */
-export default function ReadFirstConfirm({ vault, onStay, onGo }: { vault: ReadFirstVault; onStay: () => void; onGo: () => void }) {
+export default function ReadFirstConfirm({ vault, onStay, onGo, body, goLabel }: { vault: ReadFirstVault; onStay: () => void; onGo: () => void; /** 본문·이동 버튼 글을 바꿔 쓸 때(예: 보관함으로 이동) */ body?: string; goLabel?: string }) {
   const card = useRef<HTMLDivElement>(null);
   const stayRef = useRef(onStay);
   stayRef.current = onStay;
@@ -64,7 +64,7 @@ export default function ReadFirstConfirm({ vault, onStay, onGo }: { vault: ReadF
           </svg>
         </button>
         <h2 id="readfirst-title" className="px-6 text-[21px] leading-tight text-hanok-ink [word-break:keep-all]">{READ_FIRST_TITLE}</h2>
-        <p id="readfirst-body" data-testid="readfirst-body" className="mt-2.5 text-[15px] leading-relaxed text-hanok-text [word-break:keep-all]">{readFirstBody(vault)}</p>
+        <p id="readfirst-body" data-testid="readfirst-body" className="mt-2.5 text-[15px] leading-relaxed text-hanok-text [word-break:keep-all]">{body ?? readFirstBody(vault)}</p>
         <button
           type="button"
           data-readfirst-first
@@ -80,7 +80,7 @@ export default function ReadFirstConfirm({ vault, onStay, onGo }: { vault: ReadF
           onClick={onGo}
           className="mt-2.5 flex min-h-[48px] w-full items-center justify-center rounded-full border-[1.5px] border-hanok-amber bg-hanok-cream px-4 text-[16px] text-hanok-brown active:scale-[0.98]"
         >
-          {READ_FIRST_GO}
+          {goLabel ?? READ_FIRST_GO}
         </button>
       </div>
     </div>,

@@ -48,7 +48,15 @@ export async function POST(request: Request) {
   try {
     const existing = await db.listPeople(session.sub);
     const dup = existing.find((p) => samePerson(p, parsed.birth));
-    if (dup) return NextResponse.json({ person: dup, duplicate: true }, { headers: NO_STORE });
+    if (dup) {
+      // 같은 생년월일시의 사람이 이미 있으면 새로 만들지 않고, 이름·관계를 새로 적었을 때만 그 항목을 고쳐요.
+      const named = parsed.relation !== null || parsed.nickname !== null;
+      if (named && (parsed.label !== dup.label || (parsed.relation ?? null) !== (dup.relation ?? null))) {
+        await db.updatePerson(session.sub, dup.id, parsed.label, parsed.birth, new Date(), parsed.relation);
+        return NextResponse.json({ person: { ...dup, label: parsed.label, relation: parsed.relation, nickname: parsed.nickname }, duplicate: true, updated: true }, { headers: NO_STORE });
+      }
+      return NextResponse.json({ person: dup, duplicate: true }, { headers: NO_STORE });
+    }
     if (existing.length >= MAX_PEOPLE) {
       return NextResponse.json({ error: `기억해 둔 사람이 가득 찼어. (최대 ${MAX_PEOPLE}명) 안 쓰는 사람을 지우고 다시 저장해 줘.`, code: "full" }, { status: 409, headers: NO_STORE });
     }

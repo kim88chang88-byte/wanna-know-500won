@@ -748,8 +748,15 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
       void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ relation: cleanRelation(personRel), nickname: cleanNickname(personNick), label: composeLabel({ relation: cleanRelation(personRel), nickname: cleanNickname(personNick) }) || autoLabel(partnerInput), birth: partnerInput }) }).catch(() => {});
     }
     // 궁합이 아닌 풀이에서 다른 사람 것을 기억해 두기 (풀이와 따로 보내고, 실패해도 풀이엔 영향 없어요)
-    if (!compat && loggedIn && saveOther && personOk && people.length < MAX_PEOPLE && !people.some((x) => sameBirth(x.birth, input)) && !sameBirth(savedProfile, input)) {
-      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick), label: composeLabel({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick) }) || autoLabel(input), birth: input }) }).catch(() => {});
+    if (!compat && loggedIn && saveOther && !sameBirth(savedProfile, input) && (people.length < MAX_PEOPLE || people.some((x) => sameBirth(x.birth, input)))) {
+      // 같은 사람이면 서버가 새로 만들지 않고 이름·관계만 고쳐요. 저장되면 목록에도 바로 반영해요.
+      void fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick), label: composeLabel({ relation: cleanRelation(otherRel), nickname: cleanNickname(otherNick) }) || autoLabel(input), birth: input }) })
+        .then(async (r) => {
+          const j = (await r.json().catch(() => null)) as { person?: SavedPerson | null } | null;
+          const person = r.ok ? j?.person : null;
+          if (person) setPeople((prev) => [person, ...prev.filter((x) => x.id !== person.id)]);
+        })
+        .catch(() => {});
     }
     const wantShare = shareConcern && concern !== null;
     const ctrl = new AbortController();
@@ -1371,9 +1378,8 @@ export default function IntakeModal({ target, wallet = null, onClose, onComplete
               {newPerson && !compat && loggedIn && people.length < MAX_PEOPLE && (
                 <div className="space-y-1.5">
                   <OptRow name="saveOther" checked={saveOther} onChange={setSaveOther} pill="응">
-                    이 사람의 생년월일시·성별과 위에 적은 이름도 기억해 둘까? 다음에 &ldquo;누구의 운세를 볼까?&rdquo;에서 눌러서 바로 고를 수 있어서 편해. 로그인 창에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.
+                    이 사람을 기억해 둘까? 생년월일시·성별과 위에 적은 이름·관계를 저장해서, 다음에 &ldquo;누구의 운세를 볼까?&rdquo;에서 눌러 바로 고를 수 있어. 체크하면 이 정보를 저장해도 되는 사람이라는 뜻이야. 로그인 창에서 언제든 지울 수 있고, 탈퇴하면 함께 삭제돼.
                   </OptRow>
-                  {saveOther && <PersonOkCheck checked={personOk} onChange={setPersonOk} />}
                 </div>
               )}
 
