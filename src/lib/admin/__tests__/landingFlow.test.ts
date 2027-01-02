@@ -11,7 +11,7 @@ describe("랜딩 흐름표", () => {
       [],
       "2026-12-01",
     );
-    expect(flow.rows).toEqual([{ day: "2026-12-29", steps: [2, 1, 0, 0, 1, 0], paid: 0 }]);
+    expect(flow.rows).toEqual([{ day: "2026-12-29", steps: [2, 1, 0, 0, 1, 0], paid: 0, paidAmount: 0 }]);
   });
 
   it("결제는 한국 날짜로 묶고 취소와 기간 밖은 빼요", () => {
@@ -25,7 +25,7 @@ describe("랜딩 흐름표", () => {
       "2026-12-01",
     );
     expect(flow.rows.map((r) => [r.day, r.paid])).toEqual([["2026-12-29", 1], ["2026-12-28", 0]]);
-    expect(flow.total).toEqual({ steps: [1, 0, 0, 0, 0, 0], paid: 1 });
+    expect(flow.total).toEqual({ steps: [1, 0, 0, 0, 0, 0], paid: 1, paidAmount: 0 });
   });
 });
 
