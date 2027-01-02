@@ -1,27 +1,55 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePauseOffscreen } from "./usePauseOffscreen";
+
 /**
- * 대문: 한복을 입고 새해 인사를 하는 도리와 친구들(호야·보름이·도리·룡이·몽실이) 그림이에요.
- * 첨부로 받은 파일 이름은 .gif 였지만 실제로는 움직이지 않는 JPEG(720×309)라서, 올바른 확장자(.jpg)로 두고 정지 그림으로 보여 줘요.
- * 움직이는 파일이 오면 HERO_SRC 만 바꾸면 돼요(움직임 줄이기용 정지 그림은 그때 <picture> 로 붙여요).
+ * 대문: 한복을 입고 새해 인사를 하는 도리와 친구들(호야·보름이·도리·룡이·몽실이) 영상이에요. (소리 없음, 반복)
+ * 영상이 오기 전과 "움직임 줄이기"·데이터 절약 설정에서는 첫 장면 그림(poster)만 보여요.
+ * 원본 영상의 둥근 검은 모서리는 잘라 냈어요(920×354).
  */
-export const HERO_SRC = "/images/hero-hanbok-newyear.jpg";
-export const HERO_W = 720;
-export const HERO_H = 309;
+export const HERO_POSTER = "/videos/hero-hanbok-newyear-poster.webp";
+export const HERO_WEBM = "/videos/hero-hanbok-newyear.webm";
+export const HERO_MP4 = "/videos/hero-hanbok-newyear.mp4";
+export const HERO_W = 920;
+export const HERO_H = 354;
 export const HERO_ALT = "한복을 입은 호야, 보름이, 도리, 룡이, 몽실이가 벚꽃과 등불 아래에서 복주머니를 들고 손을 흔들며 새해 인사를 해";
 
-/** 그림의 원래 비율(720:309)로 보여 줘서 얼굴이 잘리거나 늘어나지 않아요. 크기를 미리 알려 줘서 화면이 흔들리지 않아요. */
+/** 영상 원래 비율(920:354)로 보여 줘서 얼굴이 잘리거나 늘어나지 않고, 크기를 미리 잡아 두어 화면이 흔들리지 않아요. */
 export default function HeroMotion() {
-  return (
+  const [play, setPlay] = useState(false);
+  const vid = useRef<HTMLVideoElement>(null);
+  usePauseOffscreen(vid, play);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    setPlay(!reduce && !saveData);
+  }, []);
+  useEffect(() => {
+    if (vid.current) vid.current.muted = true; // 일부 브라우저는 속성만으로는 소리를 못 끄는 경우가 있어요
+  }, [play]);
+  const box = "block h-auto w-full aspect-[920/354]";
+  if (!play) {
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={HERO_SRC}
-      alt={HERO_ALT}
+    return <img src={HERO_POSTER} alt={HERO_ALT} width={HERO_W} height={HERO_H} loading="eager" decoding="async" fetchPriority="high" data-testid="hero-poster" className={box} />;
+  }
+  return (
+    <video
+      ref={vid}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      poster={HERO_POSTER}
+      aria-label={HERO_ALT}
+      data-testid="hero-motion"
       width={HERO_W}
       height={HERO_H}
-      loading="eager"
-      decoding="async"
-      fetchPriority="high"
-      data-testid="hero-image"
-      className="block h-auto w-full"
-    />
+      className={box}
+    >
+      <source src={HERO_WEBM} type="video/webm" />
+      <source src={HERO_MP4} type="video/mp4" />
+    </video>
   );
 }

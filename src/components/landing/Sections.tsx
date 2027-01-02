@@ -10,7 +10,7 @@ import { PREMIUM_CARDS } from "./data";
 import { MachineMenuButton } from "./MenuButton";
 import FriendPicker, { type PickerAccess } from "./FriendPicker";
 import type { ReactNode } from "react";
-import HeroMotion, { HERO_SRC } from "./HeroMotion";
+import HeroMotion, { HERO_POSTER } from "./HeroMotion";
 import { IMAGES, LOGO_IMAGE } from "./images";
 import WalletBar, { type WalletValues } from "./WalletBar";
 import BrandLink from "./BrandLink";
@@ -175,7 +175,7 @@ export function ShowcaseSection() {
     <section id="hero-showcase" className="relative -mx-4 sm:-mx-6 lg:-mx-8 mb-6 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={HERO_SRC}
+        src={HERO_POSTER}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl"
