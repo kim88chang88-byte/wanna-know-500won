@@ -375,18 +375,6 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
           </div>
 
           <div className="dori-pop mt-1 flex flex-col gap-2" style={{ animationDelay: "300ms" }}>
-            {onOpenLogin && (
-              <div data-testid="teaser-ask" className="mb-1">
-                <p className="mb-3 text-center font-cute text-[19px] text-[#fff3d6]">도리에게 하나만 더 물어볼래?</p>
-                <AskCards
-                  onPick={(q) => {
-                    track("teaser_ask");
-                    onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` }, q);
-                  }}
-                />
-                <p className="mt-2 text-center text-[12px] text-[#e8dfca]">로그인하면 도란톡에서 이어서 답해 줄게 · {FREE_DAILY_LINE}</p>
-              </div>
-            )}
             {onDraw && (
               <button
                 type="button"
@@ -395,10 +383,32 @@ export default function BirthdayTeaser({ onOpenLogin, onDraw }: { /** 한마디 
                   track("teaser_draw");
                   onDraw();
                 }}
-                className="min-h-[44px] w-full rounded-2xl border border-[#f3d9a4]/70 px-3 py-2 text-[13.5px] font-semibold text-[#fff3d6] transition active:scale-[0.98]"
+                className="min-h-[56px] w-full rounded-2xl bg-gradient-to-b from-[#ffd36e] to-[#f2a93b] px-4 py-3 font-cute text-[19px] text-[#4a2a0c] shadow-[0_4px_14px_rgba(240,154,43,0.5)] transition active:scale-[0.98]"
               >
-                2027 신년운 무료로 한 장 보기
+                2027 신년운 무료로 한 장 뽑기 🎴
               </button>
+            )}
+            {onOpenLogin && (
+              // 다음 행동은 위의 뽑기 하나예요. 도리에게 묻기는 접어 두고, 펼치면 전처럼 질문을 고를 수 있어요.
+              <details
+                data-testid="teaser-ask"
+                className="text-center"
+                onToggle={(e) => {
+                  if ((e.currentTarget as HTMLDetailsElement).open) track("teaser_ask_open");
+                }}
+              >
+                <summary className="cursor-pointer list-none py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4">도리에게 물어보고 싶으면 ›</summary>
+                <div className="pt-1 text-left">
+                  <p className="mb-3 text-center font-cute text-[19px] text-[#fff3d6]">도리에게 하나만 더 물어볼래?</p>
+                  <AskCards
+                    onPick={(q) => {
+                      track("teaser_ask");
+                      onOpenLogin({ kind: "daily", summary: `오늘의 한마디: ${result.line}\n오늘의 팁: ${result.tip}\n오늘 일진: ${result.ganzhi}` }, q);
+                    }}
+                  />
+                  <p className="mt-2 text-center text-[12px] text-[#e8dfca]">로그인하면 도란톡에서 이어서 답해 줄게 · {FREE_DAILY_LINE}</p>
+                </div>
+              </details>
             )}
             <div className="flex justify-center gap-5">
               <button type="button" data-testid="teaser-friends" onClick={scrollToFriends} className="py-2 text-[13px] font-semibold text-[#e8dfca] underline underline-offset-4 transition active:opacity-60">
