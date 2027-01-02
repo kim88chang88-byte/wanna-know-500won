@@ -67,3 +67,39 @@ describe("움직임 끄기", () => {
     expect(app).toContain('data-testid="scene-frame"');
   });
 });
+
+/** webp 의 가로·세로(VP8 / VP8L / VP8X). 그림 규격 점검용 */
+function webpSize(file: string): { w: number; h: number } | null {
+  const b = readFileSync(file);
+  if (b.length < 30 || b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP") return null;
+  const kind = b.toString("ascii", 12, 16);
+  if (kind === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (kind === "VP8L") {
+    const v = b.readUInt32LE(21);
+    return { w: 1 + (v & 0x3fff), h: 1 + ((v >> 14) & 0x3fff) };
+  }
+  if (kind === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  return null;
+}
+
+describe("프레임 그림 규격 점검(그림이 들어오면 자동으로 검사돼요)", () => {
+  it("웹피 크기 읽기가 동작해요(기존 표정 그림 640×640)", () => {
+    expect(webpSize("public/images/counselors/mood/dori-cheer.webp")).toEqual({ w: 640, h: 640 });
+  });
+  it("POSE_FRAMES 에 적은 프레임은 모두 있고, 정지 자세와 같은 크기(정사각형)이며 서로 크기가 같아요", () => {
+    for (const [name, poses] of Object.entries(POSE_FRAMES)) {
+      for (const [pose, count] of Object.entries(poses)) {
+        const sizes = Array.from({ length: count as number }, (_, i) => webpSize(`public/images/counselors/mood/${name}-${pose}-${i + 1}.webp`));
+        for (const s of sizes) expect(s, `${name}-${pose}`).not.toBeNull();
+        expect(new Set(sizes.map((s) => `${s!.w}x${s!.h}`)).size, `${name}-${pose} 프레임 크기가 모두 같아야 해요`).toBe(1);
+        expect(sizes[0]!.w, `${name}-${pose} 정사각형`).toBe(sizes[0]!.h);
+      }
+    }
+  });
+  it("프레임 그림은 정지 그림과 같은 자리·크기 클래스로 그려져요(튀지 않게)", () => {
+    const app = read("src/components/chat/ChatApp.tsx");
+    const frameLine = app.split("\n").find((l) => l.includes('data-testid="scene-frame"')) ?? "";
+    expect(frameLine).toContain("${fg} ");
+    expect(app).toContain('data-testid="scene-img" className={fg}');
+  });
+});
