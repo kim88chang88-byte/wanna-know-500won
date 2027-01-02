@@ -170,13 +170,15 @@ export function moneyTailSections(w: WealthProfile, cal: BookTable | null, yongs
     const open = cal.rows.filter((x) => typeof x.bar === "number");
     const ranked = [...open].sort((a, b) => (b.bar ?? 0) - (a.bar ?? 0));
     const top = ranked[0];
-    const second = ranked.find((x) => x !== top && Math.abs(monthOf(x.label) - monthOf(top.label)) >= 2);
+    // 본문의 순서는 달력의 점수 순위(높은 순, 같으면 앞 달)와 같아요. 달력에도 1~3위가 표시돼요.
+    const second = ranked[1];
+    const third = ranked[2];
     const low = ranked[ranked.length - 1];
     if (top) {
       const m = monthOf(top.label);
       out.push({
         heading: "재물 시기 한눈에",
-        body: `앞으로 12달 중 재물 기운이 가장 힘을 받는 때는 ${top.label}(지수 ${top.bar}) 무렵이고${second ? `, 그다음은 ${second.label}이야` : ""}. ${Number.isFinite(m) ? `${season(m)}에 흐름이 풀리기 쉬우니, 그 전까지는 서두르기보다 준비하는 쪽이 좋아.` : ""} 반대로 ${low.label} 무렵은 속도를 늦추고 지출과 문서를 점검하기 좋은 때야. 달력의 높낮이는 계획을 세우는 참고일 뿐이고, 같은 달이라도 내가 어떻게 움직이느냐로 모양이 달라져.`.replace(/\s+/g, " ").trim(),
+        body: `앞으로 12달 중 재물 기운이 가장 힘을 받는 때는 ${top.label}(지수 ${top.bar}) 무렵이고${second ? `, 그다음은 ${second.label}(지수 ${second.bar})${third ? `, 세 번째는 ${third.label}(지수 ${third.bar})` : ""}이야` : ""}. ${Number.isFinite(m) ? `${season(m)}에 흐름이 풀리기 쉬우니, 그 전까지는 서두르기보다 준비하는 쪽이 좋아.` : ""} 반대로 ${low.label} 무렵은 속도를 늦추고 지출과 문서를 점검하기 좋은 때야. 달력의 높낮이는 계획을 세우는 참고일 뿐이고, 같은 달이라도 내가 어떻게 움직이느냐로 모양이 달라져.`.replace(/\s+/g, " ").trim(),
       });
     }
   }

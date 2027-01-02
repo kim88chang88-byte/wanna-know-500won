@@ -17,7 +17,7 @@ describe("나이별 기운 흐름 그래프", () => {
         const chart = r.book.find((p) => p.key === k)?.chart;
         expect(chart, k).toBeDefined();
         const pts = chart!.points;
-        expect(pts.length).toBeGreaterThanOrEqual(8);
+        expect(pts.length).toBeGreaterThanOrEqual(6);
         for (const p of pts) {
           expect(p.value).toBeGreaterThanOrEqual(8);
           expect(p.value).toBeLessThanOrEqual(95);

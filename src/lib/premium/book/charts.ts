@@ -33,7 +33,7 @@ function weightsFor(kind: ChartKind, female: boolean): { w: Weights; focus: Grou
 /** 점수 기준 한 줄: 만점과 산정 근거 */
 export const SCORE_NOTE = " 지수는 0~100점이고 100점이 만점이야. 그 10년 대운의 천간·지지 십성이 이 기운과 얼마나 맞는지에, 원국 바탕 점수를 더해 계산해.";
 
-const ASSET_CAPTION = "10년 단위 대운마다 재물 기운이 얼마나 힘을 받는지를 바탕으로, 20세부터 쌓여 가는 자산을 가상으로 그려 본 재미 시나리오야. 금액은 사주 흐름의 높낮이를 비율로 바꾼 참고 값이고, 실제 수입·재산이나 투자 결과를 예측하는 것이 아니야.";
+const ASSET_CAPTION = "10년 단위 대운마다 재물 기운이 얼마나 힘을 받는지를 바탕으로, 20세부터 80세까지 쌓여 가는 자산을 가상으로 그려 본 재미 시나리오야. 점 하나는 그 구간이 끝날 때까지 쌓인 값이고, ‘지금’ 점도 오늘의 값이 아니라 지금 대운이 끝나는 나이까지의 값이야. 구간별 ‘늘어나는 금액’은 이 곡선의 앞뒤 점 차이와 같은 계산이야. 금액은 사주 흐름의 높낮이를 비율로 바꾼 참고 값이고, 실제 수입·재산이나 투자 결과를 예측하는 것이 아니야.";
 
 const TEXT: Record<ChartKind, { title: string; caption: string; peak1: string; peak2: string; now: string }> = {
   money: {
@@ -64,6 +64,16 @@ export function formatWon(man: number): string {
   if (man < 10_000) return `${(Math.round(man / 100) * 100).toLocaleString("ko-KR")}만원`;
   const e = man / 10_000;
   return `${e < 10 ? e.toFixed(1).replace(/\.0$/, "") : Math.round(e)}억`;
+}
+
+/** 세로축 눈금을 고르게: 최댓값을 1·2·2.5·5 × 10^n 같은 "깔끔한" 수로 올리고 같은 간격으로 눈금을 만들어요. (단위: 만원) */
+export function niceScale(maxMan: number, steps = 4): { max: number; ticks: number[] } {
+  const m = Math.max(1, maxMan);
+  const raw = m / steps;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const unit = ([1, 2, 2.5, 5, 10].map((k) => k * mag).find((u) => u >= raw) ?? 10 * mag);
+  const max = unit * steps;
+  return { max, ticks: Array.from({ length: steps + 1 }, (_, i) => unit * i) };
 }
 
 const ASSET_FROM = 20;
@@ -108,7 +118,15 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
   const t = TEXT[kind];
   const asset = kind === "money";
   // 재물 그래프는 금액(곡선)과 구간 증가액을 같은 계산(applyAssets)에서 한 번에 만들어요. 순위를 고르기 전에 먼저 계산해야 해요.
-  if (asset) applyAssets(points);
+  if (asset) {
+    applyAssets(points);
+    // 곡선은 자산을 쌓기 시작하는 20세부터 80세까지만 그려요. (본문의 "20세부터"와 같은 기준. 그 밖의 칸은 금액이 늘지 않아 평평한 구간만 만들어요)
+    const kept = points.filter((p) => p.endAge >= ASSET_FROM && p.age <= ASSET_TO);
+    if (kept.length >= 2) {
+      points.length = 0;
+      for (const p of kept) points.push({ ...p, age: Math.max(p.age, ASSET_FROM), endAge: Math.min(p.endAge, ASSET_TO) });
+    }
+  }
   const hasAsset = asset && points.some((p) => (p.amount ?? 0) > 0);
   const gain = (i: number) => (points[i].amount ?? 0) - (i > 0 ? (points[i - 1].amount ?? 0) : 0);
   // 자산 그래프에서는 20~80세 밖이라 금액이 늘지 않는 칸(증가액 0원)은 "좋은 시기" 후보에서 빼요.
@@ -128,7 +146,7 @@ export function buildLifeChart(r: SajuResult, kind: ChartKind): BookChart | null
     callouts.push({ label: t.peak2, text: peakText(second.i) + why });
   }
   const curP = points.find((p) => p.current);
-  if (curP) callouts.push({ label: t.now, text: hasAsset ? `${range(curP)} · 이 시기가 끝날 때 약 ${formatWon(curP.amount ?? 0)}` : `${range(curP)} · 지수 ${curP.value}` });
+  if (curP) callouts.push({ label: t.now, text: hasAsset ? `${range(curP)} · 이 구간이 끝나는 ${curP.endAge}세까지 쌓이는 값이 약 ${formatWon(curP.amount ?? 0)}(오늘의 자산이 아니야)` : `${range(curP)} · 지수 ${curP.value}` });
   const lastP = points[points.length - 1];
   if (hasAsset && lastP.endAge >= ASSET_TO) {
     const at80 = points.find((p) => p.endAge >= ASSET_TO) ?? lastP;
