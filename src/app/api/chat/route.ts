@@ -181,7 +181,8 @@ export async function POST(request: Request) {
         birthText: birthWord(birth),
         kind: ctx.kind,
         concern: Boolean(ctx.concern),
-        name: ctx.name ?? (about ? null : session.nick ?? null),
+        // 로그인 닉네임에서 이름을 짐작해 부르지 않아요. 이용자가 정한 호칭(ctx.name)이 없으면 이름 없이 말해요.
+        name: about ? null : ctx.name ?? null,
         partnerName: ctx.partnerName,
         summary: ctx.summary,
         chart,

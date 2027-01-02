@@ -19,6 +19,7 @@ import VisualCard from "@/components/chat/VisualCard";
 import type { ChatVisual } from "@/lib/ai/chat";
 import { STICKER_IDS, stickerAllowed } from "@/lib/ai/stickers";
 import { cleanMood, moodScene } from "@/lib/ai/moods";
+import { withCallName } from "@/lib/callNamePref";
 import { buildIntro, type IntroBubble } from "@/lib/chatIntro";
 import { ELEMENT_BOX } from "@/lib/elementColor";
 import { ElIconName } from "@/components/ElIcon";
@@ -216,9 +217,10 @@ function OutfitCard({ pick }: { pick: OutfitPick }) {
 
 const SKIP_BUY_KEY = "wanna500:chat:skip-buy-ask:v1";
 
-export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen, autoAsk = null, onAutoAsked }: { /** 추천 질문을 눌러 들어왔을 때 바로 보낼 질문 */ autoAsk?: string | null; onAutoAsked?: () => void; initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
+export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, readOnlyNote = null, onToday, introSeen = false, onIntroSeen, autoAsk = null, onAutoAsked, callName = null, onEditCallName }: { /** 도리가 불러 줄 이름(이용자가 정한 것). 없으면 이름 없이 말해요 */ callName?: string | null; onEditCallName?: () => void; /** 추천 질문을 눌러 들어왔을 때 바로 보낼 질문 */ autoAsk?: string | null; onAutoAsked?: () => void; initialCtx: ChatCtx; initialMsgs: RoomMsg[]; onChange: (msgs: RoomMsg[]) => void; onBack: () => void; /** 지난 날의 오늘의 한마디 방: 읽기만 하고, 이 안내를 입력창 자리에 보여 줘요 */ readOnlyNote?: string | null; onToday?: () => void; /** 소개 말풍선을 이미 본 방이면 true */ introSeen?: boolean; onIntroSeen?: () => void }) {
   const readOnly = readOnlyNote !== null;
-  const [ctx] = useState<ChatCtx>(initialCtx);
+  // 이용자가 정한 호칭을 방의 name 으로 실어 보내요(다른 사람 방은 그 사람 이름 그대로)
+  const ctx = useMemo<ChatCtx>(() => withCallName(initialCtx, callName), [initialCtx, callName]);
   const character = roomCharacter(ctx);
   const who = character.name;
   const [msgs, setMsgs] = useState<Bubble[]>(initialMsgs);
@@ -292,7 +294,7 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
   const [payOpen, setPayOpen] = useState(false);
   // 사주 소개 말풍선: 처음 여는 방에서는 첫 인사 뒤에 하나씩 이어서 보여 주고, 다 본 뒤에는 방에 "봤다"고 남겨요.
   // 다시 들어오거나 대화가 이미 있는 방에서는 애니메이션 없이 맨 위에 그대로 보여 줘요.
-  const intro = useMemo<IntroBubble[]>(() => buildIntro(initialCtx), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const intro = useMemo<IntroBubble[]>(() => buildIntro(withCallName(initialCtx, callName)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const seenAtStart = introSeen || initialMsgs.length > 0;
   const [introShown, setIntroShown] = useState(seenAtStart ? intro.length : 0);
   const scroller = useRef<HTMLDivElement>(null);
@@ -714,6 +716,11 @@ export default function ChatApp({ initialCtx, initialMsgs, onChange, onBack, rea
                 <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setHistTab("saju"); setHistOpen(true); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
                   🔮 내 사주 풀이
                 </button>
+                {onEditCallName && (
+                  <button type="button" role="menuitem" data-testid="call-name-menu" onClick={() => { setMenuOpen(false); onEditCallName(); }} className="w-full rounded-lg px-3 py-2 text-left font-bold text-hanok-brown hover:bg-hanok-sand">
+                    🏷️ 불러줄 이름 바꾸기
+                  </button>
+                )}
                 {skipBuyAsk && (
                   <button type="button" role="menuitem" data-testid="skip-buy-off" onClick={() => { setMenuOpen(false); setSkipPref(false); }} className="w-full rounded-lg px-3 py-2 text-left text-hanok-muted hover:bg-hanok-sand">
                     조약돌 확인창 다시 켜기
